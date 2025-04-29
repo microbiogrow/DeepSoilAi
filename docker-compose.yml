@@ -1,0 +1,71 @@
+# /Users/microbiogrow/DeepSoilAi/docker-compose.yml
+# Unified Docker Compose for LOCAL DEVELOPMENT ONLY.
+# Does NOT affect production deployments using different configurations.
+
+services:
+  # Frontend Development Service
+  frontend-dev:
+    container_name: deepsoil_frontend_dev # Consistent naming
+    build:
+      context: ./frontendv4
+      dockerfile: Dockerfile
+      target: development
+    volumes:
+      # Mount source code for live updates
+      - ./frontendv4:/app
+      # REMOVED: Host node_modules mount - Let container manage its own
+      # - ./frontendv4/node_modules:/app/node_modules:delegated
+      # REMOVED: Anonymous .next volume - Dev server manages this
+      # - /app/.next
+    ports:
+      - "3000:3000"
+    # --- REMOVED env_file DIRECTIVE ---
+    # Let Next.js read .env.local from the mounted volume
+    # env_file:
+    #   - ./frontendv4/.env.local
+    # --- END REMOVAL ---
+    command: npm run dev
+    networks:
+      - sharednet
+    # Add the Supabase network
+      - supabase_internal_net
+    # depends_on: # Uncomment if needed
+    #   - backend-dev
+
+  # Backend Development Service
+  backend-dev:
+    container_name: deepsoil_backend_dev # Consistent naming
+    build:
+      # Corrected context path
+      context: ./deepsoilbackendv4
+      dockerfile: Dockerfile
+      # FIXED: Target the development stage for local dev
+      target: development # <- CHANGED FROM 'builder'
+    volumes:
+      # Mount source code for live updates
+      - ./deepsoilbackendv4:/app:delegated
+      # Keep anonymous volumes for backend node_modules & dist
+      # This isolates backend dependencies completely within the container
+      - /app/node_modules
+      - /app/dist
+    ports:
+      - "8000:8000"
+    env_file:
+      # Load backend vars from its own .env file
+      # Corrected env_file path
+      - ./deepsoilbackendv4/.env
+    command: npm run dev
+    networks:
+      - sharednet
+      # Add the Supabase network
+      - supabase_internal_net
+
+networks:
+  sharednet:
+    name: shared-network
+    external: true
+  # Define the Supabase network as external so compose can connect to it
+  supabase_internal_net:
+    # Ensure this EXACT name matches the network created by your Supabase stack
+    name: supabase_network_deepsoilbackendv4 # <<< Use the exact name found by inspect
+    external: true
