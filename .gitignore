@@ -1,3 +1,7 @@
+# Ignore application code directories
+/frontendv4/
+/deepsoilbackendv4/
+
 .env*
 .DS_Store
 
