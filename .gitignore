@@ -1,0 +1,7 @@
+.env*
+.DS_Store
+
+# Add these:
+supabase/.branches
+supabase/.temp
+supabase/db_volumes/
