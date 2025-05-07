@@ -259,7 +259,7 @@ CREATE TABLE IF NOT EXISTS "public"."piles" (
 ALTER TABLE "public"."piles" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."piles" IS 'new user compost piles';
+COMMENT ON TABLE "public"."piles" IS 'Compost Piles';
 
 
 
@@ -280,7 +280,7 @@ CREATE TABLE IF NOT EXISTS "public"."temperature_readings" (
 ALTER TABLE "public"."temperature_readings" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."temperature_readings" IS 'compost pile temperature readings';
+COMMENT ON TABLE "public"."temperature_readings" IS 'Compost Pile Temperature Readings';
 
 
 
@@ -311,14 +311,14 @@ CREATE TABLE IF NOT EXISTS "public"."xylo_chat_history" (
 ALTER TABLE "public"."xylo_chat_history" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."xylo_chat_history" IS 'User Xylo Chat History';
+COMMENT ON TABLE "public"."xylo_chat_history" IS 'History of user interactions with Xylo AI assistant';
 
 
 DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'pile_recipe_ingredients_pkey' AND conrelid = 'public.pile_recipe_ingredients'::regclass
+        WHERE conname = 'pile_recipe_ingredients_pkey' AND conrelid = '"public"."pile_recipe_ingredients"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."pile_recipe_ingredients"
             ADD CONSTRAINT "pile_recipe_ingredients_pkey" PRIMARY KEY ("id");
@@ -330,7 +330,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'pile_recipes_pile_id_key' AND conrelid = 'public.pile_recipes'::regclass
+        WHERE conname = 'pile_recipes_pile_id_key' AND conrelid = '"public"."pile_recipes"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."pile_recipes"
             ADD CONSTRAINT "pile_recipes_pile_id_key" UNIQUE ("pile_id");
@@ -342,7 +342,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'pile_recipes_pkey' AND conrelid = 'public.pile_recipes'::regclass
+        WHERE conname = 'pile_recipes_pkey' AND conrelid = '"public"."pile_recipes"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."pile_recipes"
             ADD CONSTRAINT "pile_recipes_pkey" PRIMARY KEY ("id");
@@ -354,7 +354,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'piles_id_key' AND conrelid = 'public.piles'::regclass
+        WHERE conname = 'piles_id_key' AND conrelid = '"public"."piles"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."piles"
             ADD CONSTRAINT "piles_id_key" UNIQUE ("id");
@@ -366,7 +366,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'piles_pkey' AND conrelid = 'public.piles'::regclass
+        WHERE conname = 'piles_pkey' AND conrelid = '"public"."piles"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."piles"
             ADD CONSTRAINT "piles_pkey" PRIMARY KEY ("id");
@@ -378,7 +378,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'temperature_readings_id_key' AND conrelid = 'public.temperature_readings'::regclass
+        WHERE conname = 'temperature_readings_id_key' AND conrelid = '"public"."temperature_readings"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."temperature_readings"
             ADD CONSTRAINT "temperature_readings_id_key" UNIQUE ("id");
@@ -402,7 +402,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'xylo_chat_history_pkey' AND conrelid = 'public.xylo_chat_history'::regclass
+        WHERE conname = 'xylo_chat_history_pkey' AND conrelid = '"public"."xylo_chat_history"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."xylo_chat_history"
             ADD CONSTRAINT "xylo_chat_history_pkey" PRIMARY KEY ("id");
@@ -414,7 +414,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'pile_recipe_ingredients_recipe_id_fkey' AND conrelid = 'public.pile_recipe_ingredients'::regclass
+        WHERE conname = 'pile_recipe_ingredients_recipe_id_fkey' AND conrelid = '"public"."pile_recipe_ingredients"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."pile_recipe_ingredients"
             ADD CONSTRAINT "pile_recipe_ingredients_recipe_id_fkey" FOREIGN KEY ("recipe_id") REFERENCES "public"."pile_recipes"("id") ON DELETE CASCADE;
@@ -426,7 +426,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'pile_recipe_ingredients_user_id_fkey' AND conrelid = 'public.pile_recipe_ingredients'::regclass
+        WHERE conname = 'pile_recipe_ingredients_user_id_fkey' AND conrelid = '"public"."pile_recipe_ingredients"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."pile_recipe_ingredients"
             ADD CONSTRAINT "pile_recipe_ingredients_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
@@ -438,7 +438,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'pile_recipes_pile_id_fkey' AND conrelid = 'public.pile_recipes'::regclass
+        WHERE conname = 'pile_recipes_pile_id_fkey' AND conrelid = '"public"."pile_recipes"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."pile_recipes"
             ADD CONSTRAINT "pile_recipes_pile_id_fkey" FOREIGN KEY ("pile_id") REFERENCES "public"."piles"("id") ON DELETE CASCADE;
@@ -450,7 +450,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'pile_recipes_user_id_fkey' AND conrelid = 'public.pile_recipes'::regclass
+        WHERE conname = 'pile_recipes_user_id_fkey' AND conrelid = '"public"."pile_recipes"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."pile_recipes"
             ADD CONSTRAINT "pile_recipes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
@@ -462,7 +462,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'piles_user_id_fkey' AND conrelid = 'public.piles'::regclass
+        WHERE conname = 'piles_user_id_fkey' AND conrelid = '"public"."piles"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."piles"
             ADD CONSTRAINT "piles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
@@ -474,7 +474,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'temperature_readings_pile_id_fkey' AND conrelid = 'public.temperature_readings'::regclass
+        WHERE conname = 'temperature_readings_pile_id_fkey' AND conrelid = '"public"."temperature_readings"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."temperature_readings"
             ADD CONSTRAINT "temperature_readings_pile_id_fkey" FOREIGN KEY ("pile_id") REFERENCES "public"."piles"("id");
@@ -486,7 +486,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'temperature_readings_user_id_fkey' AND conrelid = 'public.temperature_readings'::regclass
+        WHERE conname = 'temperature_readings_user_id_fkey' AND conrelid = '"public"."temperature_readings"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."temperature_readings"
             ADD CONSTRAINT "temperature_readings_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
@@ -498,7 +498,7 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conname = 'xylo_chat_history_user_id_fkey' AND conrelid = 'public.xylo_chat_history'::regclass
+        WHERE conname = 'xylo_chat_history_user_id_fkey' AND conrelid = '"public"."xylo_chat_history"'::regclass
     ) THEN
         ALTER TABLE ONLY "public"."xylo_chat_history"
             ADD CONSTRAINT "xylo_chat_history_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
@@ -508,7 +508,10 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow Authenticated users to read their own recipes' AND polrelid = 'public.pile_recipes'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy 
+        WHERE polname = 'Allow Authenticated users to read their own recipes' AND polrelid = '"public"."pile_recipes"'::regclass
+    ) THEN
         CREATE POLICY "Allow Authenticated users to read their own recipes" ON "public"."pile_recipes" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
     END IF;
 END$$;
@@ -516,7 +519,10 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to insert their own piles' AND polrelid = 'public.piles'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy 
+        WHERE polname = 'Allow authenticated users to insert their own piles' AND polrelid = '"public"."piles"'::regclass
+    ) THEN
         CREATE POLICY "Allow authenticated users to insert their own piles" ON "public"."piles" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
     END IF;
 END$$;
@@ -524,7 +530,10 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to read their own pile recipe ingredi' AND polrelid = 'public.pile_recipe_ingredients'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy 
+        WHERE polname = 'Allow authenticated users to read their own pile recipe ingredi' AND polrelid = '"public"."pile_recipe_ingredients"'::regclass
+    ) THEN
         CREATE POLICY "Allow authenticated users to read their own pile recipe ingredi" ON "public"."pile_recipe_ingredients" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
     END IF;
 END$$;
@@ -532,7 +541,10 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to read their own piles ' AND polrelid = 'public.piles'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy 
+        WHERE polname = 'Allow authenticated users to read their own piles ' AND polrelid = 'public.piles'::regclass
+    ) THEN
         CREATE POLICY "Allow authenticated users to read their own piles " ON "public"."piles" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
     END IF;
 END$$;
@@ -540,7 +552,10 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to read their own temperature reading' AND polrelid = 'public.temperature_readings'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy 
+        WHERE polname = 'Allow authenticated users to read their own temperature reading' AND polrelid = 'public.temperature_readings'::regclass
+    ) THEN
         CREATE POLICY "Allow authenticated users to read their own temperature reading" ON "public"."temperature_readings" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
     END IF;
 END$$;
@@ -548,7 +563,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update ingredients for their recip' AND polrelid = 'public.pile_recipe_ingredients'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update ingredients for their recip' AND polrelid = 'public.pile_recipe_ingredients'::regclass
+    ) THEN
         CREATE POLICY "Allow authenticated users to update ingredients for their recip" ON "public"."pile_recipe_ingredients" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = ( SELECT "pile_recipes"."user_id"
            FROM "public"."pile_recipes"
           WHERE ("pile_recipes"."id" = "pile_recipe_ingredients"."recipe_id")))) WITH CHECK (("auth"."uid"() = ( SELECT "pile_recipes"."user_id"
@@ -560,7 +577,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update their own piles' AND polrelid = 'public.piles'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update their own piles' AND polrelid = 'public.piles'::regclass
+    ) THEN
         CREATE POLICY "Allow authenticated users to update their own piles" ON "public"."piles" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = "user_id")) WITH CHECK (("auth"."uid"() = "user_id"));
     END IF;
 END$$;
@@ -568,7 +587,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update their own temperature readi' AND polrelid = 'public.temperature_readings'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update their own temperature readi' AND polrelid = 'public.temperature_readings'::regclass
+    ) THEN
         CREATE POLICY "Allow authenticated users to update their own temperature readi" ON "public"."temperature_readings" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = "user_id")) WITH CHECK (("auth"."uid"() = "user_id"));
     END IF;
 END$$;
@@ -576,7 +597,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update their pile recipes' AND polrelid = 'public.pile_recipes'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update their pile recipes' AND polrelid = 'public.pile_recipes'::regclass
+    ) THEN
         CREATE POLICY "Allow authenticated users to update their pile recipes" ON "public"."pile_recipes" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = "user_id")) WITH CHECK (("auth"."uid"() = "user_id"));
     END IF;
 END$$;
@@ -584,7 +607,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable authenticated users to delete their own piles' AND polrelid = 'public.piles'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Enable authenticated users to delete their own piles' AND polrelid = 'public.piles'::regclass
+    ) THEN
         CREATE POLICY "Enable authenticated users to delete their own piles" ON "public"."piles" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
     END IF;
 END$$;
@@ -592,7 +617,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable delete of pile recipe ingredients for authenticated user' AND polrelid = 'public.pile_recipe_ingredients'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Enable delete of pile recipe ingredients for authenticated user' AND polrelid = 'public.pile_recipe_ingredients'::regclass
+    ) THEN
         CREATE POLICY "Enable delete of pile recipe ingredients for authenticated user" ON "public"."pile_recipe_ingredients" FOR DELETE TO "authenticated" USING (("auth"."uid"() = ( SELECT "pile_recipes"."user_id"
            FROM "public"."pile_recipes"
           WHERE ("pile_recipes"."id" = "pile_recipe_ingredients"."recipe_id"))));
@@ -602,7 +629,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable delete of pile recipes for authenticated users based on ' AND polrelid = 'public.pile_recipes'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Enable delete of pile recipes for authenticated users based on ' AND polrelid = 'public.pile_recipes'::regclass
+    ) THEN
         CREATE POLICY "Enable delete of pile recipes for authenticated users based on " ON "public"."pile_recipes" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
     END IF;
 END$$;
@@ -610,7 +639,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable delete of temperature readings for authenticated users b' AND polrelid = 'public.temperature_readings'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Enable delete of temperature readings for authenticated users b' AND polrelid = 'public.temperature_readings'::regclass
+    ) THEN
         CREATE POLICY "Enable delete of temperature readings for authenticated users b" ON "public"."temperature_readings" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
     END IF;
 END$$;
@@ -618,7 +649,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable insert of pile recipe ingredients for authenticated user' AND polrelid = 'public.pile_recipe_ingredients'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Enable insert of pile recipe ingredients for authenticated user' AND polrelid = 'public.pile_recipe_ingredients'::regclass
+    ) THEN
         CREATE POLICY "Enable insert of pile recipe ingredients for authenticated user" ON "public"."pile_recipe_ingredients" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
     END IF;
 END$$;
@@ -626,7 +659,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable insert of pile recipes for authenticated users only' AND polrelid = 'public.pile_recipes'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Enable insert of pile recipes for authenticated users only' AND polrelid = 'public.pile_recipes'::regclass
+    ) THEN
         CREATE POLICY "Enable insert of pile recipes for authenticated users only" ON "public"."pile_recipes" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
     END IF;
 END$$;
@@ -634,7 +669,9 @@ END$$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable insert temperature readings for authenticated users only' AND polrelid = 'public.temperature_readings'::regclass) THEN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policy WHERE polname = 'Enable insert temperature readings for authenticated users only' AND polrelid = 'public.temperature_readings'::regclass
+    ) THEN
         CREATE POLICY "Enable insert temperature readings for authenticated users only" ON "public"."temperature_readings" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
     END IF;
 END$$;

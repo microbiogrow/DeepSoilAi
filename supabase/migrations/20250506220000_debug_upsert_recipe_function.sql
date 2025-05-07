@@ -8,22 +8,27 @@
 -- Make sure this type definition is uncommented and placed BEFORE the function definition.
 -- Also, ensure the columns and types here EXACTLY match the final SELECT statement of the function.
 DROP TYPE IF EXISTS public.rpc_recipe_result_row CASCADE; 
-CREATE TYPE public.rpc_recipe_result_row AS (
-    recipe_id uuid,
-    pile_id uuid,
-    user_id uuid,
-    measurement_unit text,
-    recipe_notes text,
-    target_cn_ratio numeric, -- Verify this column exists in pile_recipes or remove
-    created_at timestamptz,
-    updated_at timestamptz,
-    ingredient_id uuid,
-    ing_material_name text,
-    ing_material_category public.pile_material_category, -- Adjust if your ENUM type name is different
-    ing_amount numeric,
-    ing_created_at timestamptz,
-    ing_updated_at timestamptz
-);
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'rpc_recipe_result_row' AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')) THEN
+        CREATE TYPE public.rpc_recipe_result_row AS (
+            recipe_id uuid,
+            pile_id uuid,
+            user_id uuid,
+            measurement_unit text,
+            recipe_notes text,
+            target_cn_ratio numeric, -- Verify this column exists in pile_recipes or remove
+            created_at timestamptz,
+            updated_at timestamptz,
+            ingredient_id uuid,
+            ing_material_name text,
+            ing_material_category public.pile_material_category, -- Adjust if your ENUM type name is different
+            ing_amount numeric,
+            ing_created_at timestamptz,
+            ing_updated_at timestamptz
+        );
+    END IF;
+END$$;
 
 -- Function to upsert pile recipe and its ingredients
 -- Ensures that ingredient keys in p_ingredients JSON are snake_case (material_name, material_category)

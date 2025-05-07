@@ -28,6 +28,10 @@
     -- Create the trigger on the auth.users table.
     -- It fires AFTER a new row is inserted (AFTER INSERT).
     -- It executes the 'handle_new_user' function for each new user row (FOR EACH ROW).
-    CREATE TRIGGER on_auth_user_created
-      AFTER INSERT ON auth.users
-      FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+    DO $$BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'on_auth_user_created' AND tgrelid = 'auth.users'::regclass) THEN
+            CREATE TRIGGER on_auth_user_created
+              AFTER INSERT ON auth.users
+              FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+        END IF;
+    END$$;

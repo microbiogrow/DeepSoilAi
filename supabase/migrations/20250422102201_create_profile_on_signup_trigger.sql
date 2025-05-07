@@ -21,9 +21,13 @@ END;
 $$;
 
 -- Trigger to call the function after a new user is inserted into auth.users
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+DO $$BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'on_auth_user_created' AND tgrelid = 'auth.users'::regclass) THEN
+        CREATE TRIGGER on_auth_user_created
+          AFTER INSERT ON auth.users
+          FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+    END IF;
+END$$;
 
 -- Add comments for clarity
 COMMENT ON FUNCTION public.handle_new_user() IS 'Creates a corresponding profile row in public.profiles when a new user is added to auth.users.';

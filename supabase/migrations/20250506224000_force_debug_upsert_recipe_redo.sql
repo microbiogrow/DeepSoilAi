@@ -4,22 +4,27 @@
 -- with debug logging (RAISE NOTICE) and a minor body change (pg_sleep) to ensure re-application.
 
 DROP TYPE IF EXISTS public.rpc_recipe_result_row CASCADE; 
-CREATE TYPE public.rpc_recipe_result_row AS (
-    recipe_id uuid,
-    pile_id uuid,
-    user_id uuid,
-    measurement_unit text,
-    recipe_notes text,
-    target_cn_ratio numeric, 
-    created_at timestamptz,
-    updated_at timestamptz,
-    ingredient_id uuid,
-    ing_material_name text,
-    ing_material_category public.pile_material_category, 
-    ing_amount numeric,
-    ing_created_at timestamptz,
-    ing_updated_at timestamptz
-);
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'rpc_recipe_result_row' AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')) THEN
+        CREATE TYPE public.rpc_recipe_result_row AS (
+            recipe_id uuid,
+            pile_id uuid,
+            user_id uuid,
+            measurement_unit text,
+            recipe_notes text,
+            target_cn_ratio numeric, 
+            created_at timestamptz,
+            updated_at timestamptz,
+            ingredient_id uuid,
+            ing_material_name text,
+            ing_material_category public.pile_material_category, 
+            ing_amount numeric,
+            ing_created_at timestamptz,
+            ing_updated_at timestamptz
+        );
+    END IF;
+END$$;
 
 CREATE OR REPLACE FUNCTION public.upsert_pile_recipe_with_ingredients(
     p_pile_id uuid,
