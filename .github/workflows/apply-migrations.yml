@@ -26,5 +26,5 @@
             working-directory: ./supabase
           - run: npx supabase link --project-ref $PRODUCTION_PROJECT_ID
             working-directory: ./supabase
-          - run: npx supabase db push
+          - run: npx supabase db push --include-all
             working-directory: ./supabase
