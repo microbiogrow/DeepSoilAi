@@ -332,8 +332,16 @@ COMMENT ON TABLE "public"."xylo_chat_history" IS 'User Xylo Chat History';
 
 
 
-ALTER TABLE ONLY "public"."pile_recipe_ingredients"
-    ADD CONSTRAINT "pile_recipe_ingredients_pkey" PRIMARY KEY ("id");
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'pile_recipe_ingredients_pkey' AND conrelid = 'public.pile_recipe_ingredients'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."pile_recipe_ingredients"
+            ADD CONSTRAINT "pile_recipe_ingredients_pkey" PRIMARY KEY ("id");
+    END IF;
+END$$;
 
 
 
