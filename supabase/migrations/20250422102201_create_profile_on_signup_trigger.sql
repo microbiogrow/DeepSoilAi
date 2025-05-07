@@ -28,3 +28,10 @@ CREATE TRIGGER on_auth_user_created
 -- Add comments for clarity
 COMMENT ON FUNCTION public.handle_new_user() IS 'Creates a corresponding profile row in public.profiles when a new user is added to auth.users.';
 COMMENT ON TRIGGER on_auth_user_created ON auth.users IS 'Automatically creates a profile entry upon user signup.';
+
+  -- Triggering GitHub Action workflow run
+-- https://github.com/supabase/supabase/issues/10000#issuecomment-1545422100
+-- https://github.com/supabase/supabase/issues/10000#issuecomment-1545422100
+-- https://github.com/supabase/supabase/issues/10000#issuecomment-1545422100
+-- https://github.com/supabase/supabase/issues/10000#issuecomment-1545422100
+-- https://github.com/supabase/supabase/issues/10000#issuecomment-1545422100
