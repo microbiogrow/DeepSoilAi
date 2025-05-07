@@ -86,36 +86,29 @@ CREATE OR REPLACE FUNCTION "public"."upsert_pile_recipe_with_ingredients"("p_pil
     LANGUAGE "plpgsql" SECURITY DEFINER
     AS $$
 DECLARE
-    v_user_id UUID := auth.uid(); -- Get the ID of the user calling the function
+    v_user_id UUID := auth.uid();
     v_recipe_id UUID;
     ingredient RECORD;
 BEGIN
-    -- 1. Verify user owns the pile (optional but good practice if RLS isn't solely relied upon)
-    --    If the pile doesn't exist or isn't owned by the user, this select will find nothing.
     PERFORM id FROM public.piles WHERE id = p_pile_id AND piles.user_id = v_user_id;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Pile not found or access denied for pile_id %', p_pile_id;
     END IF;
 
-    -- 2. UPSERT Recipe Header
-    --    NOTE: user_id is NOT explicitly set here; relies on the DEFAULT auth.uid() from table definition.
     INSERT INTO public.pile_recipes (pile_id, measurement_unit, recipe_notes)
     VALUES (p_pile_id, p_measurement_unit, p_recipe_notes)
-    ON CONFLICT (pile_id) -- Assumes pile_id has a UNIQUE constraint
+    ON CONFLICT (pile_id)
     DO UPDATE SET
         measurement_unit = EXCLUDED.measurement_unit,
         recipe_notes     = EXCLUDED.recipe_notes,
-        updated_at       = now() -- Manually update timestamp on conflict
-    RETURNING id INTO v_recipe_id; -- Get the ID of the inserted/updated recipe
+        updated_at       = now()
+    RETURNING id INTO v_recipe_id;
 
-    -- 3. Delete existing ingredients for this recipe
     DELETE FROM public.pile_recipe_ingredients WHERE recipe_id = v_recipe_id;
 
-    -- 4. Insert new ingredients from the JSONB array
-    --    Requires PostgreSQL 9.5+ for jsonb_to_recordset
     FOR ingredient IN SELECT * FROM jsonb_to_recordset(p_ingredients) AS x(
         "materialName" TEXT,
-        "materialCategory" pile_material_category, -- Ensure JSON key matches case if needed
+        "materialCategory" pile_material_category,
         "amount" NUMERIC
     )
     LOOP
@@ -123,8 +116,6 @@ BEGIN
         VALUES (v_recipe_id, ingredient."materialName", ingredient."materialCategory", ingredient.amount);
     END LOOP;
 
-    -- 5. Return the newly created/updated recipe and its ingredients
-    --    We join the tables to return the combined structure expected by the frontend.
     RETURN QUERY
     SELECT
         pr.id                 AS recipe_id,
@@ -159,13 +150,11 @@ DECLARE
     v_recipe_id UUID;
     ingredient RECORD;
 BEGIN
-    -- 1. Verify user owns the pile (same as before)
     PERFORM id FROM public.piles WHERE id = p_pile_id AND piles.user_id = p_user_id;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Pile not found or access denied for pile_id % and user_id %', p_pile_id, p_user_id;
     END IF;
 
-    -- 2. UPSERT Recipe Header (same as before)
     INSERT INTO public.pile_recipes (pile_id, user_id, measurement_unit, recipe_notes)
     VALUES (p_pile_id, p_user_id, p_measurement_unit, p_recipe_notes)
     ON CONFLICT ON CONSTRAINT pile_recipes_pile_id_key
@@ -175,25 +164,19 @@ BEGIN
         updated_at       = now()
     RETURNING id INTO v_recipe_id;
 
-    -- 3. Delete existing ingredients (same as before)
     DELETE FROM public.pile_recipe_ingredients
     WHERE public.pile_recipe_ingredients.recipe_id = v_recipe_id;
 
-    -- 4. Insert new ingredients
     FOR ingredient IN SELECT * FROM jsonb_to_recordset(p_ingredients) AS x(
         "materialName" TEXT,
         "materialCategory" pile_material_category,
         "amount" NUMERIC
     )
     LOOP
-        -- ============================================
-        -- MODIFIED: Explicitly add user_id to INSERT list
-        -- ============================================
         INSERT INTO public.pile_recipe_ingredients (recipe_id, user_id, material_name, material_category, amount)
-        VALUES (v_recipe_id, p_user_id, ingredient."materialName", ingredient."materialCategory", ingredient.amount); -- <-- Use p_user_id here
+        VALUES (v_recipe_id, p_user_id, ingredient."materialName", ingredient."materialCategory", ingredient.amount);
     END LOOP;
 
-    -- 5. Return the results (same as before)
     RETURN QUERY
     SELECT
         pr.id                 AS recipe_id,
@@ -331,7 +314,6 @@ ALTER TABLE "public"."xylo_chat_history" OWNER TO "postgres";
 COMMENT ON TABLE "public"."xylo_chat_history" IS 'User Xylo Chat History';
 
 
-
 DO $$
 BEGIN
     IF NOT EXISTS (
@@ -344,150 +326,318 @@ BEGIN
 END$$;
 
 
-
-ALTER TABLE ONLY "public"."pile_recipes"
-    ADD CONSTRAINT "pile_recipes_pile_id_key" UNIQUE ("pile_id");
-
-
-
-ALTER TABLE ONLY "public"."pile_recipes"
-    ADD CONSTRAINT "pile_recipes_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."piles"
-    ADD CONSTRAINT "piles_id_key" UNIQUE ("id");
-
-
-
-ALTER TABLE ONLY "public"."piles"
-    ADD CONSTRAINT "piles_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."temperature_readings"
-    ADD CONSTRAINT "temperature_readings_id_key" UNIQUE ("id");
-
-
-
-ALTER TABLE ONLY "public"."temperature_readings"
-    ADD CONSTRAINT "temperature_readings_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."xylo_chat_history"
-    ADD CONSTRAINT "xylo_chat_history_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."pile_recipe_ingredients"
-    ADD CONSTRAINT "pile_recipe_ingredients_recipe_id_fkey" FOREIGN KEY ("recipe_id") REFERENCES "public"."pile_recipes"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."pile_recipe_ingredients"
-    ADD CONSTRAINT "pile_recipe_ingredients_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."pile_recipes"
-    ADD CONSTRAINT "pile_recipes_pile_id_fkey" FOREIGN KEY ("pile_id") REFERENCES "public"."piles"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."pile_recipes"
-    ADD CONSTRAINT "pile_recipes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."piles"
-    ADD CONSTRAINT "piles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."temperature_readings"
-    ADD CONSTRAINT "temperature_readings_pile_id_fkey" FOREIGN KEY ("pile_id") REFERENCES "public"."piles"("id");
-
-
-
-ALTER TABLE ONLY "public"."temperature_readings"
-    ADD CONSTRAINT "temperature_readings_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."xylo_chat_history"
-    ADD CONSTRAINT "xylo_chat_history_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
-CREATE POLICY "Allow Authenticated users to read their own recipes" ON "public"."pile_recipes" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Allow authenticated users to insert their own piles" ON "public"."piles" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Allow authenticated users to read their own pile recipe ingredi" ON "public"."pile_recipe_ingredients" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Allow authenticated users to read their own piles " ON "public"."piles" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Allow authenticated users to read their own temperature reading" ON "public"."temperature_readings" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Allow authenticated users to update ingredients for their recip" ON "public"."pile_recipe_ingredients" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = ( SELECT "pile_recipes"."user_id"
-   FROM "public"."pile_recipes"
-  WHERE ("pile_recipes"."id" = "pile_recipe_ingredients"."recipe_id")))) WITH CHECK (("auth"."uid"() = ( SELECT "pile_recipes"."user_id"
-   FROM "public"."pile_recipes"
-  WHERE ("pile_recipes"."id" = "pile_recipe_ingredients"."recipe_id"))));
-
-
-
-CREATE POLICY "Allow authenticated users to update their own piles" ON "public"."piles" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = "user_id")) WITH CHECK (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Allow authenticated users to update their own temperature readi" ON "public"."temperature_readings" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = "user_id")) WITH CHECK (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Allow authenticated users to update their pile recipes" ON "public"."pile_recipes" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = "user_id")) WITH CHECK (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Enable authenticated users to delete their own piles" ON "public"."piles" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
-
-
-
-CREATE POLICY "Enable delete of pile recipe ingredients for authenticated user" ON "public"."pile_recipe_ingredients" FOR DELETE TO "authenticated" USING (("auth"."uid"() = ( SELECT "pile_recipes"."user_id"
-   FROM "public"."pile_recipes"
-  WHERE ("pile_recipes"."id" = "pile_recipe_ingredients"."recipe_id"))));
-
-
-
-CREATE POLICY "Enable delete of pile recipes for authenticated users based on " ON "public"."pile_recipes" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
-
-
-
-CREATE POLICY "Enable delete of temperature readings for authenticated users b" ON "public"."temperature_readings" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
-
-
-
-CREATE POLICY "Enable insert of pile recipe ingredients for authenticated user" ON "public"."pile_recipe_ingredients" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Enable insert of pile recipes for authenticated users only" ON "public"."pile_recipes" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Enable insert temperature readings for authenticated users only" ON "public"."temperature_readings" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
-
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'pile_recipes_pile_id_key' AND conrelid = 'public.pile_recipes'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."pile_recipes"
+            ADD CONSTRAINT "pile_recipes_pile_id_key" UNIQUE ("pile_id");
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'pile_recipes_pkey' AND conrelid = 'public.pile_recipes'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."pile_recipes"
+            ADD CONSTRAINT "pile_recipes_pkey" PRIMARY KEY ("id");
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'piles_id_key' AND conrelid = 'public.piles'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."piles"
+            ADD CONSTRAINT "piles_id_key" UNIQUE ("id");
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'piles_pkey' AND conrelid = 'public.piles'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."piles"
+            ADD CONSTRAINT "piles_pkey" PRIMARY KEY ("id");
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'temperature_readings_id_key' AND conrelid = 'public.temperature_readings'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."temperature_readings"
+            ADD CONSTRAINT "temperature_readings_id_key" UNIQUE ("id");
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'temperature_readings_pkey' AND conrelid = 'public.temperature_readings'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."temperature_readings"
+            ADD CONSTRAINT "temperature_readings_pkey" PRIMARY KEY ("id");
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'xylo_chat_history_pkey' AND conrelid = 'public.xylo_chat_history'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."xylo_chat_history"
+            ADD CONSTRAINT "xylo_chat_history_pkey" PRIMARY KEY ("id");
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'pile_recipe_ingredients_recipe_id_fkey' AND conrelid = 'public.pile_recipe_ingredients'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."pile_recipe_ingredients"
+            ADD CONSTRAINT "pile_recipe_ingredients_recipe_id_fkey" FOREIGN KEY ("recipe_id") REFERENCES "public"."pile_recipes"("id") ON DELETE CASCADE;
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'pile_recipe_ingredients_user_id_fkey' AND conrelid = 'public.pile_recipe_ingredients'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."pile_recipe_ingredients"
+            ADD CONSTRAINT "pile_recipe_ingredients_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'pile_recipes_pile_id_fkey' AND conrelid = 'public.pile_recipes'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."pile_recipes"
+            ADD CONSTRAINT "pile_recipes_pile_id_fkey" FOREIGN KEY ("pile_id") REFERENCES "public"."piles"("id") ON DELETE CASCADE;
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'pile_recipes_user_id_fkey' AND conrelid = 'public.pile_recipes'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."pile_recipes"
+            ADD CONSTRAINT "pile_recipes_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'piles_user_id_fkey' AND conrelid = 'public.piles'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."piles"
+            ADD CONSTRAINT "piles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'temperature_readings_pile_id_fkey' AND conrelid = 'public.temperature_readings'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."temperature_readings"
+            ADD CONSTRAINT "temperature_readings_pile_id_fkey" FOREIGN KEY ("pile_id") REFERENCES "public"."piles"("id");
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'temperature_readings_user_id_fkey' AND conrelid = 'public.temperature_readings'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."temperature_readings"
+            ADD CONSTRAINT "temperature_readings_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'xylo_chat_history_user_id_fkey' AND conrelid = 'public.xylo_chat_history'::regclass
+    ) THEN
+        ALTER TABLE ONLY "public"."xylo_chat_history"
+            ADD CONSTRAINT "xylo_chat_history_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow Authenticated users to read their own recipes' AND polrelid = 'public.pile_recipes'::regclass) THEN
+        CREATE POLICY "Allow Authenticated users to read their own recipes" ON "public"."pile_recipes" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to insert their own piles' AND polrelid = 'public.piles'::regclass) THEN
+        CREATE POLICY "Allow authenticated users to insert their own piles" ON "public"."piles" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to read their own pile recipe ingredi' AND polrelid = 'public.pile_recipe_ingredients'::regclass) THEN
+        CREATE POLICY "Allow authenticated users to read their own pile recipe ingredi" ON "public"."pile_recipe_ingredients" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to read their own piles ' AND polrelid = 'public.piles'::regclass) THEN
+        CREATE POLICY "Allow authenticated users to read their own piles " ON "public"."piles" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to read their own temperature reading' AND polrelid = 'public.temperature_readings'::regclass) THEN
+        CREATE POLICY "Allow authenticated users to read their own temperature reading" ON "public"."temperature_readings" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update ingredients for their recip' AND polrelid = 'public.pile_recipe_ingredients'::regclass) THEN
+        CREATE POLICY "Allow authenticated users to update ingredients for their recip" ON "public"."pile_recipe_ingredients" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = ( SELECT "pile_recipes"."user_id"
+           FROM "public"."pile_recipes"
+          WHERE ("pile_recipes"."id" = "pile_recipe_ingredients"."recipe_id")))) WITH CHECK (("auth"."uid"() = ( SELECT "pile_recipes"."user_id"
+           FROM "public"."pile_recipes"
+          WHERE ("pile_recipes"."id" = "pile_recipe_ingredients"."recipe_id"))));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update their own piles' AND polrelid = 'public.piles'::regclass) THEN
+        CREATE POLICY "Allow authenticated users to update their own piles" ON "public"."piles" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = "user_id")) WITH CHECK (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update their own temperature readi' AND polrelid = 'public.temperature_readings'::regclass) THEN
+        CREATE POLICY "Allow authenticated users to update their own temperature readi" ON "public"."temperature_readings" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = "user_id")) WITH CHECK (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow authenticated users to update their pile recipes' AND polrelid = 'public.pile_recipes'::regclass) THEN
+        CREATE POLICY "Allow authenticated users to update their pile recipes" ON "public"."pile_recipes" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = "user_id")) WITH CHECK (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable authenticated users to delete their own piles' AND polrelid = 'public.piles'::regclass) THEN
+        CREATE POLICY "Enable authenticated users to delete their own piles" ON "public"."piles" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable delete of pile recipe ingredients for authenticated user' AND polrelid = 'public.pile_recipe_ingredients'::regclass) THEN
+        CREATE POLICY "Enable delete of pile recipe ingredients for authenticated user" ON "public"."pile_recipe_ingredients" FOR DELETE TO "authenticated" USING (("auth"."uid"() = ( SELECT "pile_recipes"."user_id"
+           FROM "public"."pile_recipes"
+          WHERE ("pile_recipes"."id" = "pile_recipe_ingredients"."recipe_id"))));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable delete of pile recipes for authenticated users based on ' AND polrelid = 'public.pile_recipes'::regclass) THEN
+        CREATE POLICY "Enable delete of pile recipes for authenticated users based on " ON "public"."pile_recipes" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable delete of temperature readings for authenticated users b' AND polrelid = 'public.temperature_readings'::regclass) THEN
+        CREATE POLICY "Enable delete of temperature readings for authenticated users b" ON "public"."temperature_readings" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable insert of pile recipe ingredients for authenticated user' AND polrelid = 'public.pile_recipe_ingredients'::regclass) THEN
+        CREATE POLICY "Enable insert of pile recipe ingredients for authenticated user" ON "public"."pile_recipe_ingredients" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable insert of pile recipes for authenticated users only' AND polrelid = 'public.pile_recipes'::regclass) THEN
+        CREATE POLICY "Enable insert of pile recipes for authenticated users only" ON "public"."pile_recipes" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
+
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Enable insert temperature readings for authenticated users only' AND polrelid = 'public.temperature_readings'::regclass) THEN
+        CREATE POLICY "Enable insert temperature readings for authenticated users only" ON "public"."temperature_readings" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
+    END IF;
+END$$;
 
 
 ALTER TABLE "public"."pile_recipe_ingredients" ENABLE ROW LEVEL SECURITY;
