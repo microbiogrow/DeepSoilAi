@@ -1,5 +1,3 @@
-
-
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
@@ -65,11 +63,16 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA "extensions";
 
 
 
-CREATE TYPE "public"."pile_material_category" AS ENUM (
-    'Hi-Nitrogen',
-    'Greens',
-    'Woody'
-);
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pile_material_category' AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')) THEN
+        CREATE TYPE "public"."pile_material_category" AS ENUM (
+            'Hi-Nitrogen',
+            'Greens',
+            'Woody'
+        );
+    END IF;
+END$$;
 
 
 ALTER TYPE "public"."pile_material_category" OWNER TO "postgres";
@@ -505,188 +508,9 @@ GRANT USAGE ON SCHEMA "public" TO "authenticated";
 GRANT USAGE ON SCHEMA "public" TO "service_role";
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 GRANT ALL ON FUNCTION "public"."upsert_pile_recipe_with_ingredients"("p_pile_id" "uuid", "p_measurement_unit" "text", "p_recipe_notes" "text", "p_ingredients" "jsonb") TO "anon";
 GRANT ALL ON FUNCTION "public"."upsert_pile_recipe_with_ingredients"("p_pile_id" "uuid", "p_measurement_unit" "text", "p_recipe_notes" "text", "p_ingredients" "jsonb") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."upsert_pile_recipe_with_ingredients"("p_pile_id" "uuid", "p_measurement_unit" "text", "p_recipe_notes" "text", "p_ingredients" "jsonb") TO "service_role";
-
 
 
 GRANT ALL ON FUNCTION "public"."upsert_pile_recipe_with_ingredients"("p_user_id" "uuid", "p_pile_id" "uuid", "p_measurement_unit" "text", "p_recipe_notes" "text", "p_ingredients" "jsonb") TO "anon";
@@ -694,26 +518,9 @@ GRANT ALL ON FUNCTION "public"."upsert_pile_recipe_with_ingredients"("p_user_id"
 GRANT ALL ON FUNCTION "public"."upsert_pile_recipe_with_ingredients"("p_user_id" "uuid", "p_pile_id" "uuid", "p_measurement_unit" "text", "p_recipe_notes" "text", "p_ingredients" "jsonb") TO "service_role";
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 GRANT ALL ON TABLE "public"."pile_recipe_ingredients" TO "anon";
 GRANT ALL ON TABLE "public"."pile_recipe_ingredients" TO "authenticated";
 GRANT ALL ON TABLE "public"."pile_recipe_ingredients" TO "service_role";
-
 
 
 GRANT ALL ON TABLE "public"."pile_recipes" TO "anon";
@@ -721,11 +528,9 @@ GRANT ALL ON TABLE "public"."pile_recipes" TO "authenticated";
 GRANT ALL ON TABLE "public"."pile_recipes" TO "service_role";
 
 
-
 GRANT ALL ON TABLE "public"."piles" TO "anon";
 GRANT ALL ON TABLE "public"."piles" TO "authenticated";
 GRANT ALL ON TABLE "public"."piles" TO "service_role";
-
 
 
 GRANT ALL ON TABLE "public"."temperature_readings" TO "anon";
@@ -733,11 +538,9 @@ GRANT ALL ON TABLE "public"."temperature_readings" TO "authenticated";
 GRANT ALL ON TABLE "public"."temperature_readings" TO "service_role";
 
 
-
 GRANT ALL ON TABLE "public"."xylo_chat_history" TO "anon";
 GRANT ALL ON TABLE "public"."xylo_chat_history" TO "authenticated";
 GRANT ALL ON TABLE "public"."xylo_chat_history" TO "service_role";
-
 
 
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON SEQUENCES  TO "postgres";
@@ -746,52 +549,15 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON SEQ
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON SEQUENCES  TO "service_role";
 
 
-
-
-
-
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON FUNCTIONS  TO "postgres";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON FUNCTIONS  TO "anon";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON FUNCTIONS  TO "authenticated";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON FUNCTIONS  TO "service_role";
 
 
-
-
-
-
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TABLES  TO "postgres";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TABLES  TO "anon";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TABLES  TO "authenticated";
 ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TABLES  TO "service_role";
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 RESET ALL;
