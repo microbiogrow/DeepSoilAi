@@ -26,5 +26,12 @@
             working-directory: ./supabase
           - run: npx supabase link --project-ref $PRODUCTION_PROJECT_ID
             working-directory: ./supabase
+          - name: Repair Supabase migration history (if needed)
+            run: npx supabase migration repair --status reverted 20250508003041 20250508113413
+            working-directory: ./supabase # Assuming this is the correct working directory
+            env: # Explicitly set env vars for this step, though they might be inherited
+              SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+              SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+              # Ensure PRODUCTION_PROJECT_ID is available if repair needs it, though typically not for repair.
           - run: npx supabase db push --include-all
             working-directory: ./supabase
