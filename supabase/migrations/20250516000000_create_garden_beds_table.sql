@@ -6,18 +6,19 @@ CREATE TABLE public.garden_beds (
     name TEXT NOT NULL,
     description TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
-    -- Future columns (can be added later via ALTER TABLE)
-    -- area_id UUID, -- foreign key to a future areas table
-    -- type TEXT, -- e.g., 'raised_bed', 'in_ground', 'container', 'row_crop'
-    -- length NUMERIC,
-    -- width NUMERIC,
-    -- depth NUMERIC,
-    -- units TEXT, -- e.g., 'feet', 'meters', 'inches'
-    -- soil_type TEXT,
-    -- last_amendment_date DATE,
-    -- notes_sfw TEXT -- for Soil Food Web specific observations
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Future columns (can be added later via ALTER TABLE)
+-- area_id UUID; -- foreign key to a future areas table
+-- type TEXT; -- e.g., 'raised_bed', 'in_ground', 'container', 'row_crop'
+-- length NUMERIC;
+-- width NUMERIC;
+-- depth NUMERIC;
+-- units TEXT; -- e.g., 'feet', 'meters', 'inches'
+-- soil_type TEXT;
+-- last_amendment_date DATE;
+-- notes_sfw TEXT; -- for Soil Food Web specific observations
 
 -- Enable Row Level Security (RLS)
 ALTER TABLE public.garden_beds ENABLE ROW LEVEL SECURITY;
