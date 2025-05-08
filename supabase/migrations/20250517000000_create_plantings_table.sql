@@ -1,6 +1,6 @@
 -- Migration script for creating the plantings table
 
-CREATE TABLE public.plantings (
+CREATE TABLE IF NOT EXISTS public.plantings (
     id UUID DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY,
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     garden_bed_id UUID NOT NULL REFERENCES public.garden_beds(id) ON DELETE CASCADE,
@@ -30,13 +30,16 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'update_plantings_updated_at' AND tgrelid = 'public.plantings'::regclass) THEN
 CREATE TRIGGER update_plantings_updated_at
 BEFORE UPDATE ON public.plantings
 FOR EACH ROW
 EXECUTE FUNCTION public.update_planting_updated_at_column();
+END IF; END$$;
 
 -- RLS Policies for plantings
 -- Users can select plantings belonging to garden beds they own.
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow users to select their own plantings' AND polrelid = 'public.plantings'::regclass) THEN
 CREATE POLICY "Allow users to select their own plantings" ON public.plantings
 FOR SELECT
 USING (
@@ -47,9 +50,11 @@ USING (
   )
   AND plantings.user_id = auth.uid() -- Also ensure the planting's user_id matches
 );
+END IF; END$$;
 
 -- Users can insert plantings into garden beds they own.
 -- The user_id on the planting record should match the authenticated user.
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow users to insert plantings into their own garden beds' AND polrelid = 'public.plantings'::regclass) THEN
 CREATE POLICY "Allow users to insert plantings into their own garden beds" ON public.plantings
 FOR INSERT
 WITH CHECK (
@@ -60,8 +65,10 @@ WITH CHECK (
   )
   AND plantings.user_id = auth.uid() -- Ensure the new planting is for the authenticated user
 );
+END IF; END$$;
 
 -- Users can update plantings belonging to garden beds they own.
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow users to update their own plantings' AND polrelid = 'public.plantings'::regclass) THEN
 CREATE POLICY "Allow users to update their own plantings" ON public.plantings
 FOR UPDATE
 USING (
@@ -80,8 +87,10 @@ WITH CHECK (
   )
   AND plantings.user_id = auth.uid()
 );
+END IF; END$$;
 
 -- Users can delete plantings belonging to garden beds they own.
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Allow users to delete their own plantings' AND polrelid = 'public.plantings'::regclass) THEN
 CREATE POLICY "Allow users to delete their own plantings" ON public.plantings
 FOR DELETE
 USING (
@@ -92,6 +101,7 @@ USING (
   )
   AND plantings.user_id = auth.uid()
 );
+END IF; END$$;
 
 -- Add comments to the table and columns
 COMMENT ON TABLE public.plantings IS 'Stores details of specific crops/items planted within a garden_bed.';
@@ -112,6 +122,6 @@ COMMENT ON COLUMN public.plantings.created_at IS 'Timestamp of when the planting
 COMMENT ON COLUMN public.plantings.updated_at IS 'Timestamp of when the planting record was last updated.';
 
 -- Indexes
-CREATE INDEX idx_plantings_garden_bed_id ON public.plantings(garden_bed_id);
-CREATE INDEX idx_plantings_user_id ON public.plantings(user_id);
-CREATE INDEX idx_plantings_date_planted ON public.plantings(date_planted); 
+CREATE INDEX IF NOT EXISTS idx_plantings_garden_bed_id ON public.plantings(garden_bed_id);
+CREATE INDEX IF NOT EXISTS idx_plantings_user_id ON public.plantings(user_id);
+CREATE INDEX IF NOT EXISTS idx_plantings_date_planted ON public.plantings(date_planted); 
