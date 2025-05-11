@@ -1,6 +1,58 @@
--- Migration to adjust plantings table, create plant_sets table accurately, and establish foreign key
+-- Migration to create facilities, beds, plant_sets, adjust plantings, and establish foreign keys
 
--- Part 1: Make garden_bed_id nullable in the plantings table
+-- Part 0: Create the 'facilities' table accurately based on DEV schema
+CREATE TABLE IF NOT EXISTS public.facilities (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    type TEXT NULL,
+    location TEXT NULL,
+    management_practices TEXT NULL,
+    certifications TEXT NULL,
+    climate_zone TEXT NULL,
+    water_source TEXT NULL,
+    notes_sfw TEXT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()), -- Note: No DB trigger for auto-update
+    successional_stage TEXT NULL,
+    fungi_bacteria_ratio NUMERIC NULL
+);
+
+-- Add necessary indexes for 'facilities' identified from DEV schema
+CREATE INDEX IF NOT EXISTS idx_facilities_user_id ON public.facilities USING btree (user_id);
+
+-- Part 1: Create the 'beds' table accurately based on DEV schema
+CREATE TABLE IF NOT EXISTS public.beds (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    facility_id UUID NULL REFERENCES facilities(id) ON DELETE SET NULL, -- This now depends on Part 0
+    name TEXT NOT NULL,
+    type TEXT NOT NULL,
+    user_container_id TEXT NULL,
+    length NUMERIC NULL,
+    width NUMERIC NULL,
+    depth NUMERIC NULL,
+    units TEXT NULL,
+    soil_type TEXT NULL,
+    soil_organic_matter NUMERIC NULL,
+    fungi_bacteria_ratio NUMERIC NULL,
+    last_amendment_date DATE NULL,
+    cover_crop_used TEXT NULL,
+    compost_applied BOOLEAN NULL,
+    mulch_type TEXT NULL,
+    biology_observations JSONB NULL,
+    notes_sfw TEXT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()), -- Note: No DB trigger for auto-update
+    successional_stage TEXT NULL
+);
+
+-- Add necessary indexes for 'beds' identified from DEV schema
+CREATE INDEX IF NOT EXISTS idx_beds_user_id ON public.beds USING btree (user_id);
+CREATE INDEX IF NOT EXISTS idx_beds_facility_id ON public.beds USING btree (facility_id);
+CREATE INDEX IF NOT EXISTS idx_beds_type ON public.beds USING btree (type);
+
+-- Part 1b: (Original Part 1) Make garden_bed_id nullable in the plantings table
 -- This allows a planting to exist without being immediately assigned to a specific garden bed.
 ALTER TABLE public.plantings
 ALTER COLUMN garden_bed_id DROP NOT NULL;
