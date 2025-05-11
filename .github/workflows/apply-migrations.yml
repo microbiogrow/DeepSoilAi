@@ -37,12 +37,22 @@
           # ---- START DIAGNOSTIC STEP ----
           - name: List migrations in CI workspace
             run: |
-              echo "Listing files in supabase/migrations (from workflow root perspective):"
-              ls -la supabase/migrations/
-              echo "Listing files in ./migrations (from ./supabase working directory perspective):"
+              echo "--- Running from REPO ROOT (/home/runner/work/DeepSoilAi/DeepSoilAi) ---"
+              echo "Listing REPO ROOT contents:"
+              ls -la .
+              echo "Listing REPO_ROOT/supabase contents:"
+              ls -la ./supabase/
+              echo "Attempting to list REPO_ROOT/supabase/migrations contents:"
+              ls -la ./supabase/migrations/
+              echo "--- Running from working-directory: ./supabase ---"
+              echo "Listing CURRENT DIR (./supabase) contents (from within ./supabase):"
+              cd supabase # Simulate the working directory for the next commands
+              ls -la .
+              echo "Listing ./migrations (relative to ./supabase) contents (from within ./supabase):"
               ls -la ./migrations/
               echo "Current commit SHA: ${{ github.sha }}"
-            working-directory: ./supabase # Running this from ./supabase to see relative ./migrations
+            # Removed working-directory from the step itself to run initial commands from repo root
           # ---- END DIAGNOSTIC STEP ----
 
           - run: npx supabase db push --include-all
+            working-directory: ./supabase # This might need to change to '.' if migrations are at supabase/migrations
