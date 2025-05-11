@@ -2,6 +2,7 @@
     name: Apply Supabase Migrations
 
     on:
+      workflow_dispatch: # Allows manual triggering
       push:
         branches:
           - main # Or your main branch name if different
