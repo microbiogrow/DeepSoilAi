@@ -1,24 +1,57 @@
--- Migration to make garden_bed_id nullable and add plant_set_id as nullable in plantings
+-- Migration to adjust plantings table, create plant_sets table accurately, and establish foreign key
 
 -- Part 1: Make garden_bed_id nullable in the plantings table
 -- This allows a planting to exist without being immediately assigned to a specific garden bed.
 ALTER TABLE public.plantings
 ALTER COLUMN garden_bed_id DROP NOT NULL;
 
--- Part 2: Add plant_set_id column to public.plantings as UUID and make it nullable.
--- This column links a planting to a specific plant set.
--- It's made nullable to allow plantings that are not (yet) part of a set.
--- This replaces the previous attempt to ALTER a non-existent column.
--- We assume the primary key of 'plant_sets' table is 'id' of type UUID for the foreign key.
-ALTER TABLE public.plantings
-ADD COLUMN plant_set_id UUID NULL; -- Adds the column as nullable
+-- Part 2: Create the plant_sets table accurately based on DEV schema
+-- This table is essential for linking plantings to a set.
+CREATE TABLE IF NOT EXISTS public.plant_sets (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    bed_id UUID NOT NULL REFERENCES beds(id) ON DELETE CASCADE, -- Assumes 'beds' table with 'id' PK exists
+    name TEXT NULL,
+    crop TEXT NULL,
+    date_planted DATE NULL,
+    cover_crop_interplanted BOOLEAN NULL,
+    companion_plants TEXT NULL,
+    compost_applied BOOLEAN NULL,
+    mulch_applied BOOLEAN NULL,
+    biology_observations JSONB NULL,
+    notes_sfw TEXT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()), -- Note: No DB trigger for auto-update
+    successional_stage TEXT NULL,
+    fungi_bacteria_ratio NUMERIC NULL
+);
 
--- Part 3: Add a foreign key constraint from plantings.plant_set_id to plant_sets.id
--- This assumes a table named 'plant_sets' with a primary key column 'id'.
--- ON DELETE SET NULL means if a plant_set is deleted, the corresponding plant_set_id in plantings will be set to NULL.
--- Adjust ON DELETE behavior if needed (e.g., CASCADE, RESTRICT).
+-- Add necessary indexes identified from DEV schema
+CREATE INDEX IF NOT EXISTS idx_plant_sets_user_id ON public.plant_sets USING btree (user_id);
+CREATE INDEX IF NOT EXISTS idx_plant_sets_space_id ON public.plant_sets USING btree (bed_id); -- Name as per dev
+
+-- Part 3: Add plant_set_id column to public.plantings as UUID and make it nullable.
+-- Using IF NOT EXISTS for idempotency, though previous errors indicated it wasn't present.
 ALTER TABLE public.plantings
-ADD CONSTRAINT fk_plantings_plant_set
-FOREIGN KEY (plant_set_id)
-REFERENCES public.plant_sets(id)
-ON DELETE SET NULL; 
+ADD COLUMN IF NOT EXISTS plant_set_id UUID NULL;
+
+-- Part 4: Add a foreign key constraint from plantings.plant_set_id to plant_sets.id
+-- This ensures data integrity between plantings and plant_sets.
+-- ON DELETE SET NULL means if a plant_set is deleted, its reference in plantings becomes NULL.
+-- This part will now succeed as public.plant_sets will have been created by Part 2.
+-- We need to ensure the constraint name is unique or drop it if it might exist from a partial run
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM   pg_constraint
+        WHERE  conname = 'fk_plantings_plant_set'
+    ) THEN
+        ALTER TABLE public.plantings
+        ADD CONSTRAINT fk_plantings_plant_set
+        FOREIGN KEY (plant_set_id)
+        REFERENCES public.plant_sets(id)
+        ON DELETE SET NULL;
+    END IF;
+END;
+$$; 
