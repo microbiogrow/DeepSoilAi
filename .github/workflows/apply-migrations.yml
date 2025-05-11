@@ -27,15 +27,8 @@
             working-directory: ./supabase
           - run: npx supabase link --project-ref $PRODUCTION_PROJECT_ID
             working-directory: ./supabase
-          - name: Repair Supabase migration history (if needed)
-            run: npx supabase migration repair --status reverted 20240510
-            working-directory: ./supabase # Assuming this is the correct working directory
-            env: # Explicitly set env vars for this step, though they might be inherited
-              SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-              SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
-              # Ensure PRODUCTION_PROJECT_ID is available if repair needs it, though typically not for repair.
 
-          # ---- START DIAGNOSTIC STEP ----
+          # ---- START DIAGNOSTIC STEP (Retained for future diagnostics) ----
           - name: List migrations in CI workspace
             run: |
               echo "--- Running from REPO ROOT (/home/runner/work/DeepSoilAi/DeepSoilAi) ---"
