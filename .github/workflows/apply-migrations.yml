@@ -33,5 +33,16 @@
               SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
               SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
               # Ensure PRODUCTION_PROJECT_ID is available if repair needs it, though typically not for repair.
+
+          # ---- START DIAGNOSTIC STEP ----
+          - name: List migrations in CI workspace
+            run: |
+              echo "Listing files in supabase/migrations (from workflow root perspective):"
+              ls -la supabase/migrations/
+              echo "Listing files in ./migrations (from ./supabase working directory perspective):"
+              ls -la ./migrations/
+              echo "Current commit SHA: ${{ github.sha }}"
+            working-directory: ./supabase # Running this from ./supabase to see relative ./migrations
+          # ---- END DIAGNOSTIC STEP ----
+
           - run: npx supabase db push --include-all
-            working-directory: ./supabase
