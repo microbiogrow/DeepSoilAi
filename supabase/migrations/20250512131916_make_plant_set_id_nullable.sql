@@ -1,0 +1,2 @@
+ALTER TABLE plantings
+ALTER COLUMN plant_set_id DROP NOT NULL;
