@@ -1,0 +1,106 @@
+-- File: supabase/migrations/20250506224000_force_debug_upsert_recipe_redo.sql
+
+-- This migration forcefully updates the upsert_pile_recipe_with_ingredients function
+-- with debug logging (RAISE NOTICE) and a minor body change (pg_sleep) to ensure re-application.
+
+DROP TYPE IF EXISTS public.rpc_recipe_result_row CASCADE; 
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'rpc_recipe_result_row' AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')) THEN
+        CREATE TYPE public.rpc_recipe_result_row AS (
+            recipe_id uuid,
+            pile_id uuid,
+            user_id uuid,
+            measurement_unit text,
+            recipe_notes text,
+            target_cn_ratio numeric, 
+            created_at timestamptz,
+            updated_at timestamptz,
+            ingredient_id uuid,
+            ing_material_name text,
+            ing_material_category public.pile_material_category, 
+            ing_amount numeric,
+            ing_created_at timestamptz,
+            ing_updated_at timestamptz
+        );
+    END IF;
+END$$;
+
+CREATE OR REPLACE FUNCTION public.upsert_pile_recipe_with_ingredients(
+    p_pile_id uuid,
+    p_measurement_unit text,
+    p_recipe_notes text,
+    p_ingredients jsonb,
+    p_target_cn_ratio numeric DEFAULT NULL
+)
+RETURNS SETOF public.rpc_recipe_result_row
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_user_id UUID := auth.uid(); 
+    v_recipe_id UUID;
+    ingredient_row RECORD; 
+BEGIN
+    PERFORM pg_sleep(0.01); -- Minor functional change to encourage re-application
+    -- DEBUGGING LINES --
+    RAISE NOTICE 'DEBUG REDO Inside RPC: auth.uid() is: %', auth.uid();
+    RAISE NOTICE 'DEBUG REDO Inside RPC: v_user_id is: %', v_user_id;
+    -- END DEBUGGING LINES --
+
+    -- 1. Verify user owns the pile.
+    IF NOT EXISTS (
+        SELECT 1 FROM public.piles
+        WHERE id = p_pile_id AND user_id = v_user_id
+    ) THEN
+        RAISE EXCEPTION 'Pile not found (ID: %) or access denied.', p_pile_id;
+    END IF;
+
+    -- 2. UPSERT Recipe Header.
+    INSERT INTO public.pile_recipes (pile_id, user_id, measurement_unit, recipe_notes, target_cn_ratio, updated_at, created_at)
+    VALUES (p_pile_id, v_user_id, p_measurement_unit, p_recipe_notes, p_target_cn_ratio, NOW(), NOW())
+    ON CONFLICT (pile_id) 
+    DO UPDATE SET
+        measurement_unit = EXCLUDED.measurement_unit,
+        recipe_notes     = EXCLUDED.recipe_notes,
+        target_cn_ratio  = EXCLUDED.target_cn_ratio, 
+        updated_at       = NOW()
+    RETURNING id INTO v_recipe_id;
+
+    -- 3. Delete existing ingredients for this recipe.
+    DELETE FROM public.pile_recipe_ingredients WHERE recipe_id = v_recipe_id;
+
+    -- 4. Insert new ingredients.
+    FOR ingredient_row IN
+        SELECT * FROM jsonb_to_recordset(p_ingredients) AS x(
+            material_name TEXT,
+            material_category public.pile_material_category, 
+            amount NUMERIC
+        )
+    LOOP
+        INSERT INTO public.pile_recipe_ingredients (recipe_id, user_id, material_name, material_category, amount, created_at, updated_at)
+        VALUES (v_recipe_id, v_user_id, ingredient_row.material_name, ingredient_row.material_category, ingredient_row.amount, NOW(), NOW());
+    END LOOP;
+
+    -- 5. Return the result.
+    RETURN QUERY
+    SELECT
+        pr.id                 AS recipe_id,
+        pr.pile_id            AS pile_id,
+        pr.user_id            AS user_id,
+        pr.measurement_unit   AS measurement_unit,
+        pr.recipe_notes       AS recipe_notes,
+        pr.target_cn_ratio    AS target_cn_ratio,     
+        pr.created_at         AS created_at,
+        pr.updated_at         AS updated_at,
+        pri.id                AS ingredient_id,
+        pri.material_name     AS ing_material_name,
+        pri.material_category AS ing_material_category,
+        pri.amount            AS ing_amount,
+        pri.created_at        AS ing_created_at,
+        pri.updated_at        AS ing_updated_at
+    FROM public.pile_recipes pr
+    LEFT JOIN public.pile_recipe_ingredients pri ON pr.id = pri.recipe_id
+    WHERE pr.id = v_recipe_id;
+
+END;
+$$; 
