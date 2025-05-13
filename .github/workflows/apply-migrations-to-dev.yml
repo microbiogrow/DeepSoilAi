@@ -15,7 +15,7 @@ jobs:
     env:
       # These secrets must be configured in your GitHub repository settings
       # Go to Repo > Settings > Secrets and variables > Actions > New repository secret
-      DEV_SUPABASE_ACCESS_TOKEN: ${{ secrets.DEV_SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.DEV_SUPABASE_ACCESS_TOKEN }}
       DEV_PROJECT_ID: ${{ secrets.DEV_SUPABASE_PROJECT_ID }}
       # The database password for your DEV Supabase project
       SUPABASE_DB_PASSWORD: ${{ secrets.DEV_SUPABASE_DB_PASSWORD }} 
