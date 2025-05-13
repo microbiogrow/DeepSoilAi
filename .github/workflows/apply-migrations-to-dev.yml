@@ -29,8 +29,27 @@ jobs:
         with:
           version: latest # Or pin to a specific CLI version
 
-      - name: Link to DEV Supabase Project
+      - name: Debug and Link to DEV Supabase Project
         run: |
+          echo "DEBUG: Checking SUPABASE_ACCESS_TOKEN environment variable."
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "DEBUG: SUPABASE_ACCESS_TOKEN is not set or is empty."
+          else
+            echo "DEBUG: SUPABASE_ACCESS_TOKEN is set. Length: ${#SUPABASE_ACCESS_TOKEN}"
+            # Avoid printing the full token for security, but confirm first few chars
+            echo "DEBUG: First 5 chars of SUPABASE_ACCESS_TOKEN (if set): ${SUPABASE_ACCESS_TOKEN:0:5}"
+          fi
+          
+          echo "DEBUG: Checking DEV_PROJECT_ID: $DEV_PROJECT_ID"
+          
+          echo "DEBUG: Checking SUPABASE_DB_PASSWORD availability (not printing value for security)"
+          if [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "DEBUG: SUPABASE_DB_PASSWORD is not set or is empty."
+          else
+            echo "DEBUG: SUPABASE_DB_PASSWORD is set."
+          fi
+          
+          echo "Attempting to link to DEV Supabase Project..."
           supabase link --project-ref $DEV_PROJECT_ID
         # The CLI will prompt for the database password if not set via SUPABASE_DB_PASSWORD
         # or if linking for the first time in an environment. 
