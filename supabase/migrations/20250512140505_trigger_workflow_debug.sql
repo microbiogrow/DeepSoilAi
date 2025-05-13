@@ -1,3 +1,4 @@
 -- This is a dummy migration file created to trigger GitHub Actions workflow run.
 -- It helps in debugging workflow configurations by ensuring the path-based trigger condition is met.
--- No actual database changes are intended with this migration. 
+-- No actual database changes are intended with this migration.
+-- Adding another line to ensure this change is picked up by git and triggers the workflow again (V2). 
