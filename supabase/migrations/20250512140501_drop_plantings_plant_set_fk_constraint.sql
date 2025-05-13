@@ -3,4 +3,4 @@
 -- It is being removed as part of a schema refactor.
 
 ALTER TABLE plantings
-DROP CONSTRAINT fk_plantings_plant_set; 
+DROP CONSTRAINT IF EXISTS fk_plantings_plant_set; 
