@@ -1,0 +1,49 @@
+name: Apply Supabase Migrations to DEV
+
+on:
+  push:
+    branches:
+      - main # Or your primary development branch, e.g., 'develop'
+    paths:
+      - 'supabase/migrations/**' # Only run if migration files change
+
+jobs:
+  apply-dev-migrations:
+    name: Apply Migrations to DEV Instance
+    runs-on: ubuntu-latest
+    
+    env:
+      # These secrets must be configured in your GitHub repository settings
+      # Go to Repo > Settings > Secrets and variables > Actions > New repository secret
+      DEV_SUPABASE_ACCESS_TOKEN: ${{ secrets.DEV_SUPABASE_ACCESS_TOKEN }}
+      DEV_PROJECT_ID: ${{ secrets.DEV_SUPABASE_PROJECT_ID }}
+      # The database password for your DEV Supabase project
+      SUPABASE_DB_PASSWORD: ${{ secrets.DEV_SUPABASE_DB_PASSWORD }} 
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest # Or pin to a specific CLI version
+
+      - name: Link to DEV Supabase Project
+        run: |
+          supabase link --project-ref $DEV_PROJECT_ID
+        # The CLI will prompt for the database password if not set via SUPABASE_DB_PASSWORD
+        # or if linking for the first time in an environment. 
+        # Using SUPABASE_DB_PASSWORD in env should make it non-interactive.
+
+      - name: Apply Database Migrations to DEV
+        run: |
+          supabase db push
+
+      - name: Notify on Success (Optional)
+        if: success()
+        run: echo "Successfully applied migrations to DEV instance."
+
+      - name: Notify on Failure (Optional)
+        if: failure()
+        run: echo "Failed to apply migrations to DEV instance."
