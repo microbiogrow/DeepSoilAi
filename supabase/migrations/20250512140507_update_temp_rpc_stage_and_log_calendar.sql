@@ -96,7 +96,7 @@ BEGIN
 
 EXCEPTION
     WHEN others THEN
-        RAISE WARNING 'Error in log_temperature_reading_and_update_stage: %', SQLERRM;
+        RAISE WARNING '%', FORMAT('Error in log_temperature_reading_and_update_stage: %s', SQLERRM);
         RAISE;
 END;
 $$; 
