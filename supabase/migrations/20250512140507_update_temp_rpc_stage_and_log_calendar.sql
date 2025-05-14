@@ -96,7 +96,12 @@ BEGIN
 
 EXCEPTION
     WHEN others THEN
-        RAISE WARNING '%', FORMAT('Error in log_temperature_reading_and_update_stage: %s', SQLERRM);
-        RAISE;
+        DECLARE
+            v_error_message TEXT;
+        BEGIN
+            v_error_message := FORMAT('Error in log_temperature_reading_and_update_stage: SQLSTATE: %s, SQLERRM: %s', SQLSTATE, SQLERRM);
+            RAISE WARNING '%', v_error_message;
+            RAISE; -- Re-raise the original exception
+        END;
 END;
 $$; 
