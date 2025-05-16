@@ -1,0 +1,33 @@
+services:
+
+  # Frontend Staging Service
+  frontend-staging:
+    image: ghcr.io/microbiogrow/deepsoilfrontendv4:latest # Consider using a staging-specific tag in the future
+    container_name: deepsoil_frontend_staging
+    restart: always
+    environment:
+      - NODE_ENV=production # Staging should mimic production
+      - NEXT_TELEMETRY_DISABLED=1 
+    ports:
+      - "3000:3000"
+    networks:
+      - sharednet
+
+  # Backend Staging Service
+  backend-staging:
+    image: ghcr.io/microbiogrow/deepsoilbackendv4:latest # Consider using a staging-specific tag in the future
+    container_name: deepsoil_backend_staging
+    restart: always
+    env_file:
+      - ./.env.staging # Staging-specific environment variables
+    environment:
+      - NODE_ENV=production # Staging should mimic production
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}" # Ensure PORT is defined in .env.staging
+    networks:
+      - sharednet
+
+networks:
+  sharednet:
+    name: shared-network # Assumes a pre-existing external network named 'shared-network' on the staging host
+    external: true 

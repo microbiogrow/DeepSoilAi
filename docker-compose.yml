@@ -1,71 +1,77 @@
-# /Users/microbiogrow/DeepSoilAi/docker-compose.yml
-# Unified Docker Compose for LOCAL DEVELOPMENT ONLY.
-# Does NOT affect production deployments using different configurations.
+
 
 services:
-  # Frontend Development Service
+  db:
+    image: postgres:latest
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - deepsoil_network
+
+  backend-dev:
+    build:
+      context: ./deepsoilbackendv4 # Assuming this is the correct backend folder name
+      dockerfile: Dockerfile
+      target: development
+    ports:
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
+    volumes:
+      - ./deepsoilbackendv4:/app
+      # Consider removing next line if backend is pure Python and doesn't use node_modules directly this way
+      - /app/node_modules 
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - PORT=${BACKEND_PORT}
+    depends_on:
+      - db
+    networks:
+      - deepsoil_network
+
   frontend-dev:
-    container_name: deepsoil_frontend_dev # Consistent naming
     build:
       context: ./frontendv4
       dockerfile: Dockerfile
-      target: development
-    volumes:
-      # Mount source code for live updates
-      - ./frontendv4:/app
-      # REMOVED: Host node_modules mount - Let container manage its own
-      # - ./frontendv4/node_modules:/app/node_modules:delegated
-      # REMOVED: Anonymous .next volume - Dev server manages this
-      # - /app/.next
+      target: development           # <--- ADD THIS LINE
+      args:
+        - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+        - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
     ports:
       - "3000:3000"
-    # --- REMOVED env_file DIRECTIVE ---
-    # Let Next.js read .env.local from the mounted volume
-    # env_file:
-    #   - ./frontendv4/.env.local
-    # --- END REMOVAL ---
-    command: npm run dev
-    networks:
-      - sharednet
-    # Add the Supabase network
-      - supabase_internal_net
-    # depends_on: # Uncomment if needed
-    #   - backend-dev
-
-  # Backend Development Service
-  backend-dev:
-    container_name: deepsoil_backend_dev # Consistent naming
-    build:
-      # Corrected context path
-      context: ./deepsoilbackendv4
-      dockerfile: Dockerfile
-      # FIXED: Target the development stage for local dev
-      target: development # <- CHANGED FROM 'builder'
     volumes:
-      # Mount source code for live updates
-      - ./deepsoilbackendv4:/app:delegated
-      # Keep anonymous volumes for backend node_modules & dist
-      # This isolates backend dependencies completely within the container
+      - ./frontendv4:/app
       - /app/node_modules
-      - /app/dist
-    ports:
-      - "8000:8000"
-    env_file:
-      # Load backend vars from its own .env file
-      # Corrected env_file path
-      - ./deepsoilbackendv4/.env
-    command: npm run dev
+    environment:
+      - BACKEND_SERVICE_NAME=backend-dev
+      - BACKEND_PORT=${BACKEND_PORT}
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+    depends_on:
+      - backend-dev
     networks:
-      - sharednet
-      # Add the Supabase network
-      - supabase_internal_net
+      - deepsoil_network
 
 networks:
-  sharednet:
-    name: shared-network
-    external: true
-  # Define the Supabase network as external so compose can connect to it
-  supabase_internal_net:
-    # Ensure this EXACT name matches the network created by your Supabase stack
-    name: supabase_network_deepsoilbackendv4 # <<< Use the exact name found by inspect
-    external: true
+  deepsoil_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  # If you used named volumes for node_modules explicitly before, they would be here.
+  # Otherwise, the anonymous volumes like "/app/node_modules" are fine for caching.

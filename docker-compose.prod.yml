@@ -1,0 +1,46 @@
+# /var/www/deepsoil-current/docker-compose.yml
+
+services:
+
+  # Frontend Production Service
+  frontend-prod:
+    image: ghcr.io/microbiogrow/deepsoilfrontendv4:latest
+    container_name: deepsoil_frontend_prod
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - NEXT_TELEMETRY_DISABLED=1
+    ports:
+      - "3000:3000"
+    networks:
+      - sharednet
+
+  # Backend Production Service
+  backend-prod:
+    image: ghcr.io/microbiogrow/deepsoilbackendv4:latest
+    container_name: deepsoil_backend_prod
+    restart: always
+    env_file:
+      - ./.env
+    # Environment variables below will be automatically sourced from a '.env' 
+    # file located in this same directory (/var/www/deepsoil-current/)
+    # Ensure that .env file exists and contains all necessary variables.
+    # Example: PORT=8000, SUPABASE_URL=..., etc.
+    # You can explicitly specify the file if needed:
+    # env_file: ./.env 
+    environment:
+      # Optionally set NODE_ENV here if not in .env
+      - NODE_ENV=production
+      # Other variables (PORT, SUPABASE_URL, etc.) are loaded from .env
+    ports:
+      # Maps the host port (defined by $PORT in .env, defaults to 8000 if unset)
+      # to the container port (defined by $PORT in .env, defaults to 8000 if unset)
+      - "${PORT:-8000}:${PORT:-8000}"
+    networks:
+      - sharednet
+
+networks:
+  sharednet:
+    name: shared-network # Use the pre-existing external network
+    external: true
+
