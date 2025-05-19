@@ -13,7 +13,7 @@ CREATE TABLE compost_applications (
     -- Target references
     bed_id UUID REFERENCES garden_beds(id) ON DELETE CASCADE,
     plant_set_id UUID REFERENCES plant_sets(id) ON DELETE CASCADE,
-    plant_id UUID REFERENCES plants(id) ON DELETE CASCADE,
+    plant_id UUID REFERENCES plantings(id) ON DELETE CASCADE,
     
     -- Explicitly track the target type
     target_type compost_application_target_type NOT NULL,
