@@ -8,7 +8,7 @@ CREATE TYPE measurement_unit AS ENUM ('kg', 'g', 'lb', 'oz', 'cubic_meters', 'cu
 CREATE TABLE compost_applications (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-    pile_id UUID NOT NULL REFERENCES compost_piles(id) ON DELETE CASCADE,
+    pile_id UUID NOT NULL REFERENCES piles(id) ON DELETE CASCADE,
     
     -- Target references
     bed_id UUID REFERENCES garden_beds(id) ON DELETE CASCADE,
