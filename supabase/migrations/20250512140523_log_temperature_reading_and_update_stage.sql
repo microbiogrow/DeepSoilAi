@@ -46,12 +46,11 @@ BEGIN
     -- Check if the pile was found and an owner was matched
     IF NOT FOUND THEN
         v_success := FALSE;
-        -- Constructing the message carefully to avoid any hidden characters
-        v_message := 'Pile not found or user does not own pile (pile_id: ' || p_pile_id::TEXT || ', user_id: ' || p_user_id::TEXT || ')';
+        v_message := 'Error: Pile with ID ' || p_pile_id::TEXT || ' not found or not owned by user ' || p_user_id::TEXT;
         reading_id := NULL;
         stage_updated := FALSE;
-        message := v_message; -- Assign the constructed message
-        success := v_success; -- Assign the success status
+        message := v_message;
+        success := v_success;
         RETURN NEXT;
         RETURN;
     END IF;
