@@ -15,15 +15,7 @@ END$$;
 -- Alter the moisture_readings table
 ALTER TABLE public.moisture_readings
 
--- Rename old columns if they exist to avoid data loss and conflicts
-RENAME COLUMN IF EXISTS value TO old_text_value,
-RENAME COLUMN IF EXISTS moisture_1 TO old_moisture_1,
-RENAME COLUMN IF EXISTS moisture_2 TO old_moisture_2,
-RENAME COLUMN IF EXISTS moisture_3 TO old_moisture_3,
-RENAME COLUMN IF EXISTS moisture_avg TO old_moisture_avg,
-RENAME COLUMN IF EXISTS status TO old_status_enum,
-
--- Add new columns if they don't exist
+-- Add new columns if they don't exist (these will likely not add if columns already exist from previous migration)
 ADD COLUMN IF NOT EXISTS method public.moisture_reading_method_enum,
 ADD COLUMN IF NOT EXISTS squeeze_test_drops INTEGER,
 ADD COLUMN IF NOT EXISTS percentage_value REAL, -- Using REAL for simplicity, allows decimal values like 45.5
