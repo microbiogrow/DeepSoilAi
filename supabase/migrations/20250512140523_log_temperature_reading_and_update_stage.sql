@@ -2,10 +2,10 @@ CREATE OR REPLACE FUNCTION public.log_temperature_reading_and_update_stage(
     p_pile_id UUID,
     p_user_id UUID,
     p_date TEXT, -- Or TIMESTAMPTZ if you prefer to cast in client
+    p_unit TEXT, -- New parameter, moved before parameters with defaults
     p_temp1 NUMERIC DEFAULT NULL,
     p_temp2 NUMERIC DEFAULT NULL,
     p_temp3 NUMERIC DEFAULT NULL,
-    p_unit TEXT, -- New parameter
     p_notes TEXT DEFAULT NULL
 )
 RETURNS TABLE (
