@@ -1,13 +1,13 @@
 -- Migration File: Add Constraint and Create Core Garden Structure
 
 -- ---------------------------------------------------------------------------
--- Section 0: Add CHECK constraint to compost_pile_turns.temperature_unit
+-- Section 0: Add CHECK constraint to pile_turns.temperature_unit
 -- Ensures that the temperature_unit only accepts 'C' or 'F'
 -- ---------------------------------------------------------------------------
-ALTER TABLE public.compost_pile_turns
+ALTER TABLE public.pile_turns
 ADD CONSTRAINT temperature_unit_check CHECK (temperature_unit IN ('C', 'F'));
 
-COMMENT ON CONSTRAINT temperature_unit_check ON public.compost_pile_turns IS 'Ensures temperature_unit is either ''C'' for Celsius or ''F'' for Fahrenheit.';
+COMMENT ON CONSTRAINT temperature_unit_check ON public.pile_turns IS 'Ensures temperature_unit is either ''C'' for Celsius or ''F'' for Fahrenheit.';
 
 -- ---------------------------------------------------------------------------
 -- Section 1: Create public.gardens table
