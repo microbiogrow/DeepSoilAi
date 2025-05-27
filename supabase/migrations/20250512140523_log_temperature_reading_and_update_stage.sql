@@ -16,22 +16,21 @@ RETURNS TABLE (
 )
 LANGUAGE plpgsql
 AS $$
--- Original DECLARE block commented out
--- DECLARE
---     v_current_pile_stage pile_stage; 
---     v_avg_temp NUMERIC;
---     v_avg_temp_fahrenheit NUMERIC; 
---     v_new_reading_id UUID;
---     v_stage_was_updated BOOLEAN := FALSE;
---     v_message TEXT;             
---     v_success BOOLEAN := TRUE;  
+DECLARE
+    v_current_pile_stage pile_stage; 
+    v_avg_temp NUMERIC;
+    v_avg_temp_fahrenheit NUMERIC; 
+    v_new_reading_id UUID;
+    v_stage_was_updated BOOLEAN := FALSE;
+    v_message TEXT;             
+    v_success BOOLEAN := TRUE;  
 BEGIN
     -- Entire original function body commented out for debugging
 
     -- Minimal logic to satisfy RETURNS TABLE:
     reading_id := gen_random_uuid(); -- Assign a dummy UUID
     stage_updated := FALSE;
-    message := 'Function skeleton executed - for testing purposes.';
+    message := 'Function skeleton executed - DECLARE uncommented.';
     success := TRUE;
     RETURN NEXT; 
     -- RETURN; -- Not strictly necessary if only one row is returned by RETURN NEXT
