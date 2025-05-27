@@ -28,7 +28,7 @@ BEGIN
     -- 0. Validate p_unit
     IF p_unit IS NULL OR p_unit NOT IN ('C', 'F') THEN
         v_success := FALSE;
-        v_message := 'Invalid or missing temperature unit. Must be ''C'' or ''F''ACTION_EDIT_SNIPPET_SPLIT'';
+        v_message := 'Invalid or missing temperature unit. Must be ''C'' or ''F'';
         -- Populate return table variables for error case
         reading_id := NULL;
         stage_updated := FALSE;
