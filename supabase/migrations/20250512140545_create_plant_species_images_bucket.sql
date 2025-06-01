@@ -2,7 +2,7 @@
 -- The 'public' option here is set to false, meaning access is controlled by RLS policies.
 -- We are adding a file size limit (e.g., 5MB) and restricting to common image types.
 SELECT storage.create_bucket(
-    'plant-species-images',
+    'plant-species-images'::text,
     jsonb_build_object(
         'public', false,
         'fileSizeLimit', '5MB',
