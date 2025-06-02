@@ -1,14 +1,33 @@
 -- Create the storage bucket for plant species images
 -- The 'public' option here is set to false, meaning access is controlled by RLS policies.
 -- We are adding a file size limit (e.g., 5MB) and restricting to common image types.
-SELECT storage.create_bucket(
-    'plant-species-images'::text,
-    jsonb_build_object(
-        'public', false,
-        'fileSizeLimit', '5MB',
-        'allowedMimeTypes', array['image/jpeg', 'image/png', 'image/gif', 'image/webp']
-    )
-);
+
+-- ######################################################################################
+-- ## TEMPORARY WORKAROUND - 2025-05-16                                                ##
+-- ## The following storage.create_bucket call is commented out due to a persistent    ##
+-- ## issue in the production Supabase instance where the 'storage.create_bucket'      ##
+-- ## function or the 'storage' extension itself is not correctly provisioned,         ##
+-- ## leading to "function does not exist" or "extension not available" errors.        ##
+-- ##                                                                                  ##
+-- ## ACTION REQUIRED:                                                                 ##
+-- ## 1. Manually create the 'plant-species-images' bucket in Supabase UI for both     ##
+-- ##    DEV and PROD environments with the intended settings:                         ##
+-- ##    - Name: plant-species-images                                                  ##
+-- ##    - Public: false                                                               ##
+-- ##    - File Size Limit: 5MB (or equivalent in bytes)                               ##
+-- ##    - Allowed MIME Types: image/jpeg, image/png, image/gif, image/webp          ##
+-- ## 2. Once Supabase support resolves the underlying platform issue, this section    ##
+-- ##    should be uncommented, and this migration potentially re-evaluated or        ##
+-- ##    a new corrective migration created.                                           ##
+-- ######################################################################################
+-- SELECT storage.create_bucket(
+--     'plant-species-images'::text,
+--     jsonb_build_object(
+--         'public', false,
+--         'fileSizeLimit', '5MB',
+--         'allowedMimeTypes', array['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+--     )
+-- );
 
 -- Enable Row Level Security on the storage.objects table if not already enabled.
 -- This is usually enabled by default by Supabase, but it's good to ensure.
@@ -42,4 +61,4 @@ GRANT USAGE ON SCHEMA storage TO anon, authenticated;
 GRANT SELECT ON TABLE storage.buckets TO anon, authenticated;
 
 
-SELECT 'Bucket and policies for plant-species-images created successfully. Please verify in Supabase dashboard.'; 
+SELECT 'Bucket creation for plant-species-images SKIPPED (manual creation required due to platform issue). RLS policies and grants applied.'; 
