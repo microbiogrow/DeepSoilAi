@@ -58,8 +58,8 @@ jobs:
           set -x # Print each command before execution
           # echo "Verifying Supabase link status again before push..." # Commenting out as supabase status is problematic
           # supabase status # Removed: This command checks local docker containers
-          echo "Attempting to apply migrations to DEV with command: supabase db push --include-all -y"
-          supabase db push --include-all -y
+          echo "Attempting to apply migrations to DEV with command: supabase db push --include-all"
+          supabase db push --include-all
 
       - name: Notify on Success (Optional)
         if: success()
