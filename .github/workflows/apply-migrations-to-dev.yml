@@ -23,11 +23,16 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-
-      - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
         with:
-          version: latest # Or pin to a specific CLI version
+          fetch-depth: 0 # Fetches all history for all branches and tags
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18' # Or your preferred Node.js version
+
+      - name: Install Supabase CLI via npm
+        run: npm install supabase --save-dev
 
       - name: Debug and Link to DEV Supabase Project
         run: |
@@ -50,16 +55,16 @@ jobs:
           fi
           
           echo "Attempting to link to DEV Supabase Project..."
-          supabase link --project-ref $DEV_PROJECT_ID
+          npx supabase link --project-ref $DEV_PROJECT_ID
           echo "Finished supabase link."
+        working-directory: ./supabase # Added working directory as commands are now npx based from repo root
 
       - name: Apply Database Migrations to DEV
         run: |
           set -x # Print each command before execution
-          # echo "Verifying Supabase link status again before push..." # Commenting out as supabase status is problematic
-          # supabase status # Removed: This command checks local docker containers
-          echo "Attempting to apply migrations to DEV with command: supabase db push -y --include-all"
-          supabase db push -y --include-all
+          echo "Attempting to apply migrations to DEV with command: npx supabase db push -y --include-all"
+          npx supabase db push -y --include-all
+        working-directory: ./supabase # Added working directory
 
       - name: Notify on Success (Optional)
         if: success()
