@@ -48,5 +48,5 @@
             # Removed working-directory from the step itself to run initial commands from repo root
           # ---- END DIAGNOSTIC STEP ----
 
-          - run: npx supabase db push --include-all
+          - run: npx supabase db push
             working-directory: ./supabase # This might need to change to '.' if migrations are at supabase/migrations
