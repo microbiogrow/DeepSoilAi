@@ -27,8 +27,8 @@
             working-directory: ./supabase
           - run: |
               npx supabase link --project-ref $PRODUCTION_PROJECT_ID
-              echo "Checking link status after link command:"
-              npx supabase status
+              echo "Finished supabase link."
+              # npx supabase status # Removed: This command checks local docker containers and is not suitable for CI remote link verification.
             working-directory: ./supabase
 
           # ---- START DIAGNOSTIC STEP (Retained for future diagnostics) ----
@@ -54,8 +54,8 @@
           - name: Apply Database Migrations to PRODUCTION # Added a name to this step for clarity
             run: |
               set -x # Print each command before execution
-              echo "Verifying Supabase link status again before push..."
-              npx supabase status
+              # echo "Verifying Supabase link status again before push..." # Commenting out as supabase status is problematic
+              # npx supabase status # Removed: This command checks local docker containers
               echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --include-all"
               npx supabase db push --include-all
             working-directory: ./supabase
