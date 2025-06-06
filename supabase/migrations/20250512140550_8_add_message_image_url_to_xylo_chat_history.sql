@@ -1,6 +1,6 @@
 -- Add message_image_url to xylo_chat_history table
 ALTER TABLE public.xylo_chat_history
-ADD COLUMN message_image_url TEXT NULL;
+ADD COLUMN IF NOT EXISTS message_image_url TEXT NULL;
 
 COMMENT ON COLUMN public.xylo_chat_history.message_image_url IS 'Publicly accessible URL of an image associated with this specific user message, if any. Image is stored in Supabase Storage.';
 
