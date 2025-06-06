@@ -25,7 +25,10 @@
           - run: npm install supabase --save-dev
           - run: npx supabase login
             working-directory: ./supabase
-          - run: npx supabase link --project-ref $PRODUCTION_PROJECT_ID
+          - run: |
+              npx supabase link --project-ref $PRODUCTION_PROJECT_ID
+              echo "Checking link status after link command:"
+              npx supabase status
             working-directory: ./supabase
 
           # ---- START DIAGNOSTIC STEP (Retained for future diagnostics) ----
@@ -48,5 +51,11 @@
             # Removed working-directory from the step itself to run initial commands from repo root
           # ---- END DIAGNOSTIC STEP ----
 
-          - run: npx supabase db push --include-all
-            working-directory: ./supabase # This might need to change to '.' if migrations are at supabase/migrations
+          - name: Apply Database Migrations to PRODUCTION # Added a name to this step for clarity
+            run: |
+              set -x # Print each command before execution
+              echo "Verifying Supabase link status again before push..."
+              npx supabase status
+              echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --include-all"
+              npx supabase db push --include-all
+            working-directory: ./supabase

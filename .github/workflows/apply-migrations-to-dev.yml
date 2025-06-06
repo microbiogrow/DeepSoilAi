@@ -37,7 +37,6 @@ jobs:
             echo "DEBUG: SUPABASE_ACCESS_TOKEN is not set or is empty."
           else
             echo "DEBUG: SUPABASE_ACCESS_TOKEN is set. Length: ${#SUPABASE_ACCESS_TOKEN}"
-            # Avoid printing the full token for security, but confirm first few chars
             echo "DEBUG: First 5 chars of SUPABASE_ACCESS_TOKEN (if set): ${SUPABASE_ACCESS_TOKEN:0:5}"
           fi
           
@@ -52,12 +51,15 @@ jobs:
           
           echo "Attempting to link to DEV Supabase Project..."
           supabase link --project-ref $DEV_PROJECT_ID
-        # The CLI will prompt for the database password if not set via SUPABASE_DB_PASSWORD
-        # or if linking for the first time in an environment. 
-        # Using SUPABASE_DB_PASSWORD in env should make it non-interactive.
+          echo "Checking link status after link command:"
+          supabase status
 
       - name: Apply Database Migrations to DEV
         run: |
+          set -x # Print each command before execution
+          echo "Verifying Supabase link status again before push..."
+          supabase status
+          echo "Attempting to apply migrations to DEV with command: supabase db push --include-all"
           supabase db push --include-all
 
       - name: Notify on Success (Optional)
