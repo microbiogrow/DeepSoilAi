@@ -58,7 +58,7 @@ jobs:
 
       - name: Apply Database Migrations to DEV
         run: |
-          supabase db push
+          supabase db push --local
 
       - name: Notify on Success (Optional)
         if: success()
