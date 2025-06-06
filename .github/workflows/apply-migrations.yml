@@ -56,6 +56,8 @@
               set -x # Print each command before execution
               # echo "Verifying Supabase link status again before push..." # Commenting out as supabase status is problematic
               # npx supabase status # Removed: This command checks local docker containers
-              echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --include-all"
-              npx supabase db push --include-all
+              echo "Attempting to repair migration 20250512140539 by marking it as applied..."
+              npx supabase migrations repair 20250512140539 --status applied
+              echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push -y --include-all"
+              npx supabase db push -y --include-all
             working-directory: ./supabase
