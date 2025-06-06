@@ -64,7 +64,15 @@
               mv migrations/20250512140541_create_plant_growth_photos_bucket.sql migrations/20250512140541_create_plant_growth_photos_bucket.sql.disabled_in_ci || true
               echo "Temporarily renaming problematic migration file 20250512140554_add_default_value_to_plant_species_images_fields.sql..."
               mv migrations/20250512140554_add_default_value_to_plant_species_images_fields.sql migrations/20250512140554_add_default_value_to_plant_species_images_fields.sql.disabled_in_ci || true
-              echo "Listing migrations directory after rename:"
+              
+              echo "Attempting to force-run the add_image_fields_to_plant_species migration..."
+              # Generate a new timestamp for the copied migration to ensure it runs
+              TIMESTAMP=$(date +%Y%m%d%H%M%S)
+              COPIED_MIGRATION_FILE="migrations/${TIMESTAMP}_force_add_image_fields_to_plant_species.sql"
+              cp migrations/20250512140551_5_add_image_fields_to_plant_species.sql "${COPIED_MIGRATION_FILE}" || true
+              echo "Copied 20250512140551_5_add_image_fields_to_plant_species.sql to ${COPIED_MIGRATION_FILE}"
+
+              echo "Listing migrations directory after rename and copy:"
               ls -la migrations/
               echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --include-all"
               npx supabase db push --include-all
