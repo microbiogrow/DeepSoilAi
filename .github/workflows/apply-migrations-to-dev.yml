@@ -62,8 +62,8 @@ jobs:
       - name: Apply Database Migrations to DEV
         run: |
           set -x # Print each command before execution
-          echo "Attempting to apply migrations to DEV with command: npx supabase db push -y --include-all"
-          npx supabase db push -y --include-all
+          echo "Attempting to apply migrations to DEV with command: npx supabase db push --include-all"
+          npx supabase db push --include-all
         working-directory: ./supabase # Added working directory
 
       - name: Notify on Success (Optional)

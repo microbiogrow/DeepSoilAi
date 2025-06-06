@@ -60,6 +60,6 @@
               mv migrations/20250512140539_rls_for_plant_growth_photos_bucket.sql migrations/20250512140539_rls_for_plant_growth_photos_bucket.sql.disabled_in_ci || true
               echo "Listing migrations directory after rename:"
               ls -la migrations/
-              echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push -y --include-all"
-              npx supabase db push -y --include-all
+              echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --include-all"
+              npx supabase db push --include-all
             working-directory: ./supabase
