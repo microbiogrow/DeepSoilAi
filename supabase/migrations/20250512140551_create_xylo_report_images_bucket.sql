@@ -7,31 +7,35 @@ ON CONFLICT (id) DO NOTHING;
 COMMENT ON TABLE storage.buckets IS 'Supabase Storage Buckets. This one is for Xylo report images.';
 
 -- RLS Policies for xylo_report_images bucket
+
 -- Allow users to upload images to their own folder within the bucket
-CREATE POLICY "Allow users to upload to their own xylo_report_images folder" 
-ON storage.objects 
-FOR INSERT 
-TO authenticated 
+DROP POLICY IF EXISTS "Allow users to upload to their own xylo_report_images folder" ON storage.objects;
+CREATE POLICY "Allow users to upload to their own xylo_report_images folder"
+ON storage.objects
+FOR INSERT
+TO authenticated
 WITH CHECK (
   bucket_id = 'xylo_report_images' AND
   auth.uid()::text = (storage.foldername(name))[1]
 );
 
 -- Allow users to read images from their own folder
-CREATE POLICY "Allow users to read their own xylo_report_images" 
-ON storage.objects 
-FOR SELECT 
-TO authenticated 
+DROP POLICY IF EXISTS "Allow users to read their own xylo_report_images" ON storage.objects;
+CREATE POLICY "Allow users to read their own xylo_report_images"
+ON storage.objects
+FOR SELECT
+TO authenticated
 USING (
   bucket_id = 'xylo_report_images' AND
   auth.uid()::text = (storage.foldername(name))[1]
 );
 
 -- Allow users to update images in their own folder
-CREATE POLICY "Allow users to update their own xylo_report_images" 
-ON storage.objects 
-FOR UPDATE 
-TO authenticated 
+DROP POLICY IF EXISTS "Allow users to update their own xylo_report_images" ON storage.objects;
+CREATE POLICY "Allow users to update their own xylo_report_images"
+ON storage.objects
+FOR UPDATE
+TO authenticated
 USING (
   bucket_id = 'xylo_report_images' AND
   auth.uid()::text = (storage.foldername(name))[1]
@@ -42,10 +46,11 @@ WITH CHECK (
 );
 
 -- Allow users to delete images from their own folder
-CREATE POLICY "Allow users to delete their own xylo_report_images" 
-ON storage.objects 
-FOR DELETE 
-TO authenticated 
+DROP POLICY IF EXISTS "Allow users to delete their own xylo_report_images" ON storage.objects;
+CREATE POLICY "Allow users to delete their own xylo_report_images"
+ON storage.objects
+FOR DELETE
+TO authenticated
 USING (
   bucket_id = 'xylo_report_images' AND
   auth.uid()::text = (storage.foldername(name))[1]

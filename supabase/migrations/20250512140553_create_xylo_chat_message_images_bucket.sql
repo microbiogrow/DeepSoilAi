@@ -7,7 +7,9 @@ ON CONFLICT (id) DO NOTHING;
 COMMENT ON TABLE storage.buckets IS 'Supabase Storage Buckets. This one is for Xylo chat message images.';
 
 -- RLS Policies for xylo_chat_message_images bucket
+
 -- Allow authenticated users to upload images to their own folder within the bucket
+DROP POLICY IF EXISTS "Allow authenticated users to upload to their own xylo_chat_message_images folder" ON storage.objects;
 CREATE POLICY "Allow authenticated users to upload to their own xylo_chat_message_images folder" 
 ON storage.objects 
 FOR INSERT 
@@ -18,8 +20,7 @@ WITH CHECK (
 );
 
 -- Allow public read access to images in the bucket as URLs will be stored in chat history
--- Note: This makes all images in this bucket publicly readable if the direct URL is known.
--- Ensure that sensitive images are not stored here or that URLs are not easily guessable if this is a concern.
+DROP POLICY IF EXISTS "Allow public read access to xylo_chat_message_images" ON storage.objects;
 CREATE POLICY "Allow public read access to xylo_chat_message_images" 
 ON storage.objects 
 FOR SELECT 
@@ -29,6 +30,7 @@ USING (
 );
 
 -- Allow users to update images in their own folder (e.g., if a message is edited and image replaced)
+DROP POLICY IF EXISTS "Allow users to update their own xylo_chat_message_images" ON storage.objects;
 CREATE POLICY "Allow users to update their own xylo_chat_message_images" 
 ON storage.objects 
 FOR UPDATE 
@@ -43,6 +45,7 @@ WITH CHECK (
 );
 
 -- Allow users to delete images from their own folder (e.g., if a message with an image is deleted)
+DROP POLICY IF EXISTS "Allow users to delete their own xylo_chat_message_images" ON storage.objects;
 CREATE POLICY "Allow users to delete their own xylo_chat_message_images" 
 ON storage.objects 
 FOR DELETE 
