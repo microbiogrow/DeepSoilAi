@@ -70,6 +70,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Trigger to update updated_at on row update
+DROP TRIGGER IF EXISTS set_plant_species_updated_at ON public.plant_species;
 CREATE TRIGGER set_plant_species_updated_at
 BEFORE UPDATE ON public.plant_species
 FOR EACH ROW
