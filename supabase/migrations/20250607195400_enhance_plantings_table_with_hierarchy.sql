@@ -71,4 +71,4 @@ WHERE p.garden_bed_id = gb.id
 -- You may need to run them in sequence and test them thoroughly.
 -- Consider the case where a planting might have a direct garden_bed_id AND a plant_set_id that also links to a (possibly different) bed.
 -- The trigger logic prioritizes direct garden_bed_id if NEW.garden_bed_id is set on insert/update.
--- For backfilling, ensure the logic correctly reflects your data precedence rules.
+-- For backfilling, ensure the logic correctly reflects your data precedence rules.  
