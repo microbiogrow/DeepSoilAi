@@ -7,3 +7,4 @@ ALTER TABLE public.plant_species
 
 -- Comment to clarify the default for image_gallery
 COMMENT ON COLUMN public.plant_species.image_gallery IS 'Stores an array of image metadata objects. Defaults to an empty array. Example: [{ "id": "uuid", "url": "...", "caption": "..." }]'; 
+-- Triggering CI run 
