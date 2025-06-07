@@ -1,8 +1,0 @@
--- This is a dummy migration to ensure workflow .yml changes are picked up.
--- Adding a new line to re-trigger the workflow.
--- Adding yet another line to re-re-trigger the workflow.
--- Adding a fourth line for a fresh trigger.
--- Adding a FIFTH line to absolutely ensure this is the latest trigger.
--- Adding a SIXTH line. This MUST be the change that gets the YAML updates live.
--- Adding a SEVENTH line to force the workflow to use the correct non-piped YAML and renamed migrations.
--- Adding an EIGHTH line. THIS IS THE ONE. 
