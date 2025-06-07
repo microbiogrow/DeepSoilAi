@@ -60,6 +60,8 @@ jobs:
         working-directory: ./supabase # Added working directory as commands are now npx based from repo root
 
       - name: Apply Database Migrations to DEV
+        env:
+          SUPABASE_REPLY_YES: true
         run: |
           set -x # Print each command before execution
           echo "Attempting to apply migrations to DEV with command: npx supabase db push --include-all"

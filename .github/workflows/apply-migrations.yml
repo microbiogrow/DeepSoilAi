@@ -56,24 +56,36 @@
               SUPABASE_REPLY_YES: true # Force non-interactive for db push
             run: |
               set -x # Print each command before execution
-              echo "Temporarily renaming problematic migration file 20250512140539_rls_for_plant_growth_photos_bucket.sql..."
-              mv migrations/20250512140539_rls_for_plant_growth_photos_bucket.sql migrations/20250512140539_rls_for_plant_growth_photos_bucket.sql.disabled_in_ci || true
-              echo "Temporarily renaming problematic migration file 20250512140540_create_plant_species_table.sql..."
-              mv migrations/20250512140540_create_plant_species_table.sql migrations/20250512140540_create_plant_species_table.sql.disabled_in_ci || true
-              echo "Temporarily renaming problematic migration file 20250512140541_create_plant_growth_photos_bucket.sql..."
-              mv migrations/20250512140541_create_plant_growth_photos_bucket.sql migrations/20250512140541_create_plant_growth_photos_bucket.sql.disabled_in_ci || true
-              echo "Temporarily renaming problematic migration file 20250512140554_add_default_value_to_plant_species_images_fields.sql..."
-              mv migrations/20250512140554_add_default_value_to_plant_species_images_fields.sql migrations/20250512140554_add_default_value_to_plant_species_images_fields.sql.disabled_in_ci || true
-              
-              echo "Attempting to force-run the add_image_fields_to_plant_species migration..."
-              # Generate a new timestamp for the copied migration to ensure it runs
-              TIMESTAMP=$(date +%Y%m%d%H%M%S)
-              COPIED_MIGRATION_FILE="migrations/${TIMESTAMP}_force_add_image_fields_to_plant_species.sql"
-              cp migrations/20250512140551_5_add_image_fields_to_plant_species.sql "${COPIED_MIGRATION_FILE}" || true
-              echo "Copied 20250512140551_5_add_image_fields_to_plant_species.sql to ${COPIED_MIGRATION_FILE}"
 
-              echo "Listing migrations directory after rename and copy:"
+              # Define an array of original migration filenames that need to be force-applied
+              declare -a MIGRATIONS_TO_FORCE_APPLY=(
+                "20250512140539_rls_for_plant_growth_photos_bucket.sql"
+                "20250512140540_create_plant_species_table.sql"
+                "20250512140541_create_plant_growth_photos_bucket.sql"
+                "20250512140551_5_add_image_fields_to_plant_species.sql"
+                "20250512140554_add_default_value_to_plant_species_images_fields.sql"
+              )
+
+              echo "Attempting to force-apply selected migrations by copying them to new timestamped files..."
+
+              for ORIGINAL_MIGRATION_FILE in "${MIGRATIONS_TO_FORCE_APPLY[@]}"; do
+                if [ -f "migrations/${ORIGINAL_MIGRATION_FILE}" ]; then
+                  # Generate a new timestamp (including nanoseconds for uniqueness)
+                  TIMESTAMP=$(date +%Y%m%d%H%M%S%N)
+                  # Extract a descriptive part from the original filename (e.g., everything after the first underscore)
+                  DESCRIPTIVE_NAME=$(echo "${ORIGINAL_MIGRATION_FILE}" | cut -d'_' -f2-)
+                  COPIED_MIGRATION_FILE="migrations/${TIMESTAMP}_force_apply_${DESCRIPTIVE_NAME}"
+
+                  echo "Copying 'migrations/${ORIGINAL_MIGRATION_FILE}' to '${COPIED_MIGRATION_FILE}'"
+                  cp "migrations/${ORIGINAL_MIGRATION_FILE}" "${COPIED_MIGRATION_FILE}" || true
+                else
+                  echo "WARNING: Original migration file 'migrations/${ORIGINAL_MIGRATION_FILE}' not found. Skipping copy."
+                fi
+              done
+
+              echo "Listing migrations directory after copy operations:"
               ls -la migrations/
+
               echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --include-all"
               npx supabase db push --include-all
             working-directory: ./supabase
