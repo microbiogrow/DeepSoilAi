@@ -65,16 +65,6 @@ jobs:
         run: |
           set -x # Print each command before execution
 
-          echo "Temporarily renaming original problematic migration files for DEV push..."
-          mv migrations/20250512140539_rls_for_plant_growth_photos_bucket.sql migrations/20250512140539_rls_for_plant_growth_photos_bucket.sql.disabled_in_ci || true
-          mv migrations/20250512140540_create_plant_species_table.sql migrations/20250512140540_create_plant_species_table.sql.disabled_in_ci || true
-          mv migrations/20250512140541_create_plant_growth_photos_bucket.sql migrations/20250512140541_create_plant_growth_photos_bucket.sql.disabled_in_ci || true
-          mv migrations/20250512140541_add_plant_species_fk_to_plantings.sql migrations/20250512140541_add_plant_species_fk_to_plantings.sql.disabled_in_ci || true
-          mv migrations/20250512140551_5_add_image_fields_to_plant_species.sql migrations/20250512140551_5_add_image_fields_to_plant_species.sql.disabled_in_ci || true
-          mv migrations/20250512140554_add_default_value_to_plant_species_images_fields.sql migrations/20250512140554_add_default_value_to_plant_species_images_fields.sql.disabled_in_ci || true
-          echo "Listing migrations directory after temporary renames:"
-          ls -la migrations/
-
           echo "Attempting to apply migrations to DEV with command: npx supabase db push --include-all"
           npx supabase db push --include-all
         working-directory: ./supabase # Added working directory
