@@ -84,4 +84,4 @@ COMMENT ON FUNCTION match_documents(vector, int, uuid, jsonb) IS 'Performs a sem
 -- Approximate Nearest Neighbor (ANN) search, which is ideal for vector similarity.
 -- We use `vector_cosine_ops` as it's the recommended operator class for cosine
 -- similarity, which works best with normalized embeddings like those from OpenAI.
-create index if not exists on documents using hnsw (embedding vector_cosine_ops); 
+create index if not exists documents_embedding_hnsw_idx on documents using hnsw (embedding vector_cosine_ops); 
