@@ -6,9 +6,9 @@ CREATE OR REPLACE FUNCTION create_plantings_batch_with_set(
     p_quantity INTEGER,
     p_date_planted TIMESTAMPTZ,
     p_source TEXT DEFAULT NULL,
-    p_initial_status TEXT DEFAULT NULL, -- This parameter's value will go into plantings.status
-    p_garden_bed_id_for_set UUID DEFAULT NULL, -- This is the 'bed_id' for the new PlantSet
-    p_notes TEXT DEFAULT NULL, -- Common notes for instances and set description (will go to notes_sfw in plant_sets)
+    p_initial_status TEXT DEFAULT NULL, -- This is the parameter name from Zod schema, will map to 'status' column
+    p_garden_bed_id_for_set UUID DEFAULT NULL, -- Parameter name, will map to 'bed_id' column
+    p_notes TEXT DEFAULT NULL, -- Parameter name, will map to 'notes_sfw' column in plant_sets and 'notes' in plantings
     p_plant_role TEXT DEFAULT NULL
 )
 RETURNS JSONB
@@ -17,35 +17,23 @@ SECURITY DEFINER
 AS $function_body$ -- Start of named dollar-quoted string
 DECLARE
     new_set_id UUID;
-    created_set RECORD; 
+    created_set RECORD;
     created_instances JSONB := '[]'::JSONB;
-    new_instance RECORD; 
+    new_instance RECORD;
     i INTEGER;
     instance_name TEXT;
-    v_facility_id_for_new_set UUID := NULL;
 BEGIN
-    -- Determine facility_id if the new set is associated with a bed
-    -- This assumes plant_sets may have a facility_id column that can be populated.
-    -- If plant_sets relies on a trigger for facility_id, this direct set might be overridden or redundant.
-    IF p_garden_bed_id_for_set IS NOT NULL THEN
-        SELECT gb.facility_id INTO v_facility_id_for_new_set
-        FROM public.garden_beds gb
-        WHERE gb.id = p_garden_bed_id_for_set AND gb.user_id = p_user_id;
-    END IF;
-
     -- 1. Create the new PlantSet
-    -- Using 'bed_id' and 'notes_sfw' as confirmed for plant_sets table.
-    -- Assuming plant_sets table has a 'facility_id' column for v_facility_id_for_new_set.
-    INSERT INTO public.plant_sets (user_id, name, bed_id, date_planted, notes_sfw, facility_id) 
+    -- Uses actual column names: bed_id, notes_sfw
+    INSERT INTO public.plant_sets (user_id, name, bed_id, date_planted, notes_sfw)
     VALUES (
         p_user_id,
         p_set_base_name,
-        p_garden_bed_id_for_set, -- This value goes into plant_sets.bed_id
+        p_garden_bed_id_for_set, -- Maps to bed_id column
         p_date_planted,
-        p_notes,
-        v_facility_id_for_new_set 
+        p_notes                  -- Maps to notes_sfw column
     )
-    RETURNING id, user_id, name, bed_id, date_planted, notes_sfw, facility_id, created_at, updated_at 
+    RETURNING id, name, bed_id, user_id, created_at, updated_at, date_planted, notes_sfw -- Using actual column names
     INTO created_set;
 
     new_set_id := created_set.id;
@@ -54,7 +42,6 @@ BEGIN
     FOR i IN 1..p_quantity LOOP
         instance_name := p_base_name || ' #' || i;
 
-        -- Using 'status' as the column name in plantings table for p_initial_status parameter.
         INSERT INTO public.plantings (
             user_id,
             plant_set_id,
@@ -62,9 +49,9 @@ BEGIN
             crop_name,
             date_planted,
             source,
-            status, -- 'status' is the column in plantings table
-            notes,  -- Assuming 'notes' is the correct column in plantings for instance notes
-            plant_role 
+            status, -- Uses actual column name 'status'
+            notes,  -- Uses actual column name 'notes' for plantings table
+            plant_role
         )
         VALUES (
             p_user_id,
@@ -73,10 +60,12 @@ BEGIN
             instance_name,
             p_date_planted,
             p_source,
-            p_initial_status, -- Value for the 'plantings.status' column
-            p_notes,
-            p_plant_role 
+            p_initial_status, -- Parameter p_initial_status maps to 'status' column
+            p_notes,          -- Parameter p_notes maps to 'notes' column
+            p_plant_role
         )
+        -- Returning 'status' and 'notes' as per typical plantings table.
+        -- Also includes garden_bed_id and facility_id which are expected to be populated by a trigger.
         RETURNING id, user_id, plant_set_id, plant_species_id, crop_name, date_planted, source, status, garden_bed_id, facility_id, notes, plant_role, created_at, updated_at
         INTO new_instance;
 
@@ -88,7 +77,7 @@ BEGIN
             'crop_name', new_instance.crop_name,
             'date_planted', new_instance.date_planted,
             'source', new_instance.source,
-            'status', new_instance.status, -- Reflects the 'status' column from plantings
+            'status', new_instance.status, -- Reflects 'status' column
             'garden_bed_id', new_instance.garden_bed_id,
             'facility_id', new_instance.facility_id,
             'notes', new_instance.notes,
@@ -104,12 +93,12 @@ BEGIN
             'id', created_set.id,
             'user_id', created_set.user_id,
             'name', created_set.name,
-            'bed_id', created_set.bed_id, -- Corrected to bed_id for plant_sets
+            'bed_id', created_set.bed_id, -- Reflects 'bed_id' column
             'date_planted', created_set.date_planted,
-            'notes_sfw', created_set.notes_sfw, -- Corrected to notes_sfw for plant_sets
-            'facility_id', created_set.facility_id,
+            'notes_sfw', created_set.notes_sfw, -- Reflects 'notes_sfw' column
             'created_at', created_set.created_at,
             'updated_at', created_set.updated_at
+            -- facility_id is correctly omitted here as it's not directly set in plant_sets by this function
         ),
         'created_instances', created_instances
     );
