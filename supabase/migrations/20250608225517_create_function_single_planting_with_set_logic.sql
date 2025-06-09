@@ -20,13 +20,13 @@ CREATE OR REPLACE FUNCTION create_single_planting_with_set_logic(
     -- p_actual_harvest_date TIMESTAMPTZ DEFAULT NULL,
     -- p_harvest_yield NUMERIC DEFAULT NULL,
     -- p_harvest_unit TEXT DEFAULT NULL,
-    -- p_plant_role TEXT DEFAULT NULL, 
+    -- p_plant_role TEXT DEFAULT NULL,
     -- etc.
 )
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER -- Important for RLS to work correctly if function modifies data
-AS $$
+AS $function_body$ -- Start of named dollar-quoted string
 DECLARE
     v_final_plant_set_id UUID := NULL;
     v_final_garden_bed_id_for_instance UUID := NULL;
@@ -82,4 +82,27 @@ BEGIN
     )
     VALUES (
         p_user_id, p_plant_species_id, p_crop_name, p_date_planted, p_source, p_initial_status, p_notes,
-        v
+        v_final_plant_set_id, v_final_garden_bed_id_for_instance,
+        p_variety, p_quantity, p_quantity_unit, p_expected_harvest_date
+        -- Pass corresponding p_parameters here
+    )
+    RETURNING * INTO v_created_instance;
+
+    -- Fetch the associated set details if a set was involved (either newly created or assigned)
+    IF v_final_plant_set_id IS NOT NULL THEN
+        IF v_newly_created_set_id IS NOT NULL THEN
+             SELECT * INTO v_associated_set FROM plant_sets WHERE id = v_newly_created_set_id;
+        ELSIF v_associated_set.id IS NULL AND p_assign_to_set_id IS NOT NULL THEN
+             SELECT * INTO v_associated_set FROM plant_sets WHERE id = p_assign_to_set_id;
+        END IF;
+        -- If v_associated_set is still NULL here but a set was assigned, it means the earlier check failed (should not happen if logic is sound)
+    ELSE
+        v_associated_set := NULL; -- Explicitly nullify if no set involved
+    END IF;
+
+    RETURN jsonb_build_object(
+        'created_instance', row_to_json(v_created_instance),
+        'associated_set', CASE WHEN v_associated_set.id IS NOT NULL THEN row_to_json(v_associated_set) ELSE NULL END
+    );
+END;
+$function_body$; -- End of named dollar-quoted string
