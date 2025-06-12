@@ -29,9 +29,9 @@ CREATE TABLE soil_samples (
     description TEXT,
     collection_date TIMESTAMPTZ NOT NULL,
     status VARCHAR(50) NOT NULL, -- e.g., 'Collected', 'In-Analysis', 'Completed'
-    garden_facility_id UUID REFERENCES garden_facilities(id) ON DELETE SET NULL,
-    garden_bed_id UUID REFERENCES garden_beds(id) ON DELETE SET NULL,
-    garden_planting_id UUID REFERENCES garden_plantings(id) ON DELETE SET NULL,
+    facility_id UUID REFERENCES public.facilities(id) ON DELETE SET NULL,
+    bed_id UUID REFERENCES public.garden_beds(id) ON DELETE SET NULL,
+    planting_id UUID REFERENCES public.plantings(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
