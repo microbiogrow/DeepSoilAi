@@ -950,34 +950,6 @@ $$;
 ALTER FUNCTION "public"."log_temperature_reading_and_update_stage"("p_pile_id" "uuid", "p_user_id" "uuid", "p_date" "text", "p_unit" "text", "p_temp1" numeric, "p_temp2" numeric, "p_temp3" numeric, "p_notes" "text") OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."match_documents"("query_embedding" "public"."vector", "match_count" integer, "p_user_id" "uuid" DEFAULT NULL::"uuid", "filter" "jsonb" DEFAULT '{}'::"jsonb") RETURNS TABLE("id" bigint, "content" "text", "metadata" "jsonb", "similarity" double precision)
-    LANGUAGE "plpgsql"
-    AS $$
-begin
-  return query
-  select
-    documents.id,
-    documents.content,
-    documents.metadata,
-    1 - (documents.embedding <=> query_embedding) as similarity
-  from documents
-  where
-    -- Match the user_id if provided, or search global documents (where user_id is null)
-    (documents.user_id = p_user_id or documents.user_id is null)
-    -- Also match any additional metadata filters
-    and documents.metadata @> filter
-  order by documents.embedding <=> query_embedding
-  limit match_count;
-end;
-$$;
-
-
-ALTER FUNCTION "public"."match_documents"("query_embedding" "public"."vector", "match_count" integer, "p_user_id" "uuid", "filter" "jsonb") OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."match_documents"("query_embedding" "public"."vector", "match_count" integer, "p_user_id" "uuid", "filter" "jsonb") IS 'Performs a semantic search on the documents table to find the most similar document chunks based on a query embedding.';
-
-
 
 CREATE OR REPLACE FUNCTION "public"."populate_planting_hierarchy_fks"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
@@ -1293,52 +1265,6 @@ END)
 
 ALTER TABLE "public"."compost_applications" OWNER TO "postgres";
 
-
-CREATE TABLE IF NOT EXISTS "public"."documents" (
-    "id" bigint NOT NULL,
-    "user_id" "uuid",
-    "content" "text" NOT NULL,
-    "metadata" "jsonb",
-    "embedding" "public"."vector"(1536),
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."documents" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."documents" IS 'Stores document chunks and their vector embeddings for the RAG system.';
-
-
-
-COMMENT ON COLUMN "public"."documents"."user_id" IS 'Foreign key to the user who owns this document. Null if it is a global document available to all users.';
-
-
-
-COMMENT ON COLUMN "public"."documents"."content" IS 'The raw text content of the document chunk that is used for embedding.';
-
-
-
-COMMENT ON COLUMN "public"."documents"."metadata" IS 'Structured metadata about the document, e.g., { "source": "filename.md", "chunk_number": 1 }.';
-
-
-
-COMMENT ON COLUMN "public"."documents"."embedding" IS 'Vector embedding for the content, used for semantic similarity search. The dimension (1536) is dependent on the embedding model used.';
-
-
-
-CREATE SEQUENCE IF NOT EXISTS "public"."documents_id_seq"
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER TABLE "public"."documents_id_seq" OWNER TO "postgres";
-
-
-ALTER SEQUENCE "public"."documents_id_seq" OWNED BY "public"."documents"."id";
 
 
 
@@ -3005,10 +2931,6 @@ DO $$ BEGIN
 END $$;
 ALTER TABLE ONLY "public"."xylo_reports"
     ADD CONSTRAINT "xylo_reports_pkey" PRIMARY KEY ("id");
-
-
-
-CREATE INDEX "documents_embedding_hnsw_idx" ON "public"."documents" USING "hnsw" ("embedding" "public"."vector_cosine_ops");
 
 
 
