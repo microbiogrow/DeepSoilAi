@@ -35,9 +35,9 @@ CREATE POLICY "Users can create samples"
     WITH CHECK (
         user_id = auth.uid() AND
         (for_user_id = auth.uid() OR EXISTS (
-            SELECT 1 FROM user_roles 
-            WHERE user_id = auth.uid() 
-            AND role = 'consultant'
+            SELECT 1 FROM profiles
+            WHERE id = auth.uid()
+            AND user_role = 'consultant'
         ))
     );
 
@@ -48,9 +48,9 @@ CREATE POLICY "Consultants can update assigned samples"
     USING (
         assigned_consultant = auth.uid() AND
         EXISTS (
-            SELECT 1 FROM user_roles 
-            WHERE user_id = auth.uid() 
-            AND role = 'consultant'
+            SELECT 1 FROM profiles
+            WHERE id = auth.uid()
+            AND user_role = 'consultant'
         )
     );
 
