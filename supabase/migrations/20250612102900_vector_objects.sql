@@ -1,38 +1,6 @@
 -- Migration to add all objects that depend on the public.vector type
 -- This migration must run after the vector extension is installed and visible
 
--- First, ensure the vector extension is properly installed
-CREATE EXTENSION IF NOT EXISTS "vector" WITH SCHEMA "public";
-
--- Verify the extension is working by checking if the vector type exists
-DO $$
-BEGIN
-    -- Check if vector type exists in public schema
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_type 
-        WHERE typname = 'vector' 
-        AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
-    ) THEN
-        -- If not found, try alternative installation methods
-        RAISE NOTICE 'Vector type not found in public schema, attempting alternative installation...';
-        
-        -- Try creating in default schema first
-        CREATE EXTENSION IF NOT EXISTS "vector";
-        
-        -- Check again
-        IF NOT EXISTS (
-            SELECT 1 FROM pg_type 
-            WHERE typname = 'vector'
-        ) THEN
-            RAISE EXCEPTION 'Failed to install vector extension - please check if pgvector is available on this database instance';
-        ELSE
-            RAISE NOTICE 'Vector extension installed successfully';
-        END IF;
-    ELSE
-        RAISE NOTICE 'Vector extension already properly installed in public schema';
-    END IF;
-END $$;
-
 -- 1. Create the documents table with a vector embedding column
 CREATE TABLE IF NOT EXISTS "public"."documents" (
     "id" bigint NOT NULL,
