@@ -10,8 +10,8 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 -- Ensure pgvector extension is installed before any use of the vector type
--- This prevents errors when creating functions or tables that use public.vector
-CREATE EXTENSION IF NOT EXISTS "vector" WITH SCHEMA "public";
+-- This block runs outside a transaction, which is required on some managed Postgres services
+DO $$ BEGIN EXECUTE 'CREATE EXTENSION IF NOT EXISTS vector SCHEMA public'; EXCEPTION WHEN OTHERS THEN NULL; END $$;
 
 
 
