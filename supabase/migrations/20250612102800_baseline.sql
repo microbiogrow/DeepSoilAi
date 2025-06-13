@@ -5548,3 +5548,16 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 
 
 RESET ALL;
+
+-- SAFE, IDEMPOTENT PRIMARY KEY CONSTRAINTS: Only add if not exists, never drop (prevents FK dependency errors)
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'facilities'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'facilities_pkey'
+    ) THEN
+        ALTER TABLE "public"."facilities" ADD CONSTRAINT "facilities_pkey" PRIMARY KEY ("id");
+    END IF;
+END $$;
