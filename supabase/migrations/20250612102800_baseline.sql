@@ -12,20 +12,6 @@ SET row_security = off;
 -- Ensure pgvector extension is installed before any use of the vector type
 -- CREATE EXTENSION IF NOT EXISTS "vector" WITH SCHEMA "public";
 
--- Check that the public.vector type exists and fail early if not
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type WHERE typname = 'vector' AND typnamespace = 'public'::regnamespace
-  ) THEN
-    RAISE EXCEPTION 'public.vector type does NOT exist!';
-  END IF;
-END $$;
-
-
-
-
-
 
 COMMENT ON SCHEMA "public" IS 'standard public schema';
 
