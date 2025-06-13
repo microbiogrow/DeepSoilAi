@@ -1,0 +1,65 @@
+-- Migration to add all objects that depend on the public.vector type
+-- This migration must run after the vector extension is installed and visible
+
+-- 1. Create the documents table with a vector embedding column
+CREATE TABLE IF NOT EXISTS "public"."documents" (
+    "id" bigint NOT NULL,
+    "user_id" uuid,
+    "content" text NOT NULL,
+    "metadata" jsonb,
+    "embedding" public.vector(1536),
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE "public"."documents" OWNER TO "postgres";
+
+COMMENT ON TABLE "public"."documents" IS 'Stores document chunks and their vector embeddings for the RAG system.';
+COMMENT ON COLUMN "public"."documents"."user_id" IS 'Foreign key to the user who owns this document. Null if it is a global document available to all users.';
+COMMENT ON COLUMN "public"."documents"."content" IS 'The raw text content of the document chunk that is used for embedding.';
+COMMENT ON COLUMN "public"."documents"."metadata" IS 'Structured metadata about the document, e.g., { "source": "filename.md", "chunk_number": 1 }.';
+COMMENT ON COLUMN "public"."documents"."embedding" IS 'Vector embedding for the content, used for semantic similarity search. The dimension (1536) is dependent on the embedding model used.';
+
+CREATE SEQUENCE IF NOT EXISTS "public"."documents_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+ALTER TABLE "public"."documents_id_seq" OWNER TO "postgres";
+ALTER SEQUENCE "public"."documents_id_seq" OWNED BY "public"."documents"."id";
+
+ALTER TABLE ONLY "public"."documents"
+    ADD CONSTRAINT "documents_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+-- 2. Create the match_documents function
+CREATE OR REPLACE FUNCTION "public"."match_documents"(
+    "query_embedding" public.vector,
+    "match_count" integer,
+    "p_user_id" uuid DEFAULT NULL::uuid,
+    "filter" jsonb DEFAULT '{}'::jsonb
+) RETURNS TABLE(
+    "id" bigint,
+    "content" text,
+    "metadata" jsonb,
+    "similarity" double precision
+) LANGUAGE plpgsql AS $$
+begin
+  return query
+  select
+    documents.id,
+    documents.content,
+    documents.metadata,
+    1 - (documents.embedding <=> query_embedding) as similarity
+  from documents
+  where
+    (documents.user_id = p_user_id or documents.user_id is null)
+    and documents.metadata @> filter
+  order by documents.embedding <=> query_embedding
+  limit match_count;
+end;
+$$;
+ALTER FUNCTION "public"."match_documents"("query_embedding" public.vector, "match_count" integer, "p_user_id" uuid, "filter" jsonb) OWNER TO "postgres";
+COMMENT ON FUNCTION "public"."match_documents"("query_embedding" public.vector, "match_count" integer, "p_user_id" uuid, "filter" jsonb) IS 'Performs a semantic search on the documents table to find the most similar document chunks based on a query embedding.';
+
+-- 3. Create the HNSW index for vector search
+CREATE INDEX "documents_embedding_hnsw_idx" ON "public"."documents" USING "hnsw" ("embedding" public.vector_cosine_ops); 
