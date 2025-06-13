@@ -224,14 +224,17 @@ ALTER TYPE "public"."pile_stage" OWNER TO "postgres";
 
 
 
-CREATE TYPE "public"."plant_role_type" AS ENUM (
-    'Cash Crop',
-    'Cover Crop',
-    'Companion Plant',
-    'Overstory',
-    'Understory'
-);
-
+DO $$ BEGIN
+    CREATE TYPE "public"."plant_role_type" AS ENUM (
+        'Cash Crop',
+        'Cover Crop',
+        'Companion Plant',
+        'Overstory',
+        'Understory'
+    );
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END $$;
 
 ALTER TYPE "public"."plant_role_type" OWNER TO "postgres";
 
@@ -257,12 +260,15 @@ CREATE TYPE "public"."rpc_recipe_result_row" AS (
 ALTER TYPE "public"."rpc_recipe_result_row" OWNER TO "postgres";
 
 
-CREATE TYPE "public"."user_role_type" AS ENUM (
-    'user',
-    'consultant',
-    'admin'
-);
-
+DO $$ BEGIN
+    CREATE TYPE "public"."user_role_type" AS ENUM (
+        'user',
+        'consultant',
+        'admin'
+    );
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END $$;
 
 ALTER TYPE "public"."user_role_type" OWNER TO "postgres";
 
