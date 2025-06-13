@@ -16,12 +16,14 @@ CREATE INDEX IF NOT EXISTS idx_profiles_user_role ON profiles(user_role);
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 
 -- Policy for users to read their own profile
+DROP POLICY IF EXISTS "Users can read their own profile" ON profiles;
 CREATE POLICY "Users can read their own profile"
 ON profiles FOR SELECT
 TO authenticated
 USING (auth.uid() = id);
 
 -- Policy for users to update their own profile
+DROP POLICY IF EXISTS "Users can update their own profile" ON profiles;
 CREATE POLICY "Users can update their own profile"
 ON profiles FOR UPDATE
 TO authenticated
