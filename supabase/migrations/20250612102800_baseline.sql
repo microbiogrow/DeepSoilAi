@@ -2519,215 +2519,496 @@ ALTER TABLE ONLY "public"."documents" ALTER COLUMN "id" SET DEFAULT "nextval"('"
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'calendar_events'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'calendar_events_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."calendar_events" DROP CONSTRAINT "calendar_events_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."calendar_events"
     ADD CONSTRAINT "calendar_events_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'compost_applications'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'compost_applications_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."compost_applications" DROP CONSTRAINT "compost_applications_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."compost_applications"
     ADD CONSTRAINT "compost_applications_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'documents'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'documents_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."documents" DROP CONSTRAINT "documents_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."documents"
     ADD CONSTRAINT "documents_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'facilities'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'facilities_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."facilities" DROP CONSTRAINT "facilities_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."facilities"
     ADD CONSTRAINT "facilities_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'facility_govee_credentials'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'facility_govee_credentials_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."facility_govee_credentials" DROP CONSTRAINT "facility_govee_credentials_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."facility_govee_credentials"
     ADD CONSTRAINT "facility_govee_credentials_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'facility_govee_devices'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'facility_govee_devices_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."facility_govee_devices" DROP CONSTRAINT "facility_govee_devices_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."facility_govee_devices"
     ADD CONSTRAINT "facility_govee_devices_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'garden_beds'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'garden_beds_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."garden_beds" DROP CONSTRAINT "garden_beds_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."garden_beds"
     ADD CONSTRAINT "garden_beds_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'garden_journal_entries'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'garden_journal_entries_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."garden_journal_entries" DROP CONSTRAINT "garden_journal_entries_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."garden_journal_entries"
     ADD CONSTRAINT "garden_journal_entries_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'gardens'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'gardens_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."gardens" DROP CONSTRAINT "gardens_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."gardens"
     ADD CONSTRAINT "gardens_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'moisture_readings'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'moisture_readings_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."moisture_readings" DROP CONSTRAINT "moisture_readings_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."moisture_readings"
     ADD CONSTRAINT "moisture_readings_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'ph_readings'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'ph_readings_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."ph_readings" DROP CONSTRAINT "ph_readings_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."ph_readings"
     ADD CONSTRAINT "ph_readings_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'pile_notes'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'pile_notes_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."pile_notes" DROP CONSTRAINT "pile_notes_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."pile_notes"
     ADD CONSTRAINT "pile_notes_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'pile_recipe_ingredients'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'pile_recipe_ingredients_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."pile_recipe_ingredients" DROP CONSTRAINT "pile_recipe_ingredients_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."pile_recipe_ingredients"
     ADD CONSTRAINT "pile_recipe_ingredients_pkey" PRIMARY KEY ("id");
 
 
 
-ALTER TABLE ONLY "public"."pile_recipes"
-    ADD CONSTRAINT "pile_recipes_pile_id_key" UNIQUE ("pile_id");
-
-
-
-ALTER TABLE ONLY "public"."pile_recipes"
-    ADD CONSTRAINT "pile_recipes_pile_id_user_id_unique" UNIQUE ("pile_id", "user_id");
-
-
-
-COMMENT ON CONSTRAINT "pile_recipes_pile_id_user_id_unique" ON "public"."pile_recipes" IS 'Ensures that each combination of pile_id and user_id is unique, allowing only one recipe per pile for each user.';
-
-
-
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'pile_recipes'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'pile_recipes_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."pile_recipes" DROP CONSTRAINT "pile_recipes_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."pile_recipes"
     ADD CONSTRAINT "pile_recipes_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'pile_turns'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'pile_turns_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."pile_turns" DROP CONSTRAINT "pile_turns_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."pile_turns"
     ADD CONSTRAINT "pile_turns_pkey" PRIMARY KEY ("id");
 
 
 
-ALTER TABLE ONLY "public"."piles"
-    ADD CONSTRAINT "piles_id_key" UNIQUE ("id");
-
-
-
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'piles'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'piles_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."piles" DROP CONSTRAINT "piles_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."piles"
     ADD CONSTRAINT "piles_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'plant_dimension_logs'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'plant_dimension_logs_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."plant_dimension_logs" DROP CONSTRAINT "plant_dimension_logs_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."plant_dimension_logs"
     ADD CONSTRAINT "plant_dimension_logs_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'plant_growth_photos'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'plant_growth_photos_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."plant_growth_photos" DROP CONSTRAINT "plant_growth_photos_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."plant_growth_photos"
     ADD CONSTRAINT "plant_growth_photos_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'plant_sets'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'plant_sets_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."plant_sets" DROP CONSTRAINT "plant_sets_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."plant_sets"
     ADD CONSTRAINT "plant_sets_pkey" PRIMARY KEY ("id");
 
 
 
-ALTER TABLE ONLY "public"."plant_species"
-    ADD CONSTRAINT "plant_species_name_user_id_unique" UNIQUE ("name", "user_id");
-
-
-
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'plant_species'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'plant_species_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."plant_species" DROP CONSTRAINT "plant_species_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."plant_species"
     ADD CONSTRAINT "plant_species_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'plantings'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'plantings_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."plantings" DROP CONSTRAINT "plantings_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."plantings"
     ADD CONSTRAINT "plantings_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'profiles'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'profiles_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."profiles" DROP CONSTRAINT "profiles_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."profiles"
     ADD CONSTRAINT "profiles_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'soil_compaction_readings'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'soil_compaction_readings_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."soil_compaction_readings" DROP CONSTRAINT "soil_compaction_readings_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."soil_compaction_readings"
     ADD CONSTRAINT "soil_compaction_readings_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'soil_sample_analysis_frames'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'soil_sample_analysis_frames_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."soil_sample_analysis_frames" DROP CONSTRAINT "soil_sample_analysis_frames_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."soil_sample_analysis_frames"
     ADD CONSTRAINT "soil_sample_analysis_frames_pkey" PRIMARY KEY ("id");
 
 
 
-ALTER TABLE ONLY "public"."soil_sample_analysis_frames"
-    ADD CONSTRAINT "soil_sample_analysis_frames_soil_sample_id_frame_number_key" UNIQUE ("soil_sample_id", "frame_number");
-
-
-
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'soil_sample_core_media'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'soil_sample_core_media_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."soil_sample_core_media" DROP CONSTRAINT "soil_sample_core_media_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."soil_sample_core_media"
     ADD CONSTRAINT "soil_sample_core_media_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'soil_sample_cores'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'soil_sample_cores_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."soil_sample_cores" DROP CONSTRAINT "soil_sample_cores_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."soil_sample_cores"
     ADD CONSTRAINT "soil_sample_cores_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'soil_sample_frame_data'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'soil_sample_frame_data_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."soil_sample_frame_data" DROP CONSTRAINT "soil_sample_frame_data_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."soil_sample_frame_data"
     ADD CONSTRAINT "soil_sample_frame_data_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'soil_sample_frame_media'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'soil_sample_frame_media_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."soil_sample_frame_media" DROP CONSTRAINT "soil_sample_frame_media_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."soil_sample_frame_media"
     ADD CONSTRAINT "soil_sample_frame_media_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'soil_samples'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'soil_samples_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."soil_samples" DROP CONSTRAINT "soil_samples_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."soil_samples"
     ADD CONSTRAINT "soil_samples_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'subscriptions'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'subscriptions_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."subscriptions" DROP CONSTRAINT "subscriptions_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."subscriptions"
     ADD CONSTRAINT "subscriptions_pkey" PRIMARY KEY ("id");
 
 
 
-ALTER TABLE ONLY "public"."subscriptions"
-    ADD CONSTRAINT "subscriptions_stripe_subscription_id_key" UNIQUE ("stripe_subscription_id");
-
-
-
-ALTER TABLE ONLY "public"."temperature_readings"
-    ADD CONSTRAINT "temperature_readings_id_key" UNIQUE ("id");
-
-
-
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'temperature_readings'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'temperature_readings_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."temperature_readings" DROP CONSTRAINT "temperature_readings_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."temperature_readings"
     ADD CONSTRAINT "temperature_readings_pkey" PRIMARY KEY ("id");
 
 
 
-ALTER TABLE ONLY "public"."facility_govee_credentials"
-    ADD CONSTRAINT "uq_facility_user_govee_cred" UNIQUE ("facility_id", "user_id");
-
-
-
-ALTER TABLE ONLY "public"."facility_govee_devices"
-    ADD CONSTRAINT "uq_facility_user_govee_device" UNIQUE ("facility_id", "user_id", "govee_device_id");
-
-
-
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'xylo_chat_history'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'xylo_chat_history_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."xylo_chat_history" DROP CONSTRAINT "xylo_chat_history_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."xylo_chat_history"
     ADD CONSTRAINT "xylo_chat_history_pkey" PRIMARY KEY ("id");
 
 
 
+DO $$ BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'xylo_reports'
+          AND constraint_type = 'PRIMARY KEY'
+          AND constraint_name = 'xylo_reports_pkey'
+    ) THEN
+        EXECUTE 'ALTER TABLE "public"."xylo_reports" DROP CONSTRAINT "xylo_reports_pkey"';
+    END IF;
+END $$;
 ALTER TABLE ONLY "public"."xylo_reports"
     ADD CONSTRAINT "xylo_reports_pkey" PRIMARY KEY ("id");
 
