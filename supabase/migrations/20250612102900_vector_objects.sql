@@ -1,12 +1,6 @@
 -- Migration to add all objects that depend on the public.vector type
 -- This migration must run after the vector extension is installed and visible
 
--- CRITICAL FIX: Ensure vector extension is properly accessible
--- This addresses the transaction visibility issue where extensions aren't immediately visible
-SET search_path TO public, extensions;
-SELECT pg_catalog.set_config('search_path', '', false);
-CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;
-
 -- 1. Create the documents table with a vector embedding column
 CREATE TABLE IF NOT EXISTS "public"."documents" (
     "id" bigint NOT NULL,
