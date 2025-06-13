@@ -26,10 +26,22 @@ CREATE SEQUENCE IF NOT EXISTS "public"."documents_id_seq"
     NO MAXVALUE
     CACHE 1;
 ALTER TABLE "public"."documents_id_seq" OWNER TO "postgres";
+-- Set sequence ownership (safe to run multiple times)
 ALTER SEQUENCE "public"."documents_id_seq" OWNED BY "public"."documents"."id";
 
-ALTER TABLE ONLY "public"."documents"
-    ADD CONSTRAINT "documents_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+-- Add foreign key constraint only if it doesn't exist
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.table_constraints 
+        WHERE constraint_name = 'documents_user_id_fkey' 
+        AND table_name = 'documents' 
+        AND table_schema = 'public'
+    ) THEN
+        ALTER TABLE "public"."documents" 
+        ADD CONSTRAINT "documents_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+    END IF;
+END $$;
 
 -- 2. Create the match_documents function
 CREATE OR REPLACE FUNCTION "public"."match_documents"(
@@ -61,5 +73,5 @@ $$;
 ALTER FUNCTION "public"."match_documents"("query_embedding" public.vector, "match_count" integer, "p_user_id" uuid, "filter" jsonb) OWNER TO "postgres";
 COMMENT ON FUNCTION "public"."match_documents"("query_embedding" public.vector, "match_count" integer, "p_user_id" uuid, "filter" jsonb) IS 'Performs a semantic search on the documents table to find the most similar document chunks based on a query embedding.';
 
--- 3. Create the HNSW index for vector search
-CREATE INDEX "documents_embedding_hnsw_idx" ON "public"."documents" USING "hnsw" ("embedding" public.vector_cosine_ops); 
+-- 3. Create the HNSW index for vector search (only if it doesn't exist)
+CREATE INDEX IF NOT EXISTS "documents_embedding_hnsw_idx" ON "public"."documents" USING "hnsw" ("embedding" public.vector_cosine_ops); 

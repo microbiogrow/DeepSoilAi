@@ -67,16 +67,16 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA "extensions";
 
 
 DO $$ BEGIN
-    CREATE TYPE "public"."calendar_event_entity_type" AS ENUM (
-        'PILE',
-        'PILE_RECIPE',
-        'TEMPERATURE_READING',
-        'MOISTURE_READING',
-        'FACILITY',
-        'GARDEN_BED',
-        'USER_NOTE',
-        'NONE'
-    );
+CREATE TYPE "public"."calendar_event_entity_type" AS ENUM (
+    'PILE',
+    'PILE_RECIPE',
+    'TEMPERATURE_READING',
+    'MOISTURE_READING',
+    'FACILITY',
+    'GARDEN_BED',
+    'USER_NOTE',
+    'NONE'
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
@@ -84,24 +84,24 @@ END $$;
 ALTER TYPE "public"."calendar_event_entity_type" OWNER TO "postgres";
 
 DO $$ BEGIN
-    CREATE TYPE "public"."calendar_event_type" AS ENUM (
-        'PILE_CREATED',
-        'PILE_RECIPE_DEFINED',
-        'PILE_RECIPE_COMPLETED',
-        'PILE_ACTIVATED',
-        'PILE_STAGE_CHANGED',
-        'PILE_BUILDOUT_LOGGED',
-        'PILE_TURNED',
-        'PILE_MATURATION_STARTED',
-        'PILE_COMPLETED',
-        'PILE_DELETED',
-        'TEMPERATURE_READING_LOGGED',
-        'MOISTURE_READING_LOGGED',
-        'NOTE_ADDED_TO_PILE',
-        'FACILITY_CREATED',
-        'BED_CREATED',
-        'GENERAL_LOG_ENTRY'
-    );
+CREATE TYPE "public"."calendar_event_type" AS ENUM (
+    'PILE_CREATED',
+    'PILE_RECIPE_DEFINED',
+    'PILE_RECIPE_COMPLETED',
+    'PILE_ACTIVATED',
+    'PILE_STAGE_CHANGED',
+    'PILE_BUILDOUT_LOGGED',
+    'PILE_TURNED',
+    'PILE_MATURATION_STARTED',
+    'PILE_COMPLETED',
+    'PILE_DELETED',
+    'TEMPERATURE_READING_LOGGED',
+    'MOISTURE_READING_LOGGED',
+    'NOTE_ADDED_TO_PILE',
+    'FACILITY_CREATED',
+    'BED_CREATED',
+    'GENERAL_LOG_ENTRY'
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
@@ -109,11 +109,11 @@ END $$;
 ALTER TYPE "public"."calendar_event_type" OWNER TO "postgres";
 
 DO $$ BEGIN
-    CREATE TYPE "public"."compost_application_target_type" AS ENUM (
-        'bed',
-        'plant_set',
-        'plant'
-    );
+CREATE TYPE "public"."compost_application_target_type" AS ENUM (
+    'bed',
+    'plant_set',
+    'plant'
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
@@ -121,16 +121,16 @@ END $$;
 ALTER TYPE "public"."compost_application_target_type" OWNER TO "postgres";
 
 DO $$ BEGIN
-    CREATE TYPE "public"."measurement_unit" AS ENUM (
-        'kg',
-        'g',
-        'lb',
-        'oz',
-        'cubic_meters',
-        'cubic_feet',
-        'liters',
-        'gallons'
-    );
+CREATE TYPE "public"."measurement_unit" AS ENUM (
+    'kg',
+    'g',
+    'lb',
+    'oz',
+    'cubic_meters',
+    'cubic_feet',
+    'liters',
+    'gallons'
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
@@ -138,12 +138,12 @@ END $$;
 ALTER TYPE "public"."measurement_unit" OWNER TO "postgres";
 
 DO $$ BEGIN
-    CREATE TYPE "public"."moisture_reading_method_enum" AS ENUM (
-        'hand_squeeze',
-        'probe',
-        'visual_estimate',
-        'other'
-    );
+CREATE TYPE "public"."moisture_reading_method_enum" AS ENUM (
+    'hand_squeeze',
+    'probe',
+    'visual_estimate',
+    'other'
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
@@ -153,13 +153,13 @@ ALTER TYPE "public"."moisture_reading_method_enum" OWNER TO "postgres";
 COMMENT ON TYPE "public"."moisture_reading_method_enum" IS 'Enumeration of methods for taking a moisture reading.';
 
 DO $$ BEGIN
-    CREATE TYPE "public"."moisture_status" AS ENUM (
-        'Very Dry',
-        'Dry',
-        'Optimal',
-        'Wet',
-        'Very Wet'
-    );
+CREATE TYPE "public"."moisture_status" AS ENUM (
+    'Very Dry',
+    'Dry',
+    'Optimal',
+    'Wet',
+    'Very Wet'
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
@@ -167,19 +167,19 @@ END $$;
 ALTER TYPE "public"."moisture_status" OWNER TO "postgres";
 
 DO $$ BEGIN
-    CREATE TYPE "public"."organism_type" AS ENUM (
-        'bacteria',
-        'actinobacteria',
-        'fungi',
-        'flagellate',
-        'amoeba',
-        'ciliate',
-        'nematode_bacterial',
-        'nematode_fungal',
-        'nematode_predatory',
-        'nematode_root',
-        'other'
-    );
+CREATE TYPE "public"."organism_type" AS ENUM (
+    'bacteria',
+    'actinobacteria',
+    'fungi',
+    'flagellate',
+    'amoeba',
+    'ciliate',
+    'nematode_bacterial',
+    'nematode_fungal',
+    'nematode_predatory',
+    'nematode_root',
+    'other'
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
@@ -187,11 +187,11 @@ END $$;
 ALTER TYPE "public"."organism_type" OWNER TO "postgres";
 
 DO $$ BEGIN
-    CREATE TYPE "public"."pile_material_category" AS ENUM (
-        'Hi-Nitrogen',
-        'Greens',
-        'Woody'
-    );
+CREATE TYPE "public"."pile_material_category" AS ENUM (
+    'Hi-Nitrogen',
+    'Greens',
+    'Woody'
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
@@ -201,10 +201,10 @@ ALTER TYPE "public"."pile_material_category" OWNER TO "postgres";
 COMMENT ON TYPE "public"."pile_material_category" IS 'Pile Ingredient Category';
 
 DO $$ BEGIN
-    CREATE TYPE "public"."pile_stage" AS ENUM (
-        'New',
-        'Prep',
-        'Active',
+CREATE TYPE "public"."pile_stage" AS ENUM (
+    'New',
+    'Prep',
+    'Active',
         'Mature',
         'Finished',
         'Deleted'
@@ -221,13 +221,13 @@ ALTER TYPE "public"."pile_stage" OWNER TO "postgres";
 
 
 DO $$ BEGIN
-    CREATE TYPE "public"."plant_role_type" AS ENUM (
-        'Cash Crop',
-        'Cover Crop',
-        'Companion Plant',
-        'Overstory',
-        'Understory'
-    );
+CREATE TYPE "public"."plant_role_type" AS ENUM (
+    'Cash Crop',
+    'Cover Crop',
+    'Companion Plant',
+    'Overstory',
+    'Understory'
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
@@ -236,22 +236,22 @@ ALTER TYPE "public"."plant_role_type" OWNER TO "postgres";
 
 
 DO $$ BEGIN
-    CREATE TYPE "public"."rpc_recipe_result_row" AS (
-        "recipe_id" "uuid",
-        "pile_id" "uuid",
-        "user_id" "uuid",
-        "measurement_unit" "text",
-        "recipe_notes" "text",
-        "target_cn_ratio" numeric,
-        "created_at" timestamp with time zone,
-        "updated_at" timestamp with time zone,
-        "ingredient_id" "uuid",
-        "ing_material_name" "text",
-        "ing_material_category" "public"."pile_material_category",
-        "ing_amount" numeric,
-        "ing_created_at" timestamp with time zone,
-        "ing_updated_at" timestamp with time zone
-    );
+CREATE TYPE "public"."rpc_recipe_result_row" AS (
+	"recipe_id" "uuid",
+	"pile_id" "uuid",
+	"user_id" "uuid",
+	"measurement_unit" "text",
+	"recipe_notes" "text",
+	"target_cn_ratio" numeric,
+	"created_at" timestamp with time zone,
+	"updated_at" timestamp with time zone,
+	"ingredient_id" "uuid",
+	"ing_material_name" "text",
+	"ing_material_category" "public"."pile_material_category",
+	"ing_amount" numeric,
+	"ing_created_at" timestamp with time zone,
+	"ing_updated_at" timestamp with time zone
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
@@ -260,11 +260,11 @@ ALTER TYPE "public"."rpc_recipe_result_row" OWNER TO "postgres";
 
 
 DO $$ BEGIN
-    CREATE TYPE "public"."user_role_type" AS ENUM (
-        'user',
-        'consultant',
-        'admin'
-    );
+CREATE TYPE "public"."user_role_type" AS ENUM (
+    'user',
+    'consultant',
+    'admin'
+);
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
