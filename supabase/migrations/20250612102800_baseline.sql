@@ -10,7 +10,7 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 -- Ensure pgvector extension is installed before any use of the vector type
-CREATE EXTENSION IF NOT EXISTS "vector" WITH SCHEMA "public";
+-- CREATE EXTENSION IF NOT EXISTS "vector" WITH SCHEMA "public";
 
 -- Check that the public.vector type exists and fail early if not
 DO $$
@@ -73,7 +73,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA "extensions";
 
 
 
-CREATE EXTENSION IF NOT EXISTS "vector" WITH SCHEMA "public";
+-- CREATE EXTENSION IF NOT EXISTS "vector" WITH SCHEMA "public";
 
 
 
