@@ -9,8 +9,9 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
-
-CREATE EXTENSION IF NOT EXISTS "pgsodium";
+-- Ensure pgvector extension is installed before any use of the vector type
+-- This prevents errors when creating functions or tables that use public.vector
+CREATE EXTENSION IF NOT EXISTS "vector" WITH SCHEMA "public";
 
 
 
