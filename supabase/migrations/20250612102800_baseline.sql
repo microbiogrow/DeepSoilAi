@@ -239,23 +239,26 @@ END $$;
 ALTER TYPE "public"."plant_role_type" OWNER TO "postgres";
 
 
-CREATE TYPE "public"."rpc_recipe_result_row" AS (
-	"recipe_id" "uuid",
-	"pile_id" "uuid",
-	"user_id" "uuid",
-	"measurement_unit" "text",
-	"recipe_notes" "text",
-	"target_cn_ratio" numeric,
-	"created_at" timestamp with time zone,
-	"updated_at" timestamp with time zone,
-	"ingredient_id" "uuid",
-	"ing_material_name" "text",
-	"ing_material_category" "public"."pile_material_category",
-	"ing_amount" numeric,
-	"ing_created_at" timestamp with time zone,
-	"ing_updated_at" timestamp with time zone
-);
-
+DO $$ BEGIN
+    CREATE TYPE "public"."rpc_recipe_result_row" AS (
+        "recipe_id" "uuid",
+        "pile_id" "uuid",
+        "user_id" "uuid",
+        "measurement_unit" "text",
+        "recipe_notes" "text",
+        "target_cn_ratio" numeric,
+        "created_at" timestamp with time zone,
+        "updated_at" timestamp with time zone,
+        "ingredient_id" "uuid",
+        "ing_material_name" "text",
+        "ing_material_category" "public"."pile_material_category",
+        "ing_amount" numeric,
+        "ing_created_at" timestamp with time zone,
+        "ing_updated_at" timestamp with time zone
+    );
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END $$;
 
 ALTER TYPE "public"."rpc_recipe_result_row" OWNER TO "postgres";
 
