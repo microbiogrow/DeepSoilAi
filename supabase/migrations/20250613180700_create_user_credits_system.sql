@@ -1,6 +1,7 @@
 -- Migration: Create User Credits and Transactions System
 -- Path: supabase/migrations/20250613180700_create_user_credits_system.sql
 -- Description: Creates user_credits and credit_transactions tables for tracking LLM usage and credit management
+-- Updated: Force re-run to ensure proper application
 
 -- =====================================================
 -- 1. CREATE USER_CREDITS TABLE
