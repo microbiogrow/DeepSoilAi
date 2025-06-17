@@ -46,9 +46,18 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS role VARCHAR(20) DEFAULT 'user';
 -- Create index for role-based queries
 CREATE INDEX IF NOT EXISTS idx_profiles_role ON profiles(role);
 
--- Add constraint to ensure valid roles
-ALTER TABLE profiles ADD CONSTRAINT IF NOT EXISTS check_valid_role 
-  CHECK (role IN ('user', 'admin', 'super_admin'));
+-- Add constraint to ensure valid roles (using DO block for conditional creation)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.table_constraints 
+    WHERE constraint_name = 'check_valid_role' 
+    AND table_name = 'profiles'
+  ) THEN
+    ALTER TABLE profiles ADD CONSTRAINT check_valid_role 
+      CHECK (role IN ('user', 'admin', 'super_admin'));
+  END IF;
+END $$;
 
 -- =====================================================
 -- 3. Pricing Change Audit Trail
@@ -115,12 +124,12 @@ CREATE TABLE IF NOT EXISTS admin_session_log (
   ip_address INET NOT NULL,
   user_agent TEXT,
   session_duration_minutes INTEGER, -- Calculated on logout
-  actions_performed INTEGER DEFAULT 0, -- Number of admin actions in this session
-  
-  -- Index for security queries
-  INDEX idx_admin_session_user_id (user_id),
-  INDEX idx_admin_session_login_at (login_at)
+  actions_performed INTEGER DEFAULT 0 -- Number of admin actions in this session
 );
+
+-- Index for security queries
+CREATE INDEX IF NOT EXISTS idx_admin_session_user_id ON admin_session_log(user_id);
+CREATE INDEX IF NOT EXISTS idx_admin_session_login_at ON admin_session_log(login_at);
 
 -- =====================================================
 -- 6. Insert Initial Model Data
