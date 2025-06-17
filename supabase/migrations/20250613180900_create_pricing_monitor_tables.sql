@@ -3,11 +3,11 @@
 -- Purpose: Creates tables to support automated pricing monitoring and synchronization
 
 -- =====================================================
--- Pricing Change History Table
--- Tracks all detected pricing changes from providers
+-- Provider Pricing Changes Table
+-- Tracks all detected pricing changes from providers (separate from admin changes)
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS pricing_change_history (
+CREATE TABLE IF NOT EXISTS provider_pricing_changes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   model_id VARCHAR(200) NOT NULL,
   provider VARCHAR(100) NOT NULL,
@@ -27,10 +27,10 @@ CREATE TABLE IF NOT EXISTS pricing_change_history (
 );
 
 -- Add indexes for performance
-CREATE INDEX IF NOT EXISTS idx_pricing_change_history_model_id ON pricing_change_history(model_id);
-CREATE INDEX IF NOT EXISTS idx_pricing_change_history_provider ON pricing_change_history(provider);
-CREATE INDEX IF NOT EXISTS idx_pricing_change_history_status ON pricing_change_history(status);
-CREATE INDEX IF NOT EXISTS idx_pricing_change_history_detected_at ON pricing_change_history(detected_at);
+CREATE INDEX IF NOT EXISTS idx_provider_pricing_changes_model_id ON provider_pricing_changes(model_id);
+CREATE INDEX IF NOT EXISTS idx_provider_pricing_changes_provider ON provider_pricing_changes(provider);
+CREATE INDEX IF NOT EXISTS idx_provider_pricing_changes_status ON provider_pricing_changes(status);
+CREATE INDEX IF NOT EXISTS idx_provider_pricing_changes_detected_at ON provider_pricing_changes(detected_at);
 
 -- =====================================================
 -- Pricing Margin Configuration Table
@@ -243,13 +243,13 @@ WHERE provider = 'google';
 -- =====================================================
 
 -- Enable RLS on new tables
-ALTER TABLE pricing_change_history ENABLE ROW LEVEL SECURITY;
+ALTER TABLE provider_pricing_changes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE pricing_margin_config ENABLE ROW LEVEL SECURITY;
 ALTER TABLE pricing_monitor_runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE admin_notifications ENABLE ROW LEVEL SECURITY;
 
--- Pricing change history policies (fixed to use profiles table)
-CREATE POLICY "Admin users can view all pricing changes" ON pricing_change_history
+-- Provider pricing changes policies (fixed to use profiles table)
+CREATE POLICY "Admin users can view all provider pricing changes" ON provider_pricing_changes
   FOR SELECT USING (
     EXISTS (
       SELECT 1 FROM profiles 
@@ -258,7 +258,7 @@ CREATE POLICY "Admin users can view all pricing changes" ON pricing_change_histo
     )
   );
 
-CREATE POLICY "Admin users can update pricing change status" ON pricing_change_history
+CREATE POLICY "Admin users can update provider pricing change status" ON provider_pricing_changes
   FOR UPDATE USING (
     EXISTS (
       SELECT 1 FROM profiles 
@@ -295,7 +295,7 @@ CREATE POLICY "Users can update their own notifications" ON admin_notifications
   FOR UPDATE USING (user_id = auth.uid());
 
 -- System can insert any data (for the pricing monitor service)
-CREATE POLICY "System can insert pricing changes" ON pricing_change_history
+CREATE POLICY "System can insert provider pricing changes" ON provider_pricing_changes
   FOR INSERT WITH CHECK (true);
 
 CREATE POLICY "System can insert monitor runs" ON pricing_monitor_runs
@@ -312,21 +312,21 @@ CREATE POLICY "System can insert notifications" ON admin_notifications
 -- View for pending pricing changes
 CREATE OR REPLACE VIEW pending_pricing_changes AS
 SELECT 
-  pch.*,
+  ppc.*,
   amp.model_name as current_model_name,
   amp.target_margin_percent,
   amp.is_active
-FROM pricing_change_history pch
-LEFT JOIN ai_model_pricing amp ON pch.model_id = amp.model_id
-WHERE pch.status = 'detected'
-ORDER BY pch.detected_at DESC;
+FROM provider_pricing_changes ppc
+LEFT JOIN ai_model_pricing amp ON ppc.model_id = amp.model_id
+WHERE ppc.status = 'detected'
+ORDER BY ppc.detected_at DESC;
 
 -- View for pricing monitor dashboard
 CREATE OR REPLACE VIEW pricing_monitor_dashboard AS
 SELECT 
-  (SELECT COUNT(*) FROM pricing_change_history WHERE status = 'detected') as pending_changes,
-  (SELECT COUNT(*) FROM pricing_change_history WHERE status = 'applied' AND applied_at > NOW() - INTERVAL '24 hours') as changes_applied_today,
-  (SELECT COUNT(*) FROM pricing_change_history WHERE status = 'applied' AND applied_at > NOW() - INTERVAL '7 days') as changes_applied_week,
+  (SELECT COUNT(*) FROM provider_pricing_changes WHERE status = 'detected') as pending_changes,
+  (SELECT COUNT(*) FROM provider_pricing_changes WHERE status = 'applied' AND applied_at > NOW() - INTERVAL '24 hours') as changes_applied_today,
+  (SELECT COUNT(*) FROM provider_pricing_changes WHERE status = 'applied' AND applied_at > NOW() - INTERVAL '7 days') as changes_applied_week,
   (SELECT run_at FROM pricing_monitor_runs WHERE status = 'completed' ORDER BY run_at DESC LIMIT 1) as last_successful_run,
   (SELECT COUNT(DISTINCT provider) FROM ai_model_pricing WHERE is_active = true) as providers_monitored,
   (SELECT COUNT(*) FROM ai_model_pricing WHERE is_active = true) as models_tracked;
@@ -340,7 +340,7 @@ GRANT SELECT ON pricing_monitor_dashboard TO authenticated;
 -- =====================================================
 
 -- Grant service role access to all new tables
-GRANT ALL ON pricing_change_history TO service_role;
+GRANT ALL ON provider_pricing_changes TO service_role;
 GRANT ALL ON pricing_margin_config TO service_role;
 GRANT ALL ON pricing_monitor_runs TO service_role;
 GRANT ALL ON admin_notifications TO service_role;
@@ -349,7 +349,7 @@ GRANT ALL ON admin_notifications TO service_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;
 
 -- Add table comments for documentation
-COMMENT ON TABLE pricing_change_history IS 'Tracks all detected pricing changes from AI model providers for automated monitoring';
+COMMENT ON TABLE provider_pricing_changes IS 'Tracks all detected pricing changes from AI model providers for automated monitoring';
 COMMENT ON TABLE pricing_margin_config IS 'Configuration for pricing margins per provider and model tier';
 COMMENT ON TABLE pricing_monitor_runs IS 'Logs each pricing monitor execution for tracking and debugging';
 COMMENT ON TABLE admin_notifications IS 'Stores notifications for admin users about system events and pricing changes'; 
