@@ -3,6 +3,7 @@
 -- This migration updates all Row Level Security policies that currently depend on the 
 -- varchar 'role' column to use the enum 'user_role' column instead.
 -- After updating policies, it safely removes the unused 'role' column.
+-- Updated: Ready for deployment - all RLS policies will be migrated safely
 
 -- Step 1: Update all RLS policies that reference profiles.role to use profiles.user_role
 
