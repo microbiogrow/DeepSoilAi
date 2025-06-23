@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "DeepSoilMobile",
+    "slug": "DeepSoilMobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "permissions": [
+      "CAMERA",
+      "RECORD_AUDIO",
+      "READ_EXTERNAL_STORAGE",
+      "WRITE_EXTERNAL_STORAGE",
+      "ACCESS_MEDIA_LOCATION"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "DeepSoil AI needs camera access to analyze soil samples and identify plants for agricultural insights.",
+        "NSMicrophoneUsageDescription": "DeepSoil AI needs microphone access for voice notes during field analysis.",
+        "NSPhotoLibraryUsageDescription": "DeepSoil AI needs photo library access to save and retrieve soil analysis images.",
+        "NSPhotoLibraryAddUsageDescription": "DeepSoil AI needs permission to save captured images to your photo library."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_MEDIA_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow DeepSoil AI to access your camera to capture soil samples and plant images for analysis."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow DeepSoil AI to access your photo library to save and retrieve analysis images.",
+          "savePhotosPermission": "Allow DeepSoil AI to save captured images to your photo library.",
+          "isAccessMediaLocationEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "DeepSoil AI needs access to your photo library to select images for analysis."
+        }
+      ]
+    ]
+  }
+}

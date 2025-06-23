@@ -68,6 +68,46 @@ services:
       - backend-dev
     networks:
       - deepsoil_network
+  # =============================================================================
+  # MOBILE APP DEVELOPMENT SERVICE
+  # =============================================================================
+  mobile-dev:
+    build:
+      context: ./mobile
+      dockerfile: Dockerfile
+      target: development
+    ports:
+      - "8081:8081"   # Metro bundler
+      - "19000:19000" # Expo DevTools
+      - "19001:19001" # Expo DevTools (secure)
+      - "19002:19002" # Expo DevTools (LAN)
+    volumes:
+      - ./mobile:/app
+      - /app/node_modules
+    environment:
+      # Mobile app environment variables
+      - NODE_ENV=development
+      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
+      - EXPO_CLI_NO_TELEMETRY=1
+      
+      # Backend API configuration
+      - EXPO_PUBLIC_API_URL=http://backend-dev:${BACKEND_PORT}
+      - EXPO_PUBLIC_WS_URL=ws://backend-dev:${BACKEND_PORT}
+      
+      # Supabase configuration (same as frontend)
+      - EXPO_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - EXPO_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      
+      # Development flags
+      - EXPO_PUBLIC_DEV_MODE=true
+      - EXPO_PUBLIC_BACKEND_SERVICE_NAME=backend-dev
+    depends_on:
+      - backend-dev
+    networks:
+      - deepsoil_network
+    # Allow mobile app to access host network for device testing
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
 networks:
   deepsoil_network:

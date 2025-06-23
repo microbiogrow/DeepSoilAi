@@ -4,15 +4,74 @@
 /old/
 /frontendv4
 /deepsoilbackendv4
-.env*
-.DS_Store
 
-# Add these:
+# Environment files
+.env*
+.env
+.env.local
+.env.*
+
+# System files
+.DS_Store
+*.log
+
+# Node.js dependencies and build artifacts
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json.backup
+
+# Build directories and compiled output
+build/
+dist/
+out/
+.next/
+.nuxt/
+.cache/
+.tmp/
+*.tsbuildinfo
+*.build
+
+# Mobile development (React Native/Expo)
+.expo/
+.expo-shared/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+expo-env.d.ts
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Database and storage
+*.db
+*.sqlite
+*.sqlite3
+db_volumes/
+
+# Supabase specific
 supabase/.branches
 supabase/.temp
 supabase/db_volumes/
 
-.env
-.env.local
-.env.*
-.env*
+# Logs and temporary files
+logs/
+*.log
+tmp/
+temp/
+
+# Binary files that might be generated
+*.bin
+*.exe
+*.dll
+*.so
+*.dylib
