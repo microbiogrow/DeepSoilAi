@@ -6,10 +6,11 @@
 -- safely dropped to improve write performance.
 -- =================================================================
 
--- Step 1: Drop the redundant unique index from the `piles` table.
--- The `piles_pkey` index is sufficient for enforcing the primary key constraint.
-DROP INDEX IF EXISTS public.piles_id_key;
+-- Step 1: Drop the redundant unique constraint from the `piles` table.
+-- The `piles_pkey` primary key constraint already enforces uniqueness.
+-- We must drop the constraint, not the index directly.
+ALTER TABLE public.piles DROP CONSTRAINT IF EXISTS piles_id_key;
 
--- Step 2: Drop the redundant unique index from the `temperature_readings` table.
+-- Step 2: Drop the redundant unique constraint from the `temperature_readings` table.
 -- The `temperature_readings_pkey` is sufficient.
-DROP INDEX IF EXISTS public.temperature_readings_id_key; 
+ALTER TABLE public.temperature_readings DROP CONSTRAINT IF EXISTS temperature_readings_id_key; 
