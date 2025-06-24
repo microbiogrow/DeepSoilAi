@@ -17,7 +17,7 @@ RUN apk add --no-cache \
     && rm -rf /var/cache/apk/*
 
 # Install global dependencies
-RUN npm install -g @expo/cli@latest
+RUN npm install -g @expo/cli@latest @expo/ngrok@^4.1.0
 
 # Set working directory
 WORKDIR /app
