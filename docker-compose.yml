@@ -1,5 +1,3 @@
-
-
 services:
   db:
     image: postgres:latest
@@ -24,8 +22,8 @@ services:
       - "${BACKEND_PORT}:${BACKEND_PORT}"
     volumes:
       - ./deepsoilbackendv4:/app
-      # Consider removing next line if backend is pure Python and doesn't use node_modules directly this way
-      - /app/node_modules 
+      # Use named volume for better caching and conflict prevention
+      - backend_node_modules:/app/node_modules 
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - SUPABASE_URL=${SUPABASE_URL}
@@ -55,7 +53,7 @@ services:
       - "3000:3000"
     volumes:
       - ./frontendv4:/app
-      - /app/node_modules
+      - frontend_node_modules:/app/node_modules
     environment:
       - BACKEND_SERVICE_NAME=backend-dev
       - BACKEND_PORT=${BACKEND_PORT}
@@ -83,7 +81,7 @@ services:
       - "19002:19002" # Expo DevTools (LAN)
     volumes:
       - ./mobile:/app
-      - /app/node_modules
+      - mobile_node_modules:/app/node_modules
     environment:
       # Mobile app environment variables
       - NODE_ENV=development
@@ -108,6 +106,17 @@ services:
     # Allow mobile app to access host network for device testing
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    command: >
+      sh -c "
+        if [ ! -d 'node_modules' ] || [ ! -e 'node_modules/.bin/expo' ]; then
+          echo 'Node modules not found or corrupted, reinstalling...'
+          npm install
+        fi
+        
+        # Start Expo with tunnel mode for easy device access
+        # The --clear flag ensures a fresh build every time
+        npx expo start --tunnel --clear
+      "
 
 networks:
   deepsoil_network:
@@ -115,5 +124,7 @@ networks:
 
 volumes:
   postgres_data:
-  # If you used named volumes for node_modules explicitly before, they would be here.
-  # Otherwise, the anonymous volumes like "/app/node_modules" are fine for caching.
+  # Named volumes for node_modules to prevent conflicts and improve caching
+  backend_node_modules:
+  frontend_node_modules:
+  mobile_node_modules:
