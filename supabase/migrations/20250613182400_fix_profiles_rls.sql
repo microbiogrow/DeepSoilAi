@@ -16,15 +16,19 @@ DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 
 
 -- Step 2: Create a consolidated and performant SELECT policy.
--- This allows users to view their own profile, and allows consultants
--- to view the profiles of users they are assigned to.
--- It assumes an `assigned_consultant` column exists on the profiles table.
+-- This allows a user to view their own profile, and allows a consultant
+-- to view the profiles of users they are assigned to via a soil sample.
 CREATE POLICY "Allow read access for own or assigned profiles"
 ON public.profiles
 FOR SELECT
 USING (
   (id = (SELECT auth.uid())) OR
-  (assigned_consultant = (SELECT auth.uid()))
+  (EXISTS (
+    SELECT 1
+    FROM public.samples -- Changed from soil_samples to samples
+    WHERE samples.assigned_consultant = (SELECT auth.uid())
+      AND samples.user_id = profiles.id
+  ))
 );
 
 
