@@ -75,7 +75,7 @@ services:
       dockerfile: Dockerfile
       target: development
     ports:
-      - "8081:8081"   # Metro bundler
+      - "8088:8088"   # Metro bundler on a unique port
       - "19000:19000" # Expo DevTools
       - "19001:19001" # Expo DevTools (secure)
       - "19002:19002" # Expo DevTools (LAN)
@@ -115,7 +115,7 @@ services:
         
         # Start Expo with tunnel mode for easy device access
         # The --clear flag ensures a fresh build every time
-        npx expo start --tunnel --clear
+        npx expo start --tunnel --clear --port 8088
       "
 
 networks:

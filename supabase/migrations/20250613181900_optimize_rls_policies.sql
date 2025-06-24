@@ -18,7 +18,7 @@ ON public.provider_pricing_changes
 FOR SELECT
 USING (EXISTS (
   SELECT 1 FROM public.profiles
-  WHERE profiles.id = (SELECT auth.uid()) AND profiles.role IN ('admin', 'super_admin')
+  WHERE profiles.id = (SELECT auth.uid()) AND profiles.user_role = 'admin'
 ));
 
 CREATE POLICY "Admin users can update provider pricing change status"
@@ -26,7 +26,7 @@ ON public.provider_pricing_changes
 FOR UPDATE
 USING (EXISTS (
   SELECT 1 FROM public.profiles
-  WHERE profiles.id = (SELECT auth.uid()) AND profiles.role IN ('admin', 'super_admin')
+  WHERE profiles.id = (SELECT auth.uid()) AND profiles.user_role = 'admin'
 ));
 
 -- Step 3: Drop the inefficient policy from the `pricing_margin_config` table.
@@ -38,7 +38,7 @@ ON public.pricing_margin_config
 FOR ALL
 USING (EXISTS (
   SELECT 1 FROM public.profiles
-  WHERE profiles.id = (SELECT auth.uid()) AND profiles.role IN ('admin', 'super_admin')
+  WHERE profiles.id = (SELECT auth.uid()) AND profiles.user_role = 'admin'
 ));
 
 -- Step 5: Drop the inefficient policy from the `pricing_monitor_runs` table.
@@ -50,7 +50,7 @@ ON public.pricing_monitor_runs
 FOR SELECT
 USING (EXISTS (
   SELECT 1 FROM public.profiles
-  WHERE profiles.id = (SELECT auth.uid()) AND profiles.role IN ('admin', 'super_admin')
+  WHERE profiles.id = (SELECT auth.uid()) AND profiles.user_role = 'admin'
 ));
 
 -- Step 7: Drop the inefficient policies from the `admin_notifications` table.
