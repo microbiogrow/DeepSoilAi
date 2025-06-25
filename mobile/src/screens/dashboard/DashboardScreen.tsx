@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { theme } from '../../theme';
 import Card from '../../components/common/Card';
+import Button from '../../components/common/Button';
 
 export function DashboardScreen() {
   return (
@@ -57,22 +58,10 @@ export function DashboardScreen() {
       <Card>
         <Card.Title>⚡ Quick Actions</Card.Title>
         <View style={styles.actionGrid}>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>��</Text>
-            <Text style={styles.actionText}>Analyze Soil</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>🌿</Text>
-            <Text style={styles.actionText}>Add Plant</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>♻️</Text>
-            <Text style={styles.actionText}>Check Compost</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>📊</Text>
-            <Text style={styles.actionText}>View Reports</Text>
-          </TouchableOpacity>
+          <Button variant="action" title="Analyze Soil" icon={<Text style={styles.actionIcon}>📷</Text>} />
+          <Button variant="action" title="Add Plant" icon={<Text style={styles.actionIcon}>🌿</Text>} />
+          <Button variant="action" title="Check Compost" icon={<Text style={styles.actionIcon}>♻️</Text>} />
+          <Button variant="action" title="View Reports" icon={<Text style={styles.actionIcon}>📊</Text>} />
         </View>
       </Card>
 
@@ -133,35 +122,12 @@ const styles = StyleSheet.create({
     fontWeight: theme.typography.fontWeights.normal as '500',
     lineHeight: theme.getResponsiveValue(14, 16, 18),
   },
-  actionButton: {
-    backgroundColor: theme.palette.slateTransparentLight,
-    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
-    padding: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '48%',
-    minHeight: theme.getResponsiveValue(70, 80, 90),
-    borderWidth: 1,
-    borderColor: theme.colors.borderPrimary,
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 3,
-    marginBottom: theme.getResponsiveValue(theme.spacing.s, theme.spacing.m, theme.spacing.l),
-  },
   actionIcon: {
     fontSize: theme.getResponsiveValue(20, 24, 28),
     marginBottom: theme.getResponsiveValue(theme.spacing.xs, theme.spacing.s, theme.spacing.m),
     textShadowColor: theme.colors.primary,
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 6,
-  },
-  actionText: {
-    fontSize: theme.typography.fontSizes.s,
-    fontWeight: theme.typography.fontWeights.semiBold as '600',
-    color: theme.colors.textPrimary,
-    textAlign: 'center',
   },
   successMessage: {
     backgroundColor: '#10b9811a',

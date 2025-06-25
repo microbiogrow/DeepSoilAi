@@ -13,6 +13,7 @@ import { useCompostPiles } from '../../hooks/useCompostPiles';
 import { CompostPile } from '../../services/api/compostService';
 import UniversalCameraScreen from '../../components/camera/UniversalCameraScreen';
 import Card from '../../components/common/Card';
+import Button from '../../components/common/Button';
 
 export function CompostScreen() {
   const [showCamera, setShowCamera] = useState(false);
@@ -48,12 +49,11 @@ export function CompostScreen() {
     <ScrollView style={styles.screenContainer}>
       <Card>
         <Card.Title>Compost Management</Card.Title>
-        <TouchableOpacity
-          style={styles.primaryButton}
+        <Button
+          title="Analyze Compost Pile"
           onPress={() => setShowCamera(true)}
-        >
-          <Text style={styles.primaryButtonText}>♻️ Analyze Compost Pile</Text>
-        </TouchableOpacity>
+          icon={<Text>♻️</Text>}
+        />
       </Card>
 
       <Card>
@@ -105,22 +105,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.background,
     padding: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
-  },
-  primaryButton: {
-    backgroundColor: theme.colors.primary,
-    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
-    padding: theme.getResponsiveValue(12, 16, 20),
-    alignItems: 'center',
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 8,
-  },
-  primaryButtonText: {
-    color: theme.colors.textPrimary,
-    fontSize: theme.typography.fontSizes.l,
-    fontWeight: theme.typography.fontWeights.bold as '700',
   },
   compostItem: {
     backgroundColor: 'rgba(51,65,85,0.3)',

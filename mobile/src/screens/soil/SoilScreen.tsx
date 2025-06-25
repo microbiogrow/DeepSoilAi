@@ -13,6 +13,7 @@ import { useSoilHistory } from '../../hooks/useSoilHistory';
 import UniversalCameraScreen from '../../components/camera/UniversalCameraScreen';
 import { SoilAnalysisHistory } from '../../services/api/soilService';
 import Card from '../../components/common/Card';
+import Button from '../../components/common/Button';
 
 export function SoilScreen() {
   const [showCamera, setShowCamera] = useState(false);
@@ -52,25 +53,15 @@ export function SoilScreen() {
       <Card>
         <Card.Title>Quick Actions</Card.Title>
         <View style={styles.actionGrid}>
-          <TouchableOpacity
-            style={styles.actionButton}
+          <Button
+            variant="action"
+            title="Take Photo"
+            icon={<Text style={styles.actionIcon}>📷</Text>}
             onPress={() => setShowCamera(true)}
-          >
-            <Text style={styles.actionIcon}>📷</Text>
-            <Text style={styles.actionText}>Take Photo</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>🔬</Text>
-            <Text style={styles.actionText}>New Analysis</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>📊</Text>
-            <Text style={styles.actionText}>View Reports</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>🎯</Text>
-            <Text style={styles.actionText}>Recommendations</Text>
-          </TouchableOpacity>
+          />
+          <Button variant="action" title="New Analysis" icon={<Text style={styles.actionIcon}>🔬</Text>} />
+          <Button variant="action" title="View Reports" icon={<Text style={styles.actionIcon}>📊</Text>} />
+          <Button variant="action" title="Recommendations" icon={<Text style={styles.actionIcon}>🎯</Text>} />
         </View>
       </Card>
 
@@ -162,35 +153,12 @@ const styles = StyleSheet.create({
     gap: theme.getResponsiveValue(8, 12, 16),
     justifyContent: 'space-between',
   },
-  actionButton: {
-    backgroundColor: theme.palette.slateTransparentLight,
-    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
-    padding: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '48%',
-    minHeight: theme.getResponsiveValue(70, 80, 90),
-    borderWidth: 1,
-    borderColor: theme.colors.borderPrimary,
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 3,
-    marginBottom: theme.getResponsiveValue(theme.spacing.s, theme.spacing.m, theme.spacing.l),
-  },
   actionIcon: {
     fontSize: theme.getResponsiveValue(20, 24, 28),
     marginBottom: theme.getResponsiveValue(theme.spacing.xs, theme.spacing.s, theme.spacing.m),
     textShadowColor: theme.colors.primary,
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 6,
-  },
-  actionText: {
-    fontSize: theme.typography.fontSizes.s,
-    fontWeight: theme.typography.fontWeights.semiBold as '600',
-    color: theme.colors.textPrimary,
-    textAlign: 'center',
   },
   sampleItem: {
     backgroundColor: 'rgba(51,65,85,0.3)',

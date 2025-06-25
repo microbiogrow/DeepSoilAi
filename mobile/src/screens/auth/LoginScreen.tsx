@@ -8,6 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import { theme } from '../../theme';
+import Button from '../../components/common/Button';
 
 export function LoginScreen() {
   return (
@@ -17,12 +18,11 @@ export function LoginScreen() {
         <Text style={styles.title}>DeepSoil AI</Text>
         <Text style={styles.subtitle}>Advanced soil analysis platform</Text>
 
-        <TouchableOpacity
-          style={styles.loginButton}
+        <Button
+          title="Sign In"
+          variant="login"
           onPress={() => Alert.alert('Login', 'Authentication coming soon!')}
-        >
-          <Text style={styles.loginButtonText}>Sign In</Text>
-        </TouchableOpacity>
+        />
 
         <Text style={styles.demoText}>Demo Mode - Full features coming soon!</Text>
       </View>
@@ -80,28 +80,6 @@ const styles = StyleSheet.create({
     marginBottom: theme.getResponsiveValue(24, 32, 40),
     textAlign: 'center',
     lineHeight: theme.getResponsiveValue(20, 24, 28),
-  },
-  loginButton: {
-    backgroundColor: '#7c3aed',
-    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
-    paddingVertical: theme.getResponsiveValue(16, 20, 24),
-    paddingHorizontal: theme.getResponsiveValue(32, 40, 48),
-    borderWidth: 1,
-    borderColor: 'rgba(168,85,247,0.5)',
-    shadowColor: '#a855f7',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.4,
-    shadowRadius: 15,
-    elevation: 6,
-    marginBottom: theme.spacing.xl,
-  },
-  loginButtonText: {
-    color: '#ffffff',
-    fontSize: theme.typography.fontSizes.l,
-    fontWeight: theme.typography.fontWeights.semiBold as '600',
-    textShadowColor: '#a855f7',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 4,
   },
   demoText: {
     fontSize: theme.typography.fontSizes.s,
