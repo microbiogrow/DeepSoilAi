@@ -60,6 +60,7 @@ export const colors = {
   // Interactive Elements
   primary: palette.electricPurple,
   secondary: palette.electricCyan,
+  tertiary: palette.slateLight,
   
   // Status
   success: palette.emerald,

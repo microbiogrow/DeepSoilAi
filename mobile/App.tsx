@@ -17,8 +17,19 @@ import {
 import UniversalCameraScreen from './src/components/camera/UniversalCameraScreen';
 import { generateDebugReport } from './src/utils/debug';
 import { healthService, HealthStatus } from './src/services/api/healthService';
-import { ApiResponse } from './src/types';
+import { ApiResponse, Plant, CompostPile } from './src/types';
 import { theme } from './src/theme';
+import { soilService, SoilAnalysisHistory } from './src/services/api/soilService';
+import { plantService } from './src/services/api/plantService';
+import { compostService } from './src/services/api/compostService';
+import { LoginScreen } from './src/screens/auth/LoginScreen';
+import { DashboardScreen } from './src/screens/dashboard/DashboardScreen';
+import { SoilScreen } from './src/screens/soil/SoilScreen';
+import { PlantsScreen } from './src/screens/plants/PlantsScreen';
+import { CompostScreen } from './src/screens/compost/CompostScreen';
+import { SettingsScreen } from './src/screens/settings/SettingsScreen';
+import { MainTabNavigator } from './src/navigation/MainTabNavigator';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 // import { apiClient } from './src/api/client';
 
 // Get screen dimensions for responsive design
@@ -46,608 +57,10 @@ export type RootStackParamList = {
   Main: undefined;
 };
 
-export type MainTabParamList = {
-  Dashboard: undefined;
-  Soil: undefined;
-  Compost: undefined;
-  Plants: undefined;
-  Settings: undefined;
-};
-
 const Stack = createStackNavigator<RootStackParamList>();
-const Tab = createBottomTabNavigator<MainTabParamList>();
 
-// Simple Login Screen Component
-function LoginScreen() {
-  return (
-    <View style={styles.screenContainer}>
-      <View style={styles.loginCard}>
-        <Text style={styles.logo}>🌿</Text>
-        <Text style={styles.title}>DeepSoil AI</Text>
-        <Text style={styles.subtitle}>Advanced soil analysis platform</Text>
-        
-        <TouchableOpacity 
-          style={styles.loginButton}
-          onPress={() => Alert.alert('Login', 'Authentication coming soon!')}
-        >
-          <Text style={styles.loginButtonText}>Sign In</Text>
-        </TouchableOpacity>
-        
-        <Text style={styles.demoText}>Demo Mode - Full features coming soon!</Text>
-      </View>
-    </View>
-  );
-}
-
-// Backend connection test function (temporarily disabled)
-const testBackendConnection = async () => {
-  Alert.alert(
-    '🔍 Backend Connection Test', 
-    'Backend integration is being set up. This feature will be available soon!',
-    [{ text: 'OK' }]
-  );
-};
-
-// Electric Dashboard Screen Component
-function DashboardScreen() {
-  return (
-    <ScrollView style={styles.screenContainer}>
-      {/* Welcome Section */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Welcome back! 🚀</Text>
-        <Text style={styles.cardText}>
-          {new Date().toLocaleDateString('en-US', { 
-            weekday: 'long', 
-            year: 'numeric', 
-            month: 'long', 
-            day: 'numeric' 
-          })}
-        </Text>
-      </View>
-      
-      {/* Metrics Grid */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>📊 Your Overview</Text>
-        <View style={styles.actionGrid}>
-          <View style={styles.dashboardMetric}>
-            <Text style={styles.dashboardMetricValue}>24</Text>
-            <Text style={styles.dashboardMetricLabel}>Soil Samples</Text>
-            <Text style={styles.actionIcon}>🔬</Text>
-          </View>
-          <View style={styles.dashboardMetric}>
-            <Text style={styles.dashboardMetricValue}>3</Text>
-            <Text style={styles.dashboardMetricLabel}>Compost Piles</Text>
-            <Text style={styles.actionIcon}>♻️</Text>
-          </View>
-          <View style={styles.dashboardMetric}>
-            <Text style={styles.dashboardMetricValue}>18</Text>
-            <Text style={styles.dashboardMetricLabel}>Plants Tracked</Text>
-            <Text style={styles.actionIcon}>🌿</Text>
-          </View>
-          <View style={styles.dashboardMetric}>
-            <Text style={styles.dashboardMetricValue}>5</Text>
-            <Text style={styles.dashboardMetricLabel}>Recent Analyses</Text>
-            <Text style={styles.actionIcon}>📊</Text>
-          </View>
-        </View>
-      </View>
-      
-      {/* Quick Actions */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>⚡ Quick Actions</Text>
-        <View style={styles.actionGrid}>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>📷</Text>
-            <Text style={styles.actionText}>Analyze Soil</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>🌿</Text>
-            <Text style={styles.actionText}>Add Plant</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>♻️</Text>
-            <Text style={styles.actionText}>Check Compost</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>📊</Text>
-            <Text style={styles.actionText}>View Reports</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-      
-      {/* Coming Soon Features */}
-      <View style={styles.successMessage}>
-        <Text style={styles.successText}>🚀 Enhanced Dashboard Coming Soon</Text>
-        <Text style={styles.successSubtext}>
-          Real-time soil data, AI analysis results, and comprehensive plant management tools.
-        </Text>
-      </View>
-    </ScrollView>
-  );
-}
-
-// Enhanced Soil Analysis Screen with Camera Integration
-function SoilScreen() {
-  const [samples, setSamples] = useState([
-    { id: '1', location: 'Garden A', date: '2024-01-15', pH: 6.8, nitrogen: 'Medium', phosphorus: 'High', potassium: 'Low' },
-    { id: '2', location: 'Garden B', date: '2024-01-10', pH: 7.2, nitrogen: 'High', phosphorus: 'Medium', potassium: 'Medium' },
-  ]);
-  const [showCamera, setShowCamera] = useState(false);
-
-  // Handle camera image capture
-  const handleImageCaptured = (imageUri: string) => {
-    console.log('Image captured:', imageUri);
-    // Add new sample with captured image
-    const newSample = {
-      id: Date.now().toString(),
-      location: 'New Sample',
-      date: new Date().toISOString().split('T')[0],
-      pH: 0,
-      nitrogen: 'Analyzing...',
-      phosphorus: 'Analyzing...',
-      potassium: 'Analyzing...',
-      imageUri: imageUri,
-    };
-    setSamples(prev => [newSample, ...prev]);
-  };
-
-  // Show camera screen when user wants to take photo
-  if (showCamera) {
-    return (
-      <UniversalCameraScreen
-        mode="soil"
-        onImageCaptured={(imageUri, mode) => handleImageCaptured(imageUri)}
-        onClose={() => setShowCamera(false)}
-      />
-    );
-  }
-
-  return (
-    <ScrollView style={styles.screenContainer}>
-      {/* Quick Actions */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Quick Actions</Text>
-        <View style={styles.actionGrid}>
-          <TouchableOpacity 
-            style={styles.actionButton}
-            onPress={() => setShowCamera(true)}
-          >
-            <Text style={styles.actionIcon}>📷</Text>
-            <Text style={styles.actionText}>Take Photo</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>🔬</Text>
-            <Text style={styles.actionText}>New Analysis</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>📊</Text>
-            <Text style={styles.actionText}>View Reports</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>🎯</Text>
-            <Text style={styles.actionText}>Recommendations</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Recent Samples */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Recent Samples</Text>
-        {samples.map((sample) => (
-          <View key={sample.id} style={styles.sampleItem}>
-            <View style={styles.sampleHeader}>
-              <Text style={styles.sampleLocation}>{sample.location}</Text>
-              <Text style={styles.sampleDate}>{sample.date}</Text>
-            </View>
-            <View style={styles.sampleMetrics}>
-              <View style={styles.metric}>
-                <Text style={styles.metricLabel}>pH</Text>
-                <Text style={styles.metricValue}>{sample.pH || 'N/A'}</Text>
-              </View>
-              <View style={styles.metric}>
-                <Text style={styles.metricLabel}>N</Text>
-                <Text style={[styles.metricValue, { 
-                  color: sample.nitrogen === 'High' ? '#10b981' : 
-                         sample.nitrogen === 'Medium' ? '#f59e0b' : 
-                         sample.nitrogen === 'Analyzing...' ? '#94a3b8' : '#ec4899' 
-                }]}>
-                  {sample.nitrogen}
-                </Text>
-              </View>
-              <View style={styles.metric}>
-                <Text style={styles.metricLabel}>P</Text>
-                <Text style={[styles.metricValue, { 
-                  color: sample.phosphorus === 'High' ? '#10b981' : 
-                         sample.phosphorus === 'Medium' ? '#f59e0b' : 
-                         sample.phosphorus === 'Analyzing...' ? '#94a3b8' : '#ec4899' 
-                }]}>
-                  {sample.phosphorus}
-                </Text>
-              </View>
-              <View style={styles.metric}>
-                <Text style={styles.metricLabel}>K</Text>
-                <Text style={[styles.metricValue, { 
-                  color: sample.potassium === 'High' ? '#10b981' : 
-                         sample.potassium === 'Medium' ? '#f59e0b' : 
-                         sample.potassium === 'Analyzing...' ? '#94a3b8' : '#ec4899' 
-                }]}>
-                  {sample.potassium}
-                </Text>
-              </View>
-            </View>
-          </View>
-        ))}
-      </View>
-
-      {/* Analysis Tips */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>💡 Analysis Tips</Text>
-        <Text style={styles.tipText}>
-          • Take photos in good lighting{'\n'}
-          • Collect samples from multiple spots{'\n'}
-          • Test soil when slightly moist{'\n'}
-          • Compare results over time
-        </Text>
-      </View>
-
-      <View style={styles.successMessage}>
-        <Text style={styles.successText}>✅ Camera integration is now active!</Text>
-        <Text style={styles.successSubtext}>Tap "Take Photo" to analyze soil samples</Text>
-      </View>
-    </ScrollView>
-  );
-}
-
-function CompostScreen() {
-  return (
-    <View style={styles.screenContainer}>
-      <View style={styles.placeholderCard}>
-        <Text style={styles.placeholderIcon}>♻️</Text>
-        <Text style={styles.placeholderTitle}>Compost Management</Text>
-        <Text style={styles.placeholderText}>
-          Smart compost monitoring, temperature tracking, turning schedules, 
-          and ingredient management tools coming soon!
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-// Enhanced Plants Screen with Camera Integration
-function PlantsScreen() {
-  const [plants, setPlants] = useState([
-    { id: '1', name: 'Tomato Plant', variety: 'Cherry Tomato', planted: '2024-01-10', health: 'Excellent', stage: 'Flowering' },
-    { id: '2', name: 'Basil', variety: 'Sweet Basil', planted: '2024-01-05', health: 'Good', stage: 'Growing' },
-  ]);
-  const [showCamera, setShowCamera] = useState(false);
-
-  // Handle camera image capture for plant identification/logging
-  const handleImageCaptured = (imageUri: string) => {
-    console.log('Plant image captured:', imageUri);
-    // Add new plant entry with captured image
-    const newPlant = {
-      id: Date.now().toString(),
-      name: 'Unidentified Plant',
-      variety: 'Identifying...',
-      planted: new Date().toISOString().split('T')[0],
-      health: 'Unknown',
-      stage: 'Analyzing...',
-      imageUri: imageUri,
-    };
-    setPlants(prev => [newPlant, ...prev]);
-  };
-
-  // Show camera screen when user wants to take photo
-  if (showCamera) {
-    return (
-      <UniversalCameraScreen
-        mode="plant"
-        onImageCaptured={(imageUri, mode) => handleImageCaptured(imageUri)}
-        onClose={() => setShowCamera(false)}
-      />
-    );
-  }
-
-  return (
-    <ScrollView style={styles.screenContainer}>
-      {/* Quick Actions */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Quick Actions</Text>
-        <View style={styles.actionGrid}>
-          <TouchableOpacity 
-            style={styles.actionButton}
-            onPress={() => setShowCamera(true)}
-          >
-            <Text style={styles.actionIcon}>📷</Text>
-            <Text style={styles.actionText}>Identify Plant</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>🌿</Text>
-            <Text style={styles.actionText}>Add Plant</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>💧</Text>
-            <Text style={styles.actionText}>Water Schedule</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton}>
-            <Text style={styles.actionIcon}>🏥</Text>
-            <Text style={styles.actionText}>Health Check</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* My Plants */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>My Plants</Text>
-        {plants.map((plant) => (
-          <View key={plant.id} style={styles.plantItem}>
-            <View style={styles.plantHeader}>
-              <Text style={styles.plantName}>{plant.name}</Text>
-              <Text style={styles.plantDate}>{plant.planted}</Text>
-            </View>
-            <Text style={styles.plantVariety}>{plant.variety}</Text>
-            <View style={styles.plantMetrics}>
-              <View style={styles.plantMetric}>
-                <Text style={styles.metricLabel}>Health</Text>
-                <Text style={[styles.metricValue, { 
-                  color: plant.health === 'Excellent' ? '#2E7D32' : 
-                         plant.health === 'Good' ? '#4CAF50' : 
-                         plant.health === 'Unknown' ? '#666' : '#F57C00' 
-                }]}>
-                  {plant.health}
-                </Text>
-              </View>
-              <View style={styles.plantMetric}>
-                <Text style={styles.metricLabel}>Stage</Text>
-                <Text style={[styles.metricValue, { 
-                  color: plant.stage === 'Flowering' ? '#E91E63' : 
-                         plant.stage === 'Growing' ? '#4CAF50' : 
-                         plant.stage === 'Analyzing...' ? '#666' : '#2E7D32' 
-                }]}>
-                  {plant.stage}
-                </Text>
-              </View>
-            </View>
-          </View>
-        ))}
-      </View>
-
-      {/* Plant Care Tips */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>🌿 Plant Care Tips</Text>
-        <Text style={styles.tipText}>
-          • Take photos in natural light for best identification{'\n'}
-          • Include leaves, flowers, and overall plant shape{'\n'}
-          • Check plants daily for pests and diseases{'\n'}
-          • Monitor watering schedule and soil moisture
-        </Text>
-      </View>
-
-      <View style={styles.successMessage}>
-        <Text style={styles.successText}>✅ Plant identification is now active!</Text>
-        <Text style={styles.successSubtext}>Tap "Identify Plant" to identify species and detect issues</Text>
-      </View>
-    </ScrollView>
-  );
-}
-
-function SettingsScreen() {
-  return (
-    <ScrollView style={styles.screenContainer}>
-      <View style={styles.settingsCard}>
-        <Text style={styles.settingsTitle}>⚙️ Settings</Text>
-        
-        <TouchableOpacity style={styles.settingItem}>
-          <Text style={styles.settingText}>🔔 Notifications</Text>
-          <Text style={styles.settingArrow}>›</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity style={styles.settingItem}>
-          <Text style={styles.settingText}>🌙 Dark Mode</Text>
-          <Text style={styles.settingArrow}>›</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity style={styles.settingItem}>
-          <Text style={styles.settingText}>📊 Export Data</Text>
-          <Text style={styles.settingArrow}>›</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity style={styles.settingItem}>
-          <Text style={styles.settingText}>❓ Help & Support</Text>
-          <Text style={styles.settingArrow}>›</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity 
-          style={[styles.settingItem, { backgroundColor: 'rgba(168,85,247,0.1)' }]}
-          onPress={() => generateDebugReport()}
-        >
-          <Text style={styles.settingText}>🐛 Debug Camera</Text>
-          <Text style={styles.settingArrow}>›</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity 
-          style={[styles.settingItem, { backgroundColor: 'rgba(34,211,238,0.1)' }]}
-          onPress={() => testBackendConnection()}
-        >
-          <Text style={styles.settingText}>🔗 Test Backend</Text>
-          <Text style={styles.settingArrow}>›</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity 
-          style={styles.logoutButton}
-          onPress={() => Alert.alert('Logout', 'Logout functionality coming soon!')}
-        >
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
-  );
-}
-
-// Electric Tab Navigator Component - ENHANCED DESIGN
-function MainTabNavigator() {
-  return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        // Custom electric-themed tab icons with emojis
-        tabBarIcon: ({ focused, color }) => {
-          let iconEmoji;
-          let iconSize = getResponsiveValue(16, 20, 24); // Responsive icon size
-          
-          switch (route.name) {
-            case 'Dashboard':
-              iconEmoji = '🏠';
-              break;
-            case 'Soil':
-              iconEmoji = '🔬';
-              break;
-            case 'Compost':
-              iconEmoji = '♻️';
-              break;
-            case 'Plants':
-              iconEmoji = '🌿';
-              break;
-            case 'Settings':
-              iconEmoji = '⚙️';
-              break;
-            default:
-              iconEmoji = '📱';
-          }
-          
-                     return (
-             <Text style={{
-               fontSize: iconSize,
-               // Electric glow for active icons
-               textShadowColor: focused ? '#a855f7' : 'transparent',
-               textShadowOffset: { width: 0, height: 0 },
-               textShadowRadius: focused ? 6 : 0,
-               opacity: focused ? 1 : 0.7,
-               marginBottom: getResponsiveValue(2, 4, 6), // Responsive margin
-             }}>
-               {iconEmoji}
-             </Text>
-           );
-         },
-         tabBarActiveTintColor: '#a855f7', // Electric purple for active tabs
-         tabBarInactiveTintColor: '#64748b', // Darker slate for inactive tabs
-        tabBarLabelStyle: {
-          fontSize: getResponsiveFontSize(11), // Responsive font size: 9/11/12
-          fontWeight: '600',
-          marginBottom: getResponsiveValue(4, 6, 8), // Responsive margin
-          marginTop: getResponsiveValue(6, 8, 10), // Responsive margin
-          // Electric glow for active tab (will be applied via activeTintColor)
-          textShadowColor: '#a855f7',
-          textShadowOffset: { width: 0, height: 0 },
-          textShadowRadius: 3,
-        },
-        tabBarStyle: {
-          backgroundColor: '#0f172a', // Dark slate background
-          borderTopColor: 'rgba(168,85,247,0.3)', // Stronger purple electric border
-          borderTopWidth: 2, // Thicker border for more definition
-          paddingBottom: getResponsiveValue(6, 8, 12), // Responsive padding
-          paddingTop: getResponsiveValue(8, 12, 16), // Responsive padding
-          height: getResponsiveValue(65, 75, 85), // Responsive height
-          // Enhanced electric glow effect
-          shadowColor: '#a855f7',
-          shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: 0.2,
-          shadowRadius: 12,
-          elevation: 12,
-          // Add subtle background gradient effect through border
-          borderStyle: 'solid',
-        },
-        tabBarItemStyle: {
-          backgroundColor: 'transparent',
-          borderRadius: getResponsiveValue(8, 12, 16), // Responsive border radius
-          marginHorizontal: getResponsiveValue(2, 4, 6), // Responsive margin
-          paddingVertical: getResponsiveValue(4, 6, 8), // Responsive padding
-          // Add subtle hover effect
-          borderWidth: 1,
-          borderColor: 'transparent',
-        },
-        // Active tab styling
-        tabBarActiveBackgroundColor: 'rgba(168,85,247,0.15)', // Subtle purple background for active
-        // Enhanced header styling
-        headerStyle: {
-          backgroundColor: '#0f172a', // Dark slate header
-          borderBottomColor: 'rgba(168,85,247,0.3)', // Stronger purple border
-          borderBottomWidth: 2, // Thicker border
-          // Enhanced header glow
-          shadowColor: '#a855f7',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.15,
-          shadowRadius: 12,
-          elevation: 8,
-          height: getResponsiveValue(85, 95, 105), // Responsive header height
-        },
-        headerTintColor: '#2eb8f2', // Frontend gradient-like color
-        headerTitleStyle: {
-          fontWeight: '700',
-          fontSize: getResponsiveFontSize(18), // Responsive: 16/18/19
-          // Using same gradient-like color as frontend logo
-          color: '#2eb8f2', // Calculated blend of cyan-400 and blue-500
-          // Sophisticated multi-layer shadow system to simulate gradient
-          textShadowColor: '#3b82f6', // Blue-500 shadow (gradient end)
-          textShadowOffset: { width: 1, height: 1 },
-          textShadowRadius: 6,
-          // Additional electric glow layers
-          shadowColor: '#22d3ee', // Cyan-400 outer glow (gradient start)
-          shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: 0.4,
-          shadowRadius: 12,
-          elevation: 8,
-        },
-        headerTitleAlign: 'center', // Center align titles
-      })}
-    >
-      <Tab.Screen 
-        name="Dashboard" 
-        component={DashboardScreen}
-        options={{
-          title: 'Home',
-          headerTitle: '🍄 DeepSoil AI',
-          tabBarLabel: 'Home',
-        }}
-      />
-      <Tab.Screen 
-        name="Soil" 
-        component={SoilScreen}
-        options={{
-          title: 'Soil',
-          headerTitle: '🔬 Soil Analysis',
-          tabBarLabel: 'Soil',
-        }}
-      />
-      <Tab.Screen 
-        name="Compost" 
-        component={CompostScreen}
-        options={{
-          title: 'Compost',
-          headerTitle: '♻️ Compost Management',
-          tabBarLabel: 'Compost',
-        }}
-      />
-      <Tab.Screen 
-        name="Plants" 
-        component={PlantsScreen}
-        options={{
-          title: 'Plants',
-          headerTitle: '🌿 Plant Management',
-          tabBarLabel: 'Plants',
-        }}
-      />
-      <Tab.Screen 
-        name="Settings" 
-        component={SettingsScreen}
-        options={{
-          title: 'Settings',
-          headerTitle: '⚙️ Settings',
-          tabBarLabel: 'Settings',
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
+// Create a client
+const queryClient = new QueryClient();
 
 // Main App Component
 export default function App() {
@@ -702,32 +115,34 @@ export default function App() {
   }
 
   return (
-    <NavigationContainer>
-      <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
-      
-      {/* Backend Status Indicator */}
-      {backendStatus && (
-        <View style={[
-          styles.backendStatusContainer, 
-          { backgroundColor: backendStatus.includes('✅') ? theme.colors.successBg : theme.colors.errorBg }
-        ]}>
-          <Text style={[
-            styles.backendStatusText,
-            { color: backendStatus.includes('✅') ? theme.colors.successText : theme.colors.errorText }
+    <QueryClientProvider client={queryClient}>
+      <NavigationContainer>
+        <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
+        
+        {/* Backend Status Indicator */}
+        {backendStatus && (
+          <View style={[
+            styles.backendStatusContainer, 
+            { backgroundColor: backendStatus.includes('✅') ? theme.colors.successBg : theme.colors.errorBg }
           ]}>
-            {backendStatus}
-          </Text>
-        </View>
-      )}
-
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {isAuthenticated ? (
-          <Stack.Screen name="Main" component={MainTabNavigator} />
-        ) : (
-          <Stack.Screen name="Auth" component={LoginScreen} />
+            <Text style={[
+              styles.backendStatusText,
+              { color: backendStatus.includes('✅') ? theme.colors.successText : theme.colors.errorText }
+            ]}>
+              {backendStatus}
+            </Text>
+          </View>
         )}
-      </Stack.Navigator>
-    </NavigationContainer>
+
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          {isAuthenticated ? (
+            <Stack.Screen name="Main" component={MainTabNavigator} />
+          ) : (
+            <Stack.Screen name="Auth" component={LoginScreen} />
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
+    </QueryClientProvider>
   );
 }
 
@@ -1063,18 +478,20 @@ const styles = StyleSheet.create({
 
   plantDate: {
     fontSize: theme.typography.fontSizes.s,
-    color: '#94a3b8',
+    color: theme.colors.textSecondary,
   },
   
   plantVariety: {
     fontSize: theme.typography.fontSizes.m,
-    color: '#22c55e', // Lighter green
-    marginBottom: theme.getResponsiveValue(12, 16, 20),
+    color: theme.colors.textSecondary,
+    marginBottom: theme.getResponsiveValue(8, 12, 16),
   },
   
   plantMetrics: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
+    marginTop: theme.getResponsiveValue(8, 12, 16),
+    gap: theme.getResponsiveValue(4, 8, 12),
   },
   
   plantMetric: {
@@ -1375,5 +792,54 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.fontSizes.s,
     fontWeight: theme.typography.fontWeights.normal as '500',
     textAlign: 'center',
+  },
+
+  errorText: {
+    color: theme.colors.textError,
+    fontSize: theme.typography.fontSizes.m,
+    textAlign: 'center',
+    padding: theme.spacing.l,
+  },
+
+  compostItem: {
+    backgroundColor: theme.palette.slateTransparentLight,
+    padding: theme.spacing.m,
+    borderRadius: theme.radius.m,
+    marginBottom: theme.spacing.m,
+    borderLeftWidth: 4,
+    borderLeftColor: theme.colors.success,
+  },
+
+  compostHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: theme.spacing.s,
+  },
+
+  compostName: {
+    fontSize: theme.typography.fontSizes.l,
+    fontWeight: theme.typography.fontWeights.semiBold as '600',
+    color: theme.colors.textPrimary,
+  },
+  
+  compostStatus: {
+    fontSize: theme.typography.fontSizes.s,
+    fontWeight: theme.typography.fontWeights.semiBold as '600',
+    color: theme.palette.white,
+    paddingVertical: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.s,
+    borderRadius: theme.radius.l,
+    overflow: 'hidden', // Ensures border radius is applied to background
+  },
+
+  compostDate: {
+    fontSize: theme.typography.fontSizes.s,
+    color: theme.colors.textSecondary,
+  },
+
+  // Settings Screen Specific Styles
+  settingRow: {
+    flexDirection: 'row',
   },
 }); 

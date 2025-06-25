@@ -153,16 +153,14 @@ export interface SoilSample {
 export type SoilType = 'clay' | 'sand' | 'silt' | 'loam' | 'peat' | 'chalk';
 
 export interface SoilAnalysis {
-  ph: number;
-  nitrogen: number; // ppm or percentage
-  phosphorus: number;
-  potassium: number;
-  organicMatter: number; // percentage
-  moisture: number; // percentage
-  temperature: number;
-  conductivity?: number; // electrical conductivity
-  testDate: string;
-  testMethod: 'field' | 'lab' | 'digital';
+  location: string;
+  pH: number;
+  nitrogen: 'Low' | 'Medium' | 'High' | 'Analyzing...';
+  phosphorus: 'Low' | 'Medium' | 'High' | 'Analyzing...';
+  potassium: 'Low' | 'Medium' | 'High' | 'Analyzing...';
+  organic_matter?: number;
+  texture?: 'Sandy' | 'Clay' | 'Loam';
+  imageUri?: string; // Optional URI for the soil image
 }
 
 export interface MicroscopeData {
@@ -455,10 +453,11 @@ export interface ApiResponse<T = any> {
 }
 
 export interface ApiError {
-  code: string;
   message: string;
-  details?: Record<string, any>;
-  field?: string; // for validation errors
+  code: string;
+  details?: any;
+  status?: number; // Optional HTTP status
+  timestamp?: string; // Optional timestamp
 }
 
 export interface PaginatedResponse<T> {
@@ -527,4 +526,9 @@ export type PlantStackParamList = {
   PlantCreate: undefined;
   PlantEdit: { id: string };
   GardenView: { id: string };
-}; 
+};
+
+// Represents a user profile
+export interface UserProfile {
+  updated_at: string;
+} 
