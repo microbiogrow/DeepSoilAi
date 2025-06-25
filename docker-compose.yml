@@ -106,17 +106,9 @@ services:
     # Allow mobile app to access host network for device testing
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    command: >
-      sh -c "
-        if [ ! -d 'node_modules' ] || [ ! -e 'node_modules/.bin/expo' ]; then
-          echo 'Node modules not found or corrupted, reinstalling...'
-          npm install
-        fi
-        
-        # Start Expo with tunnel mode for easy device access
-        # The --clear flag ensures a fresh build every time
-        npx expo start --tunnel --clear --port 8088
-      "
+    # This command is passed to the entrypoint.sh script
+    command: npx expo start --tunnel
+    tty: true
 
 networks:
   deepsoil_network:
