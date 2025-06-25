@@ -38,18 +38,18 @@ export const palette = {
 
 export const colors = {
   // General
-  background: palette.slateDark,
-  cardBackground: palette.slateTransparent,
+  background: '#0D1117',   // Deep Space Black: A very dark charcoal
+  cardBackground: 'rgba(22, 27, 34, 0.7)', // Semi-transparent dark slate
 
   // Text
   textPrimary: palette.slateExtraLight,
-  textSecondary: palette.slateLighter,
+  textSecondary: '#8B949E', // Grey Matter: A medium grey for less important text
   textAccent: palette.electricCyan,
   textSuccess: palette.emerald,
   textError: palette.red,
 
   // Borders
-  borderPrimary: palette.purpleTransparent,
+  borderPrimary: 'rgba(74, 144, 226, 0.2)', // Faint blue border, tied to primary
   borderSuccess: palette.emeraldTransparent,
   borderCyan: palette.cyanTransparent,
   borderMagenta: palette.magentaTransparent,
@@ -58,20 +58,30 @@ export const colors = {
   cardEmerald: palette.emeraldTransparentDark,
 
   // Interactive Elements
-  primary: palette.electricPurple,
-  secondary: palette.electricCyan,
+  primary: '#4A90E2',      // Starlight Blue: The main professional blue for primary UI elements.
+  secondary: '#50E3C2',     // Teal Accent: A muted, clean teal for secondary actions.
   tertiary: palette.slateLight,
   
+  // Specific "Electric" Accents for a futuristic but mature feel
+  accentPurple: '#a855f7',  // The vibrant purple for specific highlights.
+  accentMagenta: '#ec4899', // A sharp magenta for special cases.
+  
   // Status
-  success: palette.emerald,
+  success: '#34D399',      // A clean green for success states
   successLight: palette.emeraldLight,
   warning: palette.amber,
   error: palette.magenta,
-  danger: palette.red,
+  danger: '#F85149',       // A clear but not overly bright red for errors
 
   // Status Backgrounds
   successBg: '#dcfce7',
   errorBg: '#fee2e2',
   successText: '#166534',
   errorText: '#991b1b',
+
+  // Deprecating the old palette to move to the new one
+  // old_primary: '#a855f7',
+  // old_secondary: '#22d3ee',
+  // old_background: '#0f172a',
+  // ... keep others if they are abstract enough or remove
 }; 

@@ -1,3 +1,27 @@
+# Use a specific version of Node.js for reproducibility
+FROM node:20-alpine AS base
+
+# Install essential dependencies for building native modules
+RUN apk add --no-cache \
+    git \
+    python3 \
+    make \
+    g++ \
+    bash
+
+# Set up the Expo environment
+RUN npm install -g @expo/cli@latest @expo/ngrok@^4.1.0
+
+# Set the working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Add a cache-busting instruction before installing dependencies
+# This ensures that we always get a fresh install when this line changes.
+RUN echo "Cache buster: $(date)"
+
 # Install all dependencies (including dev dependencies)
 RUN npm ci
 

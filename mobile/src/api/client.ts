@@ -88,6 +88,8 @@ export const supabase = createClient(
 // HTTP CLIENT CONFIGURATION
 // =============================================================================
 
+const AUTH_TOKEN_KEY = 'authToken'; // Key for storing the token
+
 class ApiClient {
   private baseURL: string;
   private timeout: number;
@@ -285,25 +287,24 @@ class ApiClient {
     additionalData: Record<string, any> = {},
     onProgress?: (progress: number) => void
   ): Promise<ApiResponse<T>> {
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      
-      // Add additional form data
-      Object.entries(additionalData).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
+    const formData = new FormData();
+    formData.append('file', file);
 
+    Object.entries(additionalData).forEach(([key, value]) => {
+      formData.append(key, value);
+    });
+
+    try {
+      // Use the existing createRequestConfig to ensure authentication is included
       const config = await this.createRequestConfig({
         method: 'POST',
         body: formData,
-        headers: {
-          // Don't set Content-Type for FormData, let browser set it with boundary
-        },
       });
 
-      // Remove Content-Type header for file uploads
-      delete (config.headers as any)['Content-Type'];
+      // Remove Content-Type header for FormData, let the browser set it with boundary
+      if (config.headers && (config.headers as any)['Content-Type']) {
+        delete (config.headers as any)['Content-Type'];
+      }
 
       const response = await fetch(`${this.baseURL}${endpoint}`, config);
 
@@ -311,15 +312,15 @@ class ApiClient {
         const errorData = await this.parseErrorResponse(response);
         throw new ApiError(response.status, errorData);
       }
-
+      
       const data = await this.parseSuccessResponse<T>(response);
       return {
         success: true,
         data,
         timestamp: new Date().toISOString(),
       };
-
     } catch (error) {
+      console.error('File upload error:', error);
       return {
         success: false,
         error: this.formatError(error as Error),

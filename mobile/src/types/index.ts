@@ -525,4 +525,25 @@ export type PlantStackParamList = {
 // Represents a user profile
 export interface UserProfile {
   updated_at: string;
+}
+
+/**
+ * Represents user credentials for authentication.
+ */
+export interface Credentials {
+  email: string;
+  password?: string; // Password might be optional for other auth methods in the future
+}
+
+/**
+ * Represents the successful response from the authentication endpoint.
+ */
+export interface AuthResponse {
+  token: string;
+  // You can include other user details here if the backend sends them
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
 } 
