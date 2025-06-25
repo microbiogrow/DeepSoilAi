@@ -452,13 +452,7 @@ export interface ApiResponse<T = any> {
   timestamp: string;
 }
 
-export interface ApiError {
-  message: string;
-  code: string;
-  details?: any;
-  status?: number; // Optional HTTP status
-  timestamp?: string; // Optional timestamp
-}
+export type { ApiError } from '../api/client';
 
 export interface PaginatedResponse<T> {
   data: T[];

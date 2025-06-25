@@ -1,4 +1,4 @@
-import { getResponsiveFontSize } from '../../utils/responsive'; // We'll create this utility next
+import { getResponsiveFontSize } from '../utils/responsive'; // We'll create this utility next
 
 export const typography = {
   // We can define font families here if we add custom fonts

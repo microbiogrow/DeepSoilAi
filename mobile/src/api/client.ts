@@ -2,10 +2,23 @@
 // This file implements the API layer with React Query integration
 // Based on the Mobile Technical Specifications document
 
+// Polyfill for AbortSignal.timeout for environments that don't support it
+if (typeof AbortSignal.timeout !== 'function') {
+  AbortSignal.timeout = function(ms: number) {
+    const controller = new AbortController();
+    setTimeout(() => {
+        const err = new Error(`Signal timed out after ${ms}ms`);
+        err.name = 'TimeoutError';
+        controller.abort(err);
+    }, ms);
+    return controller.signal;
+  };
+}
+
 import { QueryClient } from '@tanstack/react-query';
 import { createClient } from '@supabase/supabase-js';
 import { API_CONFIG, SUPABASE_CONFIG, DEFAULT_HEADERS, HTTP_STATUS } from '../constants/api';
-import { ApiResponse, ApiError } from '../types';
+import { ApiResponse } from '../types';
 import * as SecureStore from 'expo-secure-store';
 
 // =============================================================================
