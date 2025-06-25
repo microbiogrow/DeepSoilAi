@@ -16,7 +16,9 @@ import {
 } from 'react-native';
 import UniversalCameraScreen from './src/components/camera/UniversalCameraScreen';
 import { generateDebugReport } from './src/utils/debug';
-// import { healthService } from './src/services/api/healthService';
+import { healthService, HealthStatus } from './src/services/api/healthService';
+import { ApiResponse } from './src/types';
+import { theme } from './src/theme';
 // import { apiClient } from './src/api/client';
 
 // Get screen dimensions for responsive design
@@ -649,8 +651,9 @@ function MainTabNavigator() {
 
 // Main App Component
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [backendStatus, setBackendStatus] = useState<string | null>(null);
 
   useEffect(() => {
     const checkAuthStatus = async () => {
@@ -667,6 +670,21 @@ export default function App() {
     };
 
     checkAuthStatus();
+  }, []);
+
+  // Check backend health on startup
+  useEffect(() => {
+    const checkBackendHealth = async () => {
+      console.log('Initiating backend health check...');
+      const response: ApiResponse<HealthStatus> = await healthService.checkHealth();
+      if (response.success && response.data) {
+        setBackendStatus(`✅ Backend Connected: ${response.data.status}`);
+      } else {
+        setBackendStatus(`❌ Connection Failed: ${response.error?.message || 'Unknown error'}`);
+      }
+    };
+
+    checkBackendHealth();
   }, []);
 
   if (isLoading) {
@@ -686,6 +704,22 @@ export default function App() {
   return (
     <NavigationContainer>
       <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
+      
+      {/* Backend Status Indicator */}
+      {backendStatus && (
+        <View style={[
+          styles.backendStatusContainer, 
+          { backgroundColor: backendStatus.includes('✅') ? theme.colors.successBg : theme.colors.errorBg }
+        ]}>
+          <Text style={[
+            styles.backendStatusText,
+            { color: backendStatus.includes('✅') ? theme.colors.successText : theme.colors.errorText }
+          ]}>
+            {backendStatus}
+          </Text>
+        </View>
+      )}
+
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {isAuthenticated ? (
           <Stack.Screen name="Main" component={MainTabNavigator} />
@@ -718,7 +752,7 @@ const styles = StyleSheet.create({
   
   container: {
     flex: 1,
-    backgroundColor: '#0f172a', // Dark slate background
+    backgroundColor: theme.colors.background,
   },
   
   // Loading Screen with Electric Aesthetic
@@ -726,97 +760,86 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#0f172a', // Dark slate
-    // Note: React Native doesn't support CSS gradients, using solid color with electric accents
+    backgroundColor: theme.colors.background,
   },
   
   loadingCard: {
-    backgroundColor: 'rgba(51,65,85,0.5)', // Semi-transparent slate
-    padding: getResponsiveValue(24, 40, 48), // Responsive padding
-    borderRadius: getResponsiveValue(16, 20, 24), // Responsive border radius
+    backgroundColor: theme.colors.cardBackground,
+    padding: theme.getResponsiveValue(theme.spacing.xxl, 40, 48),
+    borderRadius: theme.getResponsiveValue(theme.radius.xl, theme.radius.xxl, theme.radius.xxl),
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(168,85,247,0.2)', // Purple electric border
-    // Electric glow effect
-    shadowColor: '#a855f7',
+    borderColor: theme.colors.borderPrimary,
+    shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.3,
     shadowRadius: 15,
     elevation: 8,
-    marginHorizontal: getResponsivePadding(), // Add responsive margin
+    marginHorizontal: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
   },
   
   loadingLogo: {
-    fontSize: 60,
-    marginBottom: 20,
+    fontSize: theme.getResponsiveValue(48, 64, 72),
+    marginBottom: theme.spacing.xl,
     // Electric glow for emoji (iOS only - Android doesn't support textShadow well)
     ...(Platform.OS === 'ios' && {
-      textShadowColor: '#a855f7',
+      textShadowColor: theme.colors.primary,
       textShadowOffset: { width: 0, height: 0 },
       textShadowRadius: 10,
     }),
   },
   
   loadingTitle: {
-    fontSize: 28,
-    fontWeight: '700',
-    // Using a mid-point between cyan-400 (#22d3ee) and blue-500 (#3b82f6) to simulate gradient
-    color: '#2eb8f2', // Calculated blend of frontend gradient colors
-    marginBottom: 10,
+    fontSize: theme.typography.fontSizes.xxxl,
+    fontWeight: theme.typography.fontWeights.bold as '700',
+    color: theme.palette.gradientMid,
+    marginBottom: theme.spacing.m,
     textAlign: 'center',
-    // Sophisticated multi-layer shadow system to simulate gradient
-    textShadowColor: '#3b82f6', // Blue-500 shadow (gradient end)
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 8,
-    // Additional electric glow layers
-    shadowColor: '#22d3ee', // Cyan-400 outer glow (gradient start)
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 20,
-    elevation: 12,
+    textShadowColor: theme.palette.gradientEnd,
+    shadowColor: theme.palette.gradientStart,
   },
   
   loadingSubtitle: {
-    fontSize: 16,
-    color: '#22d3ee', // Electric cyan
+    fontSize: theme.typography.fontSizes.l,
+    color: theme.colors.textAccent,
     textAlign: 'center',
     marginBottom: 30,
     opacity: 0.9,
   },
   
   loadingIndicator: {
-    marginTop: 20,
+    marginTop: theme.spacing.xl,
   },
   
   // Screen Containers with Electric Dark Theme - RESPONSIVE
   screenContainer: {
     flex: 1,
-    backgroundColor: '#0f172a', // Dark slate background
-    padding: getResponsivePadding(), // Responsive padding: 12/16/20
+    backgroundColor: theme.colors.background,
+    padding: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
   },
   
   screenTitle: {
-    fontSize: getResponsiveFontSize(24), // Responsive: 22/24/25
-    fontWeight: '700',
-    color: '#a855f7', // Electric purple
-    marginBottom: getResponsiveValue(16, 20, 24), // Responsive margin
+    fontSize: theme.typography.fontSizes.xxl,
+    fontWeight: theme.typography.fontWeights.bold as '700',
+    color: theme.colors.primary,
+    marginBottom: theme.getResponsiveValue(theme.spacing.l, theme.spacing.xl, theme.spacing.xxl),
     textAlign: 'center',
     // Electric text glow
-    textShadowColor: '#a855f7',
+    textShadowColor: theme.colors.primary,
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 6,
   },
   
   // Electric Card System - RESPONSIVE
   card: {
-    backgroundColor: 'rgba(51,65,85,0.5)', // Semi-transparent slate
-    borderRadius: getResponsiveValue(8, 12, 16), // Responsive border radius
-    padding: getResponsivePadding(), // Responsive padding: 12/16/20
-    marginBottom: getResponsiveMargin(), // Responsive margin: 8/12/16
+    backgroundColor: theme.colors.cardBackground,
+    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
+    padding: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
+    marginBottom: theme.getResponsiveValue(theme.spacing.s, theme.spacing.m, theme.spacing.l),
     borderWidth: 1,
-    borderColor: 'rgba(168,85,247,0.2)', // Purple electric border
+    borderColor: theme.colors.borderPrimary,
     // Electric glow effect
-    shadowColor: '#a855f7',
+    shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.15,
     shadowRadius: 15,
@@ -825,110 +848,82 @@ const styles = StyleSheet.create({
   
   // Themed Card Variations
   emeraldCard: {
-    backgroundColor: 'rgba(6,78,59,0.5)', // Emerald dark background
-    borderColor: 'rgba(16,185,129,0.2)', // Emerald border
-    shadowColor: '#10b981', // Emerald glow
+    backgroundColor: theme.colors.cardEmerald,
+    borderColor: theme.colors.borderSuccess,
+    shadowColor: theme.colors.success,
   },
   
   cyanCard: {
-    backgroundColor: 'rgba(51,65,85,0.5)', // Slate background
-    borderColor: 'rgba(34,211,238,0.2)', // Cyan border
-    shadowColor: '#22d3ee', // Cyan glow
+    backgroundColor: theme.colors.cardBackground,
+    borderColor: theme.colors.borderCyan,
+    shadowColor: theme.colors.secondary,
   },
   
   magentaCard: {
-    backgroundColor: 'rgba(51,65,85,0.5)', // Slate background
-    borderColor: 'rgba(217,70,239,0.2)', // Magenta border
-    shadowColor: '#ec4899', // Magenta glow
+    backgroundColor: theme.colors.cardBackground,
+    borderColor: theme.colors.borderMagenta,
+    shadowColor: theme.colors.error,
   },
   
   cardTitle: {
-    fontSize: getResponsiveFontSize(18), // Responsive: 16/18/19
-    fontWeight: '600',
-    color: '#22d3ee', // Electric cyan
-    marginBottom: getResponsiveValue(8, 12, 16), // Responsive margin
+    fontSize: theme.typography.fontSizes.xl,
+    fontWeight: theme.typography.fontWeights.semiBold as '600',
+    color: theme.colors.textAccent,
+    marginBottom: theme.getResponsiveValue(theme.spacing.s, theme.spacing.m, theme.spacing.l),
     // Subtle glow
-    textShadowColor: '#22d3ee',
+    textShadowColor: theme.colors.textAccent,
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 4,
   },
   
   cardText: {
-    fontSize: getResponsiveFontSize(14), // Responsive: 12/14/15
-    color: '#cbd5e1', // Light slate gray
-    lineHeight: getResponsiveValue(18, 20, 22), // Responsive line height
+    fontSize: theme.typography.fontSizes.m,
+    color: theme.colors.textPrimary,
+    lineHeight: theme.getResponsiveValue(18, 20, 22),
   },
   
   // Electric Action Grid System - RESPONSIVE
   actionGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: getResponsiveValue(8, 12, 16), // Responsive gap
+    gap: theme.getResponsiveValue(8, 12, 16), // Responsive gap
     justifyContent: 'space-between',
   },
   
   actionButton: {
-    backgroundColor: 'rgba(51,65,85,0.3)', // Semi-transparent slate
-    borderRadius: getResponsiveValue(8, 12, 16), // Responsive border radius
-    padding: getResponsiveValue(12, 16, 20), // Responsive padding
+    backgroundColor: theme.palette.slateTransparentLight,
+    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
+    padding: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
     alignItems: 'center',
     justifyContent: 'center',
     width: isSmallScreen ? '100%' : '48%', // Full width on small screens, half on larger
-    minHeight: getResponsiveValue(70, 80, 90), // Responsive height
+    minHeight: theme.getResponsiveValue(70, 80, 90),
     borderWidth: 1,
-    borderColor: 'rgba(168,85,247,0.2)', // Purple border
+    borderColor: theme.colors.borderPrimary,
     // Electric glow
-    shadowColor: '#a855f7',
+    shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.1,
     shadowRadius: 10,
     elevation: 3,
     // Add margin bottom for small screens when full width
-    marginBottom: isSmallScreen ? getResponsiveMargin() : 0,
+    marginBottom: isSmallScreen ? theme.getResponsiveValue(theme.spacing.s, theme.spacing.m, theme.spacing.l) : 0,
   },
   
   actionIcon: {
-    fontSize: getResponsiveValue(20, 24, 28), // Responsive icon size
-    marginBottom: getResponsiveValue(4, 8, 12), // Responsive margin
+    fontSize: theme.getResponsiveValue(20, 24, 28),
+    marginBottom: theme.getResponsiveValue(theme.spacing.xs, theme.spacing.s, theme.spacing.m),
     // Electric glow for emojis
-    textShadowColor: '#a855f7',
+    textShadowColor: theme.colors.primary,
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 6,
   },
   
   actionText: {
-    fontSize: getResponsiveFontSize(12), // Responsive: 10/12/13
-    fontWeight: '600',
-    color: '#e2e8f0', // Light slate
+    fontSize: theme.typography.fontSizes.s,
+    fontWeight: theme.typography.fontWeights.semiBold as '600',
+    color: theme.colors.textPrimary,
     textAlign: 'center',
-  },
-  
-  // Electric Button System
-  electricButton: {
-    backgroundColor: '#7c3aed', // Purple base
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(168,85,247,0.5)', // Purple border
-    // Electric glow
-    shadowColor: '#a855f7',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 15,
-    elevation: 6,
-  },
-  
-  electricButtonText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: '600',
-    // Text glow
-    textShadowColor: '#a855f7',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 4,
   },
   
   // Emerald Theme Buttons
@@ -956,26 +951,26 @@ const styles = StyleSheet.create({
   metricsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: getResponsiveValue(12, 16, 20), // Responsive margin
+    marginTop: theme.getResponsiveValue(12, 16, 20), // Responsive margin
   },
   
   metric: {
     alignItems: 'center',
     flex: 1,
-    paddingHorizontal: getResponsiveValue(4, 8, 12), // Responsive padding
+    paddingHorizontal: theme.getResponsiveValue(4, 8, 12), // Responsive padding
   },
   
   metricLabel: {
-    fontSize: getResponsiveFontSize(12), // Responsive: 10/12/13
+    fontSize: theme.typography.fontSizes.s,
     color: '#94a3b8', // Slate gray
-    marginBottom: getResponsiveValue(2, 4, 6), // Responsive margin
-    fontWeight: '500',
+    marginBottom: theme.getResponsiveValue(2, 4, 6), // Responsive margin
+    fontWeight: theme.typography.fontWeights.normal as '500',
     textAlign: 'center', // Center align for better mobile layout
   },
   
   metricValue: {
-    fontSize: getResponsiveFontSize(16), // Responsive: 14/16/17
-    fontWeight: '700',
+    fontSize: theme.typography.fontSizes.l,
+    fontWeight: theme.typography.fontWeights.bold as '700',
     textAlign: 'center', // Center align for better mobile layout
     // Electric glow for values
     textShadowColor: '#10b981',
@@ -986,9 +981,9 @@ const styles = StyleSheet.create({
   // Sample and Item Cards - RESPONSIVE
   sampleItem: {
     backgroundColor: 'rgba(51,65,85,0.3)', // Semi-transparent slate
-    borderRadius: getResponsiveValue(6, 8, 12), // Responsive border radius
-    padding: getResponsiveValue(12, 16, 20), // Responsive padding
-    marginBottom: getResponsiveValue(8, 12, 16), // Responsive margin
+    borderRadius: theme.getResponsiveValue(6, 8, 12), // Responsive border radius
+    padding: theme.getResponsiveValue(12, 16, 20), // Responsive padding
+    marginBottom: theme.getResponsiveValue(8, 12, 16), // Responsive margin
     borderWidth: 1,
     borderColor: 'rgba(168,85,247,0.1)', // Subtle purple border
     // Subtle glow
@@ -1003,24 +998,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: getResponsiveValue(6, 8, 12), // Responsive margin
+    marginBottom: theme.getResponsiveValue(6, 8, 12), // Responsive margin
   },
   
   sampleName: {
-    fontSize: getResponsiveFontSize(16), // Responsive: 14/16/17
-    fontWeight: '600',
+    fontSize: theme.typography.fontSizes.l,
+    fontWeight: theme.typography.fontWeights.semiBold as '600',
     color: '#e2e8f0', // Light slate
   },
   
   sampleDate: {
-    fontSize: getResponsiveFontSize(12), // Responsive: 10/12/13
+    fontSize: theme.typography.fontSizes.s,
     color: '#94a3b8', // Slate gray
   },
   
   sampleLocation: {
-    fontSize: getResponsiveFontSize(14), // Responsive: 12/14/15
+    fontSize: theme.typography.fontSizes.m,
     color: '#22d3ee', // Electric cyan
-    marginBottom: getResponsiveValue(8, 12, 16), // Responsive margin
+    marginBottom: theme.getResponsiveValue(8, 12, 16), // Responsive margin
     // Subtle glow
     textShadowColor: '#22d3ee',
     textShadowOffset: { width: 0, height: 0 },
@@ -1031,38 +1026,50 @@ const styles = StyleSheet.create({
   sampleMetrics: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: getResponsiveValue(8, 12, 16), // Responsive margin
-    gap: getResponsiveValue(4, 8, 12), // Responsive gap between metrics
+    marginTop: theme.getResponsiveValue(8, 12, 16), // Responsive margin
+    gap: theme.getResponsiveValue(4, 8, 12), // Responsive gap between metrics
   },
   
   // Plant-specific styles
   plantItem: {
-    backgroundColor: 'rgba(6,78,59,0.3)', // Emerald tinted background
+    backgroundColor: '#0f172a', // Dark blue-gray background
     borderColor: 'rgba(16,185,129,0.2)', // Emerald border
+    padding: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
+    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
+    marginBottom: theme.getResponsiveValue(theme.spacing.s, theme.spacing.m, theme.spacing.l),
     shadowColor: '#10b981', // Emerald glow
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
   },
   
   plantHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: theme.getResponsiveValue(8, 12, 16),
   },
   
   plantName: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: theme.typography.fontSizes.l,
+    fontWeight: theme.typography.fontWeights.semiBold as '600',
     color: '#10b981', // Emerald
     // Emerald glow
     textShadowColor: '#10b981',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 3,
   },
+
+  plantDate: {
+    fontSize: theme.typography.fontSizes.s,
+    color: '#94a3b8',
+  },
   
   plantVariety: {
-    fontSize: 14,
+    fontSize: theme.typography.fontSizes.m,
     color: '#22c55e', // Lighter green
-    marginBottom: 12,
+    marginBottom: theme.getResponsiveValue(12, 16, 20),
   },
   
   plantMetrics: {
@@ -1077,26 +1084,26 @@ const styles = StyleSheet.create({
   
   // Success and Status Messages
   successMessage: {
-    backgroundColor: 'rgba(6,78,59,0.3)', // Emerald background
-    borderRadius: 12,
-    padding: 16,
-    marginTop: 20,
+    backgroundColor: '#10b9811a', // Light emerald background
+    borderRadius: theme.getResponsiveValue(12, 16, 20),
+    padding: theme.getResponsiveValue(16, 20, 24),
+    marginTop: theme.getResponsiveValue(20, 24, 28),
     borderWidth: 1,
     borderColor: 'rgba(16,185,129,0.3)', // Emerald border
     alignItems: 'center',
     // Emerald glow
     shadowColor: '#10b981',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 4,
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
   },
   
   successText: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: theme.typography.fontSizes.l,
+    fontWeight: theme.typography.fontWeights.semiBold as '600',
     color: '#10b981', // Emerald
-    marginBottom: 4,
+    marginBottom: theme.getResponsiveValue(4, 6, 8),
     // Emerald glow
     textShadowColor: '#10b981',
     textShadowOffset: { width: 0, height: 0 },
@@ -1104,24 +1111,24 @@ const styles = StyleSheet.create({
   },
   
   successSubtext: {
-    fontSize: 14,
+    fontSize: theme.typography.fontSizes.m,
     color: '#22c55e', // Lighter green
     textAlign: 'center',
   },
   
   // Tips and Information Text
   tipText: {
-    fontSize: 14,
+    fontSize: theme.typography.fontSizes.m,
     color: '#cbd5e1', // Light slate
-    lineHeight: 22,
+    lineHeight: theme.getResponsiveValue(22, 24, 26),
   },
   
   // Settings Screen Specific Styles
   settingsCard: {
     backgroundColor: 'rgba(51,65,85,0.5)', // Semi-transparent slate
-    borderRadius: 12,
-    padding: 24,
-    marginBottom: 16,
+    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
+    padding: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
+    marginBottom: theme.getResponsiveValue(theme.spacing.s, theme.spacing.m, theme.spacing.l),
     borderWidth: 1,
     borderColor: 'rgba(168,85,247,0.2)', // Purple border
     // Electric glow
@@ -1133,10 +1140,10 @@ const styles = StyleSheet.create({
   },
   
   settingsTitle: {
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: theme.typography.fontSizes.xxl,
+    fontWeight: theme.typography.fontWeights.bold as '700',
     color: '#a855f7', // Electric purple
-    marginBottom: 24,
+    marginBottom: theme.getResponsiveValue(theme.spacing.m, theme.spacing.xl, theme.spacing.xxl),
     textAlign: 'center',
     // Electric glow
     textShadowColor: '#a855f7',
@@ -1146,9 +1153,9 @@ const styles = StyleSheet.create({
   
   settingItem: {
     backgroundColor: 'rgba(51,65,85,0.3)', // Semi-transparent slate
-    borderRadius: 8,
-    padding: 16,
-    marginBottom: 12,
+    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
+    padding: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
+    marginBottom: theme.getResponsiveValue(theme.spacing.s, theme.spacing.m, theme.spacing.l),
     borderWidth: 1,
     borderColor: 'rgba(168,85,247,0.1)', // Subtle purple border
     // Subtle interaction glow
@@ -1160,16 +1167,16 @@ const styles = StyleSheet.create({
   },
   
   settingText: {
-    fontSize: 16,
+    fontSize: theme.typography.fontSizes.l,
     color: '#e2e8f0', // Light slate
-    fontWeight: '500',
+    fontWeight: theme.typography.fontWeights.normal as '500',
   },
   
   // Placeholder Cards (for features not yet implemented)
   placeholderCard: {
     backgroundColor: 'rgba(51,65,85,0.3)', // Semi-transparent slate
-    borderRadius: 16,
-    padding: 32,
+    borderRadius: theme.getResponsiveValue(theme.radius.xl, theme.radius.xxl, theme.radius.xxxl),
+    padding: theme.getResponsiveValue(theme.spacing.xl, theme.spacing.xxl, theme.spacing.xxxl),
     alignItems: 'center',
     borderWidth: 2,
     borderColor: 'rgba(168,85,247,0.2)', // Purple border
@@ -1183,8 +1190,8 @@ const styles = StyleSheet.create({
   },
   
   placeholderIcon: {
-    fontSize: 48,
-    marginBottom: 16,
+    fontSize: theme.getResponsiveValue(48, 64, 72),
+    marginBottom: theme.getResponsiveValue(16, 20, 24),
     // Electric glow for placeholder emojis
     textShadowColor: '#a855f7',
     textShadowOffset: { width: 0, height: 0 },
@@ -1192,10 +1199,10 @@ const styles = StyleSheet.create({
   },
   
   placeholderTitle: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: theme.typography.fontSizes.xl,
+    fontWeight: theme.typography.fontWeights.bold as '700',
     color: '#22d3ee', // Electric cyan
-    marginBottom: 12,
+    marginBottom: theme.getResponsiveValue(12, 16, 20),
     textAlign: 'center',
     // Cyan glow
     textShadowColor: '#22d3ee',
@@ -1204,17 +1211,17 @@ const styles = StyleSheet.create({
   },
   
   placeholderText: {
-    fontSize: 14,
+    fontSize: theme.typography.fontSizes.m,
     color: '#94a3b8', // Slate gray
     textAlign: 'center',
-    lineHeight: 20,
+    lineHeight: theme.getResponsiveValue(20, 22, 24),
   },
   
   // Dashboard Metrics Cards - RESPONSIVE
   dashboardMetric: {
     backgroundColor: 'rgba(51,65,85,0.4)', // Semi-transparent slate
-    borderRadius: getResponsiveValue(8, 12, 16), // Responsive border radius
-    padding: getResponsiveValue(12, 20, 24), // Responsive padding
+    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
+    padding: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'rgba(168,85,247,0.2)', // Purple border
@@ -1224,18 +1231,18 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 12,
     elevation: 4,
-    minHeight: getResponsiveValue(80, 100, 120), // Responsive height
+    minHeight: theme.getResponsiveValue(80, 100, 120), // Responsive height
     justifyContent: 'center',
     // Make metrics stack vertically on small screens
     width: isSmallScreen ? '100%' : '48%',
-    marginBottom: isSmallScreen ? getResponsiveMargin() : 0,
+    marginBottom: isSmallScreen ? theme.getResponsiveValue(theme.spacing.s, theme.spacing.m, theme.spacing.l) : 0,
   },
   
   dashboardMetricValue: {
-    fontSize: getResponsiveValue(20, 24, 28), // Responsive font size
-    fontWeight: '700',
+    fontSize: theme.getResponsiveValue(20, 24, 28), // Responsive font size
+    fontWeight: theme.typography.fontWeights.bold as '700',
     color: '#10b981', // Emerald for positive metrics
-    marginBottom: getResponsiveValue(2, 4, 6), // Responsive margin
+    marginBottom: theme.getResponsiveValue(2, 4, 6), // Responsive margin
     // Emerald glow
     textShadowColor: '#10b981',
     textShadowOffset: { width: 0, height: 0 },
@@ -1243,18 +1250,18 @@ const styles = StyleSheet.create({
   },
   
   dashboardMetricLabel: {
-    fontSize: getResponsiveFontSize(12), // Responsive: 10/12/13
+    fontSize: theme.typography.fontSizes.s,
     color: '#94a3b8', // Slate gray
     textAlign: 'center',
-    fontWeight: '500',
-    lineHeight: getResponsiveValue(14, 16, 18), // Responsive line height
+    fontWeight: theme.typography.fontWeights.normal as '500',
+    lineHeight: theme.getResponsiveValue(14, 16, 18), // Responsive line height
   },
   
   // Login Screen Electric Styling - RESPONSIVE
   loginCard: {
     backgroundColor: 'rgba(51,65,85,0.5)', // Semi-transparent slate
-    borderRadius: getResponsiveValue(16, 20, 24), // Responsive border radius
-    padding: getResponsiveValue(24, 40, 48), // Responsive padding
+    borderRadius: theme.getResponsiveValue(theme.radius.xl, theme.radius.xxl, theme.radius.xxxl),
+    padding: theme.getResponsiveValue(theme.spacing.xl, theme.spacing.xxl, theme.spacing.xxxl),
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'rgba(168,85,247,0.3)', // Purple border
@@ -1264,13 +1271,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 20,
     elevation: 8,
-    marginHorizontal: getResponsivePadding(), // Add responsive margin
+    marginHorizontal: theme.getResponsiveValue(theme.spacing.m, theme.spacing.l, theme.spacing.xl),
     maxWidth: isSmallScreen ? '100%' : 400, // Limit width on larger screens
   },
   
   logo: {
-    fontSize: getResponsiveValue(48, 64, 72), // Responsive logo size
-    marginBottom: getResponsiveValue(16, 20, 24), // Responsive margin
+    fontSize: theme.getResponsiveValue(48, 64, 72), // Responsive logo size
+    marginBottom: theme.getResponsiveValue(16, 20, 24), // Responsive margin
     // Strong glow for logo
     textShadowColor: '#10b981',
     textShadowOffset: { width: 0, height: 0 },
@@ -1278,11 +1285,11 @@ const styles = StyleSheet.create({
   },
   
   title: {
-    fontSize: getResponsiveValue(24, 32, 36), // Responsive title size
-    fontWeight: '700',
+    fontSize: theme.typography.fontSizes.xxxl,
+    fontWeight: theme.typography.fontWeights.bold as '700',
     // Using a mid-point between cyan-400 (#22d3ee) and blue-500 (#3b82f6) to simulate gradient
     color: '#2eb8f2', // Calculated blend of frontend gradient colors
-    marginBottom: getResponsiveValue(6, 8, 12), // Responsive margin
+    marginBottom: theme.getResponsiveValue(6, 8, 12), // Responsive margin
     textAlign: 'center', // Center align for better mobile layout
     // Sophisticated multi-layer shadow system to simulate gradient
     textShadowColor: '#3b82f6', // Blue-500 shadow (gradient end)
@@ -1297,18 +1304,18 @@ const styles = StyleSheet.create({
   },
   
   subtitle: {
-    fontSize: getResponsiveFontSize(16), // Responsive: 14/16/17
+    fontSize: theme.typography.fontSizes.xl,
     color: '#22d3ee', // Electric cyan
-    marginBottom: getResponsiveValue(24, 32, 40), // Responsive margin
+    marginBottom: theme.getResponsiveValue(24, 32, 40), // Responsive margin
     textAlign: 'center',
-    lineHeight: getResponsiveValue(20, 24, 28), // Responsive line height
+    lineHeight: theme.getResponsiveValue(20, 24, 28), // Responsive line height
   },
   
   loginButton: {
     backgroundColor: '#7c3aed', // Electric purple
-    borderRadius: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 32,
+    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
+    paddingVertical: theme.getResponsiveValue(16, 20, 24),
+    paddingHorizontal: theme.getResponsiveValue(32, 40, 48),
     borderWidth: 1,
     borderColor: 'rgba(168,85,247,0.5)',
     // Strong button glow
@@ -1317,13 +1324,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.4,
     shadowRadius: 15,
     elevation: 6,
-    marginBottom: 20,
+    marginBottom: theme.getResponsiveValue(20, 24, 28),
   },
   
   loginButtonText: {
     color: '#ffffff',
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: theme.typography.fontSizes.l,
+    fontWeight: theme.typography.fontWeights.semiBold as '600',
     // Button text glow
     textShadowColor: '#a855f7',
     textShadowOffset: { width: 0, height: 0 },
@@ -1331,7 +1338,7 @@ const styles = StyleSheet.create({
   },
   
   demoText: {
-    fontSize: 12,
+    fontSize: theme.typography.fontSizes.s,
     color: '#94a3b8', // Slate gray
     textAlign: 'center',
     fontStyle: 'italic',
@@ -1339,22 +1346,34 @@ const styles = StyleSheet.create({
 
   // Missing styles that were causing errors (non-duplicates only)
   settingArrow: {
-    fontSize: 18,
+    fontSize: theme.typography.fontSizes.l,
     color: '#94a3b8',
   },
 
   logoutButton: {
     backgroundColor: '#dc2626',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    marginTop: 20,
+    borderRadius: theme.getResponsiveValue(theme.radius.m, theme.radius.l, theme.radius.xl),
+    paddingVertical: theme.getResponsiveValue(12, 16, 20),
+    paddingHorizontal: theme.getResponsiveValue(24, 32, 40),
+    marginTop: theme.getResponsiveValue(20, 24, 28),
     alignItems: 'center',
   },
 
   logoutText: {
     color: '#ffffff',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: theme.typography.fontSizes.l,
+    fontWeight: theme.typography.fontWeights.semiBold as '600',
+  },
+
+  backendStatusContainer: {
+    paddingVertical: theme.getResponsiveValue(8, 12, 16),
+    paddingHorizontal: theme.getResponsiveValue(16, 20, 24),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backendStatusText: {
+    fontSize: theme.typography.fontSizes.s,
+    fontWeight: theme.typography.fontWeights.normal as '500',
+    textAlign: 'center',
   },
 }); 
