@@ -2,19 +2,6 @@
 // This file implements the API layer with React Query integration
 // Based on the Mobile Technical Specifications document
 
-// Polyfill for AbortSignal.timeout for environments that don't support it
-if (typeof AbortSignal.timeout !== 'function') {
-  AbortSignal.timeout = function(ms: number) {
-    const controller = new AbortController();
-    setTimeout(() => {
-        const err = new Error(`Signal timed out after ${ms}ms`);
-        err.name = 'TimeoutError';
-        controller.abort(err);
-    }, ms);
-    return controller.signal;
-  };
-}
-
 import { QueryClient } from '@tanstack/react-query';
 import { createClient } from '@supabase/supabase-js';
 import { API_CONFIG, SUPABASE_CONFIG, DEFAULT_HEADERS, HTTP_STATUS } from '../constants/api';
@@ -150,8 +137,6 @@ class ApiClient {
     return {
       ...options,
       headers,
-      // Add timeout using AbortController
-      signal: options.signal || AbortSignal.timeout(this.timeout),
     };
   }
 
@@ -161,50 +146,57 @@ class ApiClient {
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
     const url = `${this.baseURL}${endpoint}`;
-    let lastError: Error;
+    console.log(`[API Client] Attempting to fetch: ${url}`);
+    let lastError: Error = new Error('Request failed after all retries');
 
     // Retry logic with exponential backoff
     for (let attempt = 0; attempt <= API_CONFIG.RETRY_ATTEMPTS; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => {
+        const err = new Error(`Request timed out after ${this.timeout}ms`);
+        err.name = 'TimeoutError';
+        controller.abort(err);
+      }, this.timeout);
+
       try {
-        const config = await this.createRequestConfig(options);
+        const config = await this.createRequestConfig({
+          ...options,
+          signal: controller.signal,
+        });
         const response = await fetch(url, config);
 
-        // Handle HTTP error status codes
         if (!response.ok) {
           const errorData = await this.parseErrorResponse(response);
           throw new ApiError(response.status, errorData);
         }
 
-        // Parse successful response
         const data = await this.parseSuccessResponse<T>(response);
         return {
           success: true,
           data,
           timestamp: new Date().toISOString(),
         };
-
       } catch (error) {
         lastError = error as Error;
         console.error(`API request attempt ${attempt + 1} failed:`, error);
 
-        // Don't retry for certain error types
         if (
-          error instanceof ApiError && 
-          error.status >= 400 && 
+          error instanceof ApiError &&
+          error.status >= 400 &&
           error.status < 500
         ) {
-          break;
+          break; // Don't retry client-side errors (4xx)
         }
 
-        // Wait before retrying (exponential backoff)
         if (attempt < API_CONFIG.RETRY_ATTEMPTS) {
           const delay = API_CONFIG.RETRY_DELAY * Math.pow(2, attempt);
           await new Promise(resolve => setTimeout(resolve, delay));
         }
+      } finally {
+        clearTimeout(timeoutId);
       }
     }
 
-    // Return error response after all retries failed
     return {
       success: false,
       error: this.formatError(lastError),

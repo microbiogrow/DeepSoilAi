@@ -5,7 +5,7 @@
 // Base configuration for our backend API
 export const API_CONFIG = {
   // Backend API base URL - Configured for Docker development environment
-  BASE_URL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000',
+  BASE_URL: process.env.EXPO_PUBLIC_API_URL || 'http://192.168.1.161:8000',
   
   // API version for consistent versioning
   API_VERSION: 'v1',
