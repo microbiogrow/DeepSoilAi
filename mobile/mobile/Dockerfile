@@ -18,9 +18,9 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Add a cache-busting instruction before installing dependencies
-# This ensures that we always get a fresh install when this line changes.
-RUN echo "Cache buster: $(date)"
+# Force a cache bust by adding a random, unique file before installing.
+# This guarantees that npm ci runs every time we build.
+ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" /dev/null
 
 # Install all dependencies (including dev dependencies)
 RUN npm ci
