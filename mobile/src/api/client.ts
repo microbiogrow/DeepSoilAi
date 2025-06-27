@@ -393,6 +393,13 @@ export const queryKeys = {
     detail: (id: string) => ['gardens', 'detail', id] as const,
   },
   
+  // Sample and Core keys
+  samples: {
+    all: ['samples'] as const,
+    list: (filters?: any) => ['samples', 'list', filters] as const,
+    detail: (id: string) => ['samples', 'detail', id] as const,
+  },
+  
   // AI conversation keys
   conversations: {
     all: ['conversations'] as const,
@@ -433,6 +440,13 @@ export const invalidateQueries = {
     queryClient.invalidateQueries({ queryKey: queryKeys.gardens.all });
     if (id) {
       queryClient.invalidateQueries({ queryKey: queryKeys.gardens.detail(id) });
+    }
+  },
+  
+  samples: (id?: string) => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.samples.all });
+    if (id) {
+      queryClient.invalidateQueries({ queryKey: queryKeys.samples.detail(id) });
     }
   },
   

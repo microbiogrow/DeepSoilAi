@@ -7,14 +7,8 @@ import { SoilScreen } from '../screens/soil/SoilScreen';
 import { CompostScreen } from '../screens/compost/CompostScreen';
 import { PlantsScreen } from '../screens/plants/PlantsScreen';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
-
-export type MainTabParamList = {
-  Dashboard: undefined;
-  Soil: undefined;
-  Compost: undefined;
-  Plants: undefined;
-  Settings: undefined;
-};
+import { MainTabParamList } from '../types';
+import { SampleStackNavigator } from './SampleStackNavigator';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -36,6 +30,7 @@ export function MainTabNavigator() {
           else if (route.name === 'Soil') iconName = '🔬';
           else if (route.name === 'Compost') iconName = '♻️';
           else if (route.name === 'Plants') iconName = '🌿';
+          else if (route.name === 'Samples') iconName = '🧪';
           else if (route.name === 'Settings') iconName = '⚙️';
 
           return (
@@ -72,6 +67,7 @@ export function MainTabNavigator() {
       <Tab.Screen name="Soil" component={SoilScreen} />
       <Tab.Screen name="Compost" component={CompostScreen} />
       <Tab.Screen name="Plants" component={PlantsScreen} />
+      <Tab.Screen name="Samples" component={SampleStackNavigator} />
       <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>
   );

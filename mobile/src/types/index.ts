@@ -241,6 +241,47 @@ export interface RiskFactor {
 export type RiskType = 'nutrient_deficiency' | 'ph_imbalance' | 'pest_presence' | 'disease_risk' | 'contamination';
 
 // =============================================================================
+// FIELD DATA CAPTURE (SAMPLE & CORE) TYPES
+// =============================================================================
+
+export interface Sample {
+  id: string;
+  name: string;
+  collection_date: string;
+  notes?: string;
+  cores: Core[];
+  createdAt: string;
+  updatedAt: string;
+  userId: string;
+}
+
+export interface Core {
+  id: string;
+  sampleId: string;
+  latitude: number;
+  longitude: number;
+  notes?: string;
+  media: CoreMedia[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CoreMedia {
+  id: string;
+  coreId: string;
+  url: string;
+  thumbnailUrl?: string;
+  type: 'image' | 'video';
+  timestamp: string;
+  fileSize: number;
+  mimeType: string;
+}
+
+export type CreateSample = Pick<Sample, 'name' | 'collection_date' | 'notes'>;
+
+export type CreateCore = Pick<Core, 'latitude' | 'longitude' | 'notes'>;
+
+// =============================================================================
 // PLANT & GARDEN MANAGEMENT TYPES
 // =============================================================================
 
@@ -496,6 +537,7 @@ export type MainTabParamList = {
   Compost: undefined;
   Soil: undefined;
   Plants: undefined;
+  Samples: undefined;
   Chat: undefined;
   Settings: undefined;
 };
@@ -505,6 +547,7 @@ export type CompostStackParamList = {
   CompostDetail: { id: string };
   CompostCreate: undefined;
   CompostEdit: { id: string };
+  GardenView: { id: string };
 };
 
 export type SoilStackParamList = {
@@ -520,6 +563,13 @@ export type PlantStackParamList = {
   PlantCreate: undefined;
   PlantEdit: { id: string };
   GardenView: { id: string };
+};
+
+export type SampleStackParamList = {
+  SampleList: undefined;
+  SampleDetail: { sampleId: string };
+  AddCore: { sampleId: string };
+  Camera: { coreId: string };
 };
 
 // Represents a user profile

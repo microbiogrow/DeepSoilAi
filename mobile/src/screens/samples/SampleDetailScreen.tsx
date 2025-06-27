@@ -1,0 +1,128 @@
+import React from 'react';
+import { View, Text, StyleSheet, ActivityIndicator, FlatList, Button, ScrollView } from 'react-native';
+import { useGetSampleDetails } from '../../hooks/useSamples';
+import { Core } from '../../types';
+import { Card } from '../../components/common/Card';
+
+type Props = {
+  route: any; // Replace with more specific type from React Navigation
+  navigation: any;
+};
+
+const SampleDetailScreen = ({ route, navigation }: Props) => {
+  const { sampleId } = route.params;
+  const { data: sample, isLoading, isError, error } = useGetSampleDetails(sampleId);
+
+  const renderCore = ({ item }: { item: Core }) => (
+    <Card style={styles.coreCard}>
+      <Text style={styles.coreInfo}>Latitude: {item.latitude}</Text>
+      <Text style={styles.coreInfo}>Longitude: {item.longitude}</Text>
+      {item.notes && <Text style={styles.coreNotes}>Notes: {item.notes}</Text>}
+      <Button title="Add/View Media" onPress={() => navigation.navigate('Camera', { coreId: item.id })} />
+    </Card>
+  );
+
+  if (isLoading) {
+    return <ActivityIndicator size="large" style={styles.centered} />;
+  }
+
+  if (isError) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.errorText}>Error: {error?.message}</Text>
+      </View>
+    );
+  }
+
+  if (!sample) {
+    return (
+      <View style={styles.centered}>
+        <Text>No sample data found.</Text>
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView style={styles.container}>
+      <Card style={styles.sampleCard}>
+        <Text style={styles.title}>{sample.name}</Text>
+        <Text style={styles.date}>Collected on: {new Date(sample.collection_date).toLocaleString()}</Text>
+        {sample.notes && <Text style={styles.notes}>Notes: {sample.notes}</Text>}
+      </Card>
+      
+      <View style={styles.buttonContainer}>
+          <Button
+            title="Add New Core"
+            onPress={() => navigation.navigate('AddCore', { sampleId: sample.id })}
+          />
+      </View>
+
+      <Text style={styles.coresHeader}>Cores</Text>
+      <FlatList
+        data={sample.cores}
+        renderItem={renderCore}
+        keyExtractor={(item) => item.id}
+        scrollEnabled={false} // Disable FlatList scrolling, as it's inside a ScrollView
+      />
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sampleCard: {
+    margin: 15,
+    padding: 15,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  date: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 10,
+  },
+  notes: {
+    fontSize: 16,
+    fontStyle: 'italic',
+  },
+  buttonContainer: {
+    marginHorizontal: 15,
+    marginBottom: 15,
+  },
+  coresHeader: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginLeft: 15,
+    marginBottom: 10,
+  },
+  coreCard: {
+    marginHorizontal: 15,
+    marginVertical: 8,
+    padding: 15,
+  },
+  coreInfo: {
+    fontSize: 16,
+  },
+  coreNotes: {
+    fontSize: 14,
+    color: '#333',
+    marginTop: 5,
+    fontStyle: 'italic',
+  },
+  errorText: {
+    color: 'red',
+    fontSize: 16,
+  },
+});
+
+export default SampleDetailScreen; 

@@ -8,16 +8,18 @@ import {
   Dimensions,
   ActivityIndicator,
   Image,
+  ImageBackground,
 } from 'react-native';
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
 import * as Linking from 'expo-linking';
 import { debugLog, handleCameraError, checkCameraPermissions } from '../../utils/debug';
+import { useUploadCoreMedia } from '../../hooks/useSamples';
 
 const { width, height } = Dimensions.get('window');
 
-export type CameraMode = 'soil' | 'plant';
+export type CameraMode = 'soil' | 'plant' | 'core';
 
 interface CameraModeConfig {
   title: string;
@@ -53,16 +55,29 @@ const CAMERA_MODES: Record<CameraMode, CameraModeConfig> = {
     ],
     analysisText: 'Identify Plant',
     analysisIcon: '🔍'
+  },
+  core: {
+    title: 'Core Media Capture',
+    icon: '📸',
+    guideText: '📷 Capture Core Context',
+    instructions: [
+      '• Show the core collection site',
+      '• Ensure good lighting',
+      '• This is for context, not analysis'
+    ],
+    analysisText: 'Upload Media',
+    analysisIcon: '⬆️'
   }
 };
 
 interface UniversalCameraScreenProps {
+  route: any; // From react-navigation
   mode: CameraMode;
   onImageCaptured: (imageUri: string, mode: CameraMode) => void;
   onClose: () => void;
 }
 
-export default function UniversalCameraScreen({ mode, onImageCaptured, onClose }: UniversalCameraScreenProps) {
+export default function UniversalCameraScreen({ route, mode, onImageCaptured, onClose }: UniversalCameraScreenProps) {
   // Use the new useCameraPermissions hook for camera permissions
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
   const [mediaPermission, setMediaPermission] = useState<boolean | null>(null);
@@ -70,6 +85,7 @@ export default function UniversalCameraScreen({ mode, onImageCaptured, onClose }
   const [isCapturing, setIsCapturing] = useState(false);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const uploadCoreMedia = useUploadCoreMedia();
   const cameraRef = useRef<CameraView>(null);
 
   const config = CAMERA_MODES[mode];
@@ -167,7 +183,8 @@ export default function UniversalCameraScreen({ mode, onImageCaptured, onClose }
                            finalStatus.imagePicker.canAskAgain;
         
         const message = canAskAgain 
-          ? `The following permissions are required for ${mode === 'soil' ? 'soil analysis' : 'plant identification'}:\n\n• ${deniedPermissions.join('\n• ')}\n\nPlease grant these permissions to continue.`
+          ? `The following permissions are required for ${mode === 'soil' ? 'soil analysis' : mode === 'plant' ? 'plant identification' : 'core media capture'}:
+\n\n• ${deniedPermissions.join('\n• ')}\n\nPlease grant these permissions to continue.`
           : `Some permissions were permanently denied. Please enable them manually in Settings:\n\n• ${deniedPermissions.join('\n• ')}\n\nGo to Settings > Privacy & Security to enable these permissions.`;
         
         Alert.alert(
@@ -240,6 +257,39 @@ export default function UniversalCameraScreen({ mode, onImageCaptured, onClose }
     }
   };
 
+  const uploadImage = async () => {
+    if (!capturedImage) return;
+
+    if (mode !== 'core') {
+      // For non-core modes, use the callback
+      onImageCaptured(capturedImage, mode);
+      return;
+    }
+    
+    const { coreId } = route.params;
+    if (!coreId) {
+      Alert.alert('Error', 'No Core ID found for upload.');
+      return;
+    }
+
+    // Convert URI to a File-like object for upload
+    const response = await fetch(capturedImage);
+    const blob = await response.blob();
+    const filename = capturedImage.split('/').pop() || 'photo.jpg';
+    const file = new File([blob], filename, { type: blob.type });
+
+    uploadCoreMedia.mutate({ coreId, mediaFiles: [file] }, {
+      onSuccess: () => {
+        Alert.alert('Success', 'Media uploaded successfully!');
+        setCapturedImage(null); // Reset captured image
+        onClose(); // Navigate back
+      },
+      onError: (error) => {
+        Alert.alert('Upload Failed', error.message || 'Could not upload the media.');
+      }
+    });
+  };
+
   const analyzeImage = async () => {
     if (!capturedImage) return;
 
@@ -255,7 +305,9 @@ export default function UniversalCameraScreen({ mode, onImageCaptured, onClose }
       
       const successMessage = mode === 'soil' 
         ? 'Soil sample has been analyzed successfully!'
-        : 'Plant has been identified successfully!';
+        : mode === 'plant'
+          ? 'Plant has been identified successfully!'
+          : 'Core media has been uploaded successfully!';
       
       Alert.alert(
         'Analysis Complete',
@@ -267,7 +319,9 @@ export default function UniversalCameraScreen({ mode, onImageCaptured, onClose }
       console.error('Error analyzing image:', error);
       const errorMessage = mode === 'soil'
         ? 'Failed to analyze soil sample. Please try again.'
-        : 'Failed to identify plant. Please try again.';
+        : mode === 'plant'
+          ? 'Failed to identify plant. Please try again.'
+          : 'Failed to upload core media. Please try again.';
       Alert.alert('Analysis Error', errorMessage);
     } finally {
       setIsAnalyzing(false);
@@ -299,7 +353,7 @@ export default function UniversalCameraScreen({ mode, onImageCaptured, onClose }
         <Text style={styles.permissionIcon}>📷</Text>
         <Text style={styles.permissionTitle}>Camera Access Required</Text>
         <Text style={styles.permissionText}>
-          DeepSoil AI needs camera access for {mode === 'soil' ? 'soil analysis' : 'plant identification'}. 
+          DeepSoil AI needs camera access for {mode === 'soil' ? 'soil analysis' : mode === 'plant' ? 'plant identification' : 'core media capture'}. 
           Please enable camera permissions in your device settings.
         </Text>
         
@@ -335,7 +389,7 @@ export default function UniversalCameraScreen({ mode, onImageCaptured, onClose }
             <Text style={styles.headerButtonText}>↺ Retake</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>
-            {mode === 'soil' ? 'Soil Sample Preview' : 'Plant Photo Preview'}
+            {mode === 'soil' ? 'Soil Sample Preview' : mode === 'plant' ? 'Plant Photo Preview' : 'Core Media Preview'}
           </Text>
           <TouchableOpacity style={styles.headerButton} onPress={onClose}>
             <Text style={styles.headerButtonText}>✕ Close</Text>
@@ -343,13 +397,26 @@ export default function UniversalCameraScreen({ mode, onImageCaptured, onClose }
         </View>
 
         <View style={styles.imagePreviewContainer}>
-          <Image source={{ uri: capturedImage }} style={styles.imagePreview} />
+          <ImageBackground source={{ uri: capturedImage }} style={styles.imagePreview}>
+            <View style={styles.previewButtonContainer}>
+              <TouchableOpacity style={styles.previewButton} onPress={retakePhoto}>
+                <Text style={styles.previewButtonText}>Retake</Text>
+              </TouchableOpacity>
+              {uploadCoreMedia.isPending ? (
+                <ActivityIndicator size="large" color="#fff" />
+              ) : (
+                <TouchableOpacity style={[styles.previewButton, styles.analyzeButton]} onPress={uploadImage}>
+                  <Text style={styles.previewButtonText}>{config.analysisIcon} {config.analysisText}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </ImageBackground>
           
           {isAnalyzing && (
             <View style={styles.analysisOverlay}>
               <ActivityIndicator size="large" color="#fff" />
               <Text style={styles.analysisText}>
-                {mode === 'soil' ? 'Analyzing soil sample...' : 'Identifying plant...'}
+                {mode === 'soil' ? 'Analyzing soil sample...' : mode === 'plant' ? 'Identifying plant...' : 'Uploading media...'}
               </Text>
               <Text style={styles.analysisSubtext}>This may take a few moments</Text>
             </View>
@@ -358,7 +425,7 @@ export default function UniversalCameraScreen({ mode, onImageCaptured, onClose }
 
         <View style={styles.actionsContainer}>
           <Text style={styles.instructionText}>
-            📸 Review your {mode === 'soil' ? 'soil sample' : 'plant'} photo. 
+            📸 Review your {mode === 'soil' ? 'soil sample' : mode === 'plant' ? 'plant' : 'core media'} photo. 
             Make sure it's clearly visible and well-lit.
           </Text>
           
@@ -720,5 +787,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     textAlign: 'center',
+  },
+  previewButtonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+  },
+  previewButton: {
+    padding: 12,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+  },
+  previewButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 }); 

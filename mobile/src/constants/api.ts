@@ -78,6 +78,15 @@ export const API_ENDPOINTS = {
     DELETE: (id: string) => `/gardens/${id}`,
   },
   
+  // Sample and Core data capture endpoints
+  SAMPLES: {
+    CREATE_SAMPLE: '/samples',
+    LIST_SAMPLES: '/samples',
+    GET_DETAILS: (sampleId: string) => `/samples/${sampleId}`,
+    ADD_CORE: (sampleId: string) => `/samples/${sampleId}/cores`,
+    UPLOAD_CORE_MEDIA: (coreId: string) => `/cores/${coreId}/media`,
+  },
+  
   // Xylo AI conversation system endpoints
   AI_CHAT: {
     CONVERSATIONS: '/ai/conversations',
