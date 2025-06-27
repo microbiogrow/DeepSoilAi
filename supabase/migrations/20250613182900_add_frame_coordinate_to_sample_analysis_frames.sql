@@ -1,0 +1,1 @@
+ALTER TABLE sample_analysis_frames ADD COLUMN frame_coordinate TEXT; 
