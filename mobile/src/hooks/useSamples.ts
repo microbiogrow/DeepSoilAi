@@ -1,7 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { Alert } from 'react-native';
+import * as ImageManipulator from 'expo-image-manipulator';
 import { sampleService } from '../services/api/sampleService';
-import { CreateCore, CreateSample } from '../types';
-import { invalidateQueries, queryKeys } from '../api/client';
+import { CreateCore, CreateSample, MicroscopeFrame } from '../types';
+import { invalidateQueries, queryKeys, supabase } from '../api/client';
+
+// =============================================================================
+// SAMPLE & CORE HOOKS
+// =============================================================================
 
 /**
  * Fetches the list of samples.
@@ -82,6 +88,154 @@ export const useUploadCoreMedia = () => {
       // A full solution might involve returning the sampleId from the API.
       // For now, we invalidate all samples, which is simpler but less efficient.
       invalidateQueries.samples();
+    },
+  });
+};
+
+// =============================================================================
+// MICROSCOPE FRAME HOOKS
+// =============================================================================
+
+/**
+ * @interface UploadMicroscopeImageParams
+ * @description Defines the parameters required for the microscope image upload mutation.
+ */
+interface UploadMicroscopeImageParams {
+  frameId: string;
+  imageUri: string;
+}
+
+/**
+ * @function useUploadMicroscopeImage
+ * @description A custom hook that provides a mutation function for uploading a microscope image.
+ *
+ * This hook encapsulates the entire workflow for handling a microscope image upload:
+ * 1.  **Image Optimization**: Compresses the image to reduce its file size for faster uploads
+ *     while maintaining sufficient quality for AI analysis.
+ * 2.  **File Upload**: Uploads the optimized image to a dedicated Supabase Storage bucket.
+ * 3.  **Backend Update**: After a successful upload, it retrieves the public URL of the image
+ *     and calls the backend service to update the corresponding microscope frame with this URL.
+ *
+ * It leverages React Query's `useMutation` to manage the asynchronous state, including
+ * loading, error, and success states, and provides toast notifications for user feedback.
+ *
+ * @returns A mutation object from React Query with `mutate`, `isPending`, and other properties.
+ */
+export const useUploadMicroscopeImage = () => {
+  return useMutation({
+    mutationFn: async ({ frameId, imageUri }: UploadMicroscopeImageParams) => {
+      console.log(`Optimizing image for frame ${frameId}...`);
+      // 1. Optimize the image for upload.
+      const manipulatedImage = await ImageManipulator.manipulateAsync(
+        imageUri,
+        [{ resize: { width: 2048 } }], // Resize for consistency, maintaining aspect ratio.
+        {
+          compress: 0.8, // 80% quality strikes a balance between size and detail.
+          format: ImageManipulator.SaveFormat.JPEG,
+        }
+      );
+
+      console.log('Preparing image blob for upload...');
+      // 2. Prepare the image blob.
+      const response = await fetch(manipulatedImage.uri);
+      const blob = await response.blob();
+      const fileName = `microscope/${frameId}/${new Date().toISOString()}.jpg`;
+
+      console.log(`Uploading ${fileName} to Supabase Storage...`);
+      // 3. Upload to Supabase Storage.
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('soil-analysis')
+        .upload(fileName, blob, {
+          contentType: 'image/jpeg',
+          upsert: false,
+        });
+
+      if (uploadError) {
+        console.error('❌ Supabase upload failed:', uploadError);
+        throw new Error('Failed to upload image to storage.');
+      }
+
+      console.log('Retrieving public URL...');
+      // 4. Get the public URL.
+      const { data: urlData } = supabase.storage
+        .from('soil-analysis')
+        .getPublicUrl(uploadData.path);
+
+      if (!urlData.publicUrl) {
+        throw new Error('Failed to get public URL for the uploaded image.');
+      }
+
+      console.log(`Updating backend for frame ${frameId} with URL: ${urlData.publicUrl}`);
+      // 5. Update the microscope frame with the new image URL.
+      const updateResponse = await sampleService.updateMicroscopeFrame(frameId, {
+        image_url: urlData.publicUrl,
+      });
+
+      if (!updateResponse.success) {
+        throw new Error(updateResponse.error?.message || 'Failed to update backend with image URL.');
+      }
+
+      return updateResponse.data;
+    },
+    onSuccess: () => {
+      Alert.alert('Success', 'Microscope image uploaded and linked successfully.');
+      invalidateQueries.samples();
+    },
+    onError: (error: Error) => {
+      Alert.alert('Upload Failed', error.message);
+    },
+  });
+};
+
+/**
+ * @function useAnalyzeFrame
+ * @description A custom hook that provides a mutation function for triggering the AI analysis of a microscope frame.
+ *
+ * This hook calls the backend service to start the analysis process for a given frame ID.
+ * It uses React Query's `useMutation` to handle the asynchronous operation and provides
+ * user feedback via alerts on success or failure.
+ *
+ * @returns A mutation object from React Query.
+ */
+export const useAnalyzeFrame = () => {
+  return useMutation({
+    mutationFn: (frameId: string) => sampleService.analyzeFrame(frameId),
+    onSuccess: (response) => {
+      if (response.success) {
+        Alert.alert('Analysis Started', `AI analysis has been queued. Status: ${response.data?.status}`);
+        invalidateQueries.samples();
+      } else {
+        Alert.alert('Error', response.error?.message || 'Failed to start analysis.');
+      }
+    },
+    onError: (error: Error) => {
+      Alert.alert('Analysis Failed', error.message);
+    },
+  });
+};
+
+/**
+ * @function useCreateFrame
+ * @description A custom hook for creating a new microscope frame for a sample.
+ * It provides a mutation function that, on success, can navigate to another screen
+ * (e.g., the camera) with the new frame's ID.
+ *
+ * @returns A mutation object from React Query.
+ */
+export const useCreateFrame = () => {
+  return useMutation({
+    mutationFn: ({ sampleId, frameData }: { sampleId: string; frameData: Partial<MicroscopeFrame> }) =>
+      sampleService.createFrame(sampleId, frameData),
+    onSuccess: (response) => {
+      if (response.success) {
+        Alert.alert('Frame Created', `New frame with ID ${response.data?.id} created.`);
+        invalidateQueries.samples();
+      } else {
+        Alert.alert('Error', response.error?.message || 'Failed to create frame.');
+      }
+    },
+    onError: (error: Error) => {
+      Alert.alert('Frame Creation Failed', error.message);
     },
   });
 }; 

@@ -133,6 +133,49 @@ export interface CompostNote {
 // SOIL ANALYSIS & MICROSCOPE DATA TYPES
 // =============================================================================
 
+/**
+ * @interface MicroscopeFrame
+ * @description Represents a single microscope slide analysis frame.
+ * This is a critical data structure for the AI-based soil analysis feature,
+ * capturing the image and its analysis status.
+ * Based on the mobile technical specifications.
+ */
+export interface MicroscopeFrame {
+  id: string;
+  soil_sample_id: string;
+  frame_number: number; // e.g., 1-25 for standard analysis
+  magnification: '100x' | '400x' | '1000x';
+  image_url?: string;
+  video_url?: string;
+  analysis_status: 'pending' | 'ai_processing' | 'ai_complete' | 'manually_reviewed' | 'approved';
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * @interface AIAnalysisResult
+ * @description Defines the structure for the results of an AI analysis on a microscope frame.
+ * It details the type of organism detected, its count, confidence score, and other metadata.
+ * Based on the mobile technical specifications.
+ */
+export interface AIAnalysisResult {
+  id:string;
+  frame_id: string;
+  organism_type: 'bacteria' | 'fungi' | 'protozoa_flagellates' | 'protozoa_amoeba' | 
+                 'protozoa_ciliates' | 'nematodes_bacterial_feeding' | 'nematodes_fungal_feeding' |
+                 'nematodes_predatory' | 'arthropods' | 'other_microorganisms' | 'unidentified';
+  count: number;
+  confidence_score: number; // A value between 0.0 and 1.0
+  size_micrometers?: number;
+  morphology_description?: string;
+  location_description?: string;
+  source: 'ai_analysis' | 'manual_count';
+  ai_provider?: 'anthropic' | 'openai';
+  created_at: string;
+  updated_at: string;
+}
+
+
 export interface SoilSample {
   id: string;
   name: string;
@@ -250,6 +293,7 @@ export interface Sample {
   collection_date: string;
   notes?: string;
   cores: Core[];
+  frames: MicroscopeFrame[]; // Added based on technical specification for AI analysis
   createdAt: string;
   updatedAt: string;
   userId: string;

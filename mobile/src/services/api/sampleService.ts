@@ -1,6 +1,14 @@
 import { apiClient } from '../../api/client';
 import { API_CONFIG, API_ENDPOINTS } from '../../constants/api';
-import { ApiResponse, Core, CoreMedia, CreateCore, CreateSample, Sample } from '../../types';
+import {
+  ApiResponse,
+  Core,
+  CoreMedia,
+  CreateCore,
+  CreateSample,
+  MicroscopeFrame,
+  Sample,
+} from '../../types';
 
 export class SampleService {
   /**
@@ -183,6 +191,112 @@ export class SampleService {
         error: {
           message: error.message || 'An unexpected error occurred during media upload.',
           code: 'UPLOAD_ERROR',
+        },
+        timestamp: new Date().toISOString(),
+      };
+    }
+  }
+
+  /**
+   * Updates a microscope frame, typically to add an image URL after an upload.
+   * @param frameId - The ID of the microscope frame to update.
+   * @param frameData - The partial data of the frame to update.
+   * @returns A promise that resolves to the API response with the updated frame.
+   */
+  static async updateMicroscopeFrame(
+    frameId: string,
+    frameData: Partial<MicroscopeFrame>
+  ): Promise<ApiResponse<MicroscopeFrame>> {
+    try {
+      console.log(`Updating microscope frame ${frameId}...`);
+      const response = await apiClient.put<MicroscopeFrame>(
+        API_ENDPOINTS.SAMPLES.UPDATE_FRAME(frameId),
+        frameData
+      );
+
+      if (response.success) {
+        console.log(`✅ Frame ${frameId} updated successfully.`);
+      } else {
+        console.error(`❌ Failed to update frame ${frameId}:`, response.error);
+      }
+
+      return response;
+    } catch (error) {
+      console.error(`❌ Unexpected error updating frame ${frameId}:`, error);
+      return {
+        success: false,
+        error: {
+          message: `An unexpected error occurred while updating frame ${frameId}.`,
+          code: 'FETCH_ERROR',
+        },
+        timestamp: new Date().toISOString(),
+      };
+    }
+  }
+
+  /**
+   * Triggers the AI analysis for a specific microscope frame.
+   * @param frameId - The ID of the microscope frame to analyze.
+   * @returns A promise that resolves to the API response with the analysis status.
+   */
+  static async analyzeFrame(frameId: string): Promise<ApiResponse<{ analysis_id: string; status: string }>> {
+    try {
+      console.log(`Triggering AI analysis for frame ${frameId}...`);
+      const response = await apiClient.post<{ analysis_id: string; status: string }>(
+        API_ENDPOINTS.SAMPLES.ANALYZE_FRAME(frameId)
+      );
+
+      if (response.success) {
+        console.log(`✅ AI analysis for frame ${frameId} started successfully.`);
+      } else {
+        console.error(`❌ Failed to start AI analysis for frame ${frameId}:`, response.error);
+      }
+
+      return response;
+    } catch (error) {
+      console.error(`❌ Unexpected error starting AI analysis for frame ${frameId}:`, error);
+      return {
+        success: false,
+        error: {
+          message: `An unexpected error occurred while starting AI analysis for frame ${frameId}.`,
+          code: 'FETCH_ERROR',
+        },
+        timestamp: new Date().toISOString(),
+      };
+    }
+  }
+
+  /**
+   * Creates a new microscope frame for a sample.
+   * @param sampleId - The ID of the sample to create the frame for.
+   * @param frameData - The initial data for the new frame.
+   * @returns A promise that resolves to the API response with the created frame.
+   */
+  static async createFrame(
+    sampleId: string,
+    frameData: Partial<MicroscopeFrame>
+  ): Promise<ApiResponse<MicroscopeFrame>> {
+    try {
+      console.log(`Creating new frame for sample ${sampleId}...`);
+      const response = await apiClient.post<MicroscopeFrame>(
+        API_ENDPOINTS.SAMPLES.CREATE_FRAME(sampleId),
+        frameData
+      );
+
+      if (response.success) {
+        console.log(`✅ Frame for sample ${sampleId} created successfully.`);
+      } else {
+        console.error(`❌ Failed to create frame for sample ${sampleId}:`, response.error);
+      }
+
+      return response;
+    } catch (error) {
+      console.error(`❌ Unexpected error creating frame for sample ${sampleId}:`, error);
+      return {
+        success: false,
+        error: {
+          message: `An unexpected error occurred while creating a frame for sample ${sampleId}.`,
+          code: 'FETCH_ERROR',
         },
         timestamp: new Date().toISOString(),
       };

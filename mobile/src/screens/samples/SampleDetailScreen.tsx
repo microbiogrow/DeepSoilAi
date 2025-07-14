@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, FlatList, Button, ScrollView } from 'react-native';
-import { useGetSampleDetails } from '../../hooks/useSamples';
-import { Core } from '../../types';
+import { View, Text, StyleSheet, ActivityIndicator, FlatList, Button, ScrollView, Alert, Image } from 'react-native';
+import { useGetSampleDetails, useCreateFrame, useAnalyzeFrame } from '../../hooks/useSamples';
+import { Core, MicroscopeFrame } from '../../types';
 import { Card } from '../../components/common/Card';
 
 type Props = {
@@ -12,6 +12,38 @@ type Props = {
 const SampleDetailScreen = ({ route, navigation }: Props) => {
   const { sampleId } = route.params;
   const { data: sample, isLoading, isError, error } = useGetSampleDetails(sampleId);
+  const { mutate: createFrame } = useCreateFrame();
+  const { mutate: analyzeFrame, isPending: isAnalyzing } = useAnalyzeFrame();
+
+  const handleAddFrame = () => {
+    // In a real app, you might have a form to collect frame details.
+    // For now, we'll create a basic frame.
+    createFrame({
+      sampleId,
+      frameData: {
+        frame_number: (sample?.frames?.length || 0) + 1,
+        magnification: '400x', // Default magnification
+      }
+    });
+  };
+
+  const renderFrame = ({ item }: { item: MicroscopeFrame }) => (
+    <Card style={styles.coreCard}>
+      <Text style={styles.coreInfo}>Frame #{item.frame_number}</Text>
+      <Text style={styles.coreInfo}>Magnification: {item.magnification}</Text>
+      <Text style={styles.coreInfo}>Status: {item.analysis_status}</Text>
+      {item.image_url && (
+        <Image source={{ uri: item.image_url }} style={styles.frameImage} />
+      )}
+      <View style={styles.buttonContainer}>
+        {!item.image_url ? (
+          <Button title="Add Image" onPress={() => navigation.navigate('Camera', { frameId: item.id })} />
+        ) : (
+          <Button title="Analyze Frame" onPress={() => analyzeFrame(item.id)} disabled={isAnalyzing} />
+        )}
+      </View>
+    </Card>
+  );
 
   const renderCore = ({ item }: { item: Core }) => (
     <Card style={styles.coreCard}>
@@ -50,14 +82,27 @@ const SampleDetailScreen = ({ route, navigation }: Props) => {
         {sample.notes && <Text style={styles.notes}>Notes: {sample.notes}</Text>}
       </Card>
       
+      <Text style={styles.coresHeader}>Microscope Frames</Text>
+      <View style={styles.buttonContainer}>
+          <Button
+            title="Add New Frame"
+            onPress={handleAddFrame}
+          />
+      </View>
+      <FlatList
+        data={sample.frames}
+        renderItem={renderFrame}
+        keyExtractor={(item) => item.id}
+        scrollEnabled={false}
+      />
+
+      <Text style={styles.coresHeader}>Cores</Text>
       <View style={styles.buttonContainer}>
           <Button
             title="Add New Core"
             onPress={() => navigation.navigate('AddCore', { sampleId: sample.id })}
           />
       </View>
-
-      <Text style={styles.coresHeader}>Cores</Text>
       <FlatList
         data={sample.cores}
         renderItem={renderCore}
@@ -98,6 +143,7 @@ const styles = StyleSheet.create({
   buttonContainer: {
     marginHorizontal: 15,
     marginBottom: 15,
+    marginTop: 10,
   },
   coresHeader: {
     fontSize: 20,
@@ -123,6 +169,12 @@ const styles = StyleSheet.create({
     color: 'red',
     fontSize: 16,
   },
+  frameImage: {
+    width: '100%',
+    height: 200,
+    borderRadius: 8,
+    marginTop: 10,
+  }
 });
 
 export default SampleDetailScreen; 
