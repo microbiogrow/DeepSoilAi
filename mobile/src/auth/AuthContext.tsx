@@ -1,12 +1,13 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
+import { authService, LoginCredentials } from '../services/auth/authService';
 
 // Define the shape of our authentication context
 interface AuthContextType {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (token: string) => Promise<void>;
+  login: (credentials: LoginCredentials) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -48,10 +49,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     loadToken();
   }, []);
 
-  const login = async (newToken: string) => {
-    // When a user logs in, set the token in state and save it to secure storage
-    setToken(newToken);
-    await SecureStore.setItemAsync(AUTH_TOKEN_KEY, newToken);
+  const login = async (credentials: LoginCredentials) => {
+    try {
+      const { token: newToken } = await authService.login(credentials);
+      // When a user logs in, set the token in state and save it to secure storage
+      setToken(newToken);
+      await SecureStore.setItemAsync(AUTH_TOKEN_KEY, newToken);
+    } catch (error) {
+      console.error('Login failed:', error);
+      // Optionally, re-throw the error to be handled by the UI
+      throw error;
+    }
   };
 
   const logout = async () => {

@@ -590,10 +590,5 @@ export interface Credentials {
  */
 export interface AuthResponse {
   token: string;
-  // You can include other user details here if the backend sends them
-  user: {
-    id: string;
-    name: string;
-    email: string;
-  };
+  user: User;
 } 

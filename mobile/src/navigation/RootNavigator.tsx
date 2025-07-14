@@ -1,39 +1,62 @@
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createStackNavigator } from '@react-navigation/stack';
+import { NavigationContainer } from '@react-navigation/native';
 import React from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
-import { useAuth } from '../auth/AuthContext';
-import { MainTabNavigator } from './MainTabNavigator';
+
 import { LoginScreen } from '../screens/auth/LoginScreen';
-import { theme } from '../theme';
+import { DashboardScreen } from '../screens/dashboard/DashboardScreen';
+import { CompostScreen } from '../screens/compost/CompostScreen';
+import { SoilScreen } from '../screens/soil/SoilScreen';
+import { PlantsScreen } from '../screens/plants/PlantsScreen';
+import { SamplesScreen } from '../screens/samples/SamplesScreen';
+import { SettingsScreen } from '../screens/settings/SettingsScreen';
+import { useAuth } from '../auth/AuthContext';
+import { LoadingScreen } from '../screens/auth/LoadingScreen';
+
+// Define our stack and tab navigators
+const Stack = createStackNavigator();
+const Tab = createBottomTabNavigator();
 
 /**
- * RootNavigator is the top-level navigator for the application.
- * It determines which screen or navigator to display based on the user's
- * authentication state. It shows a loading indicator while checking the auth state,
- * the LoginScreen if the user is not authenticated, and the MainTabNavigator
- * if the user is authenticated.
+ * Main application tabs for authenticated users.
+ */
+function MainTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen name="Dashboard" component={DashboardScreen} />
+      <Tab.Screen name="Compost" component={CompostScreen} />
+      <Tab.Screen name="Soil" component={SoilScreen} />
+      <Tab.Screen name="Plants" component={PlantsScreen} />
+      <Tab.Screen name="Samples" component={SamplesScreen} />
+      <Tab.Screen name="Settings" component={SettingsScreen} />
+    </Tab.Navigator>
+  );
+}
+
+/**
+ * The root navigator manages the overall navigation flow of the app.
+ * It displays the loading screen, authentication flow, or the main app
+ * based on the user's authentication state.
  */
 export function RootNavigator() {
   const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
-    // Show a loading spinner while we check for a stored token
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
-      </View>
-    );
+    // Show a loading screen while we check for an existing token
+    return <LoadingScreen />;
   }
 
-  // If the user is authenticated, show the main app navigator.
-  // Otherwise, show the login screen.
-  return isAuthenticated ? <MainTabNavigator /> : <LoginScreen />;
-}
-
-const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: theme.colors.background,
-  },
-}); 
+  return (
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {isAuthenticated ? (
+          // User is signed in, show the main app
+          <Stack.Screen name="Main" component={MainTabs} />
+        ) : (
+          // User is not signed in, show the login screen
+          <Stack.Screen name="Auth" component={LoginScreen} />
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+} 

@@ -6,38 +6,39 @@
 # =============================================================================
 FROM node:20-alpine AS base
 
-# Install system dependencies for React Native and Expo
+# Install essential dependencies for building native modules
 RUN apk add --no-cache \
     git \
     python3 \
     make \
     g++ \
     bash \
-    curl \
-    && rm -rf /var/cache/apk/*
+    curl
 
 # Install global dependencies
-RUN npm install -g @expo/cli@latest @expo/ngrok@^4.1.0
+RUN npm install -g @expo/cli@latest
 
-# Set working directory
+# Set the working directory
 WORKDIR /app
 
 # Copy package files
 COPY package*.json ./
+
+# Install all dependencies
+RUN npm ci
 
 # =============================================================================
 # DEVELOPMENT STAGE
 # =============================================================================
 FROM base AS development
 
-# Install all dependencies (including dev dependencies)
-RUN npm ci
+# Copy the entrypoint script and make it executable
+COPY scripts/entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/entrypoint.sh
+ENTRYPOINT ["entrypoint.sh"]
 
 # Copy source code
 COPY . .
-
-# Create directories for development
-RUN mkdir -p /app/src/{components,screens,services,api,utils,store,types,constants}
 
 # Expose Expo development server ports
 # 8081 - Metro bundler
@@ -51,12 +52,12 @@ ENV NODE_ENV=development
 ENV EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
 ENV EXPO_CLI_NO_TELEMETRY=1
 
-# Health check for development server
+# Health check for development server, pointing to the metro bundler status endpoint
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:8081/status || exit 1
 
-# Start Expo development server
-CMD ["npm", "start"]
+# The default command to run, which will be passed to the entrypoint
+CMD ["npx", "expo", "start"]
 
 # =============================================================================
 # BUILD STAGE (for production builds)

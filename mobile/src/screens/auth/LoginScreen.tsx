@@ -14,6 +14,7 @@ import Button from '../../components/common/Button';
 import { useAuth } from '../../auth/AuthContext';
 import authService from '../../services/auth/authService';
 import AnimatedGradientText from '../../components/common/AnimatedGradientText';
+import { LoginCredentials } from '../../services/auth/authService';
 
 export function LoginScreen() {
   const { login } = useAuth();
@@ -30,8 +31,8 @@ export function LoginScreen() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await authService.login({ email, password });
-      await login(response.token);
+      const credentials: LoginCredentials = { email, password };
+      await login(credentials);
     } catch (err: any) {
       setIsLoading(false);
       const errorMessage = err.message || 'An unexpected error occurred during login.';
