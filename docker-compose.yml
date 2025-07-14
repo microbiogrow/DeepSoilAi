@@ -75,8 +75,11 @@ services:
       context: ./mobile
       dockerfile: Dockerfile
       target: development
+      args:
+        - EXPO_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+        - EXPO_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
     ports:
-      - "8081:8081"   # Metro bundler for local simulator
+      - "8089:8081"   # Metro bundler (host:container), on a non-conflicting port
       - "8088:8088"   # Metro bundler on a unique port
       - "19000:19000" # Expo DevTools
       - "19001:19001" # Expo DevTools (secure)
@@ -109,7 +112,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     # This command is passed to the entrypoint.sh script
-    command: npx expo start --dev-client --tunnel --clear
+    command: npx expo start --dev-client --tunnel
     tty: true
 
 networks:
