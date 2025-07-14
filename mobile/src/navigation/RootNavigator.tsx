@@ -14,6 +14,7 @@ import { useAuth } from '../auth/AuthContext';
 import { LoadingScreen } from '../screens/auth/LoadingScreen';
 import { ChatStackNavigator } from './ChatStackNavigator';
 import { CompostStackNavigator } from './CompostStackNavigator';
+import { ArTestScreen } from '../screens/ar/ArTestScreen';
 
 // Define our stack and tab navigators
 const Stack = createStackNavigator();
@@ -44,21 +45,23 @@ function MainTabs() {
 export function RootNavigator() {
   const { isAuthenticated, isLoading } = useAuth();
 
-  if (isLoading) {
-    // Show a loading screen while we check for an existing token
-    return <LoadingScreen />;
-  }
+  // if (isLoading) {
+  //   // Show a loading screen while we check for an existing token
+  //   return <LoadingScreen />;
+  // }
 
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {isAuthenticated ? (
+        {/* Temporarily disabling auth flow to test AR screen */}
+        <Stack.Screen name="ArTest" component={ArTestScreen} />
+        {/* {isAuthenticated ? (
           // User is signed in, show the main app
           <Stack.Screen name="Main" component={MainTabs} />
         ) : (
           // User is not signed in, show the login screen
           <Stack.Screen name="Auth" component={LoginScreen} />
-        )}
+        )} */}
       </Stack.Navigator>
     </NavigationContainer>
   );
