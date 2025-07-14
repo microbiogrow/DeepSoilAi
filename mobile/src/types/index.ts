@@ -474,6 +474,30 @@ export interface SuggestedAction {
 export type ActionType = 'create_reminder' | 'add_to_calendar' | 'create_note' | 'take_photo' | 'record_data';
 
 // =============================================================================
+// AI CHAT TYPES
+// =============================================================================
+
+export interface ConversationSession {
+  id: string;
+  user_id: string;
+  title?: string;
+  created_at: string;
+  updated_at: string;
+  last_message_at?: string;
+}
+
+export interface ConversationMessage {
+  id: string;
+  session_id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  image_url?: string;
+  timestamp: string;
+  tokens_used?: number;
+  ai_provider?: 'anthropic' | 'openai';
+}
+
+// =============================================================================
 // SHARED/COMMON TYPES
 // =============================================================================
 

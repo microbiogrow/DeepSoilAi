@@ -12,6 +12,8 @@ import { SamplesScreen } from '../screens/samples/SamplesScreen';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { useAuth } from '../auth/AuthContext';
 import { LoadingScreen } from '../screens/auth/LoadingScreen';
+import { ChatStackNavigator } from './ChatStackNavigator';
+import { CompostStackNavigator } from './CompostStackNavigator';
 
 // Define our stack and tab navigators
 const Stack = createStackNavigator();
@@ -24,10 +26,11 @@ function MainTabs() {
   return (
     <Tab.Navigator>
       <Tab.Screen name="Dashboard" component={DashboardScreen} />
-      <Tab.Screen name="Compost" component={CompostScreen} />
+      <Tab.Screen name="Compost" component={CompostStackNavigator} />
       <Tab.Screen name="Soil" component={SoilScreen} />
       <Tab.Screen name="Plants" component={PlantsScreen} />
       <Tab.Screen name="Samples" component={SamplesScreen} />
+      <Tab.Screen name="Chat" component={ChatStackNavigator} />
       <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>
   );

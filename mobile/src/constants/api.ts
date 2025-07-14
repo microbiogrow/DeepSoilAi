@@ -92,10 +92,10 @@ export const API_ENDPOINTS = {
   
   // Xylo AI conversation system endpoints
   AI_CHAT: {
-    CONVERSATIONS: '/ai/conversations',
-    MESSAGES: '/ai/messages',
-    NEW_CONVERSATION: '/ai/conversations/new',
-    SEND_MESSAGE: (conversationId: string) => `/ai/conversations/${conversationId}/messages`,
+    SESSIONS: '/api/xylo/sessions',
+    NEW_SESSION: '/api/xylo/sessions',
+    MESSAGES: (sessionId: string) => `/api/xylo/sessions/${sessionId}/messages`,
+    SEND_MESSAGE: '/api/xylo',
   },
   
   // File upload endpoints for images and documents

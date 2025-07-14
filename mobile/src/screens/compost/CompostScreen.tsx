@@ -5,6 +5,7 @@ import {
   Text,
   ActivityIndicator,
   StyleSheet,
+  TouchableOpacity,
 } from 'react-native';
 import { theme } from '../../theme';
 import { useCompostPiles, useCreateCompostPile } from '../../hooks/useCompostPiles';
@@ -12,7 +13,7 @@ import { CompostPile } from '../../types';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 
-export function CompostScreen() {
+export function CompostScreen({ navigation }: any) {
   const { data: piles = [], isLoading, error } = useCompostPiles();
   const { mutate: createCompostPile } = useCreateCompostPile();
 
@@ -53,27 +54,29 @@ export function CompostScreen() {
           <Card.Text>No compost piles found. Add your first one to get started!</Card.Text>
         ) : (
           piles.map((pile: CompostPile) => (
-            <View key={pile.id} style={styles.compostItem}>
-              <View style={styles.compostHeader}>
-                <Text style={styles.compostName}>{pile.name}</Text>
-                <Text
-                  style={[
-                    styles.compostStatus,
-                    {
-                      color:
-                        pile.status === 'active'
-                          ? theme.colors.success
-                          : pile.status === 'curing'
-                          ? theme.colors.warning
-                          : theme.colors.textSecondary,
-                    },
-                  ]}
-                >
-                  {pile.status}
-                </Text>
+            <TouchableOpacity key={pile.id} onPress={() => navigation.navigate('CompostDetail', { pileId: pile.id })}>
+              <View style={styles.compostItem}>
+                <View style={styles.compostHeader}>
+                  <Text style={styles.compostName}>{pile.name}</Text>
+                  <Text
+                    style={[
+                      styles.compostStatus,
+                      {
+                        color:
+                          pile.status === 'active'
+                            ? theme.colors.success
+                            : pile.status === 'curing'
+                            ? theme.colors.warning
+                            : theme.colors.textSecondary,
+                      },
+                    ]}
+                  >
+                    {pile.status}
+                  </Text>
+                </View>
+                <Text style={styles.lastChecked}>Started: {new Date(pile.startDate).toLocaleDateString()}</Text>
               </View>
-              <Text style={styles.lastChecked}>Started: {new Date(pile.startDate).toLocaleDateString()}</Text>
-            </View>
+            </TouchableOpacity>
           ))
         )}
       </Card>

@@ -1,6 +1,6 @@
 import { apiClient } from '../../api/client';
 import { API_ENDPOINTS } from '../../constants/api';
-import { ApiResponse, Conversation, Message, ConversationSession } from '../../types';
+import { ApiResponse, ConversationMessage, ConversationSession } from '../../types';
 
 export type SendMessagePayload = {
   message: string;
@@ -30,13 +30,13 @@ class ChatService {
    * Creates a new conversation session.
    */
   async createSession(title?: string): Promise<ApiResponse<ConversationSession>> {
-    return apiClient.post(API_ENDPOINTS.AI_CHAT.NEW_CONVERSATION, { title });
+    return apiClient.post(API_ENDPOINTS.AI_CHAT.NEW_SESSION, { title });
   }
 
   /**
    * Fetches the messages for a specific conversation session.
    */
-  async getMessages(sessionId: string): Promise<ApiResponse<Message[]>> {
+  async getMessages(sessionId: string): Promise<ApiResponse<ConversationMessage[]>> {
     return apiClient.get(API_ENDPOINTS.AI_CHAT.MESSAGES(sessionId));
   }
 

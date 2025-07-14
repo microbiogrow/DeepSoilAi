@@ -1,6 +1,13 @@
 import { apiClient } from '../../api/client';
 import { API_ENDPOINTS } from '../../constants/api';
-import { ApiResponse, CompostPile, CreateCompostPile } from '../../types';
+import { ApiResponse, CompostPile, CreateCompostPile, CompostReading } from '../../types';
+
+export type AddReadingPayload = {
+  type: 'temperature' | 'moisture';
+  value: number;
+  unit: string;
+  notes?: string;
+};
 
 export class CompostService {
   /**
@@ -32,6 +39,10 @@ export class CompostService {
     }
   }
 
+  static async getCompostPileDetails(pileId: string): Promise<ApiResponse<CompostPile>> {
+    return apiClient.get(API_ENDPOINTS.COMPOST.DETAIL(pileId));
+  }
+
   /**
    * Creates a new compost pile.
    * @param pileData - The data for the new compost pile.
@@ -59,6 +70,14 @@ export class CompostService {
         },
         timestamp: new Date().toISOString(),
       };
+    }
+  }
+
+  static async addReading(pileId: string, data: AddReadingPayload): Promise<ApiResponse<CompostReading>> {
+    if (data.type === 'temperature') {
+        return apiClient.post(API_ENDPOINTS.COMPOST.TEMPERATURE(pileId), data);
+    } else {
+        return apiClient.post(API_ENDPOINTS.COMPOST.MOISTURE(pileId), data);
     }
   }
 }

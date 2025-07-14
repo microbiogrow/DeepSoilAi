@@ -6,6 +6,21 @@ import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
 import { db, databaseService } from '../services/storage/databaseService';
 import { offlineSyncService } from '../services/storage/offlineSyncService';
+import { AddReadingPayload } from '../services/api/compostService';
+
+export const useGetCompostPileDetails = (pileId: string) => {
+  return useQuery({
+    queryKey: ['compostPiles', pileId],
+    queryFn: async () => {
+      const response = await compostService.getCompostPileDetails(pileId);
+      if (!response.success || !response.data) {
+        throw new Error(response.error?.message || 'Failed to fetch compost pile details');
+      }
+      return response.data;
+    },
+    enabled: !!pileId,
+  });
+};
 
 export const useCompostPiles = () => {
   return useQuery({
@@ -48,6 +63,16 @@ export const useCreateCompostPile = () => {
       // Queue for sync
       await offlineSyncService.queueForSync('compost_piles', temporaryId, 'create', pileData);
     },
+    onSuccess: () => {
+      invalidateQueries.compost();
+    },
+  });
+}; 
+
+export const useAddReading = () => {
+  return useMutation({
+    mutationFn: ({ pileId, data }: { pileId: string; data: AddReadingPayload }) =>
+      compostService.addReading(pileId, data),
     onSuccess: () => {
       invalidateQueries.compost();
     },

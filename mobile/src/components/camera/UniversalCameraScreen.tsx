@@ -16,9 +16,10 @@
  * back to the parent component, which is then responsible for handling the upload process.
  */
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, ImageBackground, Button } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, ImageBackground, Button, Image } from 'react-native';
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
+import * as ImageManipulator from 'expo-image-manipulator';
 import { theme } from '../../theme';
 
 /**
@@ -61,6 +62,41 @@ export function UniversalCameraScreen({ onImageCaptured, onClose, isUploading = 
   const [facing, setFacing] = useState<CameraType>('back');
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const cameraRef = useRef<CameraView>(null);
+
+  const handleFilter = async (filter: 'sepia' | 'grayscale') => {
+    if (capturedImage) {
+      if (filter === 'sepia') {
+        const tintedImage = await ImageManipulator.manipulateAsync(
+          capturedImage,
+          [{ tint: '#704214' }],
+          { compress: 1, format: ImageManipulator.SaveFormat.JPEG }
+        );
+        setCapturedImage(tintedImage.uri);
+      } else if (filter === 'grayscale') {
+        Alert.alert('Grayscale', 'Grayscale filter to be implemented.');
+      }
+    }
+  };
+
+  const handleCrop = async () => {
+    if (capturedImage) {
+      Image.getSize(capturedImage, async (width, height) => {
+        const size = Math.min(width, height);
+        const cropData = {
+          originX: (width - size) / 2,
+          originY: (height - size) / 2,
+          width: size,
+          height: size,
+        };
+        const croppedImage = await ImageManipulator.manipulateAsync(
+          capturedImage,
+          [{ crop: cropData }],
+          { compress: 1, format: ImageManipulator.SaveFormat.JPEG }
+        );
+        setCapturedImage(croppedImage.uri);
+      });
+    }
+  };
 
   useEffect(() => {
     // Request camera permissions when the component mounts if not already granted.
@@ -136,6 +172,15 @@ export function UniversalCameraScreen({ onImageCaptured, onClose, isUploading = 
           <View style={styles.previewActions}>
             <TouchableOpacity style={styles.previewButton} onPress={() => setCapturedImage(null)}>
               <Text style={styles.buttonText}>Retake</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.previewButton} onPress={handleCrop}>
+              <Text style={styles.buttonText}>Crop</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.previewButton} onPress={() => handleFilter('sepia')}>
+              <Text style={styles.buttonText}>Sepia</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.previewButton} onPress={() => handleFilter('grayscale')}>
+              <Text style={styles.buttonText}>Grayscale</Text>
             </TouchableOpacity>
             {isUploading ? (
               // Show a loading indicator if an upload is in progress.
