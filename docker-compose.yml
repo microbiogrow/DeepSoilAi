@@ -109,7 +109,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     # This command is passed to the entrypoint.sh script
-    command: npx expo start --dev-client --tunnel
+    command: npx expo start --dev-client --tunnel --clear
     tty: true
 
 networks:
