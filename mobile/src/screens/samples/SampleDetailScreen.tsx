@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, FlatList, Button, ScrollView, Alert, Image } from 'react-native';
 import { useGetSampleDetails, useCreateFrame, useAnalyzeFrame } from '../../hooks/useSamples';
 import { Core, MicroscopeFrame } from '../../types';
 import { Card } from '../../components/common/Card';
+import { useAuth } from '../../auth/AuthContext';
+import { useWebSocket } from '../../hooks/useWebSocket';
 
 type Props = {
   route: any; // Replace with more specific type from React Navigation
@@ -14,6 +16,20 @@ const SampleDetailScreen = ({ route, navigation }: Props) => {
   const { data: sample, isLoading, isError, error } = useGetSampleDetails(sampleId);
   const { mutate: createFrame } = useCreateFrame();
   const { mutate: analyzeFrame, isPending: isAnalyzing } = useAnalyzeFrame();
+  const { user } = useAuth();
+  const { analysisUpdates, subscribeToFrame, unsubscribeFromFrame } = useWebSocket(user?.id);
+
+  useEffect(() => {
+    if (sample?.frames) {
+      sample.frames.forEach(frame => subscribeToFrame(frame.id));
+    }
+    return () => {
+      if (sample?.frames) {
+        sample.frames.forEach(frame => unsubscribeFromFrame(frame.id));
+      }
+    };
+  }, [sample?.frames, subscribeToFrame, unsubscribeFromFrame]);
+
 
   const handleAddFrame = () => {
     // In a real app, you might have a form to collect frame details.
@@ -27,23 +43,39 @@ const SampleDetailScreen = ({ route, navigation }: Props) => {
     });
   };
 
-  const renderFrame = ({ item }: { item: MicroscopeFrame }) => (
-    <Card style={styles.coreCard}>
-      <Text style={styles.coreInfo}>Frame #{item.frame_number}</Text>
-      <Text style={styles.coreInfo}>Magnification: {item.magnification}</Text>
-      <Text style={styles.coreInfo}>Status: {item.analysis_status}</Text>
-      {item.image_url && (
-        <Image source={{ uri: item.image_url }} style={styles.frameImage} />
-      )}
-      <View style={styles.buttonContainer}>
-        {!item.image_url ? (
-          <Button title="Add Image" onPress={() => navigation.navigate('Camera', { frameId: item.id })} />
-        ) : (
-          <Button title="Analyze Frame" onPress={() => analyzeFrame(item.id)} disabled={isAnalyzing} />
+  const renderFrame = ({ item }: { item: MicroscopeFrame }) => {
+    const update = analysisUpdates[item.id];
+    const status = update?.status || item.analysis_status;
+    const progress = update?.progress;
+    const results = update?.results;
+
+    return (
+      <Card style={styles.coreCard}>
+        <Text style={styles.coreInfo}>Frame #{item.frame_number}</Text>
+        <Text style={styles.coreInfo}>Magnification: {item.magnification}</Text>
+        <Text style={styles.coreInfo}>Status: {status}</Text>
+        {status === 'processing' && progress && (
+          <Text style={styles.coreInfo}>Progress: {progress.toFixed(2)}%</Text>
         )}
-      </View>
-    </Card>
-  );
+        {item.image_url && (
+          <Image source={{ uri: item.image_url }} style={styles.frameImage} />
+        )}
+        <View style={styles.buttonContainer}>
+          {!item.image_url ? (
+            <Button title="Add Image" onPress={() => navigation.navigate('Camera', { frameId: item.id })} />
+          ) : (
+            <Button title="Analyze Frame" onPress={() => analyzeFrame(item.id)} disabled={isAnalyzing || status === 'processing'} />
+          )}
+        </View>
+        {results && (
+          <View style={styles.resultsContainer}>
+            <Text style={styles.resultsHeader}>Analysis Results</Text>
+            <Text>Total Organisms: {results.reduce((acc, r) => acc + r.count, 0)}</Text>
+          </View>
+        )}
+      </Card>
+    );
+  }
 
   const renderCore = ({ item }: { item: Core }) => (
     <Card style={styles.coreCard}>
@@ -174,6 +206,17 @@ const styles = StyleSheet.create({
     height: 200,
     borderRadius: 8,
     marginTop: 10,
+  },
+  resultsContainer: {
+    marginTop: 15,
+    padding: 10,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 8,
+  },
+  resultsHeader: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 5,
   }
 });
 

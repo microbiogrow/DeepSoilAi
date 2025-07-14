@@ -12,16 +12,19 @@ import {
 import { theme } from '../../theme';
 import Button from '../../components/common/Button';
 import { useAuth } from '../../auth/AuthContext';
+import { useBiometricAuth } from '../../hooks/useBiometricAuth';
+import { secureStorageService } from '../../services/storage/secureStorageService';
 import authService from '../../services/auth/authService';
 import AnimatedGradientText from '../../components/common/AnimatedGradientText';
 import { LoginCredentials } from '../../services/auth/authService';
 
 export function LoginScreen() {
-  const { login } = useAuth();
+  const { login, loginWithToken } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { isBiometricSupported, isBiometricEnrolled, authenticate } = useBiometricAuth();
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -40,6 +43,18 @@ export function LoginScreen() {
       Alert.alert('Login Failed', errorMessage);
     }
     // No need to set isLoading to false on success, as the screen will unmount.
+  };
+
+  const handleBiometricLogin = async () => {
+    try {
+      const result = await authenticate();
+      if (result.success) {
+        await loginWithToken();
+      }
+    } catch (err: any) {
+      setError(err.message || 'Biometric authentication failed.');
+      Alert.alert('Biometric Login Failed', 'Could not log you in with biometrics. Please use your password.');
+    }
   };
 
   return (
@@ -76,6 +91,15 @@ export function LoginScreen() {
             title="Sign In"
             variant="login"
             onPress={handleLogin}
+            style={styles.loginButton}
+          />
+        )}
+
+        {isBiometricSupported && isBiometricEnrolled && (
+          <Button
+            title="Use Biometrics"
+            variant="outline"
+            onPress={handleBiometricLogin}
             style={styles.loginButton}
           />
         )}

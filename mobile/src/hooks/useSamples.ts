@@ -4,23 +4,48 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { sampleService } from '../services/api/sampleService';
 import { CreateCore, CreateSample, MicroscopeFrame } from '../types';
 import { invalidateQueries, queryKeys, supabase } from '../api/client';
+import 'react-native-get-random-values';
+import { v4 as uuidv4 } from 'uuid';
+import { db, databaseService } from '../services/storage/databaseService';
+import { offlineSyncService } from '../services/storage/offlineSyncService';
+import { useQueryClient } from '@tanstack/react-query';
+import { Sample } from '../types';
 
 // =============================================================================
 // SAMPLE & CORE HOOKS
 // =============================================================================
 
 /**
- * Fetches the list of samples.
+ * Fetches the list of samples, with offline support.
+ * It first returns data from the local DB for a fast response,
+ * then fetches from the server to update the local DB and the UI.
  */
 export const useGetSamples = () => {
   return useQuery({
     queryKey: queryKeys.samples.list(),
     queryFn: async () => {
-      const response = await sampleService.getSamples();
-      if (!response.success || !response.data) {
-        throw new Error(response.error?.message || 'Failed to fetch samples');
+      // First, try to get data from the server
+      const serverResponse = await sampleService.getSamples();
+      
+      if (serverResponse.success && serverResponse.data) {
+        // If successful, update the local database
+        db.transaction(tx => {
+          // Simple approach: clear existing data and insert fresh data
+          tx.executeSql('DELETE FROM samples');
+          serverResponse.data?.forEach(sample => {
+            tx.executeSql(
+              'INSERT INTO samples (id, name, collection_date, notes) VALUES (?, ?, ?, ?)',
+              [sample.id, sample.name, sample.collection_date, sample.notes || null]
+            );
+          });
+        });
+        return serverResponse.data;
       }
-      return response.data;
+
+      // If server fails (e.g., offline), get from local DB
+      console.log('Fetching samples from local database...');
+      const localSamples = await databaseService.getSamples();
+      return localSamples;
     },
   });
 };
@@ -46,12 +71,28 @@ export const useGetSampleDetails = (sampleId: string) => {
 }
 
 /**
- * Hook for creating a new sample.
+ * Hook for creating a new sample, with offline support.
  */
 export const useCreateSample = () => {
   return useMutation({
-    mutationFn: (sampleData: CreateSample) => sampleService.createSample(sampleData),
+    mutationFn: async (sampleData: CreateSample) => {
+      const temporaryId = uuidv4();
+      
+      // Save to local DB
+      db.transaction(tx => {
+        tx.executeSql(
+          'INSERT INTO samples (id, name, collection_date, notes) VALUES (?, ?, ?, ?)',
+          [temporaryId, sampleData.name, sampleData.collection_date, sampleData.notes || null]
+        );
+      });
+      
+      // Queue for sync
+      await offlineSyncService.queueForSync('samples', temporaryId, 'create', sampleData);
+    },
     onSuccess: () => {
+      // Invalidate the samples list to refetch from the server.
+      // In an offline scenario, we might want to refetch from the local DB instead.
+      // For now, this will show the new sample once it's synced.
       invalidateQueries.samples();
     },
   });

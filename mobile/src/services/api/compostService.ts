@@ -1,6 +1,6 @@
 import { apiClient } from '../../api/client';
 import { API_ENDPOINTS } from '../../constants/api';
-import { ApiResponse, CompostPile } from '../../types';
+import { ApiResponse, CompostPile, CreateCompostPile } from '../../types';
 
 export class CompostService {
   /**
@@ -25,6 +25,36 @@ export class CompostService {
         success: false,
         error: {
           message: 'An unexpected error occurred while fetching your compost piles.',
+          code: 'FETCH_ERROR',
+        },
+        timestamp: new Date().toISOString(),
+      };
+    }
+  }
+
+  /**
+   * Creates a new compost pile.
+   * @param pileData - The data for the new compost pile.
+   * @returns A promise that resolves to the API response with the created compost pile.
+   */
+  static async createCompostPile(pileData: CreateCompostPile): Promise<ApiResponse<CompostPile>> {
+    try {
+      console.log('Creating new compost pile...');
+      const response = await apiClient.post<CompostPile>(API_ENDPOINTS.COMPOST.CREATE, pileData);
+      
+      if (response.success) {
+        console.log(`✅ Compost pile "${pileData.name}" created successfully.`);
+      } else {
+        console.error('❌ Failed to create compost pile:', response.error);
+      }
+      
+      return response;
+    } catch (error) {
+      console.error('❌ Unexpected error creating compost pile:', error);
+      return {
+        success: false,
+        error: {
+          message: 'An unexpected error occurred while creating the compost pile.',
           code: 'FETCH_ERROR',
         },
         timestamp: new Date().toISOString(),

@@ -1,57 +1,44 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ScrollView,
   View,
   Text,
-  TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
-  Platform,
 } from 'react-native';
 import { theme } from '../../theme';
-import { useCompostPiles } from '../../hooks/useCompostPiles';
-import { CompostPile } from '../../services/api/compostService';
-import UniversalCameraScreen from '../../components/camera/UniversalCameraScreen';
+import { useCompostPiles, useCreateCompostPile } from '../../hooks/useCompostPiles';
+import { CompostPile } from '../../types';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 
 export function CompostScreen() {
-  const [showCamera, setShowCamera] = useState(false);
   const { data: piles = [], isLoading, error } = useCompostPiles();
+  const { mutate: createCompostPile } = useCreateCompostPile();
 
-  const handleImageCaptured = (imageUri: string, mode?: 'plant' | 'soil' | 'compost') => {
-    console.log(`Image captured for ${mode}:`, imageUri);
-    // This part would be replaced by a mutation in a real app
-    setShowCamera(false);
-    const newPile: CompostPile = {
-      id: `new-${Date.now()}`,
-      name: 'New Pile (from photo)',
-      status: 'Analyzing',
-      lastChecked: new Date().toISOString().split('T')[0],
-      temperature: 'N/A',
-      moisture: 'N/A',
-      imageUri,
-    };
-    console.log('Would be adding new compost pile:', newPile);
+  const handleAddPile = () => {
+    // In a real app, this would open a form.
+    // For now, we create a pile with some default data.
+    createCompostPile({
+      name: 'New Compost Pile',
+      location: { latitude: 0, longitude: 0 },
+      status: 'active',
+      size: { length: 1, width: 1, height: 1, volume: 1, unit: 'metric' },
+      ingredients: [],
+      readings: [],
+      images: [],
+      notes: [],
+      startDate: new Date().toISOString(),
+    });
   };
-
-  if (showCamera) {
-    return (
-      <UniversalCameraScreen
-        mode="compost"
-        onImageCaptured={handleImageCaptured}
-        onClose={() => setShowCamera(false)}
-      />
-    );
-  }
 
   return (
     <ScrollView style={styles.screenContainer}>
       <Card>
         <Card.Title>Compost Management</Card.Title>
         <Button
-          title="Analyze Compost Pile"
-          onPress={() => setShowCamera(true)}
+          title="Add New Pile"
+          onPress={handleAddPile}
           icon={<Text>♻️</Text>}
         />
       </Card>
@@ -65,7 +52,7 @@ export function CompostScreen() {
         ) : piles.length === 0 ? (
           <Card.Text>No compost piles found. Add your first one to get started!</Card.Text>
         ) : (
-          piles.map((pile) => (
+          piles.map((pile: CompostPile) => (
             <View key={pile.id} style={styles.compostItem}>
               <View style={styles.compostHeader}>
                 <Text style={styles.compostName}>{pile.name}</Text>
@@ -74,24 +61,18 @@ export function CompostScreen() {
                     styles.compostStatus,
                     {
                       color:
-                        pile.status === 'Active'
+                        pile.status === 'active'
                           ? theme.colors.success
-                          : pile.status === 'Needs Turning'
+                          : pile.status === 'curing'
                           ? theme.colors.warning
-                          : pile.status === 'Analyzing'
-                          ? theme.colors.textSecondary
-                          : theme.colors.error,
+                          : theme.colors.textSecondary,
                     },
                   ]}
                 >
                   {pile.status}
                 </Text>
               </View>
-              <Text style={styles.lastChecked}>Last Checked: {pile.lastChecked}</Text>
-              <View style={styles.compostMetrics}>
-                <Text>🌡️ {pile.temperature}°C</Text>
-                <Text>💧 {pile.moisture}%</Text>
-              </View>
+              <Text style={styles.lastChecked}>Started: {new Date(pile.startDate).toLocaleDateString()}</Text>
             </View>
           ))
         )}

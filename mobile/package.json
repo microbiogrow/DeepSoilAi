@@ -12,6 +12,7 @@
   "dependencies": {
     "@expo/vector-icons": "^14.1.0",
     "@react-native-async-storage/async-storage": "2.1.2",
+    "@react-native-community/netinfo": "^11.4.1",
     "@react-native-masked-view/masked-view": "^0.3.2",
     "@react-navigation/bottom-tabs": "^7.4.2",
     "@react-navigation/native": "^7.1.14",
@@ -24,6 +25,7 @@
     "expo-device": "~7.1.4",
     "expo-image-picker": "^16.1.4",
     "expo-linking": "~7.1.5",
+    "expo-local-authentication": "^16.0.5",
     "expo-location": "^18.1.5",
     "expo-media-library": "^17.1.7",
     "expo-secure-store": "^14.2.3",
@@ -33,11 +35,14 @@
     "react-hook-form": "^7.58.1",
     "react-native": "0.79.4",
     "react-native-gesture-handler": "~2.24.0",
+    "react-native-get-random-values": "^1.11.0",
     "react-native-linear-gradient": "^2.8.3",
     "react-native-paper": "^5.14.5",
     "react-native-safe-area-context": "5.4.0",
     "react-native-screens": "~4.11.1",
     "react-native-vector-icons": "^10.2.0",
+    "socket.io-client": "^4.8.1",
+    "uuid": "^11.1.0",
     "zustand": "^5.0.5"
   },
   "devDependencies": {

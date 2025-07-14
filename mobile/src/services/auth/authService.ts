@@ -1,5 +1,5 @@
 import { apiClient } from '../../api/client';
-import { Credentials, AuthResponse } from '../../types';
+import { Credentials, AuthResponse, User } from '../../types';
 
 /**
  * The authService object provides methods for handling user authentication,
@@ -16,8 +16,20 @@ const authService = {
   login: async (credentials: Credentials): Promise<AuthResponse> => {
     // We assume the backend has a '/api/auth/login' endpoint for handling user login.
     // This endpoint is expected to return a token if the credentials are valid.
-    return apiClient.post<AuthResponse>('/api/auth/login', credentials);
+    const response = await apiClient.post<AuthResponse>('/api/auth/login', credentials);
+    if (!response.success || !response.data) {
+      throw new Error(response.error?.message || 'Login failed');
+    }
+    return response.data;
   },
+
+  getProfile: async (): Promise<User> => {
+    const response = await apiClient.get<User>('/api/auth/profile');
+    if (!response.success || !response.data) {
+      throw new Error(response.error?.message || 'Failed to fetch profile');
+    }
+    return response.data;
+  }
 };
 
 export default authService; 
