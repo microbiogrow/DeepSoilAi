@@ -42,12 +42,7 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.ACCESS_MEDIA_LOCATION"
       ],
-      "package": "com.anonymous.DeepSoilMobile",
-      "appManifest": {
-        "queries": {
-          "package": "com.google.ar.core"
-        }
-      }
+      "package": "com.anonymous.DeepSoilMobile"
     },
     "web": {
       "favicon": "./assets/favicon.png"

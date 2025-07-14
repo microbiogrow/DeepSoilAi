@@ -101,8 +101,6 @@ services:
       # Development flags
       - EXPO_PUBLIC_DEV_MODE=true
       - EXPO_PUBLIC_BACKEND_SERVICE_NAME=backend-dev
-      - TERM=xterm # Force a terminal type for more reliable output
-      - EXPO_NO_QR_CODE=false # Explicitly enable QR code output
     depends_on:
       - backend-dev
     networks:
