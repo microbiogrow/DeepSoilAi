@@ -48,8 +48,8 @@ export const queryClient = new QueryClient({
 
 // Initialize Supabase client for authentication and real-time features
 export const supabase = createClient(
-  SUPABASE_CONFIG.URL,
-  SUPABASE_CONFIG.ANON_KEY,
+  process.env.EXPO_PUBLIC_SUPABASE_URL || '',
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
   {
     auth: {
       // Store auth tokens securely using Expo SecureStore
