@@ -7,6 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 import { API_CONFIG, SUPABASE_CONFIG, DEFAULT_HEADERS, HTTP_STATUS } from '../constants/api';
 import { ApiResponse } from '../types';
 import * as SecureStore from 'expo-secure-store';
+import Constants from 'expo-constants';
 
 // =============================================================================
 // REACT QUERY CONFIGURATION
@@ -46,10 +47,14 @@ export const queryClient = new QueryClient({
 // SUPABASE CLIENT CONFIGURATION
 // =============================================================================
 
+// Get Supabase credentials from expo-constants
+const supabaseUrl = Constants.expoConfig?.extra?.EXPO_PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = Constants.expoConfig?.extra?.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
+
 // Initialize Supabase client for authentication and real-time features
 export const supabase = createClient(
-  process.env.EXPO_PUBLIC_SUPABASE_URL || '',
-  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
+  supabaseUrl,
+  supabaseAnonKey,
   {
     auth: {
       // Store auth tokens securely using Expo SecureStore

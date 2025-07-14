@@ -20,8 +20,8 @@ export const API_CONFIG = {
 
 // Supabase configuration for authentication and real-time features
 export const SUPABASE_CONFIG = {
-  URL: process.env.EXPO_PUBLIC_SUPABASE_URL || '',
-  ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
+  URL: '', // This will now be read from expo-constants in client.ts
+  ANON_KEY: '', // This will now be read from expo-constants in client.ts
 } as const;
 
 // API endpoint paths organized by feature
