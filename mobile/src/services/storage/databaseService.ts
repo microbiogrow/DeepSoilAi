@@ -39,61 +39,62 @@ const schema = [
 ];
 
 class DatabaseService {
-  private db: SQLite.SQLiteDatabase;
+  private db: SQLite.SQLiteDatabase | null = null;
 
-  constructor() {
-    this.db = SQLite.openDatabase(DB_NAME);
-    this.initDb();
+  private constructor() {} // Private constructor to enforce singleton pattern
+
+  public static async getInstance(): Promise<DatabaseService> {
+    const instance = new DatabaseService();
+    await instance.initDb();
+    return instance;
   }
 
-  private initDb() {
-    this.db.transaction(tx => {
-      schema.forEach(query => {
-        tx.executeSql(query);
-      });
-    }, (error) => {
-      console.error('Failed to initialize database:', error);
-    }, () => {
+  private async initDb(): Promise<void> {
+    try {
+      this.db = await SQLite.openDatabaseAsync(DB_NAME);
+      await this.db.execAsync(schema.map(q => ({ sql: q, args: [] })), false);
       console.log('Database initialized successfully.');
-    });
+    } catch (error) {
+      console.error('Failed to initialize database:', error);
+      throw error; // Re-throw to be handled by the caller
+    }
   }
 
   public getDatabase(): SQLite.SQLiteDatabase {
+    if (!this.db) {
+      throw new Error("Database is not initialized. Call getInstance() first.");
+    }
     return this.db;
   }
 
   public async getSamples(): Promise<any[]> {
-    return new Promise((resolve, reject) => {
-      this.db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM samples',
-          [],
-          (_, { rows }) => resolve(rows._array),
-          (_, error) => {
-            reject(error);
-            return false;
-          }
-        );
-      });
-    });
+    if (!this.db) {
+      throw new Error("Database is not initialized.");
+    }
+    const rows = await this.db.getAllAsync('SELECT * FROM samples');
+    return rows;
   }
 
   public async getCompostPiles(): Promise<any[]> {
-    return new Promise((resolve, reject) => {
-      this.db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM compost_piles',
-          [],
-          (_, { rows }) => resolve(rows._array),
-          (_, error) => {
-            reject(error);
-            return false;
-          }
-        );
-      });
-    });
+    if (!this.db) {
+      throw new Error("Database is not initialized.");
+    }
+    const rows = await this.db.getAllAsync('SELECT * FROM compost_piles');
+    return rows;
   }
 }
 
-export const databaseService = new DatabaseService();
-export const db = databaseService.getDatabase(); 
+// Export a function to get the initialized instance
+let databaseServiceInstance: DatabaseService | null = null;
+export const getDatabaseService = async () => {
+  if (!databaseServiceInstance) {
+    databaseServiceInstance = await DatabaseService.getInstance();
+  }
+  return databaseServiceInstance;
+};
+
+// Note: Direct export of `db` is no longer feasible due to async initialization.
+// Code that needs the db instance must call `getDatabaseService` first.
+// Example:
+// const dbService = await getDatabaseService();
+// const db = dbService.getDatabase(); 

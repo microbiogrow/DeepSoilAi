@@ -9,27 +9,27 @@
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
+		80C51A8F290FFFE146A26C83 /* libPods-DeepSoilMobile.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C2F2D6EE4568975038D5BDBA /* libPods-DeepSoilMobile.a */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
-		C9B3362B6191F21853C0E426 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38296DE0BDB3308E3D59BF52 /* ExpoModulesProvider.swift */; };
-		CBC86A48ACBDFFE579983ECF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E94134A798554690B1BF73E9 /* PrivacyInfo.xcprivacy */; };
-		D20A64A2EB939F61A472A4C1 /* libPods-DeepSoilMobile.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F6A6B6BAA98607824D0FAD02 /* libPods-DeepSoilMobile.a */; };
+		D3C6D02D100252AF1439082D /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89160B60581516469E5C184B /* ExpoModulesProvider.swift */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
+		F81A3BA749E19342D30E69D6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 115460885A4154853A6051FF /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		115460885A4154853A6051FF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = DeepSoilMobile/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* DeepSoilMobile.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeepSoilMobile.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = DeepSoilMobile/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = DeepSoilMobile/Info.plist; sourceTree = "<group>"; };
-		38296DE0BDB3308E3D59BF52 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-DeepSoilMobile/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		87DAFD16B3237C6312FC3D1A /* Pods-DeepSoilMobile.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DeepSoilMobile.debug.xcconfig"; path = "Target Support Files/Pods-DeepSoilMobile/Pods-DeepSoilMobile.debug.xcconfig"; sourceTree = "<group>"; };
-		93553EF86B79FE8471F8477B /* Pods-DeepSoilMobile.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DeepSoilMobile.release.xcconfig"; path = "Target Support Files/Pods-DeepSoilMobile/Pods-DeepSoilMobile.release.xcconfig"; sourceTree = "<group>"; };
+		3208EEC5819942CA411906B3 /* Pods-DeepSoilMobile.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DeepSoilMobile.release.xcconfig"; path = "Target Support Files/Pods-DeepSoilMobile/Pods-DeepSoilMobile.release.xcconfig"; sourceTree = "<group>"; };
+		58781F82E135A09D56B69062 /* Pods-DeepSoilMobile.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DeepSoilMobile.debug.xcconfig"; path = "Target Support Files/Pods-DeepSoilMobile/Pods-DeepSoilMobile.debug.xcconfig"; sourceTree = "<group>"; };
+		89160B60581516469E5C184B /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-DeepSoilMobile/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = DeepSoilMobile/SplashScreen.storyboard; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
-		E94134A798554690B1BF73E9 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = DeepSoilMobile/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C2F2D6EE4568975038D5BDBA /* libPods-DeepSoilMobile.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-DeepSoilMobile.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = DeepSoilMobile/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* DeepSoilMobile-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "DeepSoilMobile-Bridging-Header.h"; path = "DeepSoilMobile/DeepSoilMobile-Bridging-Header.h"; sourceTree = "<group>"; };
-		F6A6B6BAA98607824D0FAD02 /* libPods-DeepSoilMobile.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-DeepSoilMobile.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -37,23 +37,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D20A64A2EB939F61A472A4C1 /* libPods-DeepSoilMobile.a in Frameworks */,
+				80C51A8F290FFFE146A26C83 /* libPods-DeepSoilMobile.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		0A082413070DC4F93E604190 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				87DAFD16B3237C6312FC3D1A /* Pods-DeepSoilMobile.debug.xcconfig */,
-				93553EF86B79FE8471F8477B /* Pods-DeepSoilMobile.release.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
-			sourceTree = "<group>";
-		};
 		13B07FAE1A68108700A75B9A /* DeepSoilMobile */ = {
 			isa = PBXGroup;
 			children = (
@@ -63,7 +53,7 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
-				E94134A798554690B1BF73E9 /* PrivacyInfo.xcprivacy */,
+				115460885A4154853A6051FF /* PrivacyInfo.xcprivacy */,
 			);
 			name = DeepSoilMobile;
 			sourceTree = "<group>";
@@ -72,17 +62,19 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				F6A6B6BAA98607824D0FAD02 /* libPods-DeepSoilMobile.a */,
+				C2F2D6EE4568975038D5BDBA /* libPods-DeepSoilMobile.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		5910327E359822E44B59A1B2 /* ExpoModulesProviders */ = {
+		811D34094BEA25B4541FADE8 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				B949B769EADD786058178BF1 /* DeepSoilMobile */,
+				58781F82E135A09D56B69062 /* Pods-DeepSoilMobile.debug.xcconfig */,
+				3208EEC5819942CA411906B3 /* Pods-DeepSoilMobile.release.xcconfig */,
 			);
-			name = ExpoModulesProviders;
+			name = Pods;
+			path = Pods;
 			sourceTree = "<group>";
 		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
@@ -99,8 +91,8 @@
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
-				0A082413070DC4F93E604190 /* Pods */,
-				5910327E359822E44B59A1B2 /* ExpoModulesProviders */,
+				811D34094BEA25B4541FADE8 /* Pods */,
+				D3035BFB58C32AB1BD4135C6 /* ExpoModulesProviders */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -115,14 +107,6 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		B949B769EADD786058178BF1 /* DeepSoilMobile */ = {
-			isa = PBXGroup;
-			children = (
-				38296DE0BDB3308E3D59BF52 /* ExpoModulesProvider.swift */,
-			);
-			name = DeepSoilMobile;
-			sourceTree = "<group>";
-		};
 		BB2F792B24A3F905000567C9 /* Supporting */ = {
 			isa = PBXGroup;
 			children = (
@@ -130,6 +114,22 @@
 			);
 			name = Supporting;
 			path = DeepSoilMobile/Supporting;
+			sourceTree = "<group>";
+		};
+		D3035BFB58C32AB1BD4135C6 /* ExpoModulesProviders */ = {
+			isa = PBXGroup;
+			children = (
+				F80BF87F2A03CD8DA3421B93 /* DeepSoilMobile */,
+			);
+			name = ExpoModulesProviders;
+			sourceTree = "<group>";
+		};
+		F80BF87F2A03CD8DA3421B93 /* DeepSoilMobile */ = {
+			isa = PBXGroup;
+			children = (
+				89160B60581516469E5C184B /* ExpoModulesProvider.swift */,
+			);
+			name = DeepSoilMobile;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -140,13 +140,13 @@
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "DeepSoilMobile" */;
 			buildPhases = (
 				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
-				5F89DBB4E9485064DAA956C2 /* [Expo] Configure project */,
+				5549D5109A8105CCC88850E3 /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-				3649C31604729A16B61A1A0B /* [CP] Embed Pods Frameworks */,
+				4AE0EF72A58375D3D8B446D1 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -196,7 +196,7 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-				CBC86A48ACBDFFE579983ECF /* PrivacyInfo.xcprivacy in Resources */,
+				F81A3BA749E19342D30E69D6 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -240,7 +240,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		3649C31604729A16B61A1A0B /* [CP] Embed Pods Frameworks */ = {
+		4AE0EF72A58375D3D8B446D1 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -258,7 +258,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-DeepSoilMobile/Pods-DeepSoilMobile-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		5F89DBB4E9485064DAA956C2 /* [Expo] Configure project */ = {
+		5549D5109A8105CCC88850E3 /* [Expo] Configure project */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -367,7 +367,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
-				C9B3362B6191F21853C0E426 /* ExpoModulesProvider.swift in Sources */,
+				D3C6D02D100252AF1439082D /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -376,7 +376,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 87DAFD16B3237C6312FC3D1A /* Pods-DeepSoilMobile.debug.xcconfig */;
+			baseConfigurationReference = 58781F82E135A09D56B69062 /* Pods-DeepSoilMobile.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -412,7 +412,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 93553EF86B79FE8471F8477B /* Pods-DeepSoilMobile.release.xcconfig */;
+			baseConfigurationReference = 3208EEC5819942CA411906B3 /* Pods-DeepSoilMobile.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;

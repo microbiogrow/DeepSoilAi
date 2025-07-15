@@ -6,7 +6,7 @@ import { CreateCore, CreateSample, MicroscopeFrame } from '../types';
 import { invalidateQueries, queryKeys, supabase } from '../api/client';
 import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
-import { db, databaseService } from '../services/storage/databaseService';
+import { getDatabaseService } from '../services/storage/databaseService';
 import { offlineSyncService } from '../services/storage/offlineSyncService';
 import { useQueryClient } from '@tanstack/react-query';
 import { Sample } from '../types';
@@ -24,27 +24,29 @@ export const useGetSamples = () => {
   return useQuery({
     queryKey: queryKeys.samples.list(),
     queryFn: async () => {
-      // First, try to get data from the server
-      const serverResponse = await sampleService.getSamples();
-      
-      if (serverResponse.success && serverResponse.data) {
-        // If successful, update the local database
-        db.transaction(tx => {
-          // Simple approach: clear existing data and insert fresh data
-          tx.executeSql('DELETE FROM samples');
-          serverResponse.data?.forEach(sample => {
-            tx.executeSql(
-              'INSERT INTO samples (id, name, collection_date, notes) VALUES (?, ?, ?, ?)',
-              [sample.id, sample.name, sample.collection_date, sample.notes || null]
-            );
-          });
-        });
-        return serverResponse.data;
+      try {
+        const serverResponse = await sampleService.getSamples();
+        if (serverResponse.success && serverResponse.data) {
+          const dbService = await getDatabaseService();
+          const db = dbService.getDatabase();
+          // Use async transaction
+          await db.execAsync([
+            { sql: 'DELETE FROM samples;', args: [] },
+            ...serverResponse.data.map(sample => ({
+              sql: 'INSERT INTO samples (id, name, collection_date, notes) VALUES (?, ?, ?, ?);',
+              args: [sample.id, sample.name, sample.collection_date, sample.notes || null],
+            }))
+          ], false);
+          return serverResponse.data;
+        }
+      } catch (error) {
+        console.warn('Failed to fetch from server or update local DB, falling back to local data.', error);
       }
 
       // If server fails (e.g., offline), get from local DB
       console.log('Fetching samples from local database...');
-      const localSamples = await databaseService.getSamples();
+      const dbService = await getDatabaseService();
+      const localSamples = await dbService.getSamples();
       return localSamples;
     },
   });
@@ -76,15 +78,15 @@ export const useGetSampleDetails = (sampleId: string) => {
 export const useCreateSample = () => {
   return useMutation({
     mutationFn: async (sampleData: CreateSample) => {
+      const dbService = await getDatabaseService();
+      const db = dbService.getDatabase();
       const temporaryId = uuidv4();
       
       // Save to local DB
-      db.transaction(tx => {
-        tx.executeSql(
-          'INSERT INTO samples (id, name, collection_date, notes) VALUES (?, ?, ?, ?)',
-          [temporaryId, sampleData.name, sampleData.collection_date, sampleData.notes || null]
-        );
-      });
+      await db.runAsync(
+        'INSERT INTO samples (id, name, collection_date, notes) VALUES (?, ?, ?, ?)',
+        [temporaryId, sampleData.name, sampleData.collection_date, sampleData.notes || null]
+      );
       
       // Queue for sync
       await offlineSyncService.queueForSync('samples', temporaryId, 'create', sampleData);

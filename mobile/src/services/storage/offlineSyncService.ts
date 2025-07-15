@@ -1,4 +1,4 @@
-import { db } from './databaseService';
+import { getDatabaseService } from './databaseService';
 import { sampleService } from '../api/sampleService';
 // Import other services as needed, e.g., compostService
 
@@ -19,20 +19,20 @@ class OfflineSyncService {
    * @param payload - The data to be sent to the backend.
    */
   async queueForSync(tableName: string, recordId: string, operation: 'create' | 'update' | 'delete', payload: any) {
+    const dbService = await getDatabaseService();
+    const db = dbService.getDatabase();
     const payloadStr = JSON.stringify(payload);
     const createdAt = new Date().toISOString();
     
-    db.transaction(tx => {
-      tx.executeSql(
+    try {
+      await db.runAsync(
         'INSERT INTO sync_queue (table_name, record_id, operation, payload, created_at) VALUES (?, ?, ?, ?, ?)',
-        [tableName, recordId, operation, payloadStr, createdAt],
-        () => console.log(`Queued ${operation} for ${tableName}:${recordId}`),
-        (_, error) => {
-          console.error(`Failed to queue ${operation} for ${tableName}:${recordId}`, error);
-          return false; // To rollback transaction
-        }
+        [tableName, recordId, operation, payloadStr, createdAt]
       );
-    });
+      console.log(`Queued ${operation} for ${tableName}:${recordId}`);
+    } catch (error) {
+      console.error(`Failed to queue ${operation} for ${tableName}:${recordId}`, error);
+    }
   }
 
   /**
@@ -40,35 +40,29 @@ class OfflineSyncService {
    */
   async syncWhenOnline() {
     console.log('Checking for items to sync...');
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM sync_queue ORDER BY created_at ASC',
-        [],
-        async (_, { rows }) => {
-          const items = rows._array as SyncQueueItem[];
-          if (items.length === 0) {
-            console.log('Sync queue is empty.');
-            return;
-          }
+    const dbService = await getDatabaseService();
+    const db = dbService.getDatabase();
+    
+    const items = await db.getAllAsync<SyncQueueItem>('SELECT * FROM sync_queue ORDER BY created_at ASC');
 
-          console.log(`Found ${items.length} items to sync.`);
-          for (const item of items) {
-            try {
-              const success = await this.processQueueItem(item);
-              if (success) {
-                // Remove from queue after successful sync
-                db.transaction(tx_inner => {
-                    tx_inner.executeSql('DELETE FROM sync_queue WHERE id = ?', [item.id]);
-                });
-              }
-            } catch (error) {
-              console.error(`Sync failed for item ${item.id}`, error);
-              // Optionally, implement a retry mechanism with backoff by updating an 'attempts' column
-            }
-          }
+    if (items.length === 0) {
+      console.log('Sync queue is empty.');
+      return;
+    }
+
+    console.log(`Found ${items.length} items to sync.`);
+    for (const item of items) {
+      try {
+        const success = await this.processQueueItem(item);
+        if (success) {
+          // Remove from queue after successful sync
+          await db.runAsync('DELETE FROM sync_queue WHERE id = ?', [item.id]);
         }
-      );
-    });
+      } catch (error) {
+        console.error(`Sync failed for item ${item.id}`, error);
+        // Optionally, implement a retry mechanism with backoff by updating an 'attempts' column
+      }
+    }
   }
 
   /**
