@@ -76,8 +76,8 @@ services:
       dockerfile: Dockerfile
       target: development
       args:
-        - EXPO_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
-        - EXPO_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        - EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL}
+        - EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY}
     ports:
       - "8089:8081"   # Metro bundler (host:container), on a non-conflicting port
       - "8088:8088"   # Metro bundler on a unique port
