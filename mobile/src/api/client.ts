@@ -47,9 +47,17 @@ export const queryClient = new QueryClient({
 // SUPABASE CLIENT CONFIGURATION
 // =============================================================================
 
+// Log the entire Constants.expoConfig.extra object to see what's available.
+console.log("Constants.expoConfig.extra:", JSON.stringify(Constants.expoConfig.extra, null, 2));
+
 // Get Supabase credentials from expo-constants
 const supabaseUrl = Constants.expoConfig?.extra?.EXPO_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = Constants.expoConfig?.extra?.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
+
+// Log the retrieved Supabase credentials to the console for debugging.
+// This helps verify that the environment variables are being loaded correctly.
+console.log(`Supabase URL: ${supabaseUrl}`);
+console.log(`Supabase Anon Key: ${supabaseAnonKey}`);
 
 // Initialize Supabase client for authentication and real-time features
 export const supabase = createClient(

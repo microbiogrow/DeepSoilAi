@@ -34,8 +34,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     // On app start, load the session from secure storage
     const loadSession = async () => {
+      console.log('AuthContext: Checking authentication state...');
       try {
         const credentials = await secureStorageService.getCredentials();
+        console.log('AuthContext: Session retrieved:', credentials?.token ? `Authenticated with token for user` : 'No session found.');
         if (credentials?.token) {
           apiClient.setAuthToken(credentials.token);
           const userProfile = await authService.getProfile();
@@ -45,6 +47,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         console.error("Failed to load session from storage", error);
         // Handle error, maybe clear the token
       } finally {
+        console.log('AuthContext: Finished authentication check.');
         setIsLoading(false);
       }
     };
@@ -53,6 +56,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, []);
 
   const loginWithToken = async () => {
+    console.log('AuthContext: Attempting to login with token...');
     try {
       setIsLoading(true);
       const credentials = await secureStorageService.getCredentials();
@@ -60,17 +64,22 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         apiClient.setAuthToken(credentials.token);
         const userProfile = await authService.getProfile();
         setUser(userProfile);
+        console.log('AuthContext: Successfully logged in with token.');
+      } else {
+        console.log('AuthContext: No token found for loginWithToken.');
       }
     } catch (error) {
       console.error("Failed to login with token", error);
       // Clear credentials if token is invalid
       await secureStorageService.clearCredentials();
+      console.log('AuthContext: Failed to login with token.');
     } finally {
       setIsLoading(false);
     }
   };
 
   const login = async (credentials: LoginCredentials) => {
+    console.log('AuthContext: Attempting to login with credentials...');
     try {
       const { token: newToken, user: loggedInUser } = await authService.login(credentials);
       // When a user logs in, set the token in the api client and save credentials
@@ -78,6 +87,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       // We only store the email and token, not the password.
       await secureStorageService.saveCredentials({ email: credentials.email, token: newToken });
       setUser(loggedInUser);
+      console.log('AuthContext: Successfully logged in with credentials.');
     } catch (error) {
       console.error('Login failed:', error);
       // Optionally, re-throw the error to be handled by the UI
@@ -86,10 +96,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   const logout = async () => {
+    console.log('AuthContext: Attempting to logout...');
     // When a user logs out, clear the user from state and credentials from storage
     setUser(null);
     apiClient.clearAuthToken();
     await secureStorageService.clearCredentials();
+    console.log('AuthContext: Successfully logged out.');
   };
 
   const contextValue: AuthContextType = {
