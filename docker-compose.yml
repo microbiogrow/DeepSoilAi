@@ -78,8 +78,6 @@ services:
       args:
         - EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL}
         - EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY}
-    env_file:
-      - ./mobile/.env # Load environment variables from a dedicated file
     ports:
       - "8089:8081"   # Metro bundler (host:container), on a non-conflicting port
       - "8088:8088"   # Metro bundler on a unique port
@@ -97,11 +95,13 @@ services:
       - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
       - EXPO_CLI_NO_TELEMETRY=1
       
-      # Backend API configuration (can be moved to .env)
+      # Backend API configuration
       - EXPO_PUBLIC_API_URL=http://backend-dev:${BACKEND_PORT}
       - EXPO_PUBLIC_WS_URL=ws://backend-dev:${BACKEND_PORT}
       
-      # Supabase configuration is now loaded from env_file
+      # Supabase configuration will be loaded from the root .env file
+      - EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL}
+      - EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY}
       
       # Development flags
       - EXPO_PUBLIC_DEV_MODE=true
