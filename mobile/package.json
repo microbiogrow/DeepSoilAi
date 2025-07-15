@@ -24,6 +24,7 @@
     "expo-constants": "~16.0.2",
     "expo-dev-client": "^5.2.1",
     "expo-device": "~7.1.4",
+    "expo-image-manipulator": "~13.1.7",
     "expo-image-picker": "^16.1.4",
     "expo-linking": "~7.1.5",
     "expo-local-authentication": "^16.0.5",
@@ -40,13 +41,13 @@
     "react-native-gifted-chat": "^2.8.1",
     "react-native-linear-gradient": "^2.8.3",
     "react-native-paper": "^5.14.5",
+    "react-native-reanimated": "^3.18.0",
     "react-native-safe-area-context": "5.4.0",
     "react-native-screens": "~4.11.1",
     "react-native-vector-icons": "^10.2.0",
     "socket.io-client": "^4.8.1",
     "uuid": "^11.1.0",
-    "zustand": "^5.0.5",
-    "expo-image-manipulator": "~13.1.7"
+    "zustand": "^5.0.5"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
