@@ -55,6 +55,7 @@
     "@types/react": "~19.0.10",
     "@types/react-native-linear-gradient": "^2.3.1",
     "@types/styled-components-react-native": "^5.2.5",
+    "dotenv-cli": "^8.0.0",
     "typescript": "~5.8.3"
   },
   "private": true
