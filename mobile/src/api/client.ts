@@ -3,6 +3,8 @@
 // Based on the Mobile Technical Specifications document
 
 import { QueryClient } from '@tanstack/react-query';
+import 'react-native-url-polyfill/auto';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { API_CONFIG, SUPABASE_CONFIG, DEFAULT_HEADERS, HTTP_STATUS } from '../constants/api';
 import { ApiResponse } from '../types';
@@ -49,8 +51,8 @@ export const queryClient = new QueryClient({
 
 // Get Supabase credentials directly from process.env.
 // The `dotenv-cli` command in the `build:ios` script is responsible for loading these.
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 // Log the retrieved Supabase credentials for debugging.
 console.log(`[API Client] Initializing...`);
@@ -58,42 +60,14 @@ console.log(`[API Client]   URL: "${supabaseUrl}"`);
 console.log(`[API Client]   Anon Key: "${supabaseAnonKey ? 'found' : 'NOT found'}"`);
 
 // Initialize Supabase client for authentication and real-time features
-export const supabase = createClient(
-  supabaseUrl,
-  supabaseAnonKey,
-  {
-    auth: {
-      // Store auth tokens securely using Expo SecureStore
-      storage: {
-        getItem: async (key: string) => {
-          try {
-            return await SecureStore.getItemAsync(key);
-          } catch (error) {
-            console.error('Error getting item from secure store:', error);
-            return null;
-          }
-        },
-        setItem: async (key: string, value: string) => {
-          try {
-            await SecureStore.setItemAsync(key, value);
-          } catch (error) {
-            console.error('Error setting item in secure store:', error);
-          }
-        },
-        removeItem: async (key: string) => {
-          try {
-            await SecureStore.deleteItemAsync(key);
-          } catch (error) {
-            console.error('Error removing item from secure store:', error);
-          }
-        },
-      },
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: false,
-    },
-  }
-);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    storage: AsyncStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: false,
+  },
+});
 
 // =============================================================================
 // HTTP CLIENT CONFIGURATION
