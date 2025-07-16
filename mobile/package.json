@@ -6,8 +6,7 @@
     "start": "expo start --tunnel",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "build:ios": "node ./node_modules/dotenv-cli/cli.js -e ../.env -- npx expo run:ios",
-    "postinstall": "npx expo prebuild --clean"
+    "build:ios": "node ./node_modules/dotenv-cli/cli.js -e ../.env -- npx expo run:ios"
   },
   "dependencies": {
     "@babel/runtime-corejs3": "^7.28.0",
