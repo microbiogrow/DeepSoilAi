@@ -55,6 +55,7 @@ services:
       - ./frontendv4:/app
       - frontend_node_modules:/app/node_modules
     environment:
+      - NODE_ENV=development
       - BACKEND_SERVICE_NAME=backend-dev
       - BACKEND_PORT=${BACKEND_PORT}
       - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
