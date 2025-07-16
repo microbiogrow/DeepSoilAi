@@ -21,6 +21,7 @@
     ],
     "ios": {
       "supportsTablet": true,
+      "deploymentTarget": "14.0",
       "infoPlist": {
         "NSCameraUsageDescription": "DeepSoil AI needs camera access to analyze soil samples and identify plants for agricultural insights.",
         "NSMicrophoneUsageDescription": "DeepSoil AI needs microphone access for voice notes during field analysis.",
