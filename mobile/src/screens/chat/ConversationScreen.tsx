@@ -1,55 +1,88 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import { GiftedChat, IMessage } from 'react-native-gifted-chat';
+import React, { useState, useEffect } from 'react';
+import { Chat, MessageType } from 'react-native-chat-ui';
 import { useGetMessages, useSendMessage } from '../../hooks/useChat';
 import { useAuth } from '../../auth/AuthContext';
 import { ConversationMessage } from '../../types';
-import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, View, StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
+import 'react-native-get-random-values';
+import { v4 as uuidv4 } from 'uuid';
 
 export function ConversationScreen({ route }: any) {
   const { sessionId } = route.params;
   const { user } = useAuth();
   const { data: initialMessages = [], isLoading } = useGetMessages(sessionId);
   const { mutate: sendMessage } = useSendMessage();
-  const [messages, setMessages] = useState<IMessage[]>([]);
+  const [messages, setMessages] = useState<MessageType.Any[]>([]);
 
   useEffect(() => {
     if (initialMessages) {
-      const formattedMessages = initialMessages.map((msg: ConversationMessage) => ({
-        _id: msg.id,
-        text: msg.content,
-        createdAt: new Date(msg.timestamp),
-        user: {
-          _id: msg.role === 'user' ? user!.id : 'assistant',
+      const formattedMessages: MessageType.Any[] = initialMessages.map((msg: ConversationMessage) => {
+        const messageUser = {
+          id: msg.role === 'user' ? user!.id : 'assistant',
           name: msg.role === 'user' ? user!.email : 'DeepSoil AI',
-        },
-      }));
-      setMessages(formattedMessages.reverse());
+        };
+
+        return {
+          author: messageUser,
+          createdAt: new Date(msg.timestamp).getTime(),
+          id: msg.id,
+          text: msg.content,
+          type: 'text',
+        } as MessageType.Text;
+      });
+      setMessages(formattedMessages.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)));
     }
   }, [initialMessages, user]);
 
-  const onSend = useCallback((newMessages: IMessage[] = []) => {
-    const message = newMessages[0];
+  const onSendPress = (message: MessageType.PartialText) => {
+    const textMessage: MessageType.Text = {
+      author: { id: user!.id, name: user!.email! },
+      createdAt: Date.now(),
+      id: uuidv4(),
+      text: message.text,
+      type: 'text',
+    };
+
     sendMessage({
       session_id: sessionId,
       message: message.text,
     });
-    setMessages(previousMessages => GiftedChat.append(previousMessages, newMessages));
-  }, [sendMessage, sessionId]);
+    
+    setMessages([textMessage, ...messages]);
+  };
 
   if (isLoading) {
     return <ActivityIndicator size="large" style={styles.centered} />;
   }
+  
+  const chatComponent = (
+    <Chat
+      messages={messages}
+      onSendPress={onSendPress}
+      user={{ id: user!.id }}
+      theme={{
+        colors: {
+          background: '#f7f7f7',
+          primary: '#6a1b9a',
+          secondary: '#f2f2f2',
+          text: '#000',
+          },
+      }}
+    />
+  );
+
+  if (Platform.OS === 'android') {
+    return <View style={styles.container}>{chatComponent}</View>;
+  }
 
   return (
-    <View style={styles.container}>
-      <GiftedChat
-        messages={messages}
-        onSend={onSend}
-        user={{
-          _id: user!.id,
-        }}
-      />
-    </View>
+      <KeyboardAvoidingView 
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+      >
+        {chatComponent}
+      </KeyboardAvoidingView>
   );
 }
 

@@ -52,7 +52,10 @@ class DatabaseService {
   private async initDb(): Promise<void> {
     try {
       this.db = await SQLite.openDatabaseAsync(DB_NAME);
-      await this.db.execAsync(schema.map(q => ({ sql: q, args: [] })), false);
+      // Join all schema creation statements into a single string
+      const schemaCreationSql = schema.join('\n');
+      // Execute the entire schema creation script
+      await this.db.execAsync(schemaCreationSql);
       console.log('Database initialized successfully.');
     } catch (error) {
       console.error('Failed to initialize database:', error);

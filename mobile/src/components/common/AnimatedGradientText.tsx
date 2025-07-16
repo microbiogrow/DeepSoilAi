@@ -22,6 +22,7 @@ const AnimatedGradientText: React.FC<AnimatedGradientTextProps> = ({ text, style
     'hsl(271, 76%, 53%)', // back to accentPurple
   ];
 
+  /*
   useEffect(() => {
     Animated.loop(
       Animated.timing(gradientAnim, {
@@ -41,6 +42,7 @@ const AnimatedGradientText: React.FC<AnimatedGradientTextProps> = ({ text, style
     inputRange: [0, 0.25, 0.5, 0.75, 1],
     outputRange: [...colors.slice(1), colors[0]], // Shift the colors for a gradient effect
   });
+  */
 
   return (
     <MaskedView
@@ -48,7 +50,7 @@ const AnimatedGradientText: React.FC<AnimatedGradientTextProps> = ({ text, style
       maskElement={<Text style={[style, styles.maskText]}>{text}</Text>}
     >
       <LinearGradient
-        colors={[color1, color2]}
+        colors={['#8A2BE2', '#00BFFF']} // Using static colors to prevent crash
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={styles.gradient}
