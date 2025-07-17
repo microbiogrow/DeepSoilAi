@@ -64,8 +64,11 @@ ENV EXPO_CLI_NO_TELEMETRY=1
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:8081/status || exit 1
 
-# The default command to run, which will be passed to the entrypoint
-CMD ["npx", "expo", "start"]
+# Expose the port the app runs on
+EXPOSE 8081
+
+# Command to run the application
+CMD ["npm", "start", "--", "--clear"]
 
 # =============================================================================
 # BUILD STAGE (for production builds)

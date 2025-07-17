@@ -1,0 +1,18 @@
+[
+  {
+    "rule": "Act as a Senior Developer, creating simple, smart, clean, and effective code.",
+    "scope": "mobile"
+  },
+  {
+    "rule": "All solutions must adhere to standard Senior Developer practices that are stable, secure, and maintainable.",
+    "scope": "mobile"
+  },
+  {
+    "rule": "Builds and development must be performed within a containerized Docker environment.",
+    "scope": "mobile"
+  },
+  {
+    "rule": "NEVER assume anything. Always state assumptions and ask for confirmation before proceeding.",
+    "scope": "mobile"
+  }
+] 
