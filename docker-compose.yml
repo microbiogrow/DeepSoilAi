@@ -68,55 +68,43 @@ services:
       - backend-dev
     networks:
       - deepsoil_network
+
   # =============================================================================
-  # MOBILE APP DEVELOPMENT SERVICE
+  # MOBILE APP DEVELOPMENT SERVICE (EXPO GO QR CODE WORKFLOW)
   # =============================================================================
-  # mobile-dev:
-  #   build:
-  #     context: ./mobile
-  #     dockerfile: Dockerfile
-  #     target: development
-  #     args:
-  #       - EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL}
-  #       - EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY}
-  #   ports:
-  #     - "8089:8081"   # Metro bundler (host:container), on a non-conflicting port
-  #     - "8088:8088"   # Metro bundler on a unique port
-  #     - "19000:19000" # Expo DevTools
-  #     - "19001:19001" # Expo DevTools (secure)
-  #     - "19002:19002" # Expo DevTools (LAN)
-  #   volumes:
-  #     - ./mobile:/app
-  #     - mobile_node_modules:/app/node_modules
-  #   # The environment section can be removed if all variables are in the .env file
-  #   # Or it can be kept to override or add variables
-  #   environment:
-  #     # Mobile app environment variables
-  #     - NODE_ENV=development
-  #     - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
-  #     - EXPO_CLI_NO_TELEMETRY=1
-      
-  #     # Backend API configuration
-  #     - EXPO_PUBLIC_API_URL=http://backend-dev:${BACKEND_PORT}
-  #     - EXPO_PUBLIC_WS_URL=ws://backend-dev:${BACKEND_PORT}
-      
-  #     # Supabase configuration will be loaded from the root .env file
-  #     - EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL}
-  #     - EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY}
-      
-  #     # Development flags
-  #     - EXPO_PUBLIC_DEV_MODE=true
-  #     - EXPO_PUBLIC_BACKEND_SERVICE_NAME=backend-dev
-  #   depends_on:
-  #     - backend-dev
-  #   networks:
-  #     - deepsoil_network
-  #   # Allow mobile app to access host network for device testing
-  #   extra_hosts:
-  #     - "host.docker.internal:host-gateway"
-  #   # This command is passed to the entrypoint.sh script
-  #   command: npx expo start --dev-client
-  #   tty: true
+  # This service is configured to start the Expo development server and generate
+  # a tunnel URL (and QR code). This allows the Expo Go app on a physical device
+  # to connect to the developer's machine for live reloading and debugging,
+  # avoiding the complexities of native builds and simulators.
+  mobile-dev:
+    build:
+      # Builds the Docker image from the 'mobile' directory.
+      context: ./mobile
+      dockerfile: Dockerfile
+      # Specifies that only the 'development' stage from the Dockerfile should be built.
+      target: development
+    volumes:
+      # Mounts the local 'mobile' directory into the container for live code changes.
+      - ./mobile:/app
+      # Uses a named volume for node_modules to cache dependencies and avoid
+      # conflicts with local node_modules.
+      - mobile_node_modules:/app/node_modules
+    ports:
+      # Forwards standard Expo ports from the container to the host machine.
+      - "8081:8081"   # Metro Bundler
+      - "19000:19000" # Expo DevTools
+      - "19001:19001"
+      - "19002:19002"
+    # The command that starts the Expo server.
+    # '--tunnel' is the key part that makes the app accessible from outside
+    # the local network via a QR code.
+    command: npm start -- --tunnel
+    networks:
+      - deepsoil_network
+    depends_on:
+      - backend-dev
+    # Keeps the container running and attached to the terminal to show logs.
+    tty: true
 
 networks:
   deepsoil_network:
