@@ -292,8 +292,8 @@ const captureAnalysisImage = async () => {
   });
 
   if (!result.canceled) {
-    // Integrate with your aiAnalysisService
-    const analysisResult = await apiClient.post('/api/soil-samples/frames/{frameId}/analyze', {
+    // Integrate with your aiAnalysisService (using updated /samples endpoint)
+    const analysisResult = await apiClient.post('/samples/frames/{frameId}/analyze', {
       image: result.assets[0].base64,
       metadata: result.assets[0].exif,
     });

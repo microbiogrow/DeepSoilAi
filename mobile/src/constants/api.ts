@@ -85,9 +85,10 @@ export const API_ENDPOINTS = {
     GET_DETAILS: (sampleId: string) => `/samples/${sampleId}`,
     ADD_CORE: (sampleId: string) => `/samples/${sampleId}/cores`,
     UPLOAD_CORE_MEDIA: (coreId: string) => `/cores/${coreId}/media`,
-    UPDATE_FRAME: (frameId: string) => `/api/soil-samples/frames/${frameId}`,
-    ANALYZE_FRAME: (frameId: string) => `/api/soil-samples/frames/${frameId}/analyze`,
-    CREATE_FRAME: (sampleId: string) => `/api/soil-samples/${sampleId}/frames`,
+    // Frame endpoints migrated from /api/soil-samples to /samples for latest entitlement logic
+    UPDATE_FRAME: (frameId: string) => `/samples/frames/${frameId}`,
+    ANALYZE_FRAME: (frameId: string) => `/samples/frames/${frameId}/analyze`,
+    CREATE_FRAME: (sampleId: string) => `/samples/${sampleId}/frames`,
   },
   
   // Xylo AI conversation system endpoints

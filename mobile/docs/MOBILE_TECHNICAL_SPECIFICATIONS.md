@@ -357,11 +357,11 @@ interface CompostPileRoutes {
 
 ```typescript
 interface SoilAnalysisRoutes {
-  // Soil sample management
-  'GET /api/soil-samples': {
+  // Soil sample management (migrated to /samples endpoints)
+  'GET /samples': {
     response: SoilSample[];
   };
-  'POST /api/soil-samples': {
+  'POST /samples': {
     body: {
       sample_name: string;
       collection_date: string;
@@ -373,15 +373,15 @@ interface SoilAnalysisRoutes {
     };
     response: SoilSample;
   };
-  'GET /api/soil-samples/:sampleId': {
+  'GET /samples/:sampleId': {
     params: { sampleId: string };
     response: SoilSample & {
       frames: MicroscopeFrame[];
     };
   };
   
-  // Microscope frame management
-  'POST /api/soil-samples/:sampleId/frames': {
+  // Microscope frame management (migrated to /samples endpoints)
+  'POST /samples/:sampleId/frames': {
     params: { sampleId: string };
     body: {
       frame_number: number;
@@ -392,8 +392,8 @@ interface SoilAnalysisRoutes {
     response: MicroscopeFrame;
   };
   
-  // ** CRITICAL: AI Analysis Integration **
-  'POST /api/soil-samples/frames/:frameId/analyze': {
+  // ** CRITICAL: AI Analysis Integration (migrated to /samples endpoints) **
+  'POST /samples/frames/:frameId/analyze': {
     params: { frameId: string };
     body: {
       ai_provider?: 'anthropic' | 'openai';
@@ -405,11 +405,11 @@ interface SoilAnalysisRoutes {
       estimated_completion_seconds?: number;
     };
   };
-  'GET /api/soil-samples/frames/:frameId/ai-results': {
+  'GET /samples/frames/:frameId/ai-results': {
     params: { frameId: string };
     response: AIAnalysisResult[];
   };
-  'GET /api/soil-samples/:sampleId/ai-summary': {
+  'GET /samples/:sampleId/ai-summary': {
     params: { sampleId: string };
     response: {
       total_organisms: Record<string, number>;
@@ -546,8 +546,8 @@ export const uploadMicroscopeImage = async (frameId: string, imageUri: string) =
       .from('soil-analysis')
       .getPublicUrl(uploadData.path);
     
-    // 4. Update frame with image URL
-    const frameUpdateResponse = await apiClient.put(`/api/soil-samples/frames/${frameId}`, {
+    // 4. Update frame with image URL (using updated /samples endpoint)
+    const frameUpdateResponse = await apiClient.put(`/samples/frames/${frameId}`, {
       image_url: urlData.publicUrl,
     });
     
@@ -728,9 +728,9 @@ export const prefetchStrategies = {
   async prefetchAnalysisData(sampleId: string) {
     await Promise.all([
       queryClient.prefetchQuery(['soil-sample', sampleId], () => 
-        apiClient.get(`/api/soil-samples/${sampleId}`)),
+        apiClient.get(`/samples/${sampleId}`)), // Updated to use /samples endpoint
       queryClient.prefetchQuery(['analysis-summary', sampleId], () => 
-        apiClient.get(`/api/soil-samples/${sampleId}/ai-summary`)),
+        apiClient.get(`/samples/${sampleId}/ai-summary`)), // Updated to use /samples endpoint
     ]);
   },
 };
@@ -876,12 +876,14 @@ export const testHelpers = {
       ...overrides,
     };
     
-    const response = await apiClient.post('/api/soil-samples', testSample);
+    // Updated to use /samples endpoint for latest entitlement logic
+    const response = await apiClient.post('/samples', testSample);
     return response.data;
   },
   
   async triggerAIAnalysis(frameId: string) {
-    const response = await apiClient.post(`/api/soil-samples/frames/${frameId}/analyze`);
+    // Updated to use /samples endpoint for latest entitlement logic
+    const response = await apiClient.post(`/samples/frames/${frameId}/analyze`);
     return response.data;
   },
 };
@@ -892,7 +894,8 @@ describe('Soil Analysis Integration', () => {
     const sample = await testHelpers.createTestSoilSample();
     expect(sample.id).toBeDefined();
     
-    const frame = await apiClient.post(`/api/soil-samples/${sample.id}/frames`, {
+    // Updated to use /samples endpoint for latest entitlement logic
+    const frame = await apiClient.post(`/samples/${sample.id}/frames`, {
       frame_number: 1,
       magnification: '400x',
       image_url: 'https://example.com/test-image.jpg',
