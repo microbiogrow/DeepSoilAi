@@ -10,6 +10,10 @@ import { API_CONFIG, SUPABASE_CONFIG, DEFAULT_HEADERS, HTTP_STATUS } from '../co
 import { ApiResponse } from '../types';
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
+import {
+  EXPO_PUBLIC_SUPABASE_URL,
+  EXPO_PUBLIC_SUPABASE_ANON_KEY
+} from '@env';
 
 // =============================================================================
 // REACT QUERY CONFIGURATION
@@ -49,15 +53,26 @@ export const queryClient = new QueryClient({
 // SUPABASE CLIENT CONFIGURATION
 // =============================================================================
 
-// Get Supabase credentials directly from process.env.
-// The `dotenv-cli` command in the `build:ios` script is responsible for loading these.
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+// Get Supabase credentials from dotenv configuration
+// This replaces the previous process.env approach which doesn't work in React Native
+const supabaseUrl = EXPO_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 // Log the retrieved Supabase credentials for debugging.
 console.log(`[API Client] Initializing...`);
 console.log(`[API Client]   URL: "${supabaseUrl}"`);
 console.log(`[API Client]   Anon Key: "${supabaseAnonKey ? 'found' : 'NOT found'}"`);
+
+// Validate that required environment variables are present
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error(
+    `Missing required environment variables: 
+    EXPO_PUBLIC_SUPABASE_URL: ${supabaseUrl ? 'found' : 'MISSING'}
+    EXPO_PUBLIC_SUPABASE_ANON_KEY: ${supabaseAnonKey ? 'found' : 'MISSING'}
+    
+    Please ensure these are set in your .env file.`
+  );
+}
 
 // Initialize Supabase client for authentication and real-time features
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
