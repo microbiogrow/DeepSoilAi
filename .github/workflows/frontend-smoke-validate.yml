@@ -1,0 +1,45 @@
+name: Frontend CI - build & smoke validate
+
+on:
+  pull_request:
+    paths:
+      - 'frontendv4/**'
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build frontend image (no push)
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontendv4
+          file: ./frontendv4/Dockerfile
+          push: false
+          tags: frontendv4:pr-${{ github.sha }}
+
+      - name: Run frontend container
+        run: |
+          docker run --name frontend-smoke -d -p 19000:3000 --rm frontendv4:pr-${{ github.sha }} || (docker logs frontend-smoke || true; exit 1)
+
+      - name: Wait for frontend and smoke check
+        run: |
+          for i in {1..30}; do
+            if curl -sS http://127.0.0.1:19000/ | grep -q "<html"; then
+              echo "frontend responding" && break
+            fi
+            echo "waiting for frontend... ($i)"
+            sleep 2
+            if [ $i -eq 30 ]; then
+              echo "frontend did not become responsive" && docker logs frontend-smoke || true && exit 1
+            fi
+          done
+
+      - name: Stop frontend container
+        if: always()
+        run: docker stop frontend-smoke || true
