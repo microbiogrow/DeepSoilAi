@@ -1,0 +1,110 @@
+# GitHub Actions Workflow Fix - Backend Smoke Validation
+
+## 🔧 **ISSUES FIXED**
+
+### **1. Syntax Error**
+- **Problem**: Invalid condition syntax at line 23 
+- **Fix**: Removed problematic DockerHub login condition
+
+### **2. Wrong Container Registry**
+- **Problem**: Workflow configured for DockerHub instead of GitHub Container Registry
+- **Fix**: Updated to use `ghcr.io` with proper authentication
+
+## ✅ **CHANGES MADE**
+
+### **Container Registry Update**
+```yaml
+# OLD (DockerHub)
+- name: Login to DockerHub (optional)
+  # Complex conditional logic with syntax error
+
+# NEW (GitHub Container Registry)
+- name: Login to GitHub Container Registry
+  uses: docker/login-action@v3
+  with:
+    registry: ghcr.io
+    username: ${{ github.actor }}
+    password: ${{ secrets.GITHUB_TOKEN }}
+```
+
+### **Image Tags Updated**
+```yaml
+# OLD
+tags: deepsoilbackendv4:pr-${{ github.sha }}
+
+# NEW  
+tags: ghcr.io/${{ github.repository_owner }}/deepsoilbackendv4:pr-${{ github.sha }}
+```
+
+### **Enhanced Smoke Testing**
+- Added better error messages and status indicators
+- More informative output with emojis for clarity
+- Better handling of authentication failures
+- Graceful degradation when secrets aren't available
+
+## 🚀 **DEPLOYMENT**
+
+The workflow will now:
+
+1. **Build** your backend image using GitHub Container Registry
+2. **Run** smoke tests against the containerized backend
+3. **Validate** both public and authenticated endpoints
+4. **Report** clear success/failure status
+
+## 🔑 **OPTIONAL: Set Up Smoke Test Authentication**
+
+If you want to test authenticated endpoints, add these secrets to your repository:
+
+### **GitHub Repository Settings > Secrets and variables > Actions**
+
+1. **`SUPABASE_URL`** - Your Supabase project URL
+2. **`SUPABASE_ANON_KEY`** - Your Supabase anonymous key  
+3. **`SMOKE_TEST_REFRESH_TOKEN`** - A valid refresh token for testing
+
+### **How to Get a Refresh Token**
+
+```javascript
+// In your browser console on your app
+console.log(supabase.auth.session()?.refresh_token)
+```
+
+Or create a dedicated test user and get their refresh token.
+
+## ⚠️ **IMPORTANT NOTES**
+
+### **No DockerHub Required**
+- The workflow no longer needs DockerHub credentials
+- Uses GitHub's built-in container registry
+- Automatically authenticated with `GITHUB_TOKEN`
+
+### **Secrets Are Optional**
+- Workflow will run without smoke test secrets
+- Only authenticated endpoint tests will be skipped
+- Basic health checks will always run
+
+### **Registry Permissions**
+- Ensure your repository has package write permissions
+- GitHub Container Registry should be enabled for your organization
+
+## 🔍 **TROUBLESHOOTING**
+
+### **If Build Fails**
+- Check Dockerfile in your backend directory
+- Verify the build context is correct
+
+### **If Container Won't Start**
+- Check if port 8000 is correctly exposed in Dockerfile
+- Verify your backend starts properly with default config
+
+### **If Smoke Tests Fail**
+- Ensure `/api/health` endpoint exists and returns "healthy"
+- Check authenticated endpoints return proper HTTP status codes
+
+## 🎯 **NEXT STEPS**
+
+1. **Commit and push** these changes
+2. **Create a pull request** to test the workflow
+3. **Check GitHub Actions** tab for workflow results
+4. **Optionally add secrets** for authenticated testing
+
+The workflow should now run successfully without the syntax errors and container registry issues! 🎉
