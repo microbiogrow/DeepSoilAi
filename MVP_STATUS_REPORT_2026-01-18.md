@@ -28,6 +28,7 @@ Scope: Full-stack audit across backend, frontend, docker-compose, and Supabase m
   - Frontend Next.js proxy exists for `/api/xylo` (frontendv4/src/app/api/xylo/route.ts), but NOT for `/api/xylo/message`.
   - Result: Requests to `/api/xylo/message` 404 unless global rewrites proxy them. Current `next.config.js` disables rewrites when `INTERNAL_BACKEND_API_URL` is unset.
   - Conclusion: Path mismatch + disabled fallback rewrites cause failed Xylo sends.
+  - Remediation: Standardized the client send path to `/api/xylo` in [frontendv4/src/lib/api/xyloApi.ts](frontendv4/src/lib/api/xyloApi.ts) and added a legacy alias proxy at [frontendv4/src/app/api/xylo/message/route.ts](frontendv4/src/app/api/xylo/message/route.ts) so both `/api/xylo` and `/api/xylo/message` reach the backend handler. Verified locally on January 18, 2026.
 
 - LLM Provider Default Mismatch:
   - Backend config default: `anthropic_claude-3-5-haiku-20241022` (deepsoilbackendv4/src/config/llm.ts).
@@ -70,9 +71,9 @@ Conclusion: MVP functionality is largely present. The primary issues are glue/co
 ---
 
 **Master Issue List (Actionable, Evidence-Based)**
-1) Xylo send path mismatch
-- What: Frontend posts to `/api/xylo/message`; backend handles `/api/xylo`.
-- Fix: Standardize to `/api/xylo` in `frontendv4/src/lib/api/xyloApi.ts::sendMessage()` or add Next.js route at `/api/xylo/message` proxying to backend.
+1) Xylo send path mismatch — ✅ Resolved (Jan 18, 2026)
+- What: Frontend previously posted to `/api/xylo/message` while the backend handled `/api/xylo`.
+- Fix: Standardized the UI client to `/api/xylo` and added a compatibility alias route at [frontendv4/src/app/api/xylo/message/route.ts](frontendv4/src/app/api/xylo/message/route.ts) so legacy requests still work.
 
 2) Next.js rewrites disabled
 - What: `INTERNAL_BACKEND_API_URL` not set; selective proxy rewrites disabled.
