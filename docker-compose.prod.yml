@@ -10,8 +10,10 @@ services:
     environment:
       - NODE_ENV=production
       - NEXT_TELEMETRY_DISABLED=1
+      - NEXT_PUBLIC_SITE_URL=https://www.deepsoil.ai
+      - PORT=3000
+      - INTERNAL_BACKEND_API_URL=http://backend-prod:${PORT:-8000}
       # Required for Next.js server-side API proxy and diagnostics
-      - INTERNAL_BACKEND_API_URL=http://backend-prod:8000
     ports:
       - "3000:3000"
     networks:
