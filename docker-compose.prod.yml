@@ -12,7 +12,7 @@ services:
       - NEXT_TELEMETRY_DISABLED=1
       - NEXT_PUBLIC_SITE_URL=https://www.deepsoil.ai
       - PORT=3000
-      - INTERNAL_BACKEND_API_URL=http://backend-prod:${PORT:-8000}
+      - INTERNAL_BACKEND_API_URL=http://backend-prod:8000
       # Required for Next.js server-side API proxy and diagnostics
     ports:
       - "3000:3000"
@@ -36,10 +36,11 @@ services:
       # Optionally set NODE_ENV here if not in .env
       - NODE_ENV=production
       # Other variables (PORT, SUPABASE_URL, etc.) are loaded from .env
-    ports:
-      # Maps the host port (defined by $PORT in .env, defaults to 8000 if unset)
-      # to the container port (defined by $PORT in .env, defaults to 8000 if unset)
-      - "${PORT:-8000}:${PORT:-8000}"
+    # Security: do not expose backend directly on host ports in production.
+    # NGINX and the frontend middleware should proxy requests internally via the Docker network.
+    # If you need host access temporarily, restore the ports mapping below.
+    # ports:
+    #   - "${PORT:-8000}:${PORT:-8000}"
     networks:
       - sharednet
 
