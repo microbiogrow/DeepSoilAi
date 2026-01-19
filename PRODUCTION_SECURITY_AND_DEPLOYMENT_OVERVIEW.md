@@ -127,7 +127,8 @@ These are important for a fully "buttoned up" production posture but are not cur
    - Maintain the invariant that:
      - All browser-visible APIs use relative `/api/...` URLs.
      - All server-side backend calls go through helpers that use `INTERNAL_BACKEND_API_URL`.
-   - Periodically scan the codebase to ensure no new direct backend URLs are introduced.
+  - A dedicated guard script in `frontendv4` (`npm run guard:backend`) scans `src/` for hard-coded backend hosts (`backend-dev`, `backend-prod`) and `:8000` ports and fails CI/local checks if any are found.
+  - `frontendv4`'s `test:ci` script runs both Jest and this guard, so pull requests cannot introduce new direct backend URLs.
 
 4. **Operational Hardening**
    - Add NGINX rate limits and basic WAF-style protections on sensitive paths.

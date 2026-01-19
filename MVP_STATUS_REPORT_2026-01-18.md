@@ -117,6 +117,21 @@ Estimated timeline to production: 3–4 weeks with focused execution, primarily 
 
 ---
 
+**Phase A/B Completion Update — Auth & Backend Hardening (January 18, 2026)**
+- Production login/auth loop resolved:
+  - `INTERNAL_BACKEND_API_URL` wired for `frontend-prod` in [docker-compose.prod.yml](docker-compose.prod.yml) (e.g. `http://backend-prod:8000`).
+  - NGINX updated so **all** `/api/*` routes now hit the frontend (Next.js) first, and middleware injects `Authorization: Bearer <token>` when proxying to the backend.
+  - `/api/diagnostics/auth-health` confirms Supabase session + backend `/api/users/me` are healthy in production.
+- Backend exposure reduced:
+  - `backend-prod` host port mapping removed; backend is only reachable on the internal `shared-network` and never directly from the internet.
+- Frontend/backend entry points hardened:
+  - All browser-visible calls now use relative `/api/...` URLs.
+  - All server-side backend calls use helpers based on `INTERNAL_BACKEND_API_URL` (see [frontendv4/src/lib/api/server/utils.ts](frontendv4/src/lib/api/server/utils.ts)).
+  - A backend access guard script in `frontendv4` (`npm run guard:backend`) scans `src/` for hard-coded backend hosts/ports (`backend-dev`, `backend-prod`, `:8000`) and fails if any are found.
+  - CI workflow [.github/workflows/frontend-smoke-validate.yml](.github/workflows/frontend-smoke-validate.yml) runs `npm run test:ci`, which includes this guard, so pull requests cannot introduce new direct backend URLs.
+
+---
+
 **Investor Summary (Human-Readable)**
 - Status: MVP is functionally complete across backend, frontend, and database schema. The remaining work is primarily integrating and aligning configurations.
 - Why delays occur: Not missing feature code — path mismatches and environment setup prevent parts (e.g., Xylo) from responding.

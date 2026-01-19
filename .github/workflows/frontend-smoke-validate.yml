@@ -12,6 +12,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install frontend dependencies & run tests + backend guard
+        working-directory: ./frontendv4
+        run: |
+          npm ci
+          npm run test:ci
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
