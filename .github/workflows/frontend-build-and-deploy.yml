@@ -1,0 +1,69 @@
+name: Frontend CD - build & deploy (manual only)
+
+on:
+  # Disabled auto triggers to avoid changing existing pipeline
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    name: Build and push frontend image to GHCR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontendv4
+          file: ./frontendv4/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/microbiogrow/deepsoilfrontendv4:latest
+            ghcr.io/microbiogrow/deepsoilfrontendv4:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+            NEXT_PUBLIC_API_URL=https://www.deepsoil.ai/api
+            NEXT_PUBLIC_APP_URL=https://www.deepsoil.ai
+            NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+            INTERNAL_BACKEND_API_URL=http://backend-prod:8000
+
+  deploy:
+    name: Deploy to production server
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    # Explicitly require manual run and correct branch; adjust as needed when enabling
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: SSH into server and redeploy frontend
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            set -euo pipefail
+            echo "Logging into GHCR..."
+            echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u microbiogrow --password-stdin
+            echo "Pulling latest frontend image..."
+            cd /var/www/deepsoil-current
+            docker compose pull frontend-prod
+            echo "Recreating frontend container..."
+            docker compose up -d --no-deps --force-recreate frontend-prod
+            echo "Verifying API route..."
+            curl -i http://127.0.0.1:3000/api/secure/compost || true
