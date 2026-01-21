@@ -4,7 +4,7 @@ services:
 
   # Frontend Production Service
   frontend-prod:
-    image: ghcr.io/microbiogrow/deepsoilfrontendv4:latest
+    image: ghcr.io/microbiogrow/deepsoilfrontendv4:prod
     container_name: deepsoil_frontend_prod
     restart: always
     environment:
@@ -22,7 +22,7 @@ services:
 
   # Backend Production Service
   backend-prod:
-    image: ghcr.io/microbiogrow/deepsoilbackendv4:latest
+    image: ghcr.io/microbiogrow/deepsoilbackendv4:prod
     container_name: deepsoil_backend_prod
     restart: always
     env_file:

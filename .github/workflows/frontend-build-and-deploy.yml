@@ -1,8 +1,22 @@
 name: Frontend CD - build & deploy (manual only)
 
 on:
-  # Disabled auto triggers to avoid changing existing pipeline
+  # Manual-only; no auto triggers to preserve existing pipeline
   workflow_dispatch:
+    inputs:
+      channel:
+        description: "Deploy channel tag to push (e.g., prod, staging)"
+        required: true
+        default: prod
+      push_latest:
+        description: "Also push 'latest' tag"
+        required: false
+        type: boolean
+        default: false
+      version:
+        description: "Optional semantic version tag (e.g., v1.2.3)"
+        required: false
+        default: ""
 
 jobs:
   build-and-push:
@@ -25,15 +39,27 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Prepare tags
+        id: prep-tags
+        run: |
+          set -euo pipefail
+          IMAGE="ghcr.io/microbiogrow/deepsoilfrontendv4"
+          TAGS="${IMAGE}:${{ github.sha }}\n${IMAGE}:${{ inputs.channel }}"
+          if [ "${{ inputs.push_latest }}" = "true" ]; then
+            TAGS="${TAGS}\n${IMAGE}:latest"
+          fi
+          if [ -n "${{ inputs.version }}" ]; then
+            TAGS="${TAGS}\n${IMAGE}:${{ inputs.version }}"
+          fi
+          echo -e "tags<<EOF\n${TAGS}\nEOF" >> "$GITHUB_OUTPUT"
+
       - name: Build & push image
         uses: docker/build-push-action@v5
         with:
           context: ./frontendv4
           file: ./frontendv4/Dockerfile
           push: true
-          tags: |
-            ghcr.io/microbiogrow/deepsoilfrontendv4:latest
-            ghcr.io/microbiogrow/deepsoilfrontendv4:${{ github.sha }}
+          tags: ${{ steps.prep-tags.outputs.tags }}
           build-args: |
             NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
             NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
@@ -60,7 +86,7 @@ jobs:
             set -euo pipefail
             echo "Logging into GHCR..."
             echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u microbiogrow --password-stdin
-            echo "Pulling latest frontend image..."
+            echo "Pulling frontend image for channel in compose (prod)..."
             cd /var/www/deepsoil-current
             docker compose pull frontend-prod
             echo "Recreating frontend container..."
