@@ -285,6 +285,129 @@ Representative body template:
 - "Garden bed \"{bedName}\" is located in facility {facilityId} at {locationName} ({lat}, {lon}). Dimensions are approximately {lengthM} m by {widthM} m with orientation {orientation} and slope {slopePercent}%. Soil type is {soilType} with drainage class {drainageClass}. Infrastructure and management include irrigation type {irrigationType}, traffic pattern {trafficPattern}, tillage history {tillageHistory}, and cover crop history {coverCropHistory}. Current crops are {currentCrops}, with planned next rotation of {plannedCropsNextRotation}; rotation notes: {rotationNotes}. The last compost application was on {lastCompostApplicationAt} using compost pile {lastCompostSourcePileId}. Recent biology samples linked to this bed are {lastBiologySampleFrameIds}. Known issues for this bed: {knownIssues or \"no major issues recorded\"}."
 
 
+### Plants
+
+Entity: `entityType = plant`.
+
+Scope: typically `entity_summary` for a plant or plant group (e.g., a specific crop block or variety in a bed); more granular event documents (pest outbreak, pruning, harvest events) can be added later as additional `event_detail` types.
+
+Representative metadata keys:
+- Identity and location
+	- `plantId` (mirrors `entityId`)
+	- `plantName`: short name, e.g., `"Tomato – Cherokee Purple"`.
+	- `species`: scientific or common species name.
+	- `variety`: variety/cultivar name.
+	- `bedId`
+	- `facilityId`
+	- `locationName`, `lat`, `lon`
+- Lifecycle and timing
+	- `plantedAt`
+	- `transplantedAt`
+	- `expectedMaturityDate`
+	- `actualFirstHarvestAt`
+	- `lastHarvestAt`
+	- `cropStage`: e.g., `seedling`, `vegetative`, `flowering`, `fruiting`, `senescing`.
+- Population and spacing
+	- `plantCount`
+	- `rowSpacingCm`
+	- `inRowSpacingCm`
+- Health and performance
+	- `vigorScore`
+	- `diseasePressureNotes`
+	- `pestPressureNotes`
+	- `deficiencySymptomsNotes`
+	- `yieldToDateKg`
+	- `targetYieldKg`
+	- `yieldNotes`
+- Management links
+	- `lastCompostApplicationAt`
+	- `lastBiologySampleFrameIds`: array of biology frame IDs most relevant to this plant or block.
+	- `irrigationScheduleNotes`
+	- `pruningTrainingNotes`
+	- `fertilityProgramNotes`
+
+Representative body template:
+- "Plant or crop unit \"{plantName}\" (species {species}, variety {variety}) is located in bed {bedId} at facility {facilityId} in {locationName} ({lat}, {lon}). It was planted on {plantedAt} and transplanted on {transplantedAt}, with expected maturity around {expectedMaturityDate}. First harvest occurred on {actualFirstHarvestAt}, with the most recent harvest on {lastHarvestAt}; current crop stage is {cropStage}. Population details: {plantCount} plants at {rowSpacingCm} cm row spacing and {inRowSpacingCm} cm in‑row spacing. Health and performance: vigor score {vigorScore}, disease pressure notes {diseasePressureNotes}, pest pressure notes {pestPressureNotes}, deficiency symptoms {deficiencySymptomsNotes}. Yield to date is {yieldToDateKg} kg versus a target of {targetYieldKg} kg; yield notes: {yieldNotes}. Management links include last compost application at {lastCompostApplicationAt}, related biology samples {lastBiologySampleFrameIds}, irrigation schedule notes {irrigationScheduleNotes}, pruning and training notes {pruningTrainingNotes}, and fertility program notes {fertilityProgramNotes}."
+
+
+### Facilities
+
+Entity: `entityType = facility`.
+
+Scope: `entity_summary` for a physical site or major management unit (e.g., farm, ranch, greenhouse, garden site).
+
+Representative metadata keys:
+- Identity and location
+	- `facilityName`
+	- `facilityCode` (optional short code or ID)
+	- `locationName`
+	- `lat`, `lon`
+	- `region` (e.g., county, state, or agro‑ecological zone)
+- Scale and layout
+	- `totalAreaHa`
+	- `croppedAreaHa`
+	- `pastureAreaHa`
+	- `woodlandAreaHa`
+	- `bedCount`
+	- `compostAreaDescription`
+	- `waterSourcesDescription`
+- Climate and conditions
+	- `climateZone`
+	- `averageAnnualRainfallMm`
+	- `averageAnnualTemperatureC`
+	- `frostFreeDays`
+- Management context
+	- `primaryEnterprises`: array of strings (e.g., `"vegetables"`, `"orchard"`, `"cattle"`).
+	- `certifications`: array of strings (e.g., `"organic"`, `"biodynamic"`).
+	- `managementGoals`: short bullet‑style phrases.
+	- `constraints`: short bullet‑style phrases (e.g., `"limited irrigation water"`).
+- Links to other entities
+	- `bedIds`: array of bed IDs at this facility.
+	- `compostPileIds`: array of compost pile IDs located here.
+	- `defaultWeatherStationId` (if any).
+
+Representative body template:
+- "Facility \"{facilityName}\" (code {facilityCode}) for user {userId} is located in {locationName} ({lat}, {lon}) in region {region}. The facility covers approximately {totalAreaHa} ha, with {croppedAreaHa} ha cropped, {pastureAreaHa} ha pasture, and {woodlandAreaHa} ha woodland. There are {bedCount} managed beds; compost area is described as {compostAreaDescription}, and water sources are {waterSourcesDescription}. Climate context includes zone {climateZone}, average annual rainfall {averageAnnualRainfallMm} mm, average annual temperature {averageAnnualTemperatureC} °C, and approximately {frostFreeDays} frost‑free days. Primary enterprises are {primaryEnterprises} with certifications {certifications}. Management goals include {managementGoals}, with key constraints {constraints}. This facility is linked to beds {bedIds}, compost piles {compostPileIds}, and default weather station {defaultWeatherStationId}."
+
+
+### Application Events
+
+Entity: `entityType = application_event`.
+
+Scope: `event_detail` for field applications of compost, teas, extracts, or other biology‑related inputs.
+
+Representative metadata keys:
+- Identity and timing
+	- `applicationId` (mirrors `entityId`)
+	- `appliedAt`
+	- `createdByUserRole`: e.g., `"farmer"`, `"tech"`, `"officer"`.
+- Location and targets
+	- `facilityId`
+	- `bedIds`: array of beds receiving the application.
+	- `areaTreatedHa`
+	- `gpsPolygon` or simplified area representation (if tracked).
+- Material and source
+	- `materialType`: e.g., `"finished compost"`, `"compost extract"`, `"compost tea"`.
+	- `sourcePileId`
+	- `brewId` (if applicable)
+	- `applicationMethod`: e.g., `banded`, `broadcast`, `drip`, `foliar`.
+- Rate and volume
+	- `ratePerHa`
+	- `totalVolumeAppliedL`
+	- `carrierVolumeL` (if a liquid carrier is used)
+- Conditions at application
+	- `weatherSummary`: short description (e.g., `"cool and overcast"`).
+	- `soilMoistureAtApplication`: e.g., `dry | moderate | wet | saturated | unknown`.
+	- `windConditions`: short text, or simple enum.
+- Outcome and notes
+	- `intendedOutcome`: short phrase (e.g., `"boost fungal biomass in veg beds"`).
+	- `followupObservationsIds`: array of observation or sample IDs.
+	- `notes`.
+
+Representative body template:
+- "Application event {applicationId} for user {userId} occurred on {appliedAt}, created by role {createdByUserRole}. Material type was {materialType} sourced from compost pile {sourcePileId} and brew {brewId}, applied by method {applicationMethod}. The application targeted beds {bedIds} at facility {facilityId}, treating approximately {areaTreatedHa} ha (area geometry {gpsPolygon}). Application rate was {ratePerHa} per hectare with total volume {totalVolumeAppliedL} L and carrier volume {carrierVolumeL} L. Conditions at application were described as {weatherSummary}, with soil moisture {soilMoistureAtApplication} and wind conditions {windConditions}. Intended outcome was {intendedOutcome}. Follow‑up observations or samples linked to this event are {followupObservationsIds}. Additional notes: {notes}."
+
+
 ### Design Notes
 
 - The lists of metadata keys above are intentionally rich; any field may be omitted when data is not yet collected, without breaking the schema.
