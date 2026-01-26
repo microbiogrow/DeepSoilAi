@@ -14,8 +14,12 @@ jobs:
         working-directory: ./deepsoilbackendv4
 
     env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      # Use your existing production project id to build the URL.
+      # Example: if PRODUCTION_PROJECT_ID = abcdefghijklmnop, the URL becomes
+      # https://abcdefghijklmnop.supabase.co
+      SUPABASE_URL: https://${{ secrets.PRODUCTION_PROJECT_ID }}.supabase.co
+      # Reuse the existing SUPABASE_ACCESS_TOKEN secret as the service role key.
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       # Optional: limit how many jobs to process per run
       XYLO_INDEX_BATCH_SIZE: ${{ secrets.XYLO_INDEX_BATCH_SIZE || '20' }}
 
