@@ -17,8 +17,11 @@ Currently implemented Xylo document entity types:
 - `garden_bed`
 - `facility`
 - `biology_sample`
+- `biology_sample_slide`
 - `biology_sample_frame`
 - `biology_sample_run`
+- `plant`
+- `application_event`
 
 All entities are stored in `xylo_documents` (with embeddings) via the Supabase writer and retrieved via the `match_xylo_documents` helper. Token accounting is wired into the enhanced context builder and Xylo chat flow.
 
@@ -101,8 +104,6 @@ Intentional omissions to keep token usage and index size under control:
 
 - **No standalone core-level docs:**
   - `sample_cores` are summarized in `biology_sample` docs (count + coverage), not indexed individually.
-- **No standalone slide-level docs:**
-  - Slides appear via `slideId` on `biology_sample_frame` docs and via MCP, but there is no separate `biology_sample_slide` Xylo entity yet.
 - **No media/image docs:**
   - `sample_frame_media` is fully wired in backend + UI and used for AI analysis, but we do not index each image as a separate Xylo document.
   - Xylo operates on the derived biology metrics rather than raw image metadata.
@@ -131,23 +132,18 @@ Intentional omissions to keep token usage and index size under control:
 
 Short-term, high-leverage steps if/when desired:
 
-1. **Slide-level docs (optional but useful):**
-   - Add a `biology_sample_slide` entity type + builder.
-   - Per-slide summary: slide number, preparation date, technician, count of frames/media, analysis status.
-   - Link to parent `biology_sample`, bed, and facility.
-
-2. **Clarify run semantics:**
+1. **Clarify run semantics:**
    - Decide whether "run" should remain per-sample or become per-slide.
    - If per-slide, update the aggregator and builder to emit slide-scoped runs, while preserving a lighter sample-scoped summary if needed.
 
-3. **Retrieval tuning for comparisons:**
+2. **Retrieval tuning for comparisons:**
    - Bias retrieval for queries like "compare these samples over time" or "how has this area changed" to:
      - Prefer `biology_sample` + `biology_sample_run` docs,
      - Pull in the most informative `biology_sample_frame` docs when needed.
 
-4. **Extend patterns to compost and garden systems:**
-   - Mirror the "frame → run" pattern:
-     - Compost: per-pile readings & batches → `compost_pile_run` summaries.
-     - Garden beds: periodic snapshots → `garden_bed_run` or equivalent.
+3. **Extend patterns to compost and garden systems:**
+   - Mirror the "frame → run" pattern where useful:
+     - Compost: per-pile readings & batches → potential `compost_pile_run` summaries.
+     - Garden beds / plants: periodic snapshots → potential `garden_bed_run` or `plant_run` snapshots (not yet implemented).
 
 This document should be updated as we introduce new Xylo entity types, change run granularity, or expand context patterns to additional domains (compost, garden, facilities).
