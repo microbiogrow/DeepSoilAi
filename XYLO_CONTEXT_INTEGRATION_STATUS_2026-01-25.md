@@ -1,4 +1,4 @@
-# Xylo Context Integration Status — 2026-01-25
+# Xylo Context Integration Status — 2026-01-26
 
 ## 1. Overview
 
@@ -115,9 +115,15 @@ Intentional omissions to keep token usage and index size under control:
 - **Backend plumbing:**
   - Indexing events are wired for `biology_sample`, `biology_sample_frame`, and `biology_sample_run`.
   - Supabase writer is used consistently for Xylo docs and embeddings.
+- **Precomputed summaries:**
+  - Per-slide frames summary is embedded in `biology_sample_run` to reduce runtime summarization.
 - **Frontend alignment:**
   - Sample detail and slide views use the canonical `SoilSampleDetails` / `Slide` / `Frame` / `FrameMedia` types.
   - Authentication for the sample detail page is corrected to forward a proper Supabase access token to the backend.
+- **Retrieval endpoint:**
+  - `/api/xylo/retrieval/query` now accepts `focus.slideIds` to support slide-specific filtering from the inspector.
+- **Observability:**
+  - Retrieval decision logs (intent, limits, token estimates, compaction) persisted with correlation IDs to `logs/xylo-retrieval-decisions.jsonl`.
 - **Context builder:**
   - Enhanced Xylo context builder combines:
     - General RAG documents,
@@ -134,7 +140,11 @@ Short-term, high-leverage steps if/when desired:
      - Prefer `biology_sample` + `biology_sample_run` docs,
      - Pull in the most informative `biology_sample_frame` docs when needed.
 
-2. **Extend patterns to compost and garden systems (future, optional):**
+2. **CI smoke hardening:**
+  - Add a health loop with timeout in backend smoke.
+  - Optionally seed a sample/slide and assert a minimal retrieval bundle.
+
+3. **Extend patterns to compost and garden systems (future, optional):**
   - Mirror the "frame  run" pattern where useful:
     - Compost: per-pile readings & batches  potential `compost_pile_run` summaries.
     - Garden beds / plants: periodic snapshots  potential `garden_bed_run` or `plant_run` snapshots.

@@ -123,3 +123,9 @@ The workflow should now run successfully without the syntax errors and container
 
 - Container smoke step failed with `ERR_MODULE_NOT_FOUND` for `xyloIndexing/documentBuilders/compostPile` due to missing `.js` extension in ESM imports.
 - Fixed by adding explicit `.js` extensions to all relative imports in `deepsoilbackendv4/src/services/xyloIndexing/index.ts` so Node resolves compiled `dist` files correctly.
+
+## 🩺 CI Smoke Hardening
+
+- Added a health loop with status checks and container log dump on failure.
+- Container now receives Supabase environment variables (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) to support authenticated endpoints and retrieval.
+- Optional minimal retrieval smoke: POSTs `/api/xylo/retrieval/query` using a minted `SMOKE_TEST_TOKEN`; fails the job if response is not 200.
