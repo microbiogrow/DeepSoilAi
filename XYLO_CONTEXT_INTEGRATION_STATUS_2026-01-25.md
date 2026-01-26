@@ -76,17 +76,17 @@ Frontend canonical types (used by UI, MCP, and Xylo builders):
 - **Purpose:**
   - Provide Xylo with per-frame biological context that is tied back to the parent sample, slide, and system context.
 
-### 4.3 Run-Level: `biology_sample_run`
+### 4.3 Run-Level: `biology_sample_run` (Slide = Run)
 
-- **Source:** Aggregation over `sample_frame_data` for a given sample via `createBiologySampleRunForSample`.
+- **Source:** Aggregation over `sample_frame_data` for each slide of a sample. Implemented by `createBiologySampleRunForSample` which now emits one run per slide.
 - **Key fields:**
-  - Identity/timing: `sampleId`, `runId`, `runLabel`, `runOrdinal`, `startedAt`, `completedAt`.
-  - Aggregates: frame count, mean organism metrics, diversity score, dominant community, pathogen summary, notes.
+  - Identity/timing: `sampleId`, `slideId`, `slideNumber`, `runId` (== `slideId`), `runLabel`, `startedAt`, `completedAt`.
+  - Aggregates: per‑slide frame count, mean organism metrics, diversity score, dominant community, pathogen summary, notes.
   - Optional links: `facilityId`, `bedId`, `plantingId`.
 - **Semantics:**
-  - One summarized "run" per sample invocation of the aggregator (currently at sample scope, not per-slide).
+  - Each slide IS a sample run. We do not create separate sample‑level runs to avoid confusion and redundancy.
 - **Purpose:**
-  - Let Xylo compare the same sample over time using compact, run-level docs instead of all raw frames.
+  - Enable slide‑level comparisons to coach users toward standardized technique, while keeping docs compact for RAG.
 
 ## 5. MCP Provider Alignment
 
@@ -108,10 +108,7 @@ Intentional omissions to keep token usage and index size under control:
   - `sample_frame_media` is fully wired in backend + UI and used for AI analysis, but we do not index each image as a separate Xylo document.
   - Xylo operates on the derived biology metrics rather than raw image metadata.
 - **Run granularity:**
-  - Today, `biology_sample_run` is a per-sample aggregation across all frames.
-  - If we decide that each slide is a distinct "run", we will:
-    - Either introduce slide-scoped run docs, or
-    - Adjust the aggregator to emit one run per slide.
+  - `biology_sample_run` is now per‑slide. The aggregator emits one run per slide with `runId = slideId` and `runLabel = "Slide N"`.
 
 ## 7. Current Integration Health
 

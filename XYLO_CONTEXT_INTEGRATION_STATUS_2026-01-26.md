@@ -134,6 +134,15 @@ Frontend:
   - Changed backend key from `entity_summaries` → `entitySummaries` (camelCase) to match frontend types/UI.
   - File updated: deepsoilbackendv4/src/services/xyloRetrievalService.ts
 
+- Slide = Run decision implemented
+  - Aggregator now emits one `biology_sample_run` per slide (`runId = slideId`, `runLabel = "Slide N"`).
+  - Builder includes `slideId`/`slideNumber` in metadata and links `run_of_slide`.
+  - Retrieval label clarified to "Run-level (per-slide) comparisons".
+  - Files updated:
+    - deepsoilbackendv4/src/services/analysisDataService.ts (per-slide aggregation + indexing)
+    - deepsoilbackendv4/src/services/xyloIndexing/documentBuilders/biologySampleRun.ts (slide metadata)
+    - deepsoilbackendv4/src/services/xyloRetrievalService.ts (label text)
+
 ---
 
 ## Current Repo Health
