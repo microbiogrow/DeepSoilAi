@@ -1,0 +1,40 @@
+name: Xylo Indexing Queue Worker
+
+on:
+  schedule:
+    # Every hour; adjust as needed
+    - cron: '0 * * * *'
+  workflow_dispatch: {}
+
+jobs:
+  run-xylo-indexing-queue:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./deepsoilbackendv4
+
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      # Optional: limit how many jobs to process per run
+      XYLO_INDEX_BATCH_SIZE: ${{ secrets.XYLO_INDEX_BATCH_SIZE || '20' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: deepsoilbackendv4/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build backend
+        run: npm run build
+
+      - name: Run Xylo indexing queue worker
+        run: npm run xylo:index-queue
