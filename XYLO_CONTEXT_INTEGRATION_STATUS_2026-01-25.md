@@ -132,18 +132,14 @@ Intentional omissions to keep token usage and index size under control:
 
 Short-term, high-leverage steps if/when desired:
 
-1. **Clarify run semantics:**
-   - Decide whether "run" should remain per-sample or become per-slide.
-   - If per-slide, update the aggregator and builder to emit slide-scoped runs, while preserving a lighter sample-scoped summary if needed.
-
-2. **Retrieval tuning for comparisons:**
+1. **Retrieval tuning for comparisons:**
    - Bias retrieval for queries like "compare these samples over time" or "how has this area changed" to:
      - Prefer `biology_sample` + `biology_sample_run` docs,
      - Pull in the most informative `biology_sample_frame` docs when needed.
 
-3. **Extend patterns to compost and garden systems:**
-   - Mirror the "frame → run" pattern where useful:
-     - Compost: per-pile readings & batches → potential `compost_pile_run` summaries.
-     - Garden beds / plants: periodic snapshots → potential `garden_bed_run` or `plant_run` snapshots (not yet implemented).
+2. **Extend patterns to compost and garden systems (future, optional):**
+  - Mirror the "frame  run" pattern where useful:
+    - Compost: per-pile readings & batches  potential `compost_pile_run` summaries.
+    - Garden beds / plants: periodic snapshots  potential `garden_bed_run` or `plant_run` snapshots.
 
 This document should be updated as we introduce new Xylo entity types, change run granularity, or expand context patterns to additional domains (compost, garden, facilities).
