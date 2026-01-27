@@ -311,7 +311,8 @@ jobs:
             tests/xyloRetrievalService.compost_bias.test.ts \
             tests/xyloRetrievalService.pile_focus.test.ts \
             tests/xyloRetrievalService.date_range.test.ts \
-            tests/xyloRetrievalService.readings_summary.test.ts
+            tests/xyloRetrievalService.readings_summary.test.ts \
+            tests/xyloRetrievalService.compost_trends.test.ts
         env:
           ENABLE_XYLO_RETRIEVAL_TESTS: 'true'
 
