@@ -195,6 +195,20 @@ jobs:
           fi
           echo "✅ Retrieval JSON structure validated"
 
+      - name: Compost Trends info check (non-blocking)
+        run: |
+          echo "ℹ️ Checking compostTrends presence when hint is used (non-blocking)"
+          BODY='{"intent":"frames","focus":{},"limits":{"summary":0,"runs":0,"frames":0},"hints":{"compostTrends":true,"granularity":"week"}}'
+          curl -s -X POST http://127.0.0.1:18000/api/xylo/retrieval/query \
+            -H "Content-Type: application/json" \
+            -d "$BODY" > /tmp/retrieval_trends.json || true
+          if jq -e '.sections[] | select(.key=="compostTrends") | .documents | length >= 0' /tmp/retrieval_trends.json > /dev/null; then
+            echo "✅ compostTrends section present (hint respected)"
+          else
+            echo "⚠️ compostTrends section not present (informational)"
+            head -c 800 /tmp/retrieval_trends.json || true
+          fi
+
       - name: Extra retrieval validations (quick wins)
         if: env.SMOKE_TEST_TOKEN != ''
         run: |
