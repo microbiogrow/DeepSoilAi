@@ -88,6 +88,37 @@ jobs:
             echo "No slideId detected in seed output; proceeding without slide focus"
           fi
 
+      - name: Persist seeded slideId to repo variable (optional)
+        if: env.CI_SEEDED_SLIDE_ID != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Persisting CI_SEEDED_SLIDE_ID to repository variables..."
+          REPO="${GITHUB_REPOSITORY}"
+          VALUE="${CI_SEEDED_SLIDE_ID}"
+          # Try update (PATCH) first; if not found, create (PUT)
+          STATUS=$(curl -s -o /tmp/var_resp.json -w "%{http_code}" -X PATCH \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/${REPO}/actions/variables/CI_SEEDED_SLIDE_ID \
+            -d "{\"name\":\"CI_SEEDED_SLIDE_ID\",\"value\":\"${VALUE}\"}")
+          if [ "$STATUS" = "200" ] || [ "$STATUS" = "204" ]; then
+            echo "Updated repository variable CI_SEEDED_SLIDE_ID=${VALUE}"
+          else
+            STATUS2=$(curl -s -o /tmp/var_resp2.json -w "%{http_code}" -X PUT \
+              -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              https://api.github.com/repos/${REPO}/actions/variables/CI_SEEDED_SLIDE_ID \
+              -d "{\"name\":\"CI_SEEDED_SLIDE_ID\",\"value\":\"${VALUE}\"}")
+            if [ "$STATUS2" = "201" ] || [ "$STATUS2" = "204" ]; then
+              echo "Created repository variable CI_SEEDED_SLIDE_ID=${VALUE}"
+            else
+              echo "⚠️ Failed to persist CI_SEEDED_SLIDE_ID (status $STATUS/$STATUS2). Continuing without error."
+              cat /tmp/var_resp.json || true
+              cat /tmp/var_resp2.json || true
+            fi
+          fi
+
       - name: Mint access token from Supabase refresh token (optional)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -275,7 +306,8 @@ jobs:
           npx jest --silent \
             tests/xyloRetrievalService.e2e.test.ts \
             tests/xyloRetrievalService.slide_filter.test.ts \
-            tests/xyloRetrievalService.trace.test.ts
+            tests/xyloRetrievalService.trace.test.ts \
+            tests/xyloRetrievalService.compost.test.ts
         env:
           ENABLE_XYLO_RETRIEVAL_TESTS: 'true'
 
