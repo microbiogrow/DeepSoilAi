@@ -236,6 +236,17 @@ jobs:
         env:
           ENABLE_AI_ANALYSIS_TEST: 'true'
 
+      - name: Run retrieval service tests (mocked)
+        run: |
+          echo "✓ Running retrieval service tests"
+          cd deepsoilbackendv4
+          npx jest --silent \
+            tests/xyloRetrievalService.e2e.test.ts \
+            tests/xyloRetrievalService.slide_filter.test.ts \
+            tests/xyloRetrievalService.trace.test.ts
+        env:
+          ENABLE_XYLO_RETRIEVAL_TESTS: 'true'
+
       - name: Install PostgreSQL client (gated)
         if: ${{ vars.APPLY_AI_ANALYSIS_SCHEMA == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging') }}
         run: |
