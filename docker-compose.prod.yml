@@ -31,6 +31,7 @@ services:
     environment:
       # Optionally set NODE_ENV here if not in .env
       - NODE_ENV=production
+      - OLLAMA_HOST=http://ollama:11434
       # Other variables (PORT, SUPABASE_URL, etc.) are loaded from .env
     ports:
       # Maps the host port (defined by $PORT in .env, defaults to 8000 if unset)
@@ -39,8 +40,30 @@ services:
     networks:
       - sharednet
 
+  # Ollama service for production: local Apache-2.0 LLMs
+  ollama:
+    image: ollama/ollama:latest
+    container_name: deepsoil_ollama_prod
+    restart: always
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - ollama_data_prod:/root/.ollama
+    networks:
+      - sharednet
+
 networks:
   sharednet:
     name: shared-network # Use the pre-existing external network
     external: true
+
+volumes:
+  ollama_data_prod:
 

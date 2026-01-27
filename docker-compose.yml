@@ -34,6 +34,7 @@ services:
       - PORT=${BACKEND_PORT}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OLLAMA_HOST=http://ollama:11434
     depends_on:
       - db
     networks:
@@ -69,6 +70,50 @@ services:
       - backend-dev
     networks:
       - deepsoil_network
+
+  # =============================================================================
+  # OLLAMA LLM SERVICE
+  # =============================================================================
+  # Local LLM runtime for Apache-2.0 models (Mixtral, Mistral, Qwen2.5, etc.).
+  # Exposes HTTP API on port 11434 and persists model data in a named volume.
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - deepsoil_network
+
+  # Ephemeral init container to preload selected Apache-2.0 models into Ollama.
+  # This runs once, pulls models, then exits. It shares the same models volume.
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    command: >
+      /bin/sh -c "
+      echo 'Preloading Ollama models...';
+      ollama pull mixtral && \
+      ollama pull mistral && \
+      ollama pull qwen2.5:14b-instruct && \
+      ollama pull qwen2.5-coder:7b-instruct && \
+      ollama pull nomic-embed-text && \
+      echo 'Model preload complete.'
+      "
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - deepsoil_network
+    restart: "no"
 
   # =============================================================================
   # MOBILE APP DEVELOPMENT SERVICE (EXPO GO QR CODE WORKFLOW)
@@ -117,3 +162,5 @@ volumes:
   backend_node_modules:
   frontend_node_modules:
   mobile_node_modules:
+  # Persistent storage for Ollama models
+  ollama_data:
