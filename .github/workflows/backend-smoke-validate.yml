@@ -307,7 +307,10 @@ jobs:
             tests/xyloRetrievalService.e2e.test.ts \
             tests/xyloRetrievalService.slide_filter.test.ts \
             tests/xyloRetrievalService.trace.test.ts \
-            tests/xyloRetrievalService.compost.test.ts
+            tests/xyloRetrievalService.compost.test.ts \
+            tests/xyloRetrievalService.compost_bias.test.ts \
+            tests/xyloRetrievalService.pile_focus.test.ts \
+            tests/xyloRetrievalService.readings_summary.test.ts
         env:
           ENABLE_XYLO_RETRIEVAL_TESTS: 'true'
 
