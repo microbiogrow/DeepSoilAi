@@ -72,6 +72,22 @@ jobs:
       - name: Install jq (for token minting)
         run: sudo apt-get update && sudo apt-get install -y jq
 
+      - name: Seed deterministic sample (optional)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          echo "Seeding deterministic sample for retrieval..."
+          node deepsoilbackendv4/scripts/seed-sample.js | tee /tmp/seed.log || true
+          # Extract slideId from log output and set CI_SEEDED_SLIDE_ID if found
+          SID=$(sed -n "s/.*slideId: '\([^']*\)'.*/\1/p" /tmp/seed.log | tail -n 1)
+          if [ -n "$SID" ]; then
+            echo "CI_SEEDED_SLIDE_ID=$SID" >> $GITHUB_ENV
+            echo "Detected seeded slideId: $SID"
+          else
+            echo "No slideId detected in seed output; proceeding without slide focus"
+          fi
+
       - name: Mint access token from Supabase refresh token (optional)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
