@@ -74,7 +74,7 @@ services:
       /bin/sh -c "
       if [ \"${OLLAMA_PRELOAD:-false}\" != \"true\" ]; then echo 'Skipping Ollama model preload (prod)'; exit 0; fi; \
       echo 'Preloading Ollama models (prod)...'; \
-        MODELS=\"${OLLAMA_MODELS:-mixtral}\"; \
+          MODELS="${OLLAMA_MODELS:-tinyllama}"; \
       for m in $MODELS; do echo \"Pulling $m...\"; ollama pull \"$m\" || { echo \"Failed to pull $m\"; exit 1; }; done; \
       echo 'Model preload complete.'
       "
