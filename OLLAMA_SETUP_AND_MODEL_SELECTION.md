@@ -82,3 +82,32 @@ curl -s -X POST http://localhost:8000/api/xylo/chat \
 - Local models incur no external token charges; token accounting remains unaffected.
 - To change Ollama host, set `OLLAMA_HOST` env in the backend.
 - For GPU usage, adjust Docker runtime and container settings per Ollama documentation.
+
+## Image Pinning (Non-Technical Explanation)
+
+"Pinning" the Ollama image means locking the container to a specific, known version instead of always pulling the latest. This helps with:
+
+- Stability: deployments use the same tested version every time.
+- Predictability: avoids unexpected changes if the upstream image is updated.
+- Security posture: reduces supply chain risk by using a verified image digest.
+
+How we pin (optional enhancement):
+- Replace `image: ollama/ollama:latest` with a specific tag or a digest (a long unique identifier). We can record the chosen digest here for audit and repeatability.
+
+If you want me to, I can pin the image to a specific digest and document it below.
+
+## Tracking the Ollama Service
+
+We manage Ollama via Docker Compose in three environments:
+- Development: `ollama` + `ollama-init` (preload gated by `OLLAMA_PRELOAD`).
+- Staging: `ollama` + `ollama-init` with persistent volume `ollama_data_staging`.
+- Production: `ollama` + `ollama-init` with persistent volume `ollama_data_prod`.
+
+Where to adjust later:
+- Compose files: model list, health checks, volumes, ports.
+- Backend config: `OLLAMA_HOST` environment variable.
+- Entitlements: which provider IDs are allowed per plan.
+
+Operational switch:
+- `OLLAMA_PRELOAD=true` → preload models on startup via `ollama-init`.
+- Omit or set to `false` → skip model downloads.
