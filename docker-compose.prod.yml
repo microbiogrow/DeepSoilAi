@@ -50,7 +50,9 @@ services:
     environment:
       - OLLAMA_KEEP_ALIVE=24h
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      # Use the Ollama CLI which is available in the image for health
+      test: ["CMD", "ollama", "list"]
+      start_period: 30s
       interval: 10s
       timeout: 5s
       retries: 12
@@ -66,15 +68,14 @@ services:
         condition: service_healthy
     environment:
       - OLLAMA_PRELOAD=${OLLAMA_PRELOAD}
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODELS=${OLLAMA_MODELS}
     command: >
       /bin/sh -c "
       if [ \"${OLLAMA_PRELOAD:-false}\" != \"true\" ]; then echo 'Skipping Ollama model preload (prod)'; exit 0; fi; \
       echo 'Preloading Ollama models (prod)...'; \
-      ollama pull mixtral && \
-      ollama pull mistral && \
-      ollama pull qwen2.5:14b-instruct && \
-      ollama pull qwen2.5-coder:7b-instruct && \
-      ollama pull nomic-embed-text && \
+        MODELS=\"${OLLAMA_MODELS:-mixtral}\"; \
+      for m in $MODELS; do echo \"Pulling $m...\"; ollama pull \"$m\" || { echo \"Failed to pull $m\"; exit 1; }; done; \
       echo 'Model preload complete.'
       "
     volumes:

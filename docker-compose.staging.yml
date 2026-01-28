@@ -54,15 +54,14 @@ services:
         condition: service_healthy
     environment:
       - OLLAMA_PRELOAD=${OLLAMA_PRELOAD}
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODELS=${OLLAMA_MODELS}
     command: >
       /bin/sh -c "
       if [ \"${OLLAMA_PRELOAD:-false}\" != \"true\" ]; then echo 'Skipping Ollama model preload (staging)'; exit 0; fi; \
       echo 'Preloading Ollama models (staging)...'; \
-      ollama pull mixtral && \
-      ollama pull mistral && \
-      ollama pull qwen2.5:14b-instruct && \
-      ollama pull qwen2.5-coder:7b-instruct && \
-      ollama pull nomic-embed-text && \
+      MODELS=\"${OLLAMA_MODELS:-mistral mixtral qwen2.5:14b-instruct qwen2.5-coder:7b-instruct nomic-embed-text}\"; \
+      for m in $MODELS; do echo \"Pulling $m...\"; ollama pull \"$m\" || { echo \"Failed to pull $m\"; exit 1; }; done; \
       echo 'Model preload complete.'
       "
     volumes:

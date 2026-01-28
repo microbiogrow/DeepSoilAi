@@ -83,6 +83,27 @@ curl -s -X POST http://localhost:8000/api/xylo/chat \
 - To change Ollama host, set `OLLAMA_HOST` env in the backend.
 - For GPU usage, adjust Docker runtime and container settings per Ollama documentation.
 
+## Disk Space Planning
+
+Models take several gigabytes each when quantized for CPU. If disk space is tight:
+
+- Start with a smaller set (e.g., `mistral` first); add `mixtral` later.
+- Use the `OLLAMA_MODELS` env to control preload lists. Example: `OLLAMA_MODELS="mistral nomic-embed-text"`.
+- Prune unused Docker images/containers to reclaim space:
+  - `docker system df`
+  - `docker image prune -a`
+  - `docker container prune`
+- Consider switching from a named volume to a bind mount on a larger disk. Steps:
+  1. Stop services: `docker compose down`
+  2. Find volume path: `docker volume inspect ollama_data_prod`
+  3. Copy data to larger path: `rsync -a <volumeMount> /mnt/bigdisk/ollama`
+  4. Update compose: replace `ollama_data_prod:/root/.ollama` with `/mnt/bigdisk/ollama:/root/.ollama`
+  5. Start services: `docker compose up -d ollama`
+
+Using `OLLAMA_MODELS` with `ollama-init` (gated by `OLLAMA_PRELOAD`):
+- Set `OLLAMA_PRELOAD=true` and define `OLLAMA_MODELS` to a space-separated list.
+- The init container will loop over and pull only the specified models.
+
 ## Image Pinning (Non-Technical Explanation)
 
 "Pinning" the Ollama image means locking the container to a specific, known version instead of always pulling the latest. This helps with:
