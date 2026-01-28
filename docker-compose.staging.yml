@@ -46,6 +46,30 @@ services:
       - ollama_data_staging:/root/.ollama
     networks:
       - sharednet
+  # Preload models in staging once the Ollama service is healthy
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      - OLLAMA_PRELOAD=${OLLAMA_PRELOAD}
+    command: >
+      /bin/sh -c "
+      if [ \"${OLLAMA_PRELOAD:-false}\" != \"true\" ]; then echo 'Skipping Ollama model preload (staging)'; exit 0; fi; \
+      echo 'Preloading Ollama models (staging)...'; \
+      ollama pull mixtral && \
+      ollama pull mistral && \
+      ollama pull qwen2.5:14b-instruct && \
+      ollama pull qwen2.5-coder:7b-instruct && \
+      ollama pull nomic-embed-text && \
+      echo 'Model preload complete.'
+      "
+    volumes:
+      - ollama_data_staging:/root/.ollama
+    networks:
+      - sharednet
+    restart: "no"
 
 networks:
   sharednet:

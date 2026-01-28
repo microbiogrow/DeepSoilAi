@@ -44,6 +44,11 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Start Ollama container (for LLM health smoke)
+        run: |
+          echo "Starting Ollama container..."
+          docker run -d --name ollama-ci --rm -p 11434:11434 ollama/ollama:latest
+
       - name: Run backend container
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -53,10 +58,12 @@ jobs:
           echo "Starting backend container for smoke validation..."
           # Use locally loaded image tag to avoid registry pull
           docker run --name deepsoil-smoke-test -d -p 18000:8000 --rm \
+            --add-host=host.docker.internal:host-gateway \
             -e SUPABASE_URL="${SUPABASE_URL}" \
             -e SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY}" \
             -e SUPABASE_SERVICE_ROLE_KEY="${SUPABASE_SERVICE_ROLE_KEY}" \
             -e NODE_ENV=production \
+            -e OLLAMA_HOST="http://host.docker.internal:11434" \
             deepsoilbackendv4:pr-${{ github.sha }}
 
       - name: Report SMOKE_TEST_TOKEN presence
@@ -157,6 +164,20 @@ jobs:
             sleep 3
           done
           echo "Backend did not become healthy in time" && exit 1
+
+      - name: Ollama LLM health via backend
+        run: |
+          echo "Checking Ollama health through backend XYLO endpoint..."
+          for i in $(seq 1 20); do
+            RESP=$(curl -s http://127.0.0.1:18000/api/xylo/health/llm || true)
+            echo "Attempt $i: $RESP"
+            if echo "$RESP" | grep -q '"ok":true'; then
+              echo "Ollama reachable from backend"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Ollama health failed" && exit 1
 
       - name: Retrieval smoke (seeded sample optional)
         env:
@@ -349,7 +370,9 @@ jobs:
 
       - name: Stop smoke container
         if: always()
-        run: docker stop deepsoil-smoke-test || true
+        run: |
+          docker stop deepsoil-smoke-test || true
+          docker stop ollama-ci || true
 
       - name: Deploy placeholder (manual)
         if: false

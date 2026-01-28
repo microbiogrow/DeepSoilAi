@@ -99,9 +99,12 @@ services:
     depends_on:
       ollama:
         condition: service_healthy
+    environment:
+      - OLLAMA_PRELOAD=${OLLAMA_PRELOAD}
     command: >
       /bin/sh -c "
-      echo 'Preloading Ollama models...';
+      if [ \"${OLLAMA_PRELOAD:-false}\" != \"true\" ]; then echo 'Skipping Ollama model preload (OLLAMA_PRELOAD!=true)'; exit 0; fi; \
+      echo 'Preloading Ollama models...'; \
       ollama pull mixtral && \
       ollama pull mistral && \
       ollama pull qwen2.5:14b-instruct && \
