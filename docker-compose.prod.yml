@@ -59,7 +59,9 @@ services:
     volumes:
       - ollama_data_prod:/root/.ollama
     networks:
-      - sharednet
+      sharednet:
+        aliases:
+          - ollama
   # Preload models in production once the Ollama service is healthy
   ollama-init:
     image: ollama/ollama:latest
