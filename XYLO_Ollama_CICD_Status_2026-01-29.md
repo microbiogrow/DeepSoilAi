@@ -1,4 +1,6 @@
 Server Debug Checklist (XYLO no response)
+
+Note: Streaming status has been integrated. See the new section below and the detailed addendum [XYLO_Streaming_Status_2026-01-29.md](XYLO_Streaming_Status_2026-01-29.md).
 - Verify backend container env:
 
 ```bash
