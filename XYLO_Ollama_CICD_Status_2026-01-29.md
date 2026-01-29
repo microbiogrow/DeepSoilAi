@@ -1,3 +1,60 @@
+Server Debug Checklist (XYLO no response)
+- Verify backend container env:
+
+```bash
+docker compose -f /var/www/deepsoil-current/docker-compose.yml exec backend-prod env | grep -E 'XYLO|OPENAI|OLLAMA|DEFAULT|PROVIDER'
+sudo grep -E 'OPENAI|XYLO_ENABLE_PROVIDER_FALLBACK' /var/www/deepsoil-current/.env
+```
+
+- Ensure env is injected (if missing): backend service should include `env_file: .env` or explicit `environment:` entries; then redeploy.
+
+- Optional: extend Ollama timeout if CPU is constrained:
+
+```bash
+echo "XYLO_OLLAMA_TIMEOUT_MS=90000" | sudo tee -a /var/www/deepsoil-current/.env
+docker compose -f /var/www/deepsoil-current/docker-compose.yml up -d backend-prod
+```
+  - Backend now reads `XYLO_OLLAMA_TIMEOUT_MS` and defaults to 90s if unset.
+
+- Call backend health + chat endpoints to isolate frontend issues:
+
+```bash
+# Get backend port published to host (adjust service name/port if different)
+docker compose -f /var/www/deepsoil-current/docker-compose.yml port backend-prod 3000
+
+# From host, hit health
+curl -s http://127.0.0.1:BACKEND_PORT/api/xylo/health/llm
+
+# Minimal chat POST (adjust route to /api/xylo/chat if your backend uses that)
+curl -s -X POST -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Say hello"}]}' \
+  http://127.0.0.1:BACKEND_PORT/api/xylo
+```
+
+- Confirm backend→Ollama chat works (already validated):
+
+```bash
+docker compose -f /var/www/deepsoil-current/docker-compose.yml exec backend-prod curl -s -H "Content-Type: application/json" \
+  -d '{"model":"tinyllama","system":"You are helpful.","messages":[{"role":"user","content":"Say hello in one sentence!"}],"stream":false}' \
+  http://ollama:11434/api/chat | head -c 500
+```
+
+- Inspect backend logs for errors:
+
+```bash
+docker compose -f /var/www/deepsoil-current/docker-compose.yml logs -n 200 backend-prod
+```
+
+- Verify running image/tag digest and restart if needed:
+
+```bash
+docker compose -f /var/www/deepsoil-current/docker-compose.yml images backend-prod
+docker inspect $(docker compose -f /var/www/deepsoil-current/docker-compose.yml ps -q backend-prod) | jq '.[0].Config.Image'
+docker compose -f /var/www/deepsoil-current/docker-compose.yml up -d backend-prod
+```
+
+- If fallback is enabled but still failing, confirm `OPENAI_API_KEY` is present in container env and the backend recognizes `XYLO_ENABLE_PROVIDER_FALLBACK=true` in logs.
+
 # XYLO + Ollama + CI/CD Status (2026-01-29)
 
 ## Current State
@@ -5,7 +62,7 @@
 - Backend `llmService` sends `system` at top-level to Ollama and restricts roles to `user`/`assistant`.
 - Backend default provider is `ollama_tinyllama`; entitlements updated so free/beginner/pro/enterprise allow it.
 - Backend Ollama adapter now:
-  - Uses `timeout: 45s` and lowers default `num_predict` to 128 to reduce latency.
+  - Uses configurable timeout via `XYLO_OLLAMA_TIMEOUT_MS` (default 90s) and keeps `num_predict` modest (128) to reduce latency.
   - Adds one-time retry on socket hang-ups.
   - Fallback to other models if blob missing; provider-level fallback to OpenAI if enabled.
 - Compose updated to parameterize image tags:
@@ -85,6 +142,8 @@ echo "XYLO_ENABLE_PROVIDER_FALLBACK=true" >> .env
 docker compose up -d backend-prod
 ```
 - Outcome: UI avoids 500s by using OpenAI if Ollama is slow or unavailable.
+
+Note: When fallback is disabled or the user has insufficient tokens, backend returns a friendly message instead of a 500 to prevent a “no response” UI.
 
 ### 8) UI Verification
 - From the browser: send a chat message in XYLO; expect a 200 and a response.
