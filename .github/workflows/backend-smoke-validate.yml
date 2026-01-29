@@ -382,7 +382,8 @@ jobs:
     name: Publish backend image to GHCR (gated)
     runs-on: ubuntu-latest
     needs: build-and-smoke
-    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging') && vars.PUBLISH_BACKEND_IMAGE == 'true') || (github.event_name == 'workflow_dispatch' && inputs.publish == 'true') }}
+    # Always publish on push to main/staging; allow manual publish via workflow_dispatch input
+    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')) || (github.event_name == 'workflow_dispatch' && inputs.publish == 'true') }}
     permissions:
       contents: read
       packages: write
@@ -414,6 +415,8 @@ jobs:
             type=raw,value=${{ github.ref_name }}
             type=ref,event=branch
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=prod,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=staging,enable=${{ github.ref == 'refs/heads/staging' }}
         env:
           DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
 
