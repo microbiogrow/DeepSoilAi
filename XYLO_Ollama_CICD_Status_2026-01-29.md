@@ -16,6 +16,15 @@ docker compose -f /var/www/deepsoil-current/docker-compose.yml up -d backend-pro
 ```
   - Backend now reads `XYLO_OLLAMA_TIMEOUT_MS` and defaults to 90s if unset.
 
+- Keep model resident and limit generation length (reduces latency spikes):
+
+```bash
+echo "XYLO_OLLAMA_KEEP_ALIVE=10m" | sudo tee -a /var/www/deepsoil-current/.env
+echo "XYLO_OLLAMA_NUM_PREDICT_DEFAULT=128" | sudo tee -a /var/www/deepsoil-current/.env
+docker compose -f /var/www/deepsoil-current/docker-compose.yml up -d backend-prod
+```
+  - `XYLO_OLLAMA_KEEP_ALIVE` prevents unloading; `XYLO_OLLAMA_NUM_PREDICT_DEFAULT` caps default response length.
+
 - Call backend health + chat endpoints to isolate frontend issues:
 
 ```bash
