@@ -22,6 +22,7 @@ services:
       - ./.env.staging # Staging-specific environment variables
     environment:
       - NODE_ENV=production # Staging should mimic production
+      # Local LLM endpoint; for cloud-only staging, remove or comment this line
       - OLLAMA_HOST=http://ollama:11434
     ports:
       - "${PORT:-8000}:${PORT:-8000}" # Ensure PORT is defined in .env.staging
@@ -29,6 +30,7 @@ services:
       - sharednet
 
   # Ollama service for staging: local Apache-2.0 LLMs
+  # For cloud-only staging, comment out this service and 'ollama-init'
   ollama:
     image: ollama/ollama:latest
     container_name: deepsoil_ollama_staging
@@ -47,6 +49,7 @@ services:
     networks:
       - sharednet
   # Preload models in staging once the Ollama service is healthy
+  # For cloud-only staging, comment out this preloader
   ollama-init:
     image: ollama/ollama:latest
     depends_on:

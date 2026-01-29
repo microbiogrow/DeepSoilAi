@@ -25,6 +25,8 @@ services:
       # Use named volume for better caching and conflict prevention
       - backend_node_modules:/app/node_modules 
     environment:
+      # Cloud-only switch: to prefer cloud providers, unset OLLAMA_HOST and
+      # set your default provider via env (e.g., XYLO_DEFAULT_PROVIDER=openai)
       - DATABASE_URL=${DATABASE_URL}
       - SUPABASE_URL=${SUPABASE_URL}
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
@@ -34,6 +36,7 @@ services:
       - PORT=${BACKEND_PORT}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - OPENAI_API_KEY=${OPENAI_API_KEY}
+      # Local LLM endpoint; comment out for cloud-only mode
       - OLLAMA_HOST=http://ollama:11434
     depends_on:
       - db
@@ -76,6 +79,7 @@ services:
   # =============================================================================
   # Local LLM runtime for Apache-2.0 models (Mixtral, Mistral, Qwen2.5, etc.).
   # Exposes HTTP API on port 11434 and persists model data in a named volume.
+  # To run cloud-only (no local LLM), comment out the two services below
   ollama:
     image: ollama/ollama:latest
     ports:
@@ -94,6 +98,7 @@ services:
 
   # Ephemeral init container to preload selected Apache-2.0 models into Ollama.
   # This runs once, pulls models, then exits. It shares the same models volume.
+  # Preloader: comment out for cloud-only mode
   ollama-init:
     image: ollama/ollama:latest
     depends_on:

@@ -31,6 +31,7 @@ services:
     environment:
       # Optionally set NODE_ENV here if not in .env
       - NODE_ENV=production
+      # Local LLM endpoint; for cloud-only mode, remove or comment this line
       - OLLAMA_HOST=http://ollama:11434
       # Other variables (PORT, SUPABASE_URL, etc.) are loaded from .env
     ports:
@@ -41,6 +42,7 @@ services:
       - sharednet
 
   # Ollama service for production: local Apache-2.0 LLMs
+  # For cloud-only operation, comment out this service and 'ollama-init'
   ollama:
     image: ollama/ollama:latest
     container_name: deepsoil_ollama_prod
@@ -63,6 +65,7 @@ services:
         aliases:
           - ollama
   # Preload models in production once the Ollama service is healthy
+  # For cloud-only operation, comment out this preloader
   ollama-init:
     image: ollama/ollama:latest
     depends_on:

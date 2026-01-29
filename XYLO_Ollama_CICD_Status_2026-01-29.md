@@ -184,3 +184,62 @@ Note: When fallback is disabled or the user has insufficient tokens, backend ret
 - Direct backend→Ollama `/api/chat` returns assistant content.
 - CI builds and pushes images on `main`/`staging` without manual intervention.
 - Parent dispatcher can trigger child repo builds when subfolders change (after secret setup).
+
+---
+
+## Work Completed (Recap)
+- Added Ollama service to compose with persistent volume, healthchecks, and optional model preloading.
+- Implemented backend Ollama adapter in `llmService` with:
+  - Top-level `system` prompt and role restriction to `user`/`assistant`.
+  - Configurable timeout `XYLO_OLLAMA_TIMEOUT_MS` (default 90s).
+  - Keep-alive and modest default output via `XYLO_OLLAMA_KEEP_ALIVE` and `XYLO_OLLAMA_NUM_PREDICT_DEFAULT`.
+  - Retry-on-socket-hangup and graceful fallback behavior.
+- Enabled provider fallback pathway (OpenAI) with affordability preflight and friendly UX message if fallback disabled/unaffordable.
+- Defaulted free-tier users to local `tinyllama` model when available; verified backend→Ollama chat works in-container.
+- CI/CD: auto-publish backend/frontend images to GHCR; added parent dispatch workflows; server-side auto-deploy plan via Watchtower/cron.
+- Frontend: clarified model switcher UX to indicate free default and PRO upgrade requirement.
+
+## Outstanding Tasks
+- Per-plan max_tokens caps (backend route + dispatch logic) to improve latency and cost control.
+- Prototype streaming responses (Ollama streaming → backend SSE/websocket → frontend incremental render).
+- Set parent repo secret `ORG_WORKFLOW_PAT` to enable repository_dispatch triggers into child repos.
+
+## Cloud-Only Rollback Checklist (Disable Local Ollama)
+If we decide to run cloud providers only, follow these steps. No functional change applied yet — this is a ready-to-run checklist.
+
+1) Compose files — disable Ollama services and dependency
+- In production compose: [docker-compose.prod.yml](docker-compose.prod.yml)
+  - Comment out services `ollama` and `ollama-init`.
+  - In `backend-prod.environment`, remove or comment the `OLLAMA_HOST=http://ollama:11434` entry.
+  - Ensure backend can start without Ollama dependency (no explicit `depends_on: ollama` is present today).
+- In staging compose: [docker-compose.staging.yml](docker-compose.staging.yml)
+  - Same as production: comment `ollama` and `ollama-init`; remove `OLLAMA_HOST` from `backend-staging.environment`.
+- In dev compose: [docker-compose.yml](docker-compose.yml)
+  - Optional for local dev: comment the `ollama` and `ollama-init` services and remove `OLLAMA_HOST` from `backend-dev.environment`.
+
+2) Backend environment — prefer cloud provider
+- In the server `.env` (prod) or `.env.staging` (staging):
+  - Ensure `OPENAI_API_KEY` is set (and/or `ANTHROPIC_API_KEY` if using Anthropic).
+  - Optionally enable fallback: `XYLO_ENABLE_PROVIDER_FALLBACK=true` so UI stays responsive.
+  - Prefer cloud by default. If present in your config, set a default like `XYLO_DEFAULT_PROVIDER=openai`.
+  - Leave `OLLAMA_HOST` unset (or remove it) to avoid local routing.
+- Note: The backend already performs an affordability preflight and returns a friendly message if cloud fallback is disabled/unaffordable, avoiding 500s.
+
+3) Health endpoint — avoid local-only checks
+- Current health route `/api/xylo/health/llm` hits Ollama tags when local is configured. When `OLLAMA_HOST` is unset, ensure it performs a cloud-capable check (e.g., OpenAI models list or a cheap chat test) or simply reports cloud readiness.
+- No change applied now; when switching to cloud-only, update the health route accordingly if needed in [deepsoilbackendv4/src/routes/xylo.ts](deepsoilbackendv4/src/routes/xylo.ts).
+
+4) Frontend — provider list and UX
+- The UI retrieves provider availability from the backend; when Ollama is absent, local models should not be shown.
+- No change required unless we hard-coded local preference — current `SettingsProvider` and switcher are entitlement-aware and should adapt.
+
+5) CI/CD and server
+- Remove any `OLLAMA_PRELOAD` usage in server `.env` to skip preloading step.
+- Ollama volumes can be left in place; safe to remove later to reclaim disk.
+- Watchtower/cron auto-deploy continues to work; no extra change needed for cloud-only mode.
+
+6) Reverting back to local later
+- Reintroduce `ollama` and `ollama-init` services in compose, restore `OLLAMA_HOST` in backend environment, warm the selected model (e.g., `tinyllama`), and optionally re-enable keep-alive/generation caps.
+
+Implementation notes (not executed yet):
+- We added inline comments in compose files and backend README to annotate these exact toggle points for future operators (see file annotations in this repo).
