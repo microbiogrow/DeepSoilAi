@@ -66,6 +66,8 @@ jobs:
         run: |
           set -x # Print each command before execution
 
+          [ -z "$SUPABASE_DB_PASSWORD" ] && echo "Missing DEV SUPABASE_DB_PASSWORD" && exit 1
+
           echo "Attempting to apply migrations to DEV with command: npx supabase db push --env dev"
           # Use project link and environment; avoid --include-all to skip legacy or non-dev migrations
           npx supabase db push --env dev

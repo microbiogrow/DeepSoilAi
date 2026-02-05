@@ -1,64 +1,75 @@
-    # /.github/workflows/apply-migrations.yml
-    name: Apply Supabase Migrations
+name: Apply Supabase Migrations
 
-    on:
-      workflow_dispatch: # Allows manual triggering
-      push:
-        branches:
-          - main # Or your main branch name if different
-        paths:
-          - 'supabase/migrations/**'
+on:
+  workflow_dispatch: # Allows manual triggering
+  push:
+    branches:
+      - main
+    paths:
+      - 'supabase/migrations/**'
 
-    jobs:
-      migrate:
-        name: Apply Database Migrations
-        runs-on: ubuntu-latest
+jobs:
+  migrate:
+    name: Apply Database Migrations
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+      PRODUCTION_PROJECT_ID: ${{ secrets.PRODUCTION_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Install Supabase CLI
+        run: npm install supabase --save-dev
+      - name: Supabase Login
+        run: npx supabase login
+        working-directory: ./supabase
+      - name: Link Supabase Project
+        run: |
+          echo "Linking Supabase project: $PRODUCTION_PROJECT_ID"
+          npx supabase link --project-ref $PRODUCTION_PROJECT_ID
+          echo "Finished supabase link."
+          npx supabase projects list || true
+        working-directory: ./supabase
+
+      - name: Debug Secrets and Project Ref
+        run: |
+          echo "DEBUG: Checking SUPABASE_ACCESS_TOKEN presence"
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "DEBUG: SUPABASE_ACCESS_TOKEN is missing"; else echo "DEBUG: SUPABASE_ACCESS_TOKEN length: ${#SUPABASE_ACCESS_TOKEN}"; fi
+          echo "DEBUG: PRODUCTION_PROJECT_ID=$PRODUCTION_PROJECT_ID"
+          if [ -z "$SUPABASE_DB_PASSWORD" ]; then echo "DEBUG: SUPABASE_DB_PASSWORD missing"; else echo "DEBUG: SUPABASE_DB_PASSWORD is set"; fi
+        working-directory: ./supabase
+
+      # ---- START DIAGNOSTIC STEP (Retained for future diagnostics) ----
+      - name: List migrations in CI workspace
+        run: |
+          echo "--- Running from REPO ROOT (/home/runner/work/DeepSoilAi/DeepSoilAi) ---"
+          echo "Listing REPO ROOT contents:"
+          ls -la .
+          echo "Listing REPO_ROOT/supabase contents:"
+          ls -la ./supabase/
+          echo "Attempting to list REPO_ROOT/supabase/migrations contents:"
+          ls -la ./supabase/migrations/
+          echo "--- Running from working-directory: ./supabase ---"
+          echo "Listing CURRENT DIR (./supabase) contents (from within ./supabase):"
+          cd supabase # Simulate the working directory for the next commands
+          ls -la .
+          echo "Listing ./migrations (relative to ./supabase) contents (from within ./supabase):"
+          ls -la ./migrations/
+          echo "Current commit SHA: ${{ github.sha }}"
+      # ---- END DIAGNOSTIC STEP ----
+
+      - name: Apply Database Migrations to PRODUCTION
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
-          PRODUCTION_PROJECT_ID: ${{ secrets.PRODUCTION_PROJECT_ID }}
-        steps:
-          - uses: actions/checkout@v4
-          - uses: actions/setup-node@v4
-            with:
-              node-version: '18'
-          - run: npm install supabase --save-dev
-          - run: npx supabase login
-            working-directory: ./supabase
-            - run: |
-              echo "Linking Supabase project: $PRODUCTION_PROJECT_ID"
-              npx supabase link --project-ref $PRODUCTION_PROJECT_ID
-              echo "Finished supabase link."
-              npx supabase projects list || true
-            working-directory: ./supabase
+          SUPABASE_REPLY_YES: true # Force non-interactive for db push
+        run: |
+          set -x # Print each command before execution
 
-          # ---- START DIAGNOSTIC STEP (Retained for future diagnostics) ----
-          - name: List migrations in CI workspace
-            run: |
-              echo "--- Running from REPO ROOT (/home/runner/work/DeepSoilAi/DeepSoilAi) ---"
-              echo "Listing REPO ROOT contents:"
-              ls -la .
-              echo "Listing REPO_ROOT/supabase contents:"
-              ls -la ./supabase/
-              echo "Attempting to list REPO_ROOT/supabase/migrations contents:"
-              ls -la ./supabase/migrations/
-              echo "--- Running from working-directory: ./supabase ---"
-              echo "Listing CURRENT DIR (./supabase) contents (from within ./supabase):"
-              cd supabase # Simulate the working directory for the next commands
-              ls -la .
-              echo "Listing ./migrations (relative to ./supabase) contents (from within ./supabase):"
-              ls -la ./migrations/
-              echo "Current commit SHA: ${{ github.sha }}"
-            # Removed working-directory from the step itself to run initial commands from repo root
-          # ---- END DIAGNOSTIC STEP ----
+          [ -z "$SUPABASE_DB_PASSWORD" ] && echo "Missing SUPABASE_DB_PASSWORD" && exit 1
 
-          - name: Apply Database Migrations to PRODUCTION
-            env:
-              SUPABASE_REPLY_YES: true # Force non-interactive for db push
-            run: |
-              set -x # Print each command before execution
-
-              echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --env prod"
-              # Use project link and CI-provided database password; avoid --include-all to skip legacy/dev migrations
-              npx supabase db push --env prod
-            working-directory: ./supabase
+          echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --env prod --debug"
+          # Use project link and CI-provided database password; avoid --include-all to skip legacy/dev migrations
+          npx supabase db push --env prod --debug
+        working-directory: ./supabase
