@@ -31,8 +31,9 @@ services:
     environment:
       # Optionally set NODE_ENV here if not in .env
       - NODE_ENV=production
-      # Local LLM endpoint; for cloud-only mode, remove or comment this line
-      - OLLAMA_HOST=http://ollama:11434
+      # Local LLM endpoint disabled for demo (cloud-only mode)
+      # - OLLAMA_HOST=http://ollama:11434
+      - XYLO_DISABLE_OLLAMA=true
       # Other variables (PORT, SUPABASE_URL, etc.) are loaded from .env
     ports:
       # Maps the host port (defined by $PORT in .env, defaults to 8000 if unset)
@@ -43,51 +44,53 @@ services:
 
   # Ollama service for production: local Apache-2.0 LLMs
   # For cloud-only operation, comment out this service and 'ollama-init'
-  ollama:
-    image: ollama/ollama:latest
-    container_name: deepsoil_ollama_prod
-    restart: always
-    ports:
-      - "11434:11434"
-    environment:
-      - OLLAMA_KEEP_ALIVE=24h
-    healthcheck:
-      # Use the Ollama CLI which is available in the image for health
-      test: ["CMD", "ollama", "list"]
-      start_period: 30s
-      interval: 10s
-      timeout: 5s
-      retries: 12
-    volumes:
-      - ollama_data_prod:/root/.ollama
-    networks:
-      sharednet:
-        aliases:
-          - ollama
+  # ollama (disabled for demo)
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: deepsoil_ollama_prod
+  #   restart: always
+  #   ports:
+  #     - "11434:11434"
+  #   environment:
+  #     - OLLAMA_KEEP_ALIVE=24h
+  #   healthcheck:
+  #     # Use the Ollama CLI which is available in the image for health
+  #     test: ["CMD", "ollama", "list"]
+  #     start_period: 30s
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 12
+  #   volumes:
+  #     - ollama_data_prod:/root/.ollama
+  #   networks:
+  #     sharednet:
+  #       aliases:
+  #         - ollama
   # Preload models in production once the Ollama service is healthy
   # For cloud-only operation, comment out this preloader
-  ollama-init:
-    image: ollama/ollama:latest
-    depends_on:
-      ollama:
-        condition: service_healthy
-    environment:
-      - OLLAMA_PRELOAD=${OLLAMA_PRELOAD}
-      - OLLAMA_HOST=http://ollama:11434
-      - OLLAMA_MODELS=${OLLAMA_MODELS}
-    command: >
-      /bin/sh -c "
-      if [ \"${OLLAMA_PRELOAD:-false}\" != \"true\" ]; then echo 'Skipping Ollama model preload (prod)'; exit 0; fi; \
-      echo 'Preloading Ollama models (prod)...'; \
-          MODELS=\"${OLLAMA_MODELS:-tinyllama}\"; \
-      for m in $$MODELS; do echo \"Pulling $$m...\"; ollama pull \"$$m\" || { echo \"Failed to pull $$m\"; exit 1; }; done; \
-      echo 'Model preload complete.'
-      "
-    volumes:
-      - ollama_data_prod:/root/.ollama
-    networks:
-      - sharednet
-    restart: "no"
+  # ollama-init (disabled for demo)
+  # ollama-init:
+  #   image: ollama/ollama:latest
+  #   depends_on:
+  #     ollama:
+  #       condition: service_healthy
+  #   environment:
+  #     - OLLAMA_PRELOAD=${OLLAMA_PRELOAD}
+  #     - OLLAMA_HOST=http://ollama:11434
+  #     - OLLAMA_MODELS=${OLLAMA_MODELS}
+  #   command: >
+  #     /bin/sh -c "
+  #     if [ \"${OLLAMA_PRELOAD:-false}\" != \"true\" ]; then echo 'Skipping Ollama model preload (prod)'; exit 0; fi; \
+  #     echo 'Preloading Ollama models (prod)...'; \
+  #         MODELS=\"${OLLAMA_MODELS:-tinyllama}\"; \
+  #     for m in $$MODELS; do echo \"Pulling $$m...\"; ollama pull \"$$m\" || { echo \"Failed to pull $$m\"; exit 1; }; done; \
+  #     echo 'Model preload complete.'
+  #     "
+  #   volumes:
+  #     - ollama_data_prod:/root/.ollama
+  #   networks:
+  #     - sharednet
+  #   restart: "no"
 
 networks:
   sharednet:

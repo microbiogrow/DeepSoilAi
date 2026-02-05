@@ -1,5 +1,15 @@
 # Ollama Setup and Apache-2.0 Model Selection
 
+> Temporary Demo Mode (February 2026)
+>
+> To ensure the XYLO demo runs fast and consistently, Ollama is temporarily disabled and the system uses OpenAI exclusively. When ready to re-enable Ollama on a dedicated server, simply:
+>
+> - Remove the `XYLO_DISABLE_OLLAMA=true` line from backend environments (docker-compose files or host env).
+> - Uncomment the `ollama` and `ollama-init` services in `docker-compose.yml`, `docker-compose.staging.yml`, and `docker-compose.prod.yml`.
+> - Optionally re-add `OLLAMA_HOST=http://ollama:11434` to backend service environments.
+>
+> No code was deleted—only guarded. All Ollama integrations remain in place.
+
 This document covers deploying Ollama via Docker, preloading Apache-2.0 licensed models, and wiring them to the XYLO feature.
 
 ## Deployment
