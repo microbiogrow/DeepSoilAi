@@ -25,10 +25,11 @@
           - run: npm install supabase --save-dev
           - run: npx supabase login
             working-directory: ./supabase
-          - run: |
+            - run: |
+              echo "Linking Supabase project: $PRODUCTION_PROJECT_ID"
               npx supabase link --project-ref $PRODUCTION_PROJECT_ID
               echo "Finished supabase link."
-              # npx supabase status # Removed: This command checks local docker containers and is not suitable for CI remote link verification.
+              npx supabase projects list || true
             working-directory: ./supabase
 
           # ---- START DIAGNOSTIC STEP (Retained for future diagnostics) ----
@@ -51,12 +52,13 @@
             # Removed working-directory from the step itself to run initial commands from repo root
           # ---- END DIAGNOSTIC STEP ----
 
-          - name: Apply Database Migrations to PRODUCTION # Added a name to this step for clarity
+          - name: Apply Database Migrations to PRODUCTION
             env:
               SUPABASE_REPLY_YES: true # Force non-interactive for db push
             run: |
               set -x # Print each command before execution
 
-              echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --include-all"
-              npx supabase db push --include-all
+              echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --env prod"
+              # Use project link and CI-provided database password; avoid --include-all to skip legacy/dev migrations
+              npx supabase db push --env prod
             working-directory: ./supabase
