@@ -33,10 +33,19 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Debug workspace paths
+        run: |
+          echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"
+          echo "Listing workspace root:"
+          ls -la "$GITHUB_WORKSPACE" || true
+          echo "Listing backend folder:"
+          ls -la "$GITHUB_WORKSPACE/deepsoilbackendv4" || true
+
       - name: Build backend image
         uses: docker/build-push-action@v5
         with:
-          context: ./deepsoilbackendv4
+          context: ${{ github.workspace }}
+          file: ./deepsoilbackendv4/Dockerfile
           push: false
           load: true
           platforms: linux/amd64
@@ -423,7 +432,7 @@ jobs:
       - name: Build and push (multi-arch + attestations)
         uses: docker/build-push-action@v5
         with:
-          context: ./deepsoilbackendv4
+          context: ${{ github.workspace }}
           file: ./deepsoilbackendv4/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
