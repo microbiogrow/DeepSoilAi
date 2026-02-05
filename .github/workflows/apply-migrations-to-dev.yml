@@ -54,9 +54,10 @@ jobs:
             echo "DEBUG: SUPABASE_DB_PASSWORD is set."
           fi
           
-          echo "Attempting to link to DEV Supabase Project..."
+          echo "Attempting to link to DEV Supabase Project: $DEV_PROJECT_ID"
           npx supabase link --project-ref $DEV_PROJECT_ID
           echo "Finished supabase link."
+          npx supabase projects list || true
         working-directory: ./supabase # Added working directory as commands are now npx based from repo root
 
       - name: Apply Database Migrations to DEV
@@ -65,8 +66,9 @@ jobs:
         run: |
           set -x # Print each command before execution
 
-          echo "Attempting to apply migrations to DEV with command: npx supabase db push --include-all"
-          npx supabase db push --include-all
+          echo "Attempting to apply migrations to DEV with command: npx supabase db push --env dev"
+          # Use project link and environment; avoid --include-all to skip legacy or non-dev migrations
+          npx supabase db push --env dev
         working-directory: ./supabase # Added working directory
 
       - name: Notify on Success (Optional)
