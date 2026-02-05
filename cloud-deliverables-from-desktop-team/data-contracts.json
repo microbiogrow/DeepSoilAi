@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "sample": {
+      "id": "string",
+      "version": "number",
+      "updatedAt": "ISO-8601",
+      "isDeleted": "boolean",
+      "deletedAt": "ISO-8601|null",
+      "data": { "name": "string", "sample_type": "string", "user_id": "string", "location": "string|null", "collection_date": "ISO-8601" }
+    },
+    "slide": {
+      "id": "string",
+      "version": "number",
+      "updatedAt": "ISO-8601",
+      "isDeleted": "boolean",
+      "deletedAt": "ISO-8601|null",
+      "data": { "sample_id": "string", "name": "string", "slide_number": "number", "description": "string|null" }
+    },
+    "frame": {
+      "id": "string",
+      "version": "number",
+      "updatedAt": "ISO-8601",
+      "isDeleted": "boolean",
+      "deletedAt": "ISO-8601|null",
+      "data": { "slide_id": "string", "gridPosition": "string", "depth_level": "number", "image_number": "number" }
+    }
+  },
+  "deltaResponse": {
+    "since": "ISO-8601|null",
+    "cursor": "string",
+    "hasMore": "boolean",
+    "limit": "number",
+    "created": [ { "$ref": "#/entities/sample" }, { "$ref": "#/entities/slide" }, { "$ref": "#/entities/frame" } ],
+    "updated": [ { "$ref": "#/entities/sample" }, { "$ref": "#/entities/slide" }, { "$ref": "#/entities/frame" } ],
+    "tombstones": [ { "id": "string", "type": "string", "deletedAt": "ISO-8601" } ]
+  },
+  "changesRequest": {
+    "created": [ { "$ref": "#/entities/sample" }, { "$ref": "#/entities/slide" }, { "$ref": "#/entities/frame" } ],
+    "updated": [ { "$ref": "#/entities/sample" }, { "$ref": "#/entities/slide" }, { "$ref": "#/entities/frame" } ],
+    "deleted": [ { "id": "string", "type": "string", "version": "number", "deletedAt": "ISO-8601" } ]
+  },
+  "changesSuccess": { "accepted": { "created": "number", "updated": "number", "deleted": "number" }, "message": "string" },
+  "changesConflict": { "message": "STALE_WRITE", "conflicts": [ { "id": "string", "type": "string", "clientVersion": "number", "serverVersion": "number", "message": "string", "clientData": {} } ] }
+}

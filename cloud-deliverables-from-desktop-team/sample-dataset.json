@@ -1,0 +1,17 @@
+{
+  "samples": [
+    { "id": "sample-001", "type": "sample", "version": 1, "updatedAt": "2026-02-03T12:00:00Z", "data": { "name": "Soil-001", "sample_type": "soil", "user_id": "user-123" } },
+    { "id": "sample-002", "type": "sample", "version": 2, "updatedAt": "2026-02-03T12:10:00Z", "data": { "name": "Soil-002", "sample_type": "soil", "user_id": "user-123" } }
+  ],
+  "slides": [
+    { "id": "slide-001", "type": "slide", "version": 1, "updatedAt": "2026-02-03T12:05:00Z", "data": { "sample_id": "sample-001", "name": "Slide A", "slide_number": 1 } }
+  ],
+  "frames": [
+    { "id": "frame-001", "type": "frame", "version": 1, "updatedAt": "2026-02-03T12:06:00Z", "data": { "slide_id": "slide-001", "gridPosition": "A1" } },
+    { "id": "frame-002", "type": "frame", "version": 1, "updatedAt": "2026-02-03T12:07:00Z", "data": { "slide_id": "slide-001", "gridPosition": "A2" } }
+  ],
+  "tombstones": [ { "id": "frame-old-123", "type": "frame", "deletedAt": "2026-02-03T12:08:00Z" } ],
+  "conflictExamples": [
+    { "id": "sample-002", "type": "sample", "clientVersion": 2, "serverVersion": 3, "message": "Client version behind server", "clientData": { "name": "Soil-002 (Client)" } }
+  ]
+}

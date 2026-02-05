@@ -1,0 +1,14 @@
+{
+  "event": {
+    "type": "sync",
+    "entity": "sample|slide|frame",
+    "id": "string",
+    "version": "number",
+    "status": "accepted|conflict|error|auth",
+    "timestamp": "ISO-8601",
+    "user": "string",
+    "details": {}
+  },
+  "retention": "24h",
+  "filters": ["type", "status", "user"]
+}
