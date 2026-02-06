@@ -34,6 +34,8 @@ services:
       # Local LLM endpoint disabled for demo (cloud-only mode)
       # - OLLAMA_HOST=http://ollama:11434
       - XYLO_DISABLE_OLLAMA=true
+      # Enable per-tenant media dedupe gate when set (comma-separated tenant names)
+      - MEDIA_DEDUPE_TENANTS=${MEDIA_DEDUPE_TENANTS}
       # Other variables (PORT, SUPABASE_URL, etc.) are loaded from .env
     ports:
       # Maps the host port (defined by $PORT in .env, defaults to 8000 if unset)

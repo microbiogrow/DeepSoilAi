@@ -25,6 +25,8 @@ services:
       # Local LLM endpoint disabled for demo (cloud-only staging)
       # - OLLAMA_HOST=http://ollama:11434
       - XYLO_DISABLE_OLLAMA=true
+      # Enable per-tenant media dedupe gate when set (comma-separated tenant names)
+      - MEDIA_DEDUPE_TENANTS=${MEDIA_DEDUPE_TENANTS}
     ports:
       - "${PORT:-8000}:${PORT:-8000}" # Ensure PORT is defined in .env.staging
     networks:
