@@ -481,7 +481,37 @@ jobs:
           echo "$PROD_SSH_KEY" > /tmp/prod_key
           chmod 600 /tmp/prod_key
 
+      - name: Preview remote compose diff (optional)
+        if: ${{ vars.SYNC_PROD_COMPOSE == 'true' }}
+        env:
+          PROD_SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
+          PROD_SSH_USER: ${{ secrets.PROD_SSH_USER }}
+          PROD_COMPOSE_FILE_PATH: ${{ secrets.PROD_COMPOSE_FILE_PATH }}
+        run: |
+          set -e
+          REPO_COMPOSE_PATH="docker-compose.prod.yml"
+          echo "Fetching remote compose for diff preview (if present)..."
+          ssh -o StrictHostKeyChecking=no -i /tmp/prod_key ${PROD_SSH_USER}@${PROD_SSH_HOST} "test -f ${PROD_COMPOSE_FILE_PATH} && cat ${PROD_COMPOSE_FILE_PATH} || true" > /tmp/remote-compose.yml || true
+          if [ -s /tmp/remote-compose.yml ]; then
+            echo "Showing diff (remote vs repo):"
+            diff -u /tmp/remote-compose.yml "$REPO_COMPOSE_PATH" || true
+          else
+            echo "No remote compose found at ${PROD_COMPOSE_FILE_PATH}"
+          fi
+
+      - name: Backup remote compose (optional)
+        if: ${{ vars.SYNC_PROD_COMPOSE == 'true' }}
+        env:
+          PROD_SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
+          PROD_SSH_USER: ${{ secrets.PROD_SSH_USER }}
+          PROD_COMPOSE_FILE_PATH: ${{ secrets.PROD_COMPOSE_FILE_PATH }}
+        run: |
+          set -e
+          echo "Creating remote backup of existing compose (if present)..."
+          ssh -o StrictHostKeyChecking=no -i /tmp/prod_key ${PROD_SSH_USER}@${PROD_SSH_HOST} "if [ -f ${PROD_COMPOSE_FILE_PATH} ]; then cp ${PROD_COMPOSE_FILE_PATH} ${PROD_COMPOSE_FILE_PATH}.\$(date +%Y%m%d%H%M%S).bak; fi"
+
       - name: Sync compose file from repo (optional)
+        if: ${{ vars.SYNC_PROD_COMPOSE == 'true' }}
         env:
           PROD_SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
           PROD_SSH_USER: ${{ secrets.PROD_SSH_USER }}
@@ -506,9 +536,11 @@ jobs:
           PROD_GHCR_TOKEN: ${{ secrets.PROD_GHCR_TOKEN }}
           PROD_COMPOSE_FILE_PATH: ${{ secrets.PROD_COMPOSE_FILE_PATH }}
           IMAGE: ghcr.io/${{ github.repository_owner }}/deepsoilbackendv4
-          TAG: prod
         run: |
-          ssh -o StrictHostKeyChecking=no -i /tmp/prod_key ${PROD_SSH_USER}@${PROD_SSH_HOST} \ 
+          set -e
+          TAG="prod"
+          if [ "${GITHUB_REF}" = "refs/heads/staging" ]; then TAG="staging"; fi
+          ssh -o StrictHostKeyChecking=no -i /tmp/prod_key "${PROD_SSH_USER}@${PROD_SSH_HOST}" \
             "set -e; \
              echo 'Logging into GHCR...'; \
              echo '${PROD_GHCR_TOKEN}' | docker login ghcr.io -u '${PROD_GHCR_USERNAME}' --password-stdin; \
