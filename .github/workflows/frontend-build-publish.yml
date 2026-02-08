@@ -95,6 +95,27 @@ jobs:
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
+              - name: Set up Node.js (for local UI packing)
+                uses: actions/setup-node@v4
+                with:
+                  node-version: '18'
+
+              - name: Build and pack local @deepsoil/ui (if present)
+                if: ${{ steps.detect_fe.outputs.missing == 'false' }}
+                run: |
+                  if [ -d "./packages/ui" ]; then
+                    echo "Building local @deepsoil/ui..."
+                    cd packages/ui
+                    npm ci
+                    npm run build
+                    npm pack
+                    TARBALL=$(ls -1 *.tgz | tail -n 1)
+                    cd -
+                    echo "Installing @deepsoil/ui tarball into frontendv4: packages/ui/$TARBALL"
+                    npm i --prefix frontendv4 "packages/ui/$TARBALL"
+                  else
+                    echo "No local packages/ui found; skipping pack/install."
+                  fi
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -228,6 +249,27 @@ jobs:
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
+              - name: Set up Node.js (for local UI packing)
+                uses: actions/setup-node@v4
+                with:
+                  node-version: '18'
+
+              - name: Build and pack local @deepsoil/ui (if present)
+                if: ${{ steps.detect_fe_publish.outputs.missing == 'false' }}
+                run: |
+                  if [ -d "./packages/ui" ]; then
+                    echo "Building local @deepsoil/ui..."
+                    cd packages/ui
+                    npm ci
+                    npm run build
+                    npm pack
+                    TARBALL=$(ls -1 *.tgz | tail -n 1)
+                    cd -
+                    echo "Installing @deepsoil/ui tarball into frontendv4: packages/ui/$TARBALL"
+                    npm i --prefix frontendv4 "packages/ui/$TARBALL"
+                  else
+                    echo "No local packages/ui found; skipping pack/install."
+                  fi
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
