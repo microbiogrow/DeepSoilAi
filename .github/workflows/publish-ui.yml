@@ -33,7 +33,13 @@ jobs:
       - name: Install and build UI package
         working-directory: packages/ui
         run: |
-          npm ci
+          if [ -f package-lock.json ]; then
+            echo "Found package-lock.json; using npm ci"
+            npm ci
+          else
+            echo "No package-lock.json; using npm install"
+            npm install
+          fi
           npm run build
 
       - name: Bump version if provided (no tag)
