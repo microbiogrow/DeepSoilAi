@@ -9,8 +9,14 @@ on:
         default: 'false'
   push:
     branches: ['main', 'staging']
+    paths:
+      - 'frontendv4/**'
+      - '.github/workflows/frontend-build-publish.yml'
   pull_request:
     branches: ['*']
+    paths:
+      - 'frontendv4/**'
+      - '.github/workflows/frontend-build-publish.yml'
 
 jobs:
   build-and-smoke:

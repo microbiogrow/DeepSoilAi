@@ -9,8 +9,14 @@ on:
         default: 'false'
   push:
     branches: ['main', 'staging']
+    paths:
+      - 'deepsoilbackendv4/**'
+      - '.github/workflows/backend-smoke-validate.yml'
   pull_request:
     branches: ['*']
+    paths:
+      - 'deepsoilbackendv4/**'
+      - '.github/workflows/backend-smoke-validate.yml'
 
 jobs:
   build-and-smoke:
@@ -44,7 +50,7 @@ jobs:
       - name: Build backend image
         uses: docker/build-push-action@v5
         with:
-          context: ${{ github.workspace }}
+          context: ${{ github.workspace }}/deepsoilbackendv4
           file: ${{ github.workspace }}/deepsoilbackendv4/Dockerfile
           push: false
           load: true
@@ -432,7 +438,7 @@ jobs:
       - name: Build and push (multi-arch + attestations)
         uses: docker/build-push-action@v5
         with:
-          context: ${{ github.workspace }}
+          context: ${{ github.workspace }}/deepsoilbackendv4
           file: ${{ github.workspace }}/deepsoilbackendv4/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
@@ -482,7 +488,7 @@ jobs:
           PROD_COMPOSE_FILE_PATH: ${{ secrets.PROD_COMPOSE_FILE_PATH }}
         run: |
           set -e
-          REPO_COMPOSE_PATH="docker-compose.yml"
+          REPO_COMPOSE_PATH="docker-compose.prod.yml"
           if [ -f "$REPO_COMPOSE_PATH" ]; then
             echo "Found $REPO_COMPOSE_PATH in repo; syncing to remote $PROD_COMPOSE_FILE_PATH"
             # Create remote directory if missing
