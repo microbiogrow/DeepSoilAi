@@ -28,6 +28,65 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Detect frontend path
+        id: detect_fe
+        run: |
+          if [ -d "./frontendv4" ]; then
+            echo "missing=false" >> $GITHUB_OUTPUT
+            echo "Found ./frontendv4 in current repo"
+          else
+            echo "missing=true" >> $GITHUB_OUTPUT
+            echo "./frontendv4 not present; will checkout polyrepo frontend"
+          fi
+
+      - name: Preflight for cross-repo checkout (frontend)
+        if: steps.detect_fe.outputs.missing == 'true'
+        env:
+          OWNER: microbiogrow
+        run: |
+          echo "Checking frontend repo visibility and default branch..."
+          REPO="${OWNER}/DeepSoilFrontEndv4"
+          curl -s "https://api.github.com/repos/${REPO}" | jq '{name, private, default_branch} // {}' || true
+          if [ -z "${{ secrets.CROSS_REPO_TOKEN }}" ]; then
+            echo "⚠️ CROSS_REPO_TOKEN not set; will use GITHUB_TOKEN which may lack access to private repos."
+          else
+            echo "✅ CROSS_REPO_TOKEN is set; using it for checkout."
+          fi
+
+      - name: Checkout frontend repo (polyrepo, main)
+        id: checkout_fe_main
+        if: steps.detect_fe.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN == '' )
+        uses: actions/checkout@v4
+        with:
+          repository: microbiogrow/DeepSoilFrontEndv4
+          ref: main
+          path: frontendv4
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+      - name: Checkout frontend repo (polyrepo, main via PAT)
+        id: checkout_fe_main_pat
+        if: steps.detect_fe.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN != '' )
+        uses: actions/checkout@v4
+        with:
+          repository: microbiogrow/DeepSoilFrontEndv4
+          ref: main
+          path: frontendv4
+          fetch-depth: 0
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+        continue-on-error: true
+
+      - name: Fallback checkout frontend repo (master)
+        if: steps.detect_fe.outputs.missing == 'true' && ((secrets.CROSS_REPO_TOKEN == '' && steps.checkout_fe_main.conclusion == 'failure') || (secrets.CROSS_REPO_TOKEN != '' && steps.checkout_fe_main_pat.conclusion == 'failure'))
+        uses: actions/checkout@v4
+        with:
+          repository: microbiogrow/DeepSoilFrontEndv4
+          ref: master
+          path: frontendv4
+          fetch-depth: 0
+          token: ${{ secrets.CROSS_REPO_TOKEN != '' && secrets.CROSS_REPO_TOKEN || secrets.GITHUB_TOKEN }}
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
@@ -50,8 +109,8 @@ jobs:
       - name: Build frontend image (load locally)
         uses: docker/build-push-action@v5
         with:
-          context: ${{ github.workspace }}/frontendv4
-          file: ${{ github.workspace }}/frontendv4/Dockerfile
+          context: ./frontendv4
+          file: ./frontendv4/Dockerfile
           target: production
           push: false
           load: true
@@ -102,6 +161,65 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Detect frontend path
+        id: detect_fe_publish
+        run: |
+          if [ -d "./frontendv4" ]; then
+            echo "missing=false" >> $GITHUB_OUTPUT
+            echo "Found ./frontendv4 in current repo"
+          else
+            echo "missing=true" >> $GITHUB_OUTPUT
+            echo "./frontendv4 not present; will checkout polyrepo frontend"
+          fi
+
+      - name: Preflight for cross-repo checkout (frontend)
+        if: steps.detect_fe_publish.outputs.missing == 'true'
+        env:
+          OWNER: microbiogrow
+        run: |
+          echo "Checking frontend repo visibility and default branch..."
+          REPO="${OWNER}/DeepSoilFrontEndv4"
+          curl -s "https://api.github.com/repos/${REPO}" | jq '{name, private, default_branch} // {}' || true
+          if [ -z "${{ secrets.CROSS_REPO_TOKEN }}" ]; then
+            echo "⚠️ CROSS_REPO_TOKEN not set; will use GITHUB_TOKEN which may lack access to private repos."
+          else
+            echo "✅ CROSS_REPO_TOKEN is set; using it for checkout."
+          fi
+
+      - name: Checkout frontend repo (polyrepo, main)
+        id: checkout_fe_main_publish
+        if: steps.detect_fe_publish.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN == '' )
+        uses: actions/checkout@v4
+        with:
+          repository: microbiogrow/DeepSoilFrontEndv4
+          ref: main
+          path: frontendv4
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+      - name: Checkout frontend repo (polyrepo, main via PAT)
+        id: checkout_fe_main_publish_pat
+        if: steps.detect_fe_publish.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN != '' )
+        uses: actions/checkout@v4
+        with:
+          repository: microbiogrow/DeepSoilFrontEndv4
+          ref: main
+          path: frontendv4
+          fetch-depth: 0
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+        continue-on-error: true
+
+      - name: Fallback checkout frontend repo (master)
+        if: steps.detect_fe_publish.outputs.missing == 'true' && ((secrets.CROSS_REPO_TOKEN == '' && steps.checkout_fe_main_publish.conclusion == 'failure') || (secrets.CROSS_REPO_TOKEN != '' && steps.checkout_fe_main_publish_pat.conclusion == 'failure'))
+        uses: actions/checkout@v4
+        with:
+          repository: microbiogrow/DeepSoilFrontEndv4
+          ref: master
+          path: frontendv4
+          fetch-depth: 0
+          token: ${{ secrets.CROSS_REPO_TOKEN != '' && secrets.CROSS_REPO_TOKEN || secrets.GITHUB_TOKEN }}
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
@@ -134,8 +252,8 @@ jobs:
       - name: Build and push (multi-arch + attestations)
         uses: docker/build-push-action@v5
         with:
-          context: ${{ github.workspace }}/frontendv4
-          file: ${{ github.workspace }}/frontendv4/Dockerfile
+          context: ./frontendv4
+          file: ./frontendv4/Dockerfile
           target: production
           platforms: linux/amd64,linux/arm64
           push: true
