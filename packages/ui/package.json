@@ -1,6 +1,6 @@
 {
   "name": "@microbiogrow/ui",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": false,
   "description": "Shared DeepSoil UI library for web and desktop parity.",
   "type": "module",
