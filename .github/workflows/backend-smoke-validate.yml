@@ -475,10 +475,28 @@ jobs:
           echo "$PROD_SSH_KEY" > /tmp/prod_key
           chmod 600 /tmp/prod_key
 
+      - name: Sync compose file from repo (optional)
+        env:
+          PROD_SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
+          PROD_SSH_USER: ${{ secrets.PROD_SSH_USER }}
+          PROD_COMPOSE_FILE_PATH: ${{ secrets.PROD_COMPOSE_FILE_PATH }}
+        run: |
+          set -e
+          REPO_COMPOSE_PATH="docker-compose.yml"
+          if [ -f "$REPO_COMPOSE_PATH" ]; then
+            echo "Found $REPO_COMPOSE_PATH in repo; syncing to remote $PROD_COMPOSE_FILE_PATH"
+            # Create remote directory if missing
+            ssh -o StrictHostKeyChecking=no -i /tmp/prod_key ${PROD_SSH_USER}@${PROD_SSH_HOST} "mkdir -p \$(dirname ${PROD_COMPOSE_FILE_PATH})"
+            scp -o StrictHostKeyChecking=no -i /tmp/prod_key "$REPO_COMPOSE_PATH" ${PROD_SSH_USER}@${PROD_SSH_HOST}:${PROD_COMPOSE_FILE_PATH}
+          else
+            echo "No $REPO_COMPOSE_PATH in repo; skipping compose sync"
+          fi
+
       - name: Deploy via SSH
         env:
           PROD_SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
           PROD_SSH_USER: ${{ secrets.PROD_SSH_USER }}
+          PROD_GHCR_USERNAME: ${{ secrets.PROD_GHCR_USERNAME }}
           PROD_GHCR_TOKEN: ${{ secrets.PROD_GHCR_TOKEN }}
           PROD_COMPOSE_FILE_PATH: ${{ secrets.PROD_COMPOSE_FILE_PATH }}
           IMAGE: ghcr.io/${{ github.repository_owner }}/deepsoilbackendv4
@@ -487,7 +505,7 @@ jobs:
           ssh -o StrictHostKeyChecking=no -i /tmp/prod_key ${PROD_SSH_USER}@${PROD_SSH_HOST} \ 
             "set -e; \
              echo 'Logging into GHCR...'; \
-             echo '${PROD_GHCR_TOKEN}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin; \
+             echo '${PROD_GHCR_TOKEN}' | docker login ghcr.io -u '${PROD_GHCR_USERNAME}' --password-stdin; \
              echo 'Pulling image ${IMAGE}:${TAG}'; \
              docker pull ${IMAGE}:${TAG}; \
              echo 'Restarting backend via compose'; \
