@@ -37,14 +37,53 @@ jobs:
             echo "./deepsoilbackendv4 not present; will checkout polyrepo backend"
           fi
 
-      - name: Checkout backend repo (polyrepo)
+      - name: Preflight for cross-repo checkout
         if: steps.detect.outputs.missing == 'true'
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          echo "Checking backend repo visibility and default branch..."
+          REPO="${OWNER}/deepsoilbackendv4"
+          curl -s "https://api.github.com/repos/${REPO}" | jq '{name, private, default_branch} // {}' || true
+          if [ -z "${{ secrets.CROSS_REPO_TOKEN }}" ]; then
+            echo "⚠️ CROSS_REPO_TOKEN not set; will use GITHUB_TOKEN which may lack access to private repos."
+          else
+            echo "✅ CROSS_REPO_TOKEN is set; using it for checkout."
+          fi
+
+      - name: Checkout backend repo (polyrepo, main)
+        id: checkout_backend_main
+        if: steps.detect.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN == '' )
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          ref: main
           path: deepsoilbackendv4
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+      - name: Checkout backend repo (polyrepo, main via PAT)
+        id: checkout_backend_main_pat
+        if: steps.detect.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN != '' )
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          ref: main
+          path: deepsoilbackendv4
+          fetch-depth: 0
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+        continue-on-error: true
+
+      - name: Fallback checkout backend repo (master)
+        if: steps.detect.outputs.missing == 'true' && ((secrets.CROSS_REPO_TOKEN == '' && steps.checkout_backend_main.conclusion == 'failure') || (secrets.CROSS_REPO_TOKEN != '' && steps.checkout_backend_main_pat.conclusion == 'failure'))
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          ref: master
+          path: deepsoilbackendv4
+          fetch-depth: 0
+          token: ${{ secrets.CROSS_REPO_TOKEN != '' && secrets.CROSS_REPO_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -449,14 +488,53 @@ jobs:
             echo "./deepsoilbackendv4 not present; will checkout polyrepo backend"
           fi
 
-      - name: Checkout backend repo (polyrepo)
+      - name: Preflight for cross-repo checkout
         if: steps.detect_publish.outputs.missing == 'true'
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          echo "Checking backend repo visibility and default branch..."
+          REPO="${OWNER}/deepsoilbackendv4"
+          curl -s "https://api.github.com/repos/${REPO}" | jq '{name, private, default_branch} // {}' || true
+          if [ -z "${{ secrets.CROSS_REPO_TOKEN }}" ]; then
+            echo "⚠️ CROSS_REPO_TOKEN not set; will use GITHUB_TOKEN which may lack access to private repos."
+          else
+            echo "✅ CROSS_REPO_TOKEN is set; using it for checkout."
+          fi
+
+      - name: Checkout backend repo (polyrepo, main)
+        id: checkout_backend_main_publish
+        if: steps.detect_publish.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN == '' )
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          ref: main
           path: deepsoilbackendv4
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+      - name: Checkout backend repo (polyrepo, main via PAT)
+        id: checkout_backend_main_publish_pat
+        if: steps.detect_publish.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN != '' )
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          ref: main
+          path: deepsoilbackendv4
+          fetch-depth: 0
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+        continue-on-error: true
+
+      - name: Fallback checkout backend repo (master)
+        if: steps.detect_publish.outputs.missing == 'true' && ((secrets.CROSS_REPO_TOKEN == '' && steps.checkout_backend_main_publish.conclusion == 'failure') || (secrets.CROSS_REPO_TOKEN != '' && steps.checkout_backend_main_publish_pat.conclusion == 'failure'))
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          ref: master
+          path: deepsoilbackendv4
+          fetch-depth: 0
+          token: ${{ secrets.CROSS_REPO_TOKEN != '' && secrets.CROSS_REPO_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
