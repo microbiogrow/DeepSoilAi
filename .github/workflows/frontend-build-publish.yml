@@ -33,11 +33,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Debug workspace paths (frontend)
+        run: |
+          echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"
+          echo "Listing workspace root:" && ls -la "$GITHUB_WORKSPACE" || true
+          echo "Listing frontend folder:" && ls -la "$GITHUB_WORKSPACE/frontendv4" || true
+
       - name: Build frontend image (load locally)
         uses: docker/build-push-action@v5
         with:
-          context: ./frontendv4
-          file: ./frontendv4/Dockerfile
+          context: ${{ github.workspace }}/frontendv4
+          file: ${{ github.workspace }}/frontendv4/Dockerfile
           target: production
           push: false
           load: true
@@ -120,8 +126,8 @@ jobs:
       - name: Build and push (multi-arch + attestations)
         uses: docker/build-push-action@v5
         with:
-          context: ./frontendv4
-          file: ./frontendv4/Dockerfile
+          context: ${{ github.workspace }}/frontendv4
+          file: ${{ github.workspace }}/frontendv4/Dockerfile
           target: production
           platforms: linux/amd64,linux/arm64
           push: true
