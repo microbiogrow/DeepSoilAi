@@ -1,10 +1,8 @@
-name: Dispatch Backend Build
+name: Dispatch Backend Build (deprecated)
 
+# Deprecated: Parent repo now builds/publishes backend directly.
+# Kept for manual fallback only.
 on:
-  push:
-    branches: [main, staging]
-    paths:
-      - 'deepsoilbackendv4/**'
   workflow_dispatch:
     inputs:
       ref:

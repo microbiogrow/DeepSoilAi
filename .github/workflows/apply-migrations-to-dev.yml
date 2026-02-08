@@ -1,11 +1,13 @@
-name: Apply Supabase Migrations to DEV
+name: Apply Supabase Migrations to DEV (manual)
 
+# Switch to manual trigger to avoid overlapping with production migrations.
 on:
-  push:
-    branches:
-      - main # Or your primary development branch, e.g., 'develop'
-    paths:
-      - 'supabase/migrations/**' # Only run if migration files change
+  workflow_dispatch:
+    inputs:
+      run_dev:
+        description: 'Run DEV migrations'
+        required: true
+        default: 'true'
 
 jobs:
   apply-dev-migrations:

@@ -1,10 +1,8 @@
-name: Dispatch Frontend Build
+name: Dispatch Frontend Build (deprecated)
 
+# Deprecated: Parent repo now builds/publishes frontend directly.
+# Kept for manual fallback only.
 on:
-  push:
-    branches: [main, staging]
-    paths:
-      - 'frontendv4/**'
   workflow_dispatch:
     inputs:
       ref:
