@@ -137,6 +137,8 @@ jobs:
           load: true
           platforms: linux/amd64
           tags: deepsoilfrontendv4:pr-${{ github.sha }}
+          build-args: |
+            NPM_TOKEN=${{ secrets.NPM_TOKEN }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -302,6 +304,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
+          build-args: |
+            NPM_TOKEN=${{ secrets.NPM_TOKEN }}
           sbom: true
           provenance: true
           cache-from: type=gha
