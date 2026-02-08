@@ -47,11 +47,23 @@ jobs:
           echo "Listing backend folder:"
           ls -la "$GITHUB_WORKSPACE/deepsoilbackendv4" || true
 
+      - name: Verify backend folder exists
+        run: |
+          echo "PWD=$(pwd)"
+          ls -la . || true
+          if [ ! -d "./deepsoilbackendv4" ]; then
+            echo "❌ Missing ./deepsoilbackendv4 directory" && exit 1
+          fi
+          if [ ! -f "./deepsoilbackendv4/Dockerfile" ]; then
+            echo "❌ Missing ./deepsoilbackendv4/Dockerfile" && exit 1
+          fi
+          echo "✅ Backend folder and Dockerfile present"
+
       - name: Build backend image
         uses: docker/build-push-action@v5
         with:
-          context: ${{ github.workspace }}/deepsoilbackendv4
-          file: ${{ github.workspace }}/deepsoilbackendv4/Dockerfile
+          context: ./deepsoilbackendv4
+          file: ./deepsoilbackendv4/Dockerfile
           push: false
           load: true
           platforms: linux/amd64
@@ -419,6 +431,26 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Debug workspace paths
+        run: |
+          echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"
+          echo "Listing workspace root:"
+          ls -la "$GITHUB_WORKSPACE" || true
+          echo "Listing backend folder:"
+          ls -la "$GITHUB_WORKSPACE/deepsoilbackendv4" || true
+
+      - name: Verify backend folder exists
+        run: |
+          echo "PWD=$(pwd)"
+          ls -la . || true
+          if [ ! -d "./deepsoilbackendv4" ]; then
+            echo "❌ Missing ./deepsoilbackendv4 directory" && exit 1
+          fi
+          if [ ! -f "./deepsoilbackendv4/Dockerfile" ]; then
+            echo "❌ Missing ./deepsoilbackendv4/Dockerfile" && exit 1
+          fi
+          echo "✅ Backend folder and Dockerfile present"
+
       - name: Extract image metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@v5
@@ -438,8 +470,8 @@ jobs:
       - name: Build and push (multi-arch + attestations)
         uses: docker/build-push-action@v5
         with:
-          context: ${{ github.workspace }}/deepsoilbackendv4
-          file: ${{ github.workspace }}/deepsoilbackendv4/Dockerfile
+          context: ./deepsoilbackendv4
+          file: ./deepsoilbackendv4/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
