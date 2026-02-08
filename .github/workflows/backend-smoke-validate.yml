@@ -56,7 +56,7 @@ jobs:
         if: steps.detect.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN == '' )
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          repository: microbiogrow/deepsoilbackendv4
           ref: main
           path: deepsoilbackendv4
           fetch-depth: 0
@@ -68,7 +68,7 @@ jobs:
         if: steps.detect.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN != '' )
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          repository: microbiogrow/deepsoilbackendv4
           ref: main
           path: deepsoilbackendv4
           fetch-depth: 0
@@ -79,7 +79,7 @@ jobs:
         if: steps.detect.outputs.missing == 'true' && ((secrets.CROSS_REPO_TOKEN == '' && steps.checkout_backend_main.conclusion == 'failure') || (secrets.CROSS_REPO_TOKEN != '' && steps.checkout_backend_main_pat.conclusion == 'failure'))
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          repository: microbiogrow/deepsoilbackendv4
           ref: master
           path: deepsoilbackendv4
           fetch-depth: 0
@@ -507,7 +507,7 @@ jobs:
         if: steps.detect_publish.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN == '' )
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          repository: microbiogrow/deepsoilbackendv4
           ref: main
           path: deepsoilbackendv4
           fetch-depth: 0
@@ -519,7 +519,7 @@ jobs:
         if: steps.detect_publish.outputs.missing == 'true' && (secrets.CROSS_REPO_TOKEN != '' )
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          repository: microbiogrow/deepsoilbackendv4
           ref: main
           path: deepsoilbackendv4
           fetch-depth: 0
@@ -530,7 +530,7 @@ jobs:
         if: steps.detect_publish.outputs.missing == 'true' && ((secrets.CROSS_REPO_TOKEN == '' && steps.checkout_backend_main_publish.conclusion == 'failure') || (secrets.CROSS_REPO_TOKEN != '' && steps.checkout_backend_main_publish_pat.conclusion == 'failure'))
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          repository: microbiogrow/deepsoilbackendv4
           ref: master
           path: deepsoilbackendv4
           fetch-depth: 0

@@ -1,5 +1,7 @@
 name: Frontend CI - build & publish
 
+# CI trigger: harmless comment to exercise FE workflow
+
 on:
   workflow_dispatch:
     inputs:
