@@ -26,6 +26,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Detect backend path
+        id: detect
+        run: |
+          if [ -d "./deepsoilbackendv4" ]; then
+            echo "missing=false" >> $GITHUB_OUTPUT
+            echo "Found ./deepsoilbackendv4 in current repo"
+          else
+            echo "missing=true" >> $GITHUB_OUTPUT
+            echo "./deepsoilbackendv4 not present; will checkout polyrepo backend"
+          fi
+
+      - name: Checkout backend repo (polyrepo)
+        if: steps.detect.outputs.missing == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          path: deepsoilbackendv4
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
@@ -417,6 +437,26 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Detect backend path
+        id: detect_publish
+        run: |
+          if [ -d "./deepsoilbackendv4" ]; then
+            echo "missing=false" >> $GITHUB_OUTPUT
+            echo "Found ./deepsoilbackendv4 in current repo"
+          else
+            echo "missing=true" >> $GITHUB_OUTPUT
+            echo "./deepsoilbackendv4 not present; will checkout polyrepo backend"
+          fi
+
+      - name: Checkout backend repo (polyrepo)
+        if: steps.detect_publish.outputs.missing == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/deepsoilbackendv4
+          path: deepsoilbackendv4
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
