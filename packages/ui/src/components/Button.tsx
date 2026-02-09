@@ -52,7 +52,7 @@ function buildStyles(theme: ReturnType<typeof useTheme>, variant: ButtonVariant,
   };
 }
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({ variant = 'primary', size = 'md', style, children, ...rest }, ref) => {
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({ variant = 'primary' as ButtonVariant, size = 'md' as ButtonSize, style, children, ...rest }, ref) => {
   const theme = useTheme();
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
