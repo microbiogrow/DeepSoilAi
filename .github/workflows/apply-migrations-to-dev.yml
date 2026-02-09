@@ -72,23 +72,30 @@ jobs:
 
       - name: Supabase Status (env)
         run: |
-          set -e
-          echo "Collecting Supabase status variables as env"
-          npx supabase status -o env > .temp/status.env
-          echo "Status variables written to .temp/status.env"
-          echo "Preview (masked):"
-          grep -E 'DB_URL|DB_HOST|DB_PORT|DB_USER|DB_NAME' .temp/status.env | sed 's/=.*/=****/g' || true
+          set +e
+          echo "Skipping supabase status (env) on CI remote project; proceeding with dry-run debug capture"
+        working-directory: ./supabase
+
+      - name: Capture DEV Pooler Target (dry-run)
+        run: |
+          set +e
+          echo "Running dry-run to capture resolved DEV pooler connection string"
+          npx supabase db push --password "$SUPABASE_DB_PASSWORD" --dry-run --debug | tee .temp/dbpush.debug
+          POOLER_LINE=$(grep -m1 'Using connection pooler:' .temp/dbpush.debug)
+          if [ -z "$POOLER_LINE" ]; then echo "ERROR: Could not capture DEV pooler line"; else echo "Captured: $POOLER_LINE"; fi
+          MASKED=$(echo "$POOLER_LINE" | sed 's/postgresql:\/\/[^@]*@/postgresql:\/\/****@/')
+          echo "Resolved DEV pooler (masked): $MASKED"
+          DB_URL=$(echo "$POOLER_LINE" | sed 's/Using connection pooler: //')
+          if [ -z "$DB_URL" ]; then echo "ERROR: DEV DB_URL not parsed from pooler line"; exit 1; fi
+          echo "$DB_URL" > .temp/db_url.txt
         working-directory: ./supabase
 
       - name: Test DEV DB Password via psql
         run: |
           set -e
           sudo apt-get update && sudo apt-get install -y postgresql-client
-          source .temp/status.env || true
-          DB_URL=$(grep '^DB_URL=' .temp/status.env | cut -d= -f2-)
-          if [ -z "$DB_URL" ]; then echo "ERROR: DEV DB_URL not found in status.env"; exit 1; fi
+          DB_URL=$(cat .temp/db_url.txt)
           echo "Testing connectivity to DEV remote DB (without printing password)"
-          echo "Using DB_URL host/user/db parsed from status.env (masked)"
           PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "$DB_URL" -c '\q' && echo "DEV Connectivity OK" || { echo "DEV Connectivity failed: likely invalid DEV SUPABASE_DB_PASSWORD secret"; exit 1; }
         working-directory: ./supabase
 
