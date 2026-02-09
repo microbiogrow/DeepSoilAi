@@ -46,7 +46,14 @@ jobs:
         if: ${{ inputs.version != '' }}
         working-directory: packages/ui
         run: |
-          npm version "${{ inputs.version }}" --no-git-tag-version
+          CUR=$(jq -r .version package.json)
+          NEW="${{ inputs.version }}"
+          if [ "$CUR" != "$NEW" ]; then
+            echo "Bumping version from $CUR to $NEW"
+            npm version "$NEW" --no-git-tag-version
+          else
+            echo "Version unchanged ($CUR); skipping bump"
+          fi
           cat package.json | head -n 20
 
       - name: Publish to GitHub Packages
