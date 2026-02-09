@@ -36,6 +36,14 @@ jobs:
       - name: Install Supabase CLI via npm
         run: npm install supabase --save-dev
 
+      - name: Supabase Login (DEV)
+        run: |
+          mkdir -p .temp
+          npx supabase login --token "$SUPABASE_ACCESS_TOKEN"
+          # Verify login state
+          if [ -f .temp/profile ]; then echo "Supabase CLI profile created"; else echo "ERROR: Supabase CLI profile missing"; fi
+        working-directory: ./supabase
+
       - name: Debug and Link to DEV Supabase Project
         run: |
           echo "DEBUG V2: Workflow file change marker. Starting debug checks."
