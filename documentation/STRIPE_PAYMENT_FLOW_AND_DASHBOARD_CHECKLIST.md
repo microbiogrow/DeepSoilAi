@@ -9,6 +9,14 @@ This doc summarizes the payment flow and the exact, non-technical steps to verif
 - Backend webhook processes events to update Supabase (profiles, subscriptions, tokens).
 - Frontend success pages read from Supabase for balances and status (no direct webhook processing on frontend).
 
+## Architecture Notes (Operational)
+- Backend-only Stripe: All Stripe SDK calls run on the backend. Frontend APIs proxy to backend and never call Stripe directly.
+- Admin cancel endpoint: `POST /api/admin/subscriptions/cancel` supports `userId`, `email`, or `stripeSubscriptionId` with `behavior` = `immediate | period_end` and optional `forceDowngrade`.
+- Migrations applied: Supabase schema migrations added to `supabase/migrations` for columns/indexes, backfills, profile normalization, token reconciliation, and deprecated column drop.
+  - Apply order: 0001 → 0002 → 0003 → 0004; run 0006 (drop deprecated `profiles.stripe_subscription_id`) after code cleanup.
+- Known cleanup item: Frontend route `src/app/api/tokens/purchase-success-details/route.ts` still uses Stripe SDK; proxy this to backend or compute from DB (tokens ledger + session metadata) to fully remove frontend Stripe usage.
+- Success criteria: Stripe webhook deliveries show 2xx; Supabase reflects correct `profiles.plan_id`, `subscriptions.status`, and token balances; admin cancel updates state consistently.
+
 ## Required Environment
 - Backend:
   - `STRIPE_SECRET_KEY`: Your live or test secret key.
