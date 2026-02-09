@@ -52,6 +52,54 @@ This doc summarizes the payment flow and the exact, non-technical steps to verif
   3) Redeploy backend and verify `/api/health` then a real or test checkout.
   4) Revoke the old key only after confirming end‑to‑end.
 
+## Repo Secrets Map (Who holds what)
+- DeepSoilAi (monorepo): Actions secrets for CI/CD and smoke
+  - `STRIPE_SECRET_KEY` (Live or Test) — backend smoke and deploy workflows
+  - `STRIPE_WEBHOOK_SECRET` (optional for workflows; production runtime uses server `.env`)
+- deepsoilbackendv4 (polyrepo, if workflows are used there): same as above
+  - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (only if you run backend workflows in this repo)
+- frontendv4: frontend-only public key
+  - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — used by frontend client; not needed in backend/parent repos
+- Production runtime: set in server `.env` via docker-compose
+  - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` — drive real payments and webhook verification
+
+## Webhook Delivery: Quick Debug Checklist
+1) Endpoint is correct
+   - In Stripe → Developers → Webhooks, endpoint must be `https://<prod-domain>/api/stripe/webhook`.
+   - Events: ensure at least
+     - `checkout.session.completed`
+     - `customer.subscription.updated`
+     - `customer.subscription.deleted`
+     - `invoice.payment_succeeded` (subscription renewals)
+     - `invoice.paid` (optional, if used)
+2) Delivery logs
+   - Open the endpoint in Stripe and review “Recent event deliveries”; look for 2xx.
+   - If 4xx/5xx: click through to the response body; note any `Webhook Error:` message.
+3) Server-side signature verification
+   - Our backend uses raw body before JSON parse (see server mount order) and verifies `stripe-signature` using the endpoint’s signing secret.
+   - If you see `Webhook signature verification failed`, confirm the exact signing secret in server `.env` matches Stripe.
+4) Network reachability
+   - From a terminal, verify the endpoint responds (headers only):
+     ```bash
+     curl -I https://<prod-domain>/api/stripe/webhook
+     ```
+     You should get a reachable status (typically 200/405 for HEAD). 401/403 indicates a proxy or auth issue.
+5) Container logs during delivery
+   - Tail logs while sending a test event from Stripe:
+     ```bash
+     ssh deepsoil-prod
+     sudo /usr/libexec/docker/cli-plugins/docker-compose logs -f backend-prod
+     ```
+   - Look for `[Stripe]` or `Webhook Error` lines.
+6) Test event
+   - In Stripe → Webhooks → endpoint → “Send test event”; confirm a 2xx and that the event appears in logs.
+
+## Live Subscription Price IDs
+- Update production price IDs in [deepsoilbackendv4/src/config/pricing.ts](deepsoilbackendv4/src/config/pricing.ts) for:
+  - `beginner.stripePriceIds.monthly/yearly`
+  - `gropro.stripePriceIds.monthly/yearly` (and `pro` alias)
+- Ensure these match Stripe Live prices exactly before enabling real sales.
+
 3. Test Mode Validation
    - Toggle Stripe into Test mode.
    - Use a test user account in the app.
