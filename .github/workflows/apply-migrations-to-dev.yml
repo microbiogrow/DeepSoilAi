@@ -70,9 +70,9 @@ jobs:
 
           [ -z "$SUPABASE_DB_PASSWORD" ] && echo "Missing DEV SUPABASE_DB_PASSWORD" && exit 1
 
-          echo "Attempting to apply migrations to DEV with command: npx supabase db push --env dev"
+          echo "Attempting to apply migrations to DEV with command: npx supabase db push --password ***** --debug"
           # Use project link and environment; avoid --include-all to skip legacy or non-dev migrations
-          npx supabase db push --env dev
+          npx supabase db push --password "$SUPABASE_DB_PASSWORD" --debug
         working-directory: ./supabase # Added working directory
 
       - name: Notify on Success (Optional)

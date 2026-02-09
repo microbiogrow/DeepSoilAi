@@ -69,7 +69,7 @@ jobs:
 
           [ -z "$SUPABASE_DB_PASSWORD" ] && echo "Missing SUPABASE_DB_PASSWORD" && exit 1
 
-          echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --env prod --debug"
+          echo "Attempting to apply migrations to PRODUCTION with command: npx supabase db push --password ***** --debug"
           # Use project link and CI-provided database password; avoid --include-all to skip legacy/dev migrations
-          npx supabase db push --env prod --debug
+          npx supabase db push --password "$SUPABASE_DB_PASSWORD" --debug
         working-directory: ./supabase
