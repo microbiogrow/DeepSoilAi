@@ -35,6 +35,23 @@ This doc summarizes the payment flow and the exact, non-technical steps to verif
      - (Optional) `invoice.payment_succeeded` for subscription invoicing.
    - Copy `Signing secret` → set `STRIPE_WEBHOOK_SECRET` on backend.
 
+### Standard vs Restricted API Key (Live)
+- Recommendation: Use a new Live **Standard Secret Key** for the backend. Our server touches multiple Stripe resources (Customers, Checkout Sessions, Subscriptions, Invoices, Billing Portal), and restricted keys often cause 403s unless carefully scoped.
+- If you must use a **Restricted Key**, grant at minimum:
+  - Customers: Read + Write
+  - Checkout Sessions: Read + Write
+  - Subscriptions: Read (Write not typically required)
+  - Invoices: Read
+  - Billing Portal Sessions: Write
+  - Prices & Products: Read (if any retrieval is needed)
+  - Payment Intents: Read (events reference intents; some flows inspect them)
+- Webhook signing secret is separate and not tied to the API key type.
+- Key rotation steps:
+  1) Create the new key in Stripe (Live).
+  2) Update backend secrets: `STRIPE_SECRET_KEY` (GitHub repo secrets + production `.env`).
+  3) Redeploy backend and verify `/api/health` then a real or test checkout.
+  4) Revoke the old key only after confirming end‑to‑end.
+
 3. Test Mode Validation
    - Toggle Stripe into Test mode.
    - Use a test user account in the app.
