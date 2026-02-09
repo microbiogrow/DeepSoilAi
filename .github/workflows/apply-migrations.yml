@@ -46,6 +46,28 @@ jobs:
           if [ -z "$SUPABASE_DB_PASSWORD" ]; then echo "DEBUG: SUPABASE_DB_PASSWORD missing"; else echo "DEBUG: SUPABASE_DB_PASSWORD is set"; fi
         working-directory: ./supabase
 
+      - name: Supabase Status (env)
+        run: |
+          set -e
+          echo "Collecting Supabase status variables as env"
+          npx supabase status -o env > .temp/status.env
+          echo "Status variables written to .temp/status.env"
+          echo "Preview (masked):"
+          grep -E 'DB_URL|DB_HOST|DB_PORT|DB_USER|DB_NAME' .temp/status.env | sed 's/=.*/=****/g' || true
+        working-directory: ./supabase
+
+      - name: Test DB Password via psql
+        run: |
+          set -e
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          source .temp/status.env || true
+          DB_URL=$(grep '^DB_URL=' .temp/status.env | cut -d= -f2-)
+          if [ -z "$DB_URL" ]; then echo "ERROR: DB_URL not found in status.env"; exit 1; fi
+          echo "Testing connectivity to remote DB (without printing password)"
+          echo "Using DB_URL host/user/db parsed from status.env (masked)"
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "$DB_URL" -c '\q' && echo "Connectivity OK" || { echo "Connectivity failed: likely invalid SUPABASE_DB_PASSWORD secret"; exit 1; }
+        working-directory: ./supabase
+
       # ---- START DIAGNOSTIC STEP (Retained for future diagnostics) ----
       - name: List migrations in CI workspace
         run: |
