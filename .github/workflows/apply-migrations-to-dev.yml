@@ -70,6 +70,28 @@ jobs:
           npx supabase projects list || true
         working-directory: ./supabase # Added working directory as commands are now npx based from repo root
 
+      - name: Supabase Status (env)
+        run: |
+          set -e
+          echo "Collecting Supabase status variables as env"
+          npx supabase status -o env > .temp/status.env
+          echo "Status variables written to .temp/status.env"
+          echo "Preview (masked):"
+          grep -E 'DB_URL|DB_HOST|DB_PORT|DB_USER|DB_NAME' .temp/status.env | sed 's/=.*/=****/g' || true
+        working-directory: ./supabase
+
+      - name: Test DEV DB Password via psql
+        run: |
+          set -e
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          source .temp/status.env || true
+          DB_URL=$(grep '^DB_URL=' .temp/status.env | cut -d= -f2-)
+          if [ -z "$DB_URL" ]; then echo "ERROR: DEV DB_URL not found in status.env"; exit 1; fi
+          echo "Testing connectivity to DEV remote DB (without printing password)"
+          echo "Using DB_URL host/user/db parsed from status.env (masked)"
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "$DB_URL" -c '\q' && echo "DEV Connectivity OK" || { echo "DEV Connectivity failed: likely invalid DEV SUPABASE_DB_PASSWORD secret"; exit 1; }
+        working-directory: ./supabase
+
       - name: Apply Database Migrations to DEV
         env:
           SUPABASE_REPLY_YES: true
