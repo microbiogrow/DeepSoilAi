@@ -17,9 +17,7 @@ jobs:
   migrate:
     name: Database Migrate
     runs-on: ubuntu-latest
-
-    # Install Supabase CLI on the runner instead of using a container image
-    # to avoid Docker registry access issues.
+    environment: ${{ inputs.environment }}
 
     steps:
       - name: Checkout repository
@@ -30,7 +28,24 @@ jobs:
         with:
           version: latest
 
-      - name: Sanity echo
+      - name: Validate DB_URL
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
         run: |
-          echo "Workflow dispatch works"
-          supabase --version || true
+          if [ -z "$DB_URL" ]; then
+            echo "DB_URL is empty. Check that the secret exists in the '${{ inputs.environment }}' environment."
+            exit 1
+          fi
+          echo "DB_URL is set"
+
+      - name: Dry-run migrations
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+        working-directory: supabase
+        run: supabase db push --db-url "$DB_URL" --dry-run
+
+      - name: Apply migrations
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+        working-directory: supabase
+        run: supabase db push --db-url "$DB_URL"
