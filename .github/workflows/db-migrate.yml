@@ -17,8 +17,6 @@ jobs:
   migrate:
     name: Apply Supabase Migrations (${{ inputs.environment }})
     runs-on: ubuntu-latest
-    environment:
-      name: ${{ inputs.environment }}
 
     # Install Supabase CLI on the runner instead of using a container image
     # to avoid Docker registry access issues.
@@ -32,77 +30,10 @@ jobs:
         with:
           version: latest
 
-      - name: Install diagnostic tools
-        run: |
-          set -e
-          sudo apt-get update
-          sudo apt-get install -y dnsutils netcat-openbsd postgresql-client
-
       - name: Ensure Supabase directory exists
         run: |
           set -e
           test -d supabase || (echo "supabase directory missing" && exit 1)
-
-      - name: Select effective DB URL (prefer IPv4 secret)
-        id: select-db-url
-        env:
-          DB_URL: ${{ secrets.DB_URL }}
-          DB_URL_IPV4: ${{ secrets.DB_URL_IPV4 }}
-        run: |
-          set -e
-          EFFECTIVE="$DB_URL"
-          if [ -n "$DB_URL_IPV4" ]; then
-            echo "Using IPv4 DB URL secret"
-            EFFECTIVE="$DB_URL_IPV4"
-          else
-            echo "Attempting to auto-resolve IPv4 for DB host"
-            HOST=$(python3 -c "import os,urllib.parse as u; print((u.urlparse(os.environ['DB_URL']).hostname) or '')")
-            PORT=$(python3 -c "import os,urllib.parse as u; print((u.urlparse(os.environ['DB_URL']).port) or 5432)")
-            IPV4=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}') || true
-            if [ -z "$IPV4" ]; then IPV4=$(dig +short A "$HOST" | head -n1) || true; fi
-            if [ -z "$IPV4" ]; then IPV4=$(dig +short A "$HOST" @8.8.8.8 | head -n1) || true; fi
-            if [ -z "$IPV4" ]; then IPV4=$(dig +short A "$HOST" @1.1.1.1 | head -n1) || true; fi
-            if [ -n "$IPV4" ]; then
-              EFFECTIVE=$(IPV4="$IPV4" python3 -c "import os; from urllib.parse import urlparse,urlunparse,parse_qs,urlencode; u=urlparse(os.environ['DB_URL']); ip=os.environ['IPV4']; port=u.port or 5432; user=u.username or ''; pwd=u.password or ''; auth=(user + (':' + pwd if pwd else '')) if user else ''; netloc=(auth + '@' if auth else '') + f'{ip}:{port}'; q=parse_qs(u.query); q.setdefault('sslmode',['require']); query=urlencode({k:v[0] for k,v in q.items()}); print(urlunparse((u.scheme, netloc, u.path, u.params, query, u.fragment)))")
-            else
-              echo "No IPv4 address found via system and public DNS (8.8.8.8, 1.1.1.1). Runner lacks IPv6 routing. Set environment secret DB_URL_IPV4 or use a self-hosted runner with IPv6."
-              exit 2
-            fi
-          fi
-          # Mask host for logs
-          HOST=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).hostname or '')" "$EFFECTIVE")
-          echo "Effective host (masked): ****"
-          echo "EFFECTIVE_DB_URL=$EFFECTIVE" >> $GITHUB_OUTPUT
-
-      - name: Connectivity diagnostics
-        continue-on-error: true
-        env:
-          EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
-        run: |
-          set -e
-          echo "--- Runner IP configuration ---"
-          ip -4 addr || true
-          ip -6 addr || true
-          ip route || true
-          echo "--- Parse DB URL ---"
-          HOST=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).hostname or '')" "$EFFECTIVE_DB_URL")
-          PORT=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).port or 5432)" "$EFFECTIVE_DB_URL")
-          echo "Target host (masked): ****"
-          echo "Target port: $PORT"
-          echo "--- DNS resolution ---"
-          getent hosts "$HOST" || true
-          getent ahostsv4 "$HOST" || true
-          getent ahostsv6 "$HOST" || true
-          echo "--- Port reachability (nc) ---"
-          nc -vz -w 5 "$HOST" "$PORT" || true
-          IPV4=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')
-          if [ -n "$IPV4" ]; then
-            echo "IPv4 candidate: $IPV4"
-            nc -vz -w 5 "$IPV4" "$PORT" || true
-          fi
-          echo "--- psql connectivity test ---"
-          PSQL_OUT=$(psql "$EFFECTIVE_DB_URL" -c 'select 1' 2>&1) || true
-          echo "$PSQL_OUT" | sed 's/\(postgres:\/\/\).*/[REDACTED]/g'
 
       - name: Validate environment secret
         env:
@@ -121,41 +52,23 @@ jobs:
             echo "Invalid DB URL scheme; expected postgres/postgresql" && exit 1
           fi
 
-      - name: Sanity: workflow revision and paths
-        run: |
-          set -e
-          echo "GITHUB_SHA=$GITHUB_SHA"
-          echo "Runner cwd (root):"
-          pwd
-          echo "List supabase dir from root:"
-          ls -la supabase || true
-          if [ -f supabase/config.toml ]; then
-            echo "config.toml exists"
-          else
-            echo "config.toml missing"
-          fi
-
       - name: Dry-run migrations
         env:
-          EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
+          DB_URL: ${{ secrets.DB_URL }}
           SUPABASE_PROFILE: ""
         working-directory: supabase
         run: |
           set -e
-          echo "Step cwd (supabase): $(pwd)"
-          echo "Contents:" && ls -la
-          test -f config.toml && echo "config.toml present" || (echo "config.toml missing" && exit 1)
-          supabase db push --db-url "$EFFECTIVE_DB_URL" --dry-run --debug
+          test -f config.toml || (echo "config.toml missing" && exit 1)
+          supabase db push --db-url "$DB_URL" --dry-run --debug
 
       - name: Apply migrations
         env:
-          EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
+          DB_URL: ${{ secrets.DB_URL }}
           SUPABASE_REPLY_YES: true
           SUPABASE_PROFILE: ""
         working-directory: supabase
         run: |
           set -e
-          echo "Step cwd (supabase): $(pwd)"
-          echo "Contents:" && ls -la
-          test -f config.toml && echo "config.toml present" || (echo "config.toml missing" && exit 1)
-          supabase db push --db-url "$EFFECTIVE_DB_URL" --yes --debug
+          test -f config.toml || (echo "config.toml missing" && exit 1)
+          supabase db push --db-url "$DB_URL" --yes --debug
