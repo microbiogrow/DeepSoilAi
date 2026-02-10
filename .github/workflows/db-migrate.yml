@@ -54,7 +54,7 @@ jobs:
             PORT=$(python3 -c "import os,urllib.parse as u; print((u.urlparse(os.environ['DB_URL']).port) or 5432)")
             IPV4=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')
             if [ -n "$IPV4" ]; then
-              EFFECTIVE=$(python3 -c "import os; from urllib.parse import urlparse,urlunparse; u=urlparse(os.environ['DB_URL']); ip=os.environ['IPV4']; port=u.port or 5432; user=u.username or ''; pwd=u.password or ''; auth=(user + (':' + pwd if pwd else '')) if user else ''; netloc=(auth + '@' if auth else '') + f'{ip}:{port}'; print(urlunparse((u.scheme, netloc, u.path, u.params, u.query, u.fragment)))")
+              EFFECTIVE=$(IPV4="$IPV4" python3 -c "import os; from urllib.parse import urlparse,urlunparse; u=urlparse(os.environ['DB_URL']); ip=os.environ['IPV4']; port=u.port or 5432; user=u.username or ''; pwd=u.password or ''; auth=(user + (':' + pwd if pwd else '')) if user else ''; netloc=(auth + '@' if auth else '') + f'{ip}:{port}'; print(urlunparse((u.scheme, netloc, u.path, u.params, u.query, u.fragment)))")
             fi
           fi
           # Mask host for logs
