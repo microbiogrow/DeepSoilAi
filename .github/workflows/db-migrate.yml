@@ -49,66 +49,13 @@ jobs:
             echo "Using IPv4 DB URL secret"
             EFFECTIVE="$DB_URL_IPV4"
           else
-          echo "Attempting to auto-resolve IPv4 for DB host"
-          python3 - <<'PY'
-    import os, sys, socket
-    from urllib.parse import urlparse, urlunparse, parse_qs, urlencode
-
-    db = os.environ.get('DB_URL', '')
-    if not db:
-      print('DB_URL not set', file=sys.stderr)
-      sys.exit(1)
-    u = urlparse(db)
-    host = u.hostname or ''
-    port = u.port or 5432
-    try:
-      infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
-      if not infos:
-        raise RuntimeError('No IPv4 address found')
-      ip = infos[0][4][0]
-      # rebuild netloc with the IPv4 literal
-      user = u.username or ''
-      pwd = u.password or ''
-      auth = ''
-      if user and pwd:
-        auth = f"{user}:{pwd}@"
-      elif user:
-        auth = f"{user}@"
-      netloc = f"{auth}{ip}:{port}"
-      query = u.query or ''
-      new_url = urlunparse((u.scheme, netloc, u.path, u.params, query, u.fragment))
-      # emit for shell capture
-      print(f"EFFECTIVE_DB_URL={new_url}")
-    except Exception as e:
-      print(f"IPv4 resolution failed: {e}", file=sys.stderr)
-      # fall back to original
-      print(f"EFFECTIVE_DB_URL={db}")
-    PY
-          # capture Python output variable
-          EFFECTIVE=$(python3 - <<'PY'
-    import os, sys, socket
-    from urllib.parse import urlparse, urlunparse
-    db = os.environ.get('DB_URL', '')
-    u = urlparse(db)
-    host = u.hostname or ''
-    port = u.port or 5432
-    try:
-      infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
-      ip = infos[0][4][0]
-      user = u.username or ''
-      pwd = u.password or ''
-      auth = ''
-      if user and pwd:
-        auth = f"{user}:{pwd}@"
-      elif user:
-        auth = f"{user}@"
-      netloc = f"{auth}{ip}:{port}"
-      new_url = urlunparse((u.scheme, netloc, u.path, u.params, u.query, u.fragment))
-      print(new_url)
-    except Exception:
-      print(db)
-    PY
-          )
+            echo "Attempting to auto-resolve IPv4 for DB host"
+            HOST=$(python3 -c "import os,urllib.parse as u; print((u.urlparse(os.environ['DB_URL']).hostname) or '')")
+            PORT=$(python3 -c "import os,urllib.parse as u; print((u.urlparse(os.environ['DB_URL']).port) or 5432)")
+            IPV4=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')
+            if [ -n "$IPV4" ]; then
+              EFFECTIVE=$(python3 -c "import os; from urllib.parse import urlparse,urlunparse; u=urlparse(os.environ['DB_URL']); ip=os.environ['IPV4']; port=u.port or 5432; user=u.username or ''; pwd=u.password or ''; auth=(user + (':' + pwd if pwd else '')) if user else ''; netloc=(auth + '@' if auth else '') + f'{ip}:{port}'; print(urlunparse((u.scheme, netloc, u.path, u.params, u.query, u.fragment)))")
+            fi
           fi
           # Mask host for logs
           HOST=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).hostname or '')" "$EFFECTIVE")
