@@ -58,8 +58,13 @@ jobs:
             HOST=$(python3 -c "import os,urllib.parse as u; print((u.urlparse(os.environ['DB_URL']).hostname) or '')")
             PORT=$(python3 -c "import os,urllib.parse as u; print((u.urlparse(os.environ['DB_URL']).port) or 5432)")
             IPV4=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')
+            if [ -z "$IPV4" ]; then
+              IPV4=$(dig +short A "$HOST" | head -n1)
+            fi
             if [ -n "$IPV4" ]; then
-              EFFECTIVE=$(IPV4="$IPV4" python3 -c "import os; from urllib.parse import urlparse,urlunparse; u=urlparse(os.environ['DB_URL']); ip=os.environ['IPV4']; port=u.port or 5432; user=u.username or ''; pwd=u.password or ''; auth=(user + (':' + pwd if pwd else '')) if user else ''; netloc=(auth + '@' if auth else '') + f'{ip}:{port}'; print(urlunparse((u.scheme, netloc, u.path, u.params, u.query, u.fragment)))")
+              EFFECTIVE=$(IPV4="$IPV4" python3 -c "import os; from urllib.parse import urlparse,urlunparse,parse_qs,urlencode; u=urlparse(os.environ['DB_URL']); ip=os.environ['IPV4']; port=u.port or 5432; user=u.username or ''; pwd=u.password or ''; auth=(user + (':' + pwd if pwd else '')) if user else ''; netloc=(auth + '@' if auth else '') + f'{ip}:{port}'; q=parse_qs(u.query); q.setdefault('sslmode',['require']); query=urlencode({k:v[0] for k,v in q.items()}); print(urlunparse((u.scheme, netloc, u.path, u.params, query, u.fragment)))")
+            else
+              EFFECTIVE=$(python3 -c "import os; from urllib.parse import urlparse,urlunparse,parse_qs,urlencode; u=urlparse(os.environ['DB_URL']); q=parse_qs(u.query); q.setdefault('sslmode',['require']); query=urlencode({k:v[0] for k,v in q.items()}); print(urlunparse((u.scheme, u.netloc, u.path, u.params, query, u.fragment)))")
             fi
           fi
           # Mask host for logs
@@ -117,6 +122,7 @@ jobs:
       - name: Dry-run migrations
         env:
           EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
+          SUPABASE_PROFILE: ""
         working-directory: supabase
         run: |
           set -e
@@ -126,6 +132,7 @@ jobs:
         env:
           EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
           SUPABASE_REPLY_YES: true
+          SUPABASE_PROFILE: ""
         working-directory: supabase
         run: |
           set -e
