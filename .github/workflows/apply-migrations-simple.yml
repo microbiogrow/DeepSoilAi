@@ -1,54 +1,18 @@
-name: Apply Supabase Migrations (Simple)
+name: Archived - DEPRECATED - Apply Supabase Migrations (Simple)
+on:
+  workflow_call:
+jobs: {}
+name: DEPRECATED - Apply Supabase Migrations (Simple)
 
 on:
   workflow_dispatch: {}
-  push:
-    branches:
-      - main
-    paths:
-      - 'supabase/migrations/**'
 
 jobs:
-  migrate:
-    name: Apply Database Migrations (Simple)
+  notice:
     runs-on: ubuntu-latest
-    env:
-      PRODUCTION_DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-
-      - name: Install Supabase CLI
-        run: npm install supabase --save-dev
-
-      - name: Validate PRODUCTION_DB_URL
+      - name: This workflow is deprecated
         run: |
-          set -e
-          if [ -z "$PRODUCTION_DB_URL" ]; then
-            echo "❌ Missing PRODUCTION_DB_URL secret" && exit 1
-          fi
-          SCHEME=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).scheme)" "$PRODUCTION_DB_URL")
-          HOST=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).hostname or '')" "$PRODUCTION_DB_URL")
-          echo "Using scheme: $SCHEME"
-          echo "Using host (masked): ****"
-          if ! echo "$SCHEME" | grep -Eq '^postgres(ql)?$'; then
-            echo "❌ Invalid DB URL scheme; expected postgres/postgresql" && exit 1
-          fi
-        working-directory: ./supabase
-
-      - name: Dry-run migrations
-        run: |
-          npx supabase db push --db-url "$PRODUCTION_DB_URL" --dry-run --debug
-        working-directory: ./supabase
-
-      - name: Apply migrations
-        env:
-          SUPABASE_REPLY_YES: true
-        run: |
-          npx supabase db push --db-url "$PRODUCTION_DB_URL" --debug
-        working-directory: ./supabase
+          echo "This workflow is deprecated."
+          echo "Use: db-migrate.yml with environment=production (or staging/dev)."
+          exit 1

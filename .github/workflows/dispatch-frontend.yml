@@ -1,3 +1,7 @@
+name: Archived - DEPRECATED - Dispatch Frontend
+on:
+  workflow_call:
+jobs: {}
 name: Dispatch Frontend Build (deprecated)
 
 # Deprecated: Parent repo now builds/publishes frontend directly.

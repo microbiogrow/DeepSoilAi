@@ -1,39 +1,18 @@
-name: Run DB Migrations (Simple)
+name: Archived - DEPRECATED - Migrate DB
+on:
+  workflow_call:
+jobs: {}
+name: DEPRECATED - Run DB Migrations (Simple)
 
 on:
   workflow_dispatch:
 
 jobs:
-  migrate:
+  notice:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Check required secret
+      - name: This workflow is deprecated
         run: |
-          if [ -z "${{ secrets.PRODUCTION_DB_URL }}" ]; then
-            echo "Missing PRODUCTION_DB_URL secret";
-            exit 1;
-          fi
-
-      - name: Install Supabase CLI
-        run: |
-          set -e
-          TMPDIR=$(mktemp -d)
-          curl -L -o "$TMPDIR/supabase.tar.gz" "https://github.com/supabase/cli/releases/latest/download/supabase_linux_amd64.tar.gz"
-          tar -xzf "$TMPDIR/supabase.tar.gz" -C "$TMPDIR"
-          sudo mv "$TMPDIR/supabase" /usr/local/bin/supabase
-          supabase --version
-
-      - name: Show destination host (redacted)
-        run: |
-          HOST=$(echo "${{ secrets.PRODUCTION_DB_URL }}" | sed -E 's#^postgresql://[^@]+@([^/:]+).*#\1#')
-          echo "Sending migrations to host: $HOST"
-
-      - name: Apply migrations
-        env:
-          DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
-        run: |
-          supabase db push --db-url "$DB_URL" --workdir supabase --yes
+          echo "This workflow is deprecated."
+          echo "Use: db-migrate.yml with environment=production (or staging/dev)."
+          exit 1

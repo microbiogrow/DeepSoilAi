@@ -1,51 +1,18 @@
-name: Run DB Migrations via psql (Fallback)
+name: Archived - DEPRECATED - Migrate DB (psql)
+on:
+  workflow_call:
+jobs: {}
+name: DEPRECATED - Run DB Migrations via psql (Fallback)
 
 on:
   workflow_dispatch:
 
 jobs:
-  migrate:
+  notice:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Check required secret
+      - name: This workflow is deprecated
         run: |
-          if [ -z "${{ secrets.PRODUCTION_DB_URL }}" ]; then
-            echo "Missing PRODUCTION_DB_URL secret";
-            exit 1;
-          fi
-
-      - name: Show destination host (redacted)
-        run: |
-          HOST=$(echo "${{ secrets.PRODUCTION_DB_URL }}" | sed -E 's#^postgresql://[^@]+@([^/:]+).*#\1#')
-          echo "Sending migrations to host: $HOST"
-
-      - name: Install psql client
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client
-
-      - name: Connectivity test
-        env:
-          DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
-        run: |
-          psql "$DB_URL" -c 'SELECT 1;' || { echo 'Connectivity failed'; exit 1; }
-
-      - name: List migrations to apply
-        run: |
-          echo "Migrations found:";
-          find supabase/migrations -type f -name '*.sql' | sort
-
-      - name: Apply migrations sequentially
-        env:
-          DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
-        run: |
-          set -e
-          # Apply each .sql file in order; stop on first error.
-          while IFS= read -r file; do
-            echo "Applying: $file";
-            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file";
-          done < <(find supabase/migrations -type f -name '*.sql' | sort)
+          echo "This workflow is deprecated."
+          echo "Use: db-migrate.yml with environment=production (or staging/dev)."
+          exit 1
