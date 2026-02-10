@@ -6,9 +6,6 @@ on:
 jobs:
   migrate:
     runs-on: ubuntu-latest
-    # Use Supabase CLI container so we don't install anything.
-    container:
-      image: supabase/cli:latest
 
     steps:
       - name: Checkout repository
@@ -20,6 +17,14 @@ jobs:
             echo "Missing PRODUCTION_DB_URL secret";
             exit 1;
           fi
+
+      - name: Install Supabase CLI
+        run: |
+          set -e
+          curl -L -o supabase.tar.gz "https://github.com/supabase/cli/releases/latest/download/supabase_linux_amd64.tar.gz"
+          tar -xzf supabase.tar.gz
+          sudo mv supabase /usr/local/bin/
+          supabase --version
 
       - name: Show destination host (redacted)
         run: |
