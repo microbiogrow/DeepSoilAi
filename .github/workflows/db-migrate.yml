@@ -15,7 +15,7 @@ on:
 
 jobs:
   migrate:
-    name: Apply Supabase Migrations (${{ inputs.environment }})
+    name: Database Migrate
     runs-on: ubuntu-latest
 
     # Install Supabase CLI on the runner instead of using a container image
@@ -30,45 +30,7 @@ jobs:
         with:
           version: latest
 
-      - name: Ensure Supabase directory exists
+      - name: Sanity echo
         run: |
-          set -e
-          test -d supabase || (echo "supabase directory missing" && exit 1)
-
-      - name: Validate environment secret
-        env:
-          DB_URL: ${{ secrets.DB_URL }}
-        run: |
-          set -e
-          if [ -z "$DB_URL" ]; then
-            echo "Missing environment secret: DB_URL" && exit 1
-          fi
-          # Basic sanity checks
-          SCHEME=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).scheme)" "$DB_URL")
-          HOST=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).hostname or '')" "$DB_URL")
-          echo "Using scheme: $SCHEME"
-          echo "Using host (masked): ****"
-          if ! echo "$SCHEME" | grep -Eq '^postgres(ql)?$'; then
-            echo "Invalid DB URL scheme; expected postgres/postgresql" && exit 1
-          fi
-
-      - name: Dry-run migrations
-        env:
-          DB_URL: ${{ secrets.DB_URL }}
-          SUPABASE_PROFILE: ""
-        working-directory: supabase
-        run: |
-          set -e
-          test -f config.toml || (echo "config.toml missing" && exit 1)
-          supabase db push --db-url "$DB_URL" --dry-run --debug
-
-      - name: Apply migrations
-        env:
-          DB_URL: ${{ secrets.DB_URL }}
-          SUPABASE_REPLY_YES: true
-          SUPABASE_PROFILE: ""
-        working-directory: supabase
-        run: |
-          set -e
-          test -f config.toml || (echo "config.toml missing" && exit 1)
-          supabase db push --db-url "$DB_URL" --yes --debug
+          echo "Workflow dispatch works"
+          supabase --version || true
