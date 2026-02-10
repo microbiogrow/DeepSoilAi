@@ -65,7 +65,7 @@ jobs:
             if [ -n "$IPV4" ]; then
               EFFECTIVE=$(IPV4="$IPV4" python3 -c "import os; from urllib.parse import urlparse,urlunparse,parse_qs,urlencode; u=urlparse(os.environ['DB_URL']); ip=os.environ['IPV4']; port=u.port or 5432; user=u.username or ''; pwd=u.password or ''; auth=(user + (':' + pwd if pwd else '')) if user else ''; netloc=(auth + '@' if auth else '') + f'{ip}:{port}'; q=parse_qs(u.query); q.setdefault('sslmode',['require']); query=urlencode({k:v[0] for k,v in q.items()}); print(urlunparse((u.scheme, netloc, u.path, u.params, query, u.fragment)))")
             else
-              echo "❌ No IPv4 address found via system and public DNS (8.8.8.8, 1.1.1.1). Runner lacks IPv6 routing. Set environment secret DB_URL_IPV4 or use a self-hosted runner with IPv6."
+              echo "No IPv4 address found via system and public DNS (8.8.8.8, 1.1.1.1). Runner lacks IPv6 routing. Set environment secret DB_URL_IPV4 or use a self-hosted runner with IPv6."
               exit 2
             fi
           fi
@@ -125,9 +125,15 @@ jobs:
         run: |
           set -e
           echo "GITHUB_SHA=$GITHUB_SHA"
-          echo "Runner cwd (root): $(pwd)"
-          echo "List supabase dir from root:" && ls -la supabase || true
-          echo "Show config.toml path:" && test -f supabase/config.toml && echo "config.toml exists" || echo "config.toml missing"
+          echo "Runner cwd (root):"
+          pwd
+          echo "List supabase dir from root:"
+          ls -la supabase || true
+          if [ -f supabase/config.toml ]; then
+            echo "config.toml exists"
+          else
+            echo "config.toml missing"
+          fi
 
       - name: Dry-run migrations
         env:
