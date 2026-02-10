@@ -160,6 +160,7 @@ jobs:
             -e SUPABASE_URL="${SUPABASE_URL}" \
             -e SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY}" \
             -e SUPABASE_SERVICE_ROLE_KEY="${SUPABASE_SERVICE_ROLE_KEY}" \
+            -e PORT=8000 \
             -e NODE_ENV=production \
             -e OLLAMA_HOST="http://host.docker.internal:11434" \
             deepsoilbackendv4:pr-${{ github.sha }}
@@ -255,13 +256,20 @@ jobs:
           for i in $(seq 1 30); do
             STATUS=$(curl -s http://127.0.0.1:18000/api/health || true)
             echo "Attempt $i: $STATUS"
-            if echo "$STATUS" | grep -q '"healthy":true'; then
+            if echo "$STATUS" | grep -q '"status":"healthy"'; then
               echo "Backend is healthy"
               exit 0
             fi
             sleep 3
           done
           echo "Backend did not become healthy in time" && exit 1
+
+      - name: Dump backend container logs on failure
+        if: failure()
+        run: |
+          echo "Dumping logs for deepsoil-smoke-test..."
+          docker ps -a || true
+          docker logs deepsoil-smoke-test || true
 
       - name: Ollama LLM health via backend
         run: |
