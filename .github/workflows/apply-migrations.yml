@@ -156,9 +156,6 @@ jobs:
           SUPABASE_REPLY_YES: true # Force non-interactive for db push
         run: |
           set -x # Print each command before execution
-
-          [ -z "$SUPABASE_DB_PASSWORD" ] && echo "Missing SUPABASE_DB_PASSWORD" && exit 1
-
           DB_URL="$PRODUCTION_DB_URL"
           if ! echo "$DB_URL" | grep -Eq '^postgres(ql)?://'; then
             if [ -n "$PRODUCTION_DB_HOST" ] && [ -n "$PRODUCTION_DB_PORT" ] && [ -n "$PRODUCTION_DB_USER" ] && [ -n "$PRODUCTION_DB_NAME" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
