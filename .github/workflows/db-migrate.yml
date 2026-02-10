@@ -31,11 +31,10 @@ jobs:
         with:
           version: latest
 
-      - name: Prepare Supabase workdir
+      - name: Ensure Supabase directory exists
         run: |
           set -e
-          mkdir -p supabase/.temp
-          touch supabase/.temp/profile
+          test -d supabase || (echo "supabase directory missing" && exit 1)
 
       - name: Select effective DB URL (prefer IPv4 secret)
         id: select-db-url
@@ -82,14 +81,16 @@ jobs:
       - name: Dry-run migrations
         env:
           EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
+        working-directory: supabase
         run: |
           set -e
-          supabase db push --db-url "$EFFECTIVE_DB_URL" --workdir supabase --dry-run --debug
+          supabase db push --db-url "$EFFECTIVE_DB_URL" --dry-run --debug
 
       - name: Apply migrations
         env:
           EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
           SUPABASE_REPLY_YES: true
+        working-directory: supabase
         run: |
           set -e
-          supabase db push --db-url "$EFFECTIVE_DB_URL" --workdir supabase --yes --debug
+          supabase db push --db-url "$EFFECTIVE_DB_URL" --yes --debug
