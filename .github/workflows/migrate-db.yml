@@ -36,4 +36,4 @@ jobs:
         env:
           DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
         run: |
-          supabase db push --db-url "$DB_URL" --project-dir supabase
+          supabase db push --db-url "$DB_URL" --workdir supabase --yes --linked=false
