@@ -17,7 +17,8 @@ jobs:
   migrate:
     name: Apply Supabase Migrations (${{ inputs.environment }})
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
+    environment:
+      name: ${{ inputs.environment }}
 
     # Install Supabase CLI on the runner instead of using a container image
     # to avoid Docker registry access issues.
@@ -57,14 +58,15 @@ jobs:
             echo "Attempting to auto-resolve IPv4 for DB host"
             HOST=$(python3 -c "import os,urllib.parse as u; print((u.urlparse(os.environ['DB_URL']).hostname) or '')")
             PORT=$(python3 -c "import os,urllib.parse as u; print((u.urlparse(os.environ['DB_URL']).port) or 5432)")
-            IPV4=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')
-            if [ -z "$IPV4" ]; then
-              IPV4=$(dig +short A "$HOST" | head -n1)
-            fi
+            IPV4=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}') || true
+            if [ -z "$IPV4" ]; then IPV4=$(dig +short A "$HOST" | head -n1) || true; fi
+            if [ -z "$IPV4" ]; then IPV4=$(dig +short A "$HOST" @8.8.8.8 | head -n1) || true; fi
+            if [ -z "$IPV4" ]; then IPV4=$(dig +short A "$HOST" @1.1.1.1 | head -n1) || true; fi
             if [ -n "$IPV4" ]; then
               EFFECTIVE=$(IPV4="$IPV4" python3 -c "import os; from urllib.parse import urlparse,urlunparse,parse_qs,urlencode; u=urlparse(os.environ['DB_URL']); ip=os.environ['IPV4']; port=u.port or 5432; user=u.username or ''; pwd=u.password or ''; auth=(user + (':' + pwd if pwd else '')) if user else ''; netloc=(auth + '@' if auth else '') + f'{ip}:{port}'; q=parse_qs(u.query); q.setdefault('sslmode',['require']); query=urlencode({k:v[0] for k,v in q.items()}); print(urlunparse((u.scheme, netloc, u.path, u.params, query, u.fragment)))")
             else
-              EFFECTIVE=$(python3 -c "import os; from urllib.parse import urlparse,urlunparse,parse_qs,urlencode; u=urlparse(os.environ['DB_URL']); q=parse_qs(u.query); q.setdefault('sslmode',['require']); query=urlencode({k:v[0] for k,v in q.items()}); print(urlunparse((u.scheme, u.netloc, u.path, u.params, query, u.fragment)))")
+              echo "❌ No IPv4 address found via system and public DNS (8.8.8.8, 1.1.1.1). Runner lacks IPv6 routing. Set environment secret DB_URL_IPV4 or use a self-hosted runner with IPv6."
+              exit 2
             fi
           fi
           # Mask host for logs
@@ -108,7 +110,7 @@ jobs:
         run: |
           set -e
           if [ -z "$DB_URL" ]; then
-            echo "❌ Missing environment secret: DB_URL" && exit 1
+            echo "Missing environment secret: DB_URL" && exit 1
           fi
           # Basic sanity checks
           SCHEME=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).scheme)" "$DB_URL")
@@ -116,7 +118,7 @@ jobs:
           echo "Using scheme: $SCHEME"
           echo "Using host (masked): ****"
           if ! echo "$SCHEME" | grep -Eq '^postgres(ql)?$'; then
-            echo "❌ Invalid DB URL scheme; expected postgres/postgresql" && exit 1
+            echo "Invalid DB URL scheme; expected postgres/postgresql" && exit 1
           fi
 
       - name: Sanity: workflow revision and paths
