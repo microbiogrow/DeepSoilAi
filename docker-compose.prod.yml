@@ -10,6 +10,9 @@ services:
     environment:
       - NODE_ENV=production
       - NEXT_TELEMETRY_DISABLED=1
+      # Enable Next.js API fallback rewrites to backend for routes not handled
+      # by filesystem-based API routes (e.g. /api/xylo/stream)
+      - INTERNAL_BACKEND_API_URL=http://backend-prod:${PORT:-8000}
     ports:
       - "3000:3000"
     networks:
