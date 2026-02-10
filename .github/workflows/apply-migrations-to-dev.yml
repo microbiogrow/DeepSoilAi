@@ -125,5 +125,9 @@ jobs:
         run: echo "Successfully applied migrations to DEV instance."
 
       - name: Notify on Failure (Optional)
+                  DEV_DB_HOST: ${{ secrets.DEV_DB_HOST }}
+                  DEV_DB_PORT: ${{ secrets.DEV_DB_PORT }}
+                  DEV_DB_USER: ${{ secrets.DEV_DB_USER }}
+                  DEV_DB_NAME: ${{ secrets.DEV_DB_NAME }}
         if: failure()
         run: echo "Failed to apply migrations to DEV instance."
