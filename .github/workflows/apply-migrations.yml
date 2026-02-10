@@ -28,7 +28,7 @@ jobs:
         if: ${{ env.PRODUCTION_DB_URL == '' }}
         run: |
           mkdir -p .temp
-          npx supabase login --token "$SUPABASE_ACCESS_TOKEN" --workdir ./supabase
+          npx supabase login --token "$SUPABASE_ACCESS_TOKEN"
           # Verify login state
           if [ -f .temp/profile ]; then echo "Supabase CLI profile created"; else echo "ERROR: Supabase CLI profile missing"; fi
         working-directory: ./supabase
@@ -36,9 +36,9 @@ jobs:
         if: ${{ env.PRODUCTION_DB_URL == '' }}
         run: |
           echo "Linking Supabase project: $PRODUCTION_PROJECT_ID"
-          npx supabase link --project-ref $PRODUCTION_PROJECT_ID --workdir ./supabase
+          npx supabase link --project-ref $PRODUCTION_PROJECT_ID
           echo "Finished supabase link."
-          npx supabase projects list --workdir ./supabase || true
+          npx supabase projects list || true
         working-directory: ./supabase
 
       - name: Debug Secrets and Project Ref
@@ -66,10 +66,10 @@ jobs:
           if [ -n "$PRODUCTION_DB_URL" ]; then
             echo "Using direct DB_URL secret (masked) for dry-run"
             echo "DB_URL: ****"
-            npx supabase db push --db-url "$PRODUCTION_DB_URL" --dry-run --debug --workdir ./supabase
+            npx supabase db push --db-url "$PRODUCTION_DB_URL" --dry-run --debug
           else
             echo "No DB_URL secret found; falling back to pooler with password"
-            npx supabase db push --password "$SUPABASE_DB_PASSWORD" --dry-run --debug --workdir ./supabase
+            npx supabase db push --password "$SUPABASE_DB_PASSWORD" --dry-run --debug
           fi
         working-directory: ./supabase
 
@@ -103,9 +103,9 @@ jobs:
           if [ -n "$PRODUCTION_DB_URL" ]; then
             echo "Attempting to apply migrations to PRODUCTION using direct DB_URL (masked)"
             echo "DB_URL: ****"
-            npx supabase db push --db-url "$PRODUCTION_DB_URL" --debug --workdir ./supabase
+            npx supabase db push --db-url "$PRODUCTION_DB_URL" --debug
           else
             echo "Attempting to apply migrations to PRODUCTION using pooler with password"
-            npx supabase db push --password "$SUPABASE_DB_PASSWORD" --debug --workdir ./supabase
+            npx supabase db push --password "$SUPABASE_DB_PASSWORD" --debug
           fi
         working-directory: ./supabase
