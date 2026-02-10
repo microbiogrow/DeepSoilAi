@@ -78,58 +78,21 @@ jobs:
           set -e
           DB_URL="$PRODUCTION_DB_URL"
           if ! echo "$DB_URL" | grep -Eq '^postgres(ql)?://'; then
-            echo "No valid DB_URL secret; attempting to build from components (masked)"
-            if [ -n "$PRODUCTION_DB_HOST" ] && [ -n "$PRODUCTION_DB_PORT" ] && [ -n "$PRODUCTION_DB_USER" ] && [ -n "$PRODUCTION_DB_NAME" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
-              ENC_PASS=$(python3 -c "import os, urllib.parse; print(urllib.parse.quote(os.environ.get('SUPABASE_DB_PASSWORD',''), safe=''))")
-              DB_URL="postgresql://$PRODUCTION_DB_USER:$ENC_PASS@$PRODUCTION_DB_HOST:$PRODUCTION_DB_PORT/$PRODUCTION_DB_NAME"
-              echo "Built DB_URL from components (masked): ****"
-            else
-              echo "❌ Missing DB components; cannot build DB_URL"
-              exit 1
-            fi
+            echo "❌ Missing or invalid PRODUCTION_DB_URL secret (must be a full DSN)." && exit 1
           fi
 
-          # Parse and validate host to ensure we use pooler (IPv4)
+          # Parse and validate host and username
           HOST=$(python3 -c "import sys,urllib.parse; print(urllib.parse.urlparse(sys.argv[1]).hostname or '')" "$DB_URL")
+          URL_USER=$(python3 -c "import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print(u.username or '')" "$DB_URL")
           echo "DEBUG: Parsed DB host (masked): ****"
           if ! echo "$HOST" | grep -q "pooler.supabase.com"; then
-            echo "WARN: DB_URL host is not a pooler host (masked). Attempting rewrite..."
-            # Try PRODUCTION_POOLER_HOST override first
-            if [ -n "$PRODUCTION_POOLER_HOST" ]; then
-              POOL_HOST="$PRODUCTION_POOLER_HOST"
-              POOL_PORT="${PRODUCTION_POOLER_PORT:-6543}"
-              URL_USER=$(python3 -c "import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print(u.username or '')" "$DB_URL")
-              URL_PASS=$(python3 -c "import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print(u.password or '')" "$DB_URL")
-              URL_DB=$(python3 -c "import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print((u.path or '/').lstrip('/') or 'postgres')" "$DB_URL")
-              USER_TO_USE="${PRODUCTION_DB_USER:-${URL_USER:-postgres}}"
-              DB_TO_USE="${PRODUCTION_DB_NAME:-${URL_DB:-postgres}}"
-              if [ -n "$URL_PASS" ]; then
-                PASS_ENC="$URL_PASS" # already URL-encoded in the original DB_URL
-              else
-                PASS_ENC=$(python3 -c "import os, urllib.parse; print(urllib.parse.quote(os.environ.get('SUPABASE_DB_PASSWORD',''), safe=''))")
-              fi
-              DB_URL="postgresql://$USER_TO_USE:$PASS_ENC@$POOL_HOST:$POOL_PORT/$DB_TO_USE"
-              echo "Rewrote DB_URL to pooler via PRODUCTION_POOLER_HOST (masked): ****"
-              HOST=$(python3 -c "import sys,urllib.parse; print(urllib.parse.urlparse(sys.argv[1]).hostname or '')" "$DB_URL")
-            elif [ -n "$PRODUCTION_DB_HOST" ] && echo "$PRODUCTION_DB_HOST" | grep -q "pooler.supabase.com"; then
-              FIXED_PORT=${PRODUCTION_DB_PORT:-6543}
-              ENC_PASS=$(python3 -c "import os, urllib.parse; print(urllib.parse.quote(os.environ.get('SUPABASE_DB_PASSWORD',''), safe=''))")
-              DB_URL="postgresql://$PRODUCTION_DB_USER:$ENC_PASS@$PRODUCTION_DB_HOST:$FIXED_PORT/$PRODUCTION_DB_NAME"
-              echo "Rewrote DB_URL to pooler host via components (masked): ****"
-              HOST=$(python3 -c "import sys,urllib.parse; print(urllib.parse.urlparse(sys.argv[1]).hostname or '')" "$DB_URL")
-            else
-              echo "❌ Host is not pooler and no pooler host provided (PRODUCTION_POOLER_HOST or components). Aborting to avoid IPv6 path."
-              exit 1
-            fi
-            if ! echo "$HOST" | grep -q "pooler.supabase.com"; then
-              echo "❌ Rewrite failed to produce pooler host (masked). Aborting."
-              exit 1
-            fi
+            echo "❌ DB_URL host must be a Supabase pooler (aws-0-<region>.pooler.supabase.com)." && exit 1
+          fi
+          if ! echo "$URL_USER" | grep -q '\.'; then
+            echo "❌ DB_URL username must be 'postgres.<PROJECT_REF>' (Session pooler)." && exit 1
           fi
 
-          if [ -n "$DB_URL" ]; then
-            npx supabase db push --db-url "$DB_URL" --dry-run --debug
-          fi
+          npx supabase db push --db-url "$DB_URL" --dry-run --debug
         working-directory: ./supabase
 
       # ---- START DIAGNOSTIC STEP (Retained for future diagnostics) ----
@@ -158,50 +121,17 @@ jobs:
           set -x # Print each command before execution
           DB_URL="$PRODUCTION_DB_URL"
           if ! echo "$DB_URL" | grep -Eq '^postgres(ql)?://'; then
-            if [ -n "$PRODUCTION_DB_HOST" ] && [ -n "$PRODUCTION_DB_PORT" ] && [ -n "$PRODUCTION_DB_USER" ] && [ -n "$PRODUCTION_DB_NAME" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
-              ENC_PASS=$(python3 -c "import os, urllib.parse; print(urllib.parse.quote(os.environ.get('SUPABASE_DB_PASSWORD',''), safe=''))")
-              DB_URL="postgresql://$PRODUCTION_DB_USER:$ENC_PASS@$PRODUCTION_DB_HOST:$PRODUCTION_DB_PORT/$PRODUCTION_DB_NAME"
-              echo "Built DB_URL from components (masked): ****"
-            else
-              echo "❌ Missing DB components; cannot build DB_URL"
-              exit 1
-            fi
+            echo "❌ Missing or invalid PRODUCTION_DB_URL secret (must be a full DSN)." && exit 1
           fi
 
           HOST=$(python3 -c "import sys,urllib.parse; print(urllib.parse.urlparse(sys.argv[1]).hostname or '')" "$DB_URL")
+          URL_USER=$(python3 -c "import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print(u.username or '')" "$DB_URL")
           echo "DEBUG: Parsed DB host (masked): ****"
           if ! echo "$HOST" | grep -q "pooler.supabase.com"; then
-            echo "WARN: DB_URL host is not a pooler host (masked). Attempting rewrite..."
-            if [ -n "$PRODUCTION_POOLER_HOST" ]; then
-              POOL_HOST="$PRODUCTION_POOLER_HOST"
-              POOL_PORT="${PRODUCTION_POOLER_PORT:-6543}"
-              URL_USER=$(python3 -c "import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print(u.username or '')" "$DB_URL")
-              URL_PASS=$(python3 -c "import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print(u.password or '')" "$DB_URL")
-              URL_DB=$(python3 -c "import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print((u.path or '/').lstrip('/') or 'postgres')" "$DB_URL")
-              USER_TO_USE="${PRODUCTION_DB_USER:-${URL_USER:-postgres}}"
-              DB_TO_USE="${PRODUCTION_DB_NAME:-${URL_DB:-postgres}}"
-              if [ -n "$URL_PASS" ]; then
-                PASS_ENC="$URL_PASS"
-              else
-                PASS_ENC=$(python3 -c "import os, urllib.parse; print(urllib.parse.quote(os.environ.get('SUPABASE_DB_PASSWORD',''), safe=''))")
-              fi
-              DB_URL="postgresql://$USER_TO_USE:$PASS_ENC@$POOL_HOST:$POOL_PORT/$DB_TO_USE"
-              echo "Rewrote DB_URL to pooler via PRODUCTION_POOLER_HOST (masked): ****"
-              HOST=$(python3 -c "import sys,urllib.parse; print(urllib.parse.urlparse(sys.argv[1]).hostname or '')" "$DB_URL")
-            elif [ -n "$PRODUCTION_DB_HOST" ] && echo "$PRODUCTION_DB_HOST" | grep -q "pooler.supabase.com"; then
-              FIXED_PORT=${PRODUCTION_DB_PORT:-6543}
-              ENC_PASS=$(python3 -c "import os, urllib.parse; print(urllib.parse.quote(os.environ.get('SUPABASE_DB_PASSWORD',''), safe=''))")
-              DB_URL="postgresql://$PRODUCTION_DB_USER:$ENC_PASS@$PRODUCTION_DB_HOST:$FIXED_PORT/$PRODUCTION_DB_NAME"
-              echo "Rewrote DB_URL to pooler host via components (masked): ****"
-              HOST=$(python3 -c "import sys,urllib.parse; print(urllib.parse.urlparse(sys.argv[1]).hostname or '')" "$DB_URL")
-            else
-              echo "❌ Host is not pooler and no pooler host provided (PRODUCTION_POOLER_HOST or components). Aborting to avoid IPv6 path."
-              exit 1
-            fi
-            if ! echo "$HOST" | grep -q "pooler.supabase.com"; then
-              echo "❌ Rewrite failed to produce pooler host (masked). Aborting."
-              exit 1
-            fi
+            echo "❌ DB_URL host must be a Supabase pooler (aws-0-<region>.pooler.supabase.com)." && exit 1
+          fi
+          if ! echo "$URL_USER" | grep -q '\.'; then
+            echo "❌ DB_URL username must be 'postgres.<PROJECT_REF>' (Session pooler)." && exit 1
           fi
 
           npx supabase db push --db-url "$DB_URL" --debug

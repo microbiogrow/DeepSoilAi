@@ -1,0 +1,33 @@
+name: Run DB Migrations (Simple)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    # Use Supabase CLI container so we don't install anything.
+    container:
+      image: supabase/cli:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required secret
+        run: |
+          if [ -z "${{ secrets.PRODUCTION_DB_URL }}" ]; then
+            echo "Missing PRODUCTION_DB_URL secret";
+            exit 1;
+          fi
+
+      - name: Show destination host (redacted)
+        run: |
+          HOST=$(echo "${{ secrets.PRODUCTION_DB_URL }}" | sed -E 's#^postgresql://[^@]+@([^/:]+).*#\1#')
+          echo "Sending migrations to host: $HOST"
+
+      - name: Apply migrations
+        env:
+          DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
+        run: |
+          supabase db push --db-url "$DB_URL" --project-dir supabase
