@@ -19,12 +19,17 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
 
-    # Run inside the Supabase CLI container to keep tooling consistent
-    container: supabase/cli:latest
+    # Install Supabase CLI on the runner instead of using a container image
+    # to avoid Docker registry access issues.
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
 
       - name: Validate environment secret
         env:
