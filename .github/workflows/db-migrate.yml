@@ -31,6 +31,28 @@ jobs:
         with:
           version: latest
 
+      - name: Prepare Supabase workdir
+        run: |
+          set -e
+          mkdir -p supabase/.temp
+
+      - name: Select effective DB URL (prefer IPv4 secret)
+        id: select-db-url
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_URL_IPV4: ${{ secrets.DB_URL_IPV4 }}
+        run: |
+          set -e
+          EFFECTIVE="$DB_URL"
+          if [ -n "$DB_URL_IPV4" ]; then
+            echo "Using IPv4 DB URL secret"
+            EFFECTIVE="$DB_URL_IPV4"
+          fi
+          # Mask host for logs
+          HOST=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).hostname or '')" "$EFFECTIVE")
+          echo "Effective host (masked): ****"
+          echo "EFFECTIVE_DB_URL=$EFFECTIVE" >> $GITHUB_OUTPUT
+
       - name: Validate environment secret
         env:
           DB_URL: ${{ secrets.DB_URL }}
@@ -50,15 +72,15 @@ jobs:
 
       - name: Dry-run migrations
         env:
-          DB_URL: ${{ secrets.DB_URL }}
+          EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
         run: |
           set -e
-          supabase db push --db-url "$DB_URL" --workdir supabase --dry-run --debug
+          supabase db push --db-url "$EFFECTIVE_DB_URL" --workdir supabase --dry-run --debug
 
       - name: Apply migrations
         env:
-          DB_URL: ${{ secrets.DB_URL }}
+          EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
           SUPABASE_REPLY_YES: true
         run: |
           set -e
-          supabase db push --db-url "$DB_URL" --workdir supabase --yes --debug
+          supabase db push --db-url "$EFFECTIVE_DB_URL" --workdir supabase --yes --debug
