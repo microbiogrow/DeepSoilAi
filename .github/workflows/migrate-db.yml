@@ -21,9 +21,10 @@ jobs:
       - name: Install Supabase CLI
         run: |
           set -e
-          curl -L -o supabase.tar.gz "https://github.com/supabase/cli/releases/latest/download/supabase_linux_amd64.tar.gz"
-          tar -xzf supabase.tar.gz
-          sudo mv supabase /usr/local/bin/
+          TMPDIR=$(mktemp -d)
+          curl -L -o "$TMPDIR/supabase.tar.gz" "https://github.com/supabase/cli/releases/latest/download/supabase_linux_amd64.tar.gz"
+          tar -xzf "$TMPDIR/supabase.tar.gz" -C "$TMPDIR"
+          sudo mv "$TMPDIR/supabase" /usr/local/bin/supabase
           supabase --version
 
       - name: Show destination host (redacted)
