@@ -1,10 +1,10 @@
-name: Database Migrate (Env Scoped)
+name: Database Migrate
 
 on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Target environment (dev|staging|production)"
+        description: "Target environment"
         required: true
         default: production
         type: choice
@@ -15,7 +15,7 @@ on:
 
 jobs:
   migrate:
-    name: Database Migrate
+    name: Push Migrations
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
 
@@ -28,159 +28,51 @@ jobs:
         with:
           version: latest
 
-      - name: Validate DB_URL
+      - name: Validate secrets
         env:
-          DB_URL: ${{ secrets.DB_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
         run: |
-          if [ -z "$DB_URL" ]; then
-            echo "FATAL: DB_URL is empty."
-            echo "Check that the secret exists in the '${{ inputs.environment }}' environment."
+          MISSING=""
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then MISSING="$MISSING SUPABASE_ACCESS_TOKEN"; fi
+          if [ -z "$SUPABASE_DB_PASSWORD" ]; then MISSING="$MISSING SUPABASE_DB_PASSWORD"; fi
+          if [ -z "$SUPABASE_PROJECT_REF" ]; then MISSING="$MISSING SUPABASE_PROJECT_REF"; fi
+          if [ -n "$MISSING" ]; then
+            echo "FATAL: Missing secrets in '${{ inputs.environment }}' environment:$MISSING"
+            echo ""
+            echo "Required secrets (set in GitHub > Settings > Environments > ${{ inputs.environment }}):"
+            echo "  SUPABASE_ACCESS_TOKEN  - from https://supabase.com/dashboard/account/tokens"
+            echo "  SUPABASE_DB_PASSWORD   - your Supabase database password"
+            echo "  SUPABASE_PROJECT_REF   - e.g. ddsrypwylgrutelawafo (from project URL)"
             exit 1
           fi
-          echo "DB_URL is set (length: ${#DB_URL} chars)"
+          echo "All secrets present"
 
-      - name: Resolve DB host and fix IPv6-only problem
-        id: resolve
+      - name: Link Supabase project
         env:
-          DB_URL: ${{ secrets.DB_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        working-directory: supabase
         run: |
-          set -euo pipefail
-
-          # Extract hostname from DB_URL
-          DB_HOST=$(echo "$DB_URL" | sed -E 's|.*@([^:/]+).*|\1|')
-          echo "DB hostname: $DB_HOST"
-
-          # Check for IPv4
-          IPV4=$(dig +short A "$DB_HOST" @8.8.8.8 | head -1)
-          IPV6=$(dig +short AAAA "$DB_HOST" @8.8.8.8 | head -1)
-
-          echo "IPv4 records: ${IPV4:-(none)}"
-          echo "IPv6 records: ${IPV6:-(none)}"
-
-          # Test if this runner has IPv6 connectivity
-          HAS_IPV6_ROUTE="false"
-          if ip -6 route show default 2>/dev/null | grep -q .; then
-            HAS_IPV6_ROUTE="true"
-          fi
-          echo "Runner has IPv6 default route: $HAS_IPV6_ROUTE"
-
-          # Determine if we have a connectivity problem
-          if [ -n "$IPV4" ]; then
-            echo "Host has IPv4 - no rewrite needed"
-            echo "FIXED_DB_URL=$DB_URL" >> "$GITHUB_OUTPUT"
-          elif [ -n "$IPV6" ] && [ "$HAS_IPV6_ROUTE" = "true" ]; then
-            echo "Host is IPv6-only but runner has IPv6 - no rewrite needed"
-            echo "FIXED_DB_URL=$DB_URL" >> "$GITHUB_OUTPUT"
-          elif [ -n "$IPV6" ] && [ "$HAS_IPV6_ROUTE" = "false" ]; then
-            echo ""
-            echo "PROBLEM DETECTED: Host resolves to IPv6 only ($IPV6)"
-            echo "but this GitHub runner has NO IPv6 route."
-            echo ""
-            echo "Rewriting DB_URL to use Supabase session-mode pooler (IPv4)..."
-            echo ""
-
-            # Extract project ref from the direct hostname
-            # Format: db.<project-ref>.supabase.co
-            PROJECT_REF=$(echo "$DB_HOST" | sed -E 's|^db\.(.+)\.supabase\.co$|\1|')
-
-            if [ "$PROJECT_REF" = "$DB_HOST" ]; then
-              echo "FATAL: Could not extract project ref from hostname: $DB_HOST"
-              echo "Expected format: db.<project-ref>.supabase.co"
-              echo ""
-              echo "FIX: Update your DB_URL secret to use the Supabase session pooler:"
-              echo "  postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres"
-              exit 1
-            fi
-
-            echo "Project ref: $PROJECT_REF"
-
-            # Determine AWS region from IPv6 prefix
-            # 2600:1f18 = us-east-1, 2600:1f1c = us-west-2, etc.
-            REGION="us-east-1"
-            case "$IPV6" in
-              2600:1f18:*) REGION="us-east-1" ;;
-              2600:1f1c:*) REGION="us-west-2" ;;
-              2600:1f14:*) REGION="us-east-2" ;;
-              2600:1f01:*) REGION="us-west-1" ;;
-              2406:da18:*) REGION="ap-southeast-1" ;;
-              2406:da14:*) REGION="ap-northeast-1" ;;
-              2a05:d018:*) REGION="eu-west-1" ;;
-              2a05:d014:*) REGION="eu-central-1" ;;
-            esac
-            echo "Detected region: $REGION"
-
-            POOLER_HOST="aws-0-${REGION}.pooler.supabase.com"
-
-            # Verify pooler has IPv4
-            POOLER_IPV4=$(dig +short A "$POOLER_HOST" @8.8.8.8 | head -1)
-            if [ -z "$POOLER_IPV4" ]; then
-              echo "FATAL: Pooler $POOLER_HOST has no IPv4 either. Cannot proceed."
-              exit 1
-            fi
-            echo "Pooler IPv4: $POOLER_IPV4"
-
-            # Test pooler connectivity
-            if ! nc -z -w 5 "$POOLER_HOST" 5432 2>/dev/null; then
-              echo "FATAL: Cannot connect to $POOLER_HOST:5432"
-              exit 1
-            fi
-            echo "Pooler connectivity: OK"
-
-            # Rewrite DB_URL:
-            #   Old: postgresql://postgres:PASS@db.REF.supabase.co:5432/postgres
-            #   New: postgresql://postgres.REF:PASS@aws-0-REGION.pooler.supabase.com:5432/postgres
-            FIXED_URL=$(echo "$DB_URL" | sed -E "s|postgres(ql)?://postgres:([^@]+)@[^:/]+:[0-9]+/(.*)|postgresql://postgres.${PROJECT_REF}:\2@${POOLER_HOST}:5432/\3|")
-
-            # Verify rewrite worked (check it contains the pooler host)
-            if echo "$FIXED_URL" | grep -q "$POOLER_HOST"; then
-              echo "DB_URL rewritten successfully to use pooler"
-              echo "FIXED_DB_URL=$FIXED_URL" >> "$GITHUB_OUTPUT"
-            else
-              echo "FATAL: URL rewrite failed."
-              echo "FIX: Manually set DB_URL to the session pooler connection string from Supabase dashboard."
-              echo "  Go to: Project Settings > Database > Connection string > Session mode (port 5432)"
-              exit 1
-            fi
-          else
-            echo "FATAL: Host $DB_HOST has no DNS records at all."
-            exit 1
-          fi
-
-      - name: Verify database connectivity
-        env:
-          FIXED_DB_URL: ${{ steps.resolve.outputs.FIXED_DB_URL }}
-        run: |
-          set -euo pipefail
-
-          # Extract host and port for connectivity test
-          DB_HOST=$(echo "$FIXED_DB_URL" | sed -E 's|.*@([^:/]+):([0-9]+).*|\1|')
-          DB_PORT=$(echo "$FIXED_DB_URL" | sed -E 's|.*@([^:/]+):([0-9]+).*|\2|')
-
-          echo "Testing TCP connection to $DB_HOST:$DB_PORT..."
-          if nc -z -w 10 "$DB_HOST" "$DB_PORT"; then
-            echo "TCP connection successful"
-          else
-            echo "FATAL: Cannot reach $DB_HOST:$DB_PORT"
-            echo "DNS resolution:"
-            dig +short A "$DB_HOST" @8.8.8.8
-            dig +short AAAA "$DB_HOST" @8.8.8.8
-            exit 1
-          fi
+          supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+          echo "Project linked successfully"
 
       - name: List pending migrations
         working-directory: supabase
         run: |
-          echo "Migration files to push:"
-          ls -la migrations/ || echo "No migrations directory found"
+          echo "Migration files:"
+          ls -1 migrations/ 2>/dev/null || echo "No migrations directory"
 
       - name: Dry-run migrations
         env:
-          FIXED_DB_URL: ${{ steps.resolve.outputs.FIXED_DB_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         working-directory: supabase
-        run: supabase db push --db-url "$FIXED_DB_URL" --dry-run
+        run: |
+          supabase db push --linked --password "${{ secrets.SUPABASE_DB_PASSWORD }}" --dry-run
 
       - name: Apply migrations
         env:
-          FIXED_DB_URL: ${{ steps.resolve.outputs.FIXED_DB_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         working-directory: supabase
-        run: supabase db push --db-url "$FIXED_DB_URL"
+        run: |
+          supabase db push --linked --password "${{ secrets.SUPABASE_DB_PASSWORD }}"
