@@ -31,6 +31,12 @@ jobs:
         with:
           version: latest
 
+      - name: Install diagnostic tools
+        run: |
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y dnsutils netcat-openbsd postgresql-client
+
       - name: Ensure Supabase directory exists
         run: |
           set -e
@@ -60,6 +66,36 @@ jobs:
           HOST=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).hostname or '')" "$EFFECTIVE")
           echo "Effective host (masked): ****"
           echo "EFFECTIVE_DB_URL=$EFFECTIVE" >> $GITHUB_OUTPUT
+
+      - name: Connectivity diagnostics
+        continue-on-error: true
+        env:
+          EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
+        run: |
+          set -e
+          echo "--- Runner IP configuration ---"
+          ip -4 addr || true
+          ip -6 addr || true
+          ip route || true
+          echo "--- Parse DB URL ---"
+          HOST=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).hostname or '')" "$EFFECTIVE_DB_URL")
+          PORT=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).port or 5432)" "$EFFECTIVE_DB_URL")
+          echo "Target host (masked): ****"
+          echo "Target port: $PORT"
+          echo "--- DNS resolution ---"
+          getent hosts "$HOST" || true
+          getent ahostsv4 "$HOST" || true
+          getent ahostsv6 "$HOST" || true
+          echo "--- Port reachability (nc) ---"
+          nc -vz -w 5 "$HOST" "$PORT" || true
+          IPV4=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')
+          if [ -n "$IPV4" ]; then
+            echo "IPv4 candidate: $IPV4"
+            nc -vz -w 5 "$IPV4" "$PORT" || true
+          fi
+          echo "--- psql connectivity test ---"
+          PSQL_OUT=$(psql "$EFFECTIVE_DB_URL" -c 'select 1' 2>&1) || true
+          echo "$PSQL_OUT" | sed 's/\(postgres:\/\/\).*/[REDACTED]/g'
 
       - name: Validate environment secret
         env:
