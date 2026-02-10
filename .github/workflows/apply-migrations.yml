@@ -77,12 +77,7 @@ jobs:
           if ! echo "$DB_URL" | grep -q '^postgresql://'; then
             echo "No valid DB_URL secret; attempting to build from components (masked)"
             if [ -n "$PRODUCTION_DB_HOST" ] && [ -n "$PRODUCTION_DB_PORT" ] && [ -n "$PRODUCTION_DB_USER" ] && [ -n "$PRODUCTION_DB_NAME" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
-              ENC_PASS=$(python3 - <<'PY'
-import os, urllib.parse
-pwd = os.environ.get('SUPABASE_DB_PASSWORD','')
-print(urllib.parse.quote(pwd, safe=''))
-PY
-)
+              ENC_PASS=$(python3 -c "import os, urllib.parse; print(urllib.parse.quote(os.environ.get('SUPABASE_DB_PASSWORD',''), safe=''))")
               DB_URL="postgresql://$PRODUCTION_DB_USER:$ENC_PASS@$PRODUCTION_DB_HOST:$PRODUCTION_DB_PORT/$PRODUCTION_DB_NAME"
               echo "Built DB_URL from components (masked): ****"
             else
@@ -128,12 +123,7 @@ PY
           DB_URL="$PRODUCTION_DB_URL"
           if ! echo "$DB_URL" | grep -q '^postgresql://'; then
             if [ -n "$PRODUCTION_DB_HOST" ] && [ -n "$PRODUCTION_DB_PORT" ] && [ -n "$PRODUCTION_DB_USER" ] && [ -n "$PRODUCTION_DB_NAME" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
-              ENC_PASS=$(python3 - <<'PY'
-import os, urllib.parse
-pwd = os.environ.get('SUPABASE_DB_PASSWORD','')
-print(urllib.parse.quote(pwd, safe=''))
-PY
-)
+              ENC_PASS=$(python3 -c "import os, urllib.parse; print(urllib.parse.quote(os.environ.get('SUPABASE_DB_PASSWORD',''), safe=''))")
               DB_URL="postgresql://$PRODUCTION_DB_USER:$ENC_PASS@$PRODUCTION_DB_HOST:$PRODUCTION_DB_PORT/$PRODUCTION_DB_NAME"
               echo "Built DB_URL from components (masked): ****"
             else
