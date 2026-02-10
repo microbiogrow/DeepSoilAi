@@ -89,6 +89,14 @@ jobs:
             fi
           fi
 
+          # Parse and validate host to ensure we use pooler (IPv4)
+          HOST=$(python3 -c "import sys,urllib.parse; print(urllib.parse.urlparse(sys.argv[1]).hostname or '')" "$DB_URL")
+          echo "DEBUG: Parsed DB host (masked): ****"
+          if ! echo "$HOST" | grep -q "pooler.supabase.com"; then
+            echo "❌ Host is not a pooler host: $HOST (masked). Refusing to connect to db.<project>.supabase.co"
+            exit 1
+          fi
+
           if [ -n "$DB_URL" ]; then
             npx supabase db push --db-url "$DB_URL" --dry-run --debug
           fi
@@ -131,6 +139,13 @@ jobs:
               echo "❌ Missing DB components; cannot build DB_URL"
               exit 1
             fi
+          fi
+
+          HOST=$(python3 -c "import sys,urllib.parse; print(urllib.parse.urlparse(sys.argv[1]).hostname or '')" "$DB_URL")
+          echo "DEBUG: Parsed DB host (masked): ****"
+          if ! echo "$HOST" | grep -q "pooler.supabase.com"; then
+            echo "❌ Host is not a pooler host: $HOST (masked). Refusing to connect to db.<project>.supabase.co"
+            exit 1
           fi
 
           npx supabase db push --db-url "$DB_URL" --debug
