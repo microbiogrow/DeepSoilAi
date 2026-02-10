@@ -1,0 +1,59 @@
+name: Database Migrate (Env Scoped)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment (dev|staging|production)"
+        required: true
+        default: production
+        type: choice
+        options:
+          - dev
+          - staging
+          - production
+
+jobs:
+  migrate:
+    name: Apply Supabase Migrations (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    # Run inside the Supabase CLI container to keep tooling consistent
+    container: supabase/cli:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate environment secret
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+        run: |
+          set -e
+          if [ -z "$DB_URL" ]; then
+            echo "❌ Missing environment secret: DB_URL" && exit 1
+          fi
+          # Basic sanity checks
+          SCHEME=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).scheme)" "$DB_URL")
+          HOST=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).hostname or '')" "$DB_URL")
+          echo "Using scheme: $SCHEME"
+          echo "Using host (masked): ****"
+          if ! echo "$SCHEME" | grep -Eq '^postgres(ql)?$'; then
+            echo "❌ Invalid DB URL scheme; expected postgres/postgresql" && exit 1
+          fi
+
+      - name: Dry-run migrations
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+        run: |
+          set -e
+          supabase db push --db-url "$DB_URL" --workdir supabase --dry-run --debug
+
+      - name: Apply migrations
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+          SUPABASE_REPLY_YES: true
+        run: |
+          set -e
+          supabase db push --db-url "$DB_URL" --workdir supabase --yes --debug

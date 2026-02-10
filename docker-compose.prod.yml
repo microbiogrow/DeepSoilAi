@@ -17,7 +17,7 @@ services:
 
   # Backend Production Service
   backend-prod:
-    image: ghcr.io/microbiogrow/deepsoilbackendv4:${BACKEND_TAG:-prod}
+    image: ghcr.io/microbiogrow/deepsoilbackendv4:${BACKEND_TAG:-latest}
     container_name: deepsoil_backend_prod
     restart: always
     env_file:
@@ -34,6 +34,8 @@ services:
       # Local LLM endpoint disabled for demo (cloud-only mode)
       # - OLLAMA_HOST=http://ollama:11434
       - XYLO_DISABLE_OLLAMA=true
+      # Enable provider fallback across OpenAI/Anthropic when one fails
+      - XYLO_ENABLE_PROVIDER_FALLBACK=true
       # Enable per-tenant media dedupe gate when set (comma-separated tenant names)
       - MEDIA_DEDUPE_TENANTS=${MEDIA_DEDUPE_TENANTS}
       # Other variables (PORT, SUPABASE_URL, etc.) are loaded from .env
