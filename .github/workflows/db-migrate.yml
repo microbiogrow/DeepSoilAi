@@ -119,6 +119,14 @@ jobs:
             echo "❌ Invalid DB URL scheme; expected postgres/postgresql" && exit 1
           fi
 
+      - name: Sanity: workflow revision and paths
+        run: |
+          set -e
+          echo "GITHUB_SHA=$GITHUB_SHA"
+          echo "Runner cwd (root): $(pwd)"
+          echo "List supabase dir from root:" && ls -la supabase || true
+          echo "Show config.toml path:" && test -f supabase/config.toml && echo "config.toml exists" || echo "config.toml missing"
+
       - name: Dry-run migrations
         env:
           EFFECTIVE_DB_URL: ${{ steps.select-db-url.outputs.EFFECTIVE_DB_URL }}
@@ -126,6 +134,9 @@ jobs:
         working-directory: supabase
         run: |
           set -e
+          echo "Step cwd (supabase): $(pwd)"
+          echo "Contents:" && ls -la
+          test -f config.toml && echo "config.toml present" || (echo "config.toml missing" && exit 1)
           supabase db push --db-url "$EFFECTIVE_DB_URL" --dry-run --debug
 
       - name: Apply migrations
@@ -136,4 +147,7 @@ jobs:
         working-directory: supabase
         run: |
           set -e
+          echo "Step cwd (supabase): $(pwd)"
+          echo "Contents:" && ls -la
+          test -f config.toml && echo "config.toml present" || (echo "config.toml missing" && exit 1)
           supabase db push --db-url "$EFFECTIVE_DB_URL" --yes --debug
