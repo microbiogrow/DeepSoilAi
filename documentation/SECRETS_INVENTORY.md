@@ -2,33 +2,21 @@
 
 This document captures the minimal set of GitHub secrets needed by active workflows, plus optional ones you can safely prune if not used. Runtime env vars for services are managed outside of GitHub (e.g., docker-compose on the server) and are listed for clarity.
 
-## Active Workflows and Required Secrets
+## Active Workflows and Required Secrets (Parent Monorepo)
 
-- db-migrate.yml
+- db-migrate.yml (kept)
   - Required (environment-scoped): `DB_URL`
     - One per environment: production, staging, dev.
     - Use Supabase Project → Database → Connection string → Method: "Direct" (full Postgres URI).
 
-- backend-smoke-validate.yml
-  - Optional (only if you run remote SSH ops from Actions):
-    - `PROD_SSH_HOST`, `PROD_SSH_USER`, `PROD_SSH_KEY`, `PROD_GHCR_TOKEN`, `PROD_COMPOSE_FILE_PATH`
-  - If you do not perform remote steps via this workflow, you can prune these.
+- Archived in parent (owned by service repos):
+  - backend-smoke-validate.yml
+  - frontend-build-publish.yml
+  - dispatch-frontend.yml / dispatch-backend.yml
+  - migrate-db*.yml variants
+  - publish-ui.yml (use only in UI repo if actively publishing)
 
-- frontend-build-publish.yml
-  - Optional:
-    - `CROSS_REPO_TOKEN` — only needed if checking out/publishing from another private repo.
-    - `NPM_TOKEN` — only needed if publishing to npm.
-  - Note: The workflow falls back to `GITHUB_TOKEN` where possible.
-
-- publish-ui.yml
-  - Optional:
-    - `GH_PACKAGES_TOKEN` — only needed for private GH Packages publishing; falls back to `GITHUB_TOKEN`.
-
-- dispatch-frontend.yml
-  - Deprecated — safe to archive/disable.
-  - Secret `ORG_WORKFLOW_PAT` can be pruned if this workflow is unused.
-
-## Runtime Environment Variables (not GitHub Secrets)
+## Runtime Environment Variables (managed outside GitHub)
 
 Managed via production/staging compose or server env, not in Actions:
 - `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`
@@ -37,14 +25,28 @@ Managed via production/staging compose or server env, not in Actions:
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY` (client/runtime only)
 - Note: `DB_URL` is for migrations, not runtime app config.
 
-## Pruning Recommendations
+## Secrets Ownership (Decoupled CI)
+
+- Parent monorepo:
+  - Keep only environment-scoped `DB_URL` for migrations.
+  - Do not store `NPM_TOKEN` here.
+
+- Frontend repo:
+  - `NPM_TOKEN` (PAT with `read:packages`) to install `@microbiogrow/ui` from GitHub Packages.
+  - GHCR access via `GITHUB_TOKEN` or PAT if required.
+
+- Backend repo:
+  - GHCR access via `GITHUB_TOKEN` or PAT.
+  - Any deploy-specific secrets local to backend CI.
+
+## Pruning Recommendations (Parent)
 
 - Keep (must-have):
   - `DB_URL` in each environment used by `db-migrate.yml`.
-- Optional (keep only if used):
+- Optional (keep only if intentionally used by parent):
   - `PROD_SSH_HOST`, `PROD_SSH_USER`, `PROD_SSH_KEY`, `PROD_GHCR_TOKEN`, `PROD_COMPOSE_FILE_PATH`
-  - `CROSS_REPO_TOKEN`, `NPM_TOKEN`, `GH_PACKAGES_TOKEN`
-  - `ORG_WORKFLOW_PAT` (if `dispatch-frontend.yml` remains disabled, prune it).
+  - `ORG_WORKFLOW_PAT` only if parent triggers child repos via repository_dispatch.
+  - Do not keep `NPM_TOKEN` in parent; it belongs in frontend repo.
 
 ## Rebuild Checklist (post-prune)
 
@@ -68,4 +70,4 @@ Managed via production/staging compose or server env, not in Actions:
 - ORG_WORKFLOW_PAT: referenced in [/.github/workflows/dispatch-frontend.yml](.github/workflows/dispatch-frontend.yml#L21) and [/.github/workflows/dispatch-backend.yml](.github/workflows/dispatch-backend.yml#L21). These dispatch workflows are deprecated; prune token if workflows remain disabled.
 
 Recommendation: If you plan to prune `PROD_*` secrets now, consider disabling or gating the `deploy-prod` job to avoid failing CI on pushes to `main`/`staging`.
-Update: The deploy job is now gated by repository variable `ENABLE_PROD_DEPLOY` (set to 'true' to enable). While pruning secrets, leave it unset so CI will skip deploy.
+Update: Parent no longer deploys services; service repos own build/deploy. Use repository_dispatch only if you want parent to trigger them and keep `ORG_WORKFLOW_PAT` for that case.
