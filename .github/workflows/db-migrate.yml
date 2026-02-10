@@ -35,6 +35,7 @@ jobs:
         run: |
           set -e
           mkdir -p supabase/.temp
+          touch supabase/.temp/profile
 
       - name: Select effective DB URL (prefer IPv4 secret)
         id: select-db-url
@@ -47,6 +48,67 @@ jobs:
           if [ -n "$DB_URL_IPV4" ]; then
             echo "Using IPv4 DB URL secret"
             EFFECTIVE="$DB_URL_IPV4"
+          else
+          echo "Attempting to auto-resolve IPv4 for DB host"
+          python3 - <<'PY'
+    import os, sys, socket
+    from urllib.parse import urlparse, urlunparse, parse_qs, urlencode
+
+    db = os.environ.get('DB_URL', '')
+    if not db:
+      print('DB_URL not set', file=sys.stderr)
+      sys.exit(1)
+    u = urlparse(db)
+    host = u.hostname or ''
+    port = u.port or 5432
+    try:
+      infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+      if not infos:
+        raise RuntimeError('No IPv4 address found')
+      ip = infos[0][4][0]
+      # rebuild netloc with the IPv4 literal
+      user = u.username or ''
+      pwd = u.password or ''
+      auth = ''
+      if user and pwd:
+        auth = f"{user}:{pwd}@"
+      elif user:
+        auth = f"{user}@"
+      netloc = f"{auth}{ip}:{port}"
+      query = u.query or ''
+      new_url = urlunparse((u.scheme, netloc, u.path, u.params, query, u.fragment))
+      # emit for shell capture
+      print(f"EFFECTIVE_DB_URL={new_url}")
+    except Exception as e:
+      print(f"IPv4 resolution failed: {e}", file=sys.stderr)
+      # fall back to original
+      print(f"EFFECTIVE_DB_URL={db}")
+    PY
+          # capture Python output variable
+          EFFECTIVE=$(python3 - <<'PY'
+    import os, sys, socket
+    from urllib.parse import urlparse, urlunparse
+    db = os.environ.get('DB_URL', '')
+    u = urlparse(db)
+    host = u.hostname or ''
+    port = u.port or 5432
+    try:
+      infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+      ip = infos[0][4][0]
+      user = u.username or ''
+      pwd = u.password or ''
+      auth = ''
+      if user and pwd:
+        auth = f"{user}:{pwd}@"
+      elif user:
+        auth = f"{user}@"
+      netloc = f"{auth}{ip}:{port}"
+      new_url = urlunparse((u.scheme, netloc, u.path, u.params, u.query, u.fragment))
+      print(new_url)
+    except Exception:
+      print(db)
+    PY
+          )
           fi
           # Mask host for logs
           HOST=$(python3 -c "import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).hostname or '')" "$EFFECTIVE")
