@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Alert } from 'react-native';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { sampleService } from '../services/api/sampleService';
+import { CalendarEventService } from '../services/api/calendarEventService';
 import { CreateCore, CreateSample, MicroscopeFrame } from '../types';
 import { invalidateQueries, queryKeys, supabase } from '../api/client';
 import 'react-native-get-random-values';
@@ -90,6 +91,16 @@ export const useCreateSample = () => {
       
       // Queue for sync
       await offlineSyncService.queueForSync('samples', temporaryId, 'create', sampleData);
+      
+      // Auto-log activity event
+      CalendarEventService.logSampleActivity(
+        temporaryId,
+        sampleData.name,
+        'SAMPLE_CREATED',
+        { collection_date: sampleData.collection_date, notes: sampleData.notes }
+      ).catch(err => console.warn('Failed to log sample creation activity:', err));
+      
+      return { id: temporaryId, ...sampleData };
     },
     onSuccess: () => {
       // Invalidate the samples list to refetch from the server.
@@ -105,8 +116,26 @@ export const useCreateSample = () => {
  */
 export const useAddCore = () => {
   return useMutation({
-    mutationFn: ({ sampleId, coreData }: { sampleId: string; coreData: CreateCore }) =>
-      sampleService.addCore(sampleId, coreData),
+    mutationFn: async ({ sampleId, sampleName, coreData }: { sampleId: string; sampleName?: string; coreData: CreateCore }) => {
+      const response = await sampleService.addCore(sampleId, coreData);
+      
+      // Auto-log activity event for core addition
+      if (response.success && response.data) {
+        CalendarEventService.logSampleActivity(
+          sampleId,
+          sampleName || 'Sample',
+          'CORE_ADDED',
+          { 
+            core_id: response.data.id,
+            latitude: coreData.latitude,
+            longitude: coreData.longitude,
+            notes: coreData.notes 
+          }
+        ).catch(err => console.warn('Failed to log core addition activity:', err));
+      }
+      
+      return response;
+    },
     onSuccess: (data) => {
       // Invalidate the specific sample's detail query to refetch with the new core
       if (data.success && data.data) {
@@ -242,7 +271,25 @@ export const useUploadMicroscopeImage = () => {
  */
 export const useAnalyzeFrame = () => {
   return useMutation({
-    mutationFn: (frameId: string) => sampleService.analyzeFrame(frameId),
+    mutationFn: async ({ frameId, sampleId, sampleName }: { frameId: string; sampleId?: string; sampleName?: string }) => {
+      const response = await sampleService.analyzeFrame(frameId);
+      
+      // Auto-log activity event for frame analysis
+      if (response.success && sampleId) {
+        CalendarEventService.logSampleActivity(
+          sampleId,
+          sampleName || 'Sample',
+          'FRAME_ANALYZED',
+          { 
+            frame_id: frameId,
+            analysis_id: response.data?.analysis_id,
+            status: response.data?.status
+          }
+        ).catch(err => console.warn('Failed to log frame analysis activity:', err));
+      }
+      
+      return response;
+    },
     onSuccess: (response) => {
       if (response.success) {
         Alert.alert('Analysis Started', `AI analysis has been queued. Status: ${response.data?.status}`);

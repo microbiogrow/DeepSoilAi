@@ -602,6 +602,7 @@ export type RootStackParamList = {
 
 export type MainTabParamList = {
   Dashboard: undefined;
+  Activity: undefined;
   Compost: undefined;
   Soil: undefined;
   Plants: undefined;
@@ -638,6 +639,66 @@ export type SampleStackParamList = {
   SampleDetail: { sampleId: string };
   AddCore: { sampleId: string };
   Camera: { coreId: string };
+};
+
+// =============================================================================
+// CALENDAR EVENT / ACTIVITY TYPES
+// =============================================================================
+
+export type CalendarEventType = 
+  | 'PILE_CREATED'
+  | 'PILE_TURNED'
+  | 'PILE_STAGE_CHANGED'
+  | 'TEMPERATURE_READING_LOGGED'
+  | 'MOISTURE_READING_LOGGED'
+  | 'SAMPLE_CREATED'
+  | 'CORE_ADDED'
+  | 'FRAME_ANALYZED'
+  | 'GARDEN_CREATED'
+  | 'PLANT_ADDED'
+  | 'PLANT_HARVESTED'
+  | 'COMPOST_APPLIED'
+  | 'GENERAL_LOG_ENTRY';
+
+export type CalendarEventEntityType = 
+  | 'PILE'
+  | 'SAMPLE'
+  | 'CORE'
+  | 'FRAME'
+  | 'GARDEN'
+  | 'PLANT'
+  | 'SYSTEM'
+  | 'BED'
+  | 'NONE';
+
+export interface CalendarEvent {
+  id: string;
+  user_id: string;
+  created_at: string;
+  title: string;
+  event_date: string;
+  description?: string;
+  source: string;
+  related_entity_id?: string;
+  event_type?: CalendarEventType;
+  related_entity_type?: CalendarEventEntityType;
+  metadata?: Record<string, any>;
+}
+
+export interface CreateCalendarEvent {
+  title: string;
+  event_date: string;
+  description?: string;
+  source: string;
+  related_entity_id?: string;
+  event_type?: CalendarEventType;
+  related_entity_type?: CalendarEventEntityType;
+  metadata?: Record<string, any>;
+}
+
+export type ActivityStackParamList = {
+  ActivityList: undefined;
+  ActivityDetail: { eventId: string };
 };
 
 // Represents a user profile

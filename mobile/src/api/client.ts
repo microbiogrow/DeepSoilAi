@@ -407,6 +407,14 @@ export const queryKeys = {
     detail: (id: string) => ['conversations', 'detail', id] as const,
     messages: (id: string) => ['conversations', 'messages', id] as const,
   },
+  
+  // Calendar events / Activity keys
+  calendarEvents: {
+    all: ['calendarEvents'] as const,
+    list: (filters?: any) => ['calendarEvents', 'list', filters] as const,
+    byDateRange: (startDate: string, endDate: string) => ['calendarEvents', 'dateRange', startDate, endDate] as const,
+    byEntity: (entityType: string, entityId: string) => ['calendarEvents', 'entity', entityType, entityId] as const,
+  },
 } as const;
 
 // =============================================================================
@@ -455,6 +463,10 @@ export const invalidateQueries = {
     if (id) {
       queryClient.invalidateQueries({ queryKey: queryKeys.conversations.detail(id) });
     }
+  },
+  
+  calendarEvents: () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.calendarEvents.all });
   },
 };
 

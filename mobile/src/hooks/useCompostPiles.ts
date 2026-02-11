@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { compostService } from '../services/api/compostService';
+import { CalendarEventService } from '../services/api/calendarEventService';
 import { CreateCompostPile } from '../../types';
 import { invalidateQueries } from '../api/client';
 import 'react-native-get-random-values';
@@ -68,6 +69,16 @@ export const useCreateCompostPile = () => {
       
       // Queue for sync
       await offlineSyncService.queueForSync('compost_piles', temporaryId, 'create', pileData);
+      
+      // Auto-log activity event
+      CalendarEventService.logCompostActivity(
+        temporaryId,
+        pileData.name,
+        'PILE_CREATED',
+        { status: pileData.status }
+      ).catch(err => console.warn('Failed to log pile creation activity:', err));
+      
+      return { id: temporaryId, ...pileData };
     },
     onSuccess: () => {
       invalidateQueries.compost();
@@ -77,8 +88,25 @@ export const useCreateCompostPile = () => {
 
 export const useAddReading = () => {
   return useMutation({
-    mutationFn: ({ pileId, data }: { pileId: string; data: AddReadingPayload }) =>
-      compostService.addReading(pileId, data),
+    mutationFn: async ({ pileId, pileName, data }: { pileId: string; pileName?: string; data: AddReadingPayload }) => {
+      const response = await compostService.addReading(pileId, data);
+      
+      // Auto-log activity event for the reading
+      if (response.success) {
+        const eventType = data.type === 'temperature' 
+          ? 'TEMPERATURE_READING_LOGGED' 
+          : 'MOISTURE_READING_LOGGED';
+        
+        CalendarEventService.logCompostActivity(
+          pileId,
+          pileName || 'Compost Pile',
+          eventType,
+          { value: data.value, unit: data.unit, notes: data.notes }
+        ).catch(err => console.warn(`Failed to log ${data.type} reading activity:`, err));
+      }
+      
+      return response;
+    },
     onSuccess: () => {
       invalidateQueries.compost();
     },

@@ -91,6 +91,19 @@ export const API_ENDPOINTS = {
     CREATE_FRAME: (sampleId: string) => `/samples/${sampleId}/frames`,
   },
   
+  // Calendar Events / Activity endpoints
+  CALENDAR: {
+    LIST: '/calendar-events',
+    CREATE: '/calendar-events',
+    DETAIL: (id: string) => `/calendar-events/${id}`,
+    UPDATE: (id: string) => `/calendar-events/${id}`,
+    DELETE: (id: string) => `/calendar-events/${id}`,
+    BY_DATE_RANGE: (startDate: string, endDate: string) => 
+      `/calendar-events?start_date=${startDate}&end_date=${endDate}`,
+    BY_ENTITY: (entityType: string, entityId: string) => 
+      `/calendar-events?entity_type=${entityType}&entity_id=${entityId}`,
+  },
+  
   // Xylo AI conversation system endpoints
   AI_CHAT: {
     SESSIONS: '/api/xylo/sessions',
