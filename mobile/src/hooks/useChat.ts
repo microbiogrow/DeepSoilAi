@@ -1,6 +1,8 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { chatService, SendMessagePayload } from '../services/api/chatService';
+import { chatService, SendMessagePayload, DEFAULT_MODEL, FALLBACK_MODEL } from '../services/api/chatService';
 import { queryKeys, invalidateQueries } from '../api/client';
+
+export { DEFAULT_MODEL, FALLBACK_MODEL };
 
 export const useGetSessions = () => {
   return useQuery({
@@ -46,6 +48,24 @@ export const useSendMessage = () => {
         invalidateQueries.conversations(data.data.session_id);
       } else {
         invalidateQueries.conversations();
+      }
+    },
+    onError: (error) => {
+      console.error('[useChat] Send message error:', error);
+    },
+  });
+};
+
+/**
+ * Hook to send a message with a specific model (no fallback).
+ */
+export const useSendMessageWithModel = () => {
+  return useMutation({
+    mutationFn: ({ payload, model }: { payload: SendMessagePayload; model: string }) => 
+      chatService.sendMessageWithModel(payload, model),
+    onSuccess: (data) => {
+      if (data.success && data.data) {
+        invalidateQueries.conversations(data.data.session_id);
       }
     },
   });

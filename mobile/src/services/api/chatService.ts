@@ -8,7 +8,12 @@ export type SendMessagePayload = {
   image_url?: string;
   context_pile_id?: string;
   context_garden_id?: string;
+  llm_provider?: string;
 };
+
+// Default fallback model when primary model fails
+export const DEFAULT_MODEL = 'openai_gpt-4o-mini';
+export const FALLBACK_MODEL = 'openai_gpt-3.5-turbo';
 
 export type SendMessageResponse = {
   response: string;
@@ -41,10 +46,53 @@ class ChatService {
   }
 
   /**
-   * Sends a new message to the AI chat.
+   * Sends a new message to the AI chat with automatic fallback.
+   * If the primary model fails, retries with a fallback model.
    */
   async sendMessage(payload: SendMessagePayload): Promise<ApiResponse<SendMessageResponse>> {
-    return apiClient.post(API_ENDPOINTS.AI_CHAT.SEND_MESSAGE, payload);
+    // Use default model if none specified
+    const payloadWithModel = {
+      ...payload,
+      llm_provider: payload.llm_provider || DEFAULT_MODEL,
+    };
+    
+    const response = await apiClient.post<SendMessageResponse>(
+      API_ENDPOINTS.AI_CHAT.SEND_MESSAGE, 
+      payloadWithModel
+    );
+    
+    // If primary model fails, try fallback (only for server errors, not auth issues)
+    if (!response.success && response.error?.code !== 'HTTP_401' && response.error?.code !== 'HTTP_403') {
+      console.log('[ChatService] Primary model failed, attempting fallback...');
+      const fallbackPayload = {
+        ...payload,
+        llm_provider: FALLBACK_MODEL,
+      };
+      const fallbackResponse = await apiClient.post<SendMessageResponse>(
+        API_ENDPOINTS.AI_CHAT.SEND_MESSAGE, 
+        fallbackPayload
+      );
+      
+      if (fallbackResponse.success) {
+        console.log('[ChatService] Fallback model succeeded');
+        return fallbackResponse;
+      }
+    }
+    
+    return response;
+  }
+
+  /**
+   * Sends a message with a specific model, no fallback.
+   */
+  async sendMessageWithModel(
+    payload: SendMessagePayload, 
+    model: string
+  ): Promise<ApiResponse<SendMessageResponse>> {
+    return apiClient.post(API_ENDPOINTS.AI_CHAT.SEND_MESSAGE, {
+      ...payload,
+      llm_provider: model,
+    });
   }
 }
 
