@@ -1,6 +1,14 @@
 name: Database Migrate
 
 on:
+  # Automatic trigger when migration files are pushed to main
+  push:
+    branches:
+      - main
+    paths:
+      - 'supabase/migrations/*.sql'
+  
+  # Manual trigger with environment selection
   workflow_dispatch:
     inputs:
       environment:
@@ -17,11 +25,24 @@ jobs:
   migrate:
     name: Push Migrations
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
+    # Use manual input if available, otherwise default to production for push events
+    environment: ${{ inputs.environment || 'production' }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Identify target environment
+        id: env-info
+        run: |
+          ENV="${{ inputs.environment || 'production' }}"
+          echo "environment=$ENV" >> $GITHUB_OUTPUT
+          echo "🎯 Target environment: $ENV"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "📝 Triggered by: Push to main branch (automatic)"
+          else
+            echo "📝 Triggered by: Manual workflow dispatch"
+          fi
 
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
@@ -33,21 +54,22 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          TARGET_ENV: ${{ steps.env-info.outputs.environment }}
         run: |
           MISSING=""
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then MISSING="$MISSING SUPABASE_ACCESS_TOKEN"; fi
           if [ -z "$SUPABASE_DB_PASSWORD" ]; then MISSING="$MISSING SUPABASE_DB_PASSWORD"; fi
           if [ -z "$SUPABASE_PROJECT_REF" ]; then MISSING="$MISSING SUPABASE_PROJECT_REF"; fi
           if [ -n "$MISSING" ]; then
-            echo "FATAL: Missing secrets in '${{ inputs.environment }}' environment:$MISSING"
+            echo "FATAL: Missing secrets in '$TARGET_ENV' environment:$MISSING"
             echo ""
-            echo "Required secrets (set in GitHub > Settings > Environments > ${{ inputs.environment }}):"
+            echo "Required secrets (set in GitHub > Settings > Environments > $TARGET_ENV):"
             echo "  SUPABASE_ACCESS_TOKEN  - from https://supabase.com/dashboard/account/tokens"
             echo "  SUPABASE_DB_PASSWORD   - your Supabase database password"
             echo "  SUPABASE_PROJECT_REF   - e.g. ddsrypwylgrutelawafo (from project URL)"
             exit 1
           fi
-          echo "All secrets present"
+          echo "✅ All secrets present for $TARGET_ENV environment"
 
       - name: Link Supabase project
         env:
@@ -76,3 +98,14 @@ jobs:
         working-directory: supabase
         run: |
           supabase db push --linked --password "${{ secrets.SUPABASE_DB_PASSWORD }}"
+
+      - name: Migration summary
+        if: success()
+        run: |
+          echo "✅ Migrations successfully applied to ${{ steps.env-info.outputs.environment }}"
+          echo ""
+          echo "📦 Trigger: ${{ github.event_name }}"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "📝 Commit: ${{ github.sha }}"
+            echo "👤 Author: ${{ github.actor }}"
+          fi
