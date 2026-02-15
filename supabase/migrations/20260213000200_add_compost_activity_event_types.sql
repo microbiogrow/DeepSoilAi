@@ -32,8 +32,8 @@ CREATE INDEX IF NOT EXISTS idx_calendar_events_metadata_pile_id
   ON calendar_events USING gin ((metadata -> 'pileId'));
 
 CREATE INDEX IF NOT EXISTS idx_calendar_events_compost_entity_type 
-  ON calendar_events (entity_type) 
-  WHERE entity_type IN ('COMPOST_PILE', 'TEMPERATURE_READING', 'MOISTURE_READING', 'PH_READING', 'PILE_RECIPE');
+  ON calendar_events (related_entity_type) 
+  WHERE related_entity_type IN ('COMPOST_PILE', 'TEMPERATURE_READING', 'MOISTURE_READING', 'PH_READING', 'PILE_RECIPE');
 
 -- Add comment documenting the compost activity tracking system
 COMMENT ON TYPE calendar_event_type IS 'Event types for unified activity calendar. Includes garden (planting, facility, bed, plant set) and compost (pile lifecycle, readings, recipes) activities.';
