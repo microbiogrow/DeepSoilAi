@@ -31,9 +31,10 @@ ALTER TYPE calendar_event_entity_type ADD VALUE IF NOT EXISTS 'PILE_RECIPE';
 CREATE INDEX IF NOT EXISTS idx_calendar_events_metadata_pile_id 
   ON calendar_events USING gin ((metadata -> 'pileId'));
 
-CREATE INDEX IF NOT EXISTS idx_calendar_events_compost_entity_type 
-  ON calendar_events (related_entity_type) 
-  WHERE related_entity_type IN ('COMPOST_PILE', 'TEMPERATURE_READING', 'MOISTURE_READING', 'PH_READING', 'PILE_RECIPE');
+-- Index on related_entity_type for filtering by entity type
+-- Note: Cannot use WHERE clause with newly added enum values in same transaction
+CREATE INDEX IF NOT EXISTS idx_calendar_events_related_entity_type 
+  ON calendar_events (related_entity_type);
 
 -- Add comment documenting the compost activity tracking system
 COMMENT ON TYPE calendar_event_type IS 'Event types for unified activity calendar. Includes garden (planting, facility, bed, plant set) and compost (pile lifecycle, readings, recipes) activities.';
