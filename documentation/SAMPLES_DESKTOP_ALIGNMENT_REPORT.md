@@ -75,6 +75,58 @@
 
 > Desktop app assumption: the Desktop app always runs as a *lab operator* user. It never impersonates connected clients; instead, it sees their samples through the lab connection model.
 
+### Subscription Tiers & Lab Patterns
+
+| Tier | Labs | Samples | Multi-Client | Price |
+|------|------|---------|--------------|-------|
+| **Free** | 1 (home-lab, self-only) | 3 lifetime | No | $0 |
+| **Beginner** | 1 (home-lab, self-only) | Unlimited | No | $5/mo |
+| **GroPro** | Unlimited | Unlimited | Yes | $15/mo |
+
+We support three subscription patterns for labs:
+
+- **Free (Try-Before-You-Buy)**
+  - Same lab structure as Beginner — one personal lab, self-only connections.
+  - Limited to **3 total soil samples** to experience the full cloud → Desktop → results flow.
+  - Upgrade trigger: "You've used 3/3 free samples. Upgrade to Beginner ($5/mo) for unlimited samples."
+  - Goal: let users hit the "aha moment" (sample flows to Desktop, gets processed, results come back) before asking for payment.
+
+- **Beginner (Self‑Lab Farmer)**
+  - Intended for a single farm or small operation using its **own** microscope.
+  - Typical shape:
+    - One organization / farm.
+    - One lab owned by that same user/org ("My Farm Lab").
+    - The primary user is usually **Lab Owner + Lab Operator + Connected Client** all at once.
+  - Behavioral expectations:
+    - Lab services only that organization’s samples.
+    - `lab_connections` are effectively "self‑connections" (owner and teammates).
+    - `sample_visibility` usually `all`, so the lab can see all samples from that farm.
+
+- **GroPro (Multi‑Client Lab)**
+  - Intended for commercial or shared labs that serve **multiple independent client organizations/farms**.
+  - Typical shape:
+    - A dedicated "lab org" on GroPro (may also have its own farms/projects).
+    - One or more labs under that org (e.g., by location or instrument).
+    - Multiple **Lab Operators** (technicians) via `lab_operators` for each lab.
+    - Many external **Connected Clients** across different organizations via `lab_connections`.
+  - Behavioral expectations:
+    - Each client controls whether the lab sees **all** of their samples or only ones they explicitly send (`sample_visibility = 'all' | 'explicit'`).
+    - Lab queues in cloud + Desktop group/filter samples by client org/farm and lab processing state.
+
+#### Role Overlap Rules
+
+- A single user account **can** simultaneously be:
+  - Lab Owner (`labs.owner_user_id`),
+  - Lab Operator (`lab_operators` row), and
+  - Connected Client (`lab_connections` row) for the **same** lab.
+- This is the **expected** configuration for Beginner "self‑lab" users.
+- For GroPro labs, operators are typically distinct staff accounts, but the founder/owner may still also be a connected client to their own lab (for their own farm projects).
+
+Plans constrain **how many labs and clients** a user/org can have, not the underlying role model:
+
+- Beginner – usually: one lab, servicing only the owner’s organization.
+- GroPro – multiple labs, each able to service many client orgs via `lab_connections`.
+
 ## Cloud Alignment: Multi-Farm Tenancy
 - Hierarchy & Scoping: Support organizations with multiple farms, fields, and plots. Every sample carries `organization_id`, `farm_id`, optional `field_id`/`plot_id`, and `project_id`.
 - Desktop Context Switching: Visible active context selector (Org → Farm → Project) in the app chrome; operations (create, list, export) default to the active context.
@@ -128,9 +180,58 @@ This section pins down the **actual backend endpoints** the Desktop app should u
 
 ### Auth, Scopes & Base Path
 - Base path: all endpoints are under `/api/v1`.
-- Auth: `Authorization: Bearer <jwt>` (Supabase user token) **or** API key with `sync` scope.
-  - The `sync` router applies `requireAuth` and `enforceScopes(['sync'])`, so every call must carry credentials with that scope.
+- Auth: `Authorization: Bearer <jwt>` (Supabase user token, verified via Supabase JWKs) **or** API key with `sync` scope.
+  - The `sync` router applies `requireAuth` (accepts either API key or JWT) and `enforceScopes(['sync'])`.
+  - When using JWTs (Desktop default), `enforceScopes` is a no-op; when using API keys, the key must include the `sync` scope.
 - Tenancy: tenant is derived from the authenticated user/org; the Desktop app must still route requests per-tenant locally as described earlier.
+
+### Desktop Auth Quickstart
+
+- **Sign-in method**: Desktop calls `supabase.auth.signInWithPassword({ email, password })` using **the same credentials** as the cloud web app. No pairing ceremony, no QR codes, no separate API keys.
+- **Token source**: Supabase user JWT returned by `signInWithPassword()`.
+- **Token refresh**: Use `supabase.auth.onAuthStateChange()` to auto-refresh tokens.
+- **Headers for sync calls**:
+  - `Authorization: Bearer <supabase_jwt>`
+  - `Content-Type: application/json`
+- **Endpoints that require this auth**:
+  - `GET /api/v1/sync/delta`
+  - `POST /api/v1/sync/delta`
+  - `POST /api/v1/sync/changes`
+  - `POST /api/v1/sync/claim-sample` (lab operators only)
+  - `GET /api/labs/:labId/health` (connection health diagnostics)
+  - `POST /api/labs/:labId/heartbeat` (desktop heartbeat, called every ~60s)
+- **Failure modes**:
+  - `401 TOKEN_MISSING` – Desktop did not send a Bearer token or API key.
+  - `401 TOKEN_EXPIRED` / `403 INVALID_TOKEN` – Supabase JWT is invalid or expired; prompt user to sign in again.
+  - `403 INSFFICIENT_SCOPES` – only applicable for API keys that do not include the `sync` scope.
+- **Expected environment** (cloud):
+  - `SUPABASE_URL` configured so JWK verification can fetch `auth/v1/jwks`.
+  - Optional `SUPABASE_JWT_AUD` when using a non-default audience (defaults to `authenticated`).
+
+### Desktop Heartbeat & Health Monitoring
+
+Desktop should start a heartbeat loop immediately after sign-in:
+
+```ts
+// Desktop pseudocode
+const HEARTBEAT_INTERVAL = 60_000; // 60 seconds
+let heartbeatTimer: NodeJS.Timer;
+
+async function startHeartbeat(labId: string, jwt: string) {
+  heartbeatTimer = setInterval(async () => {
+    await fetch(`${API_BASE}/api/labs/${labId}/heartbeat`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${jwt}` },
+    });
+  }, HEARTBEAT_INTERVAL);
+}
+```
+
+The cloud UI's **ConnectionHealthPanel** reads heartbeat timestamps to show:
+- **Green** — heartbeat within the last 2 minutes (Desktop is online).
+- **Yellow** — heartbeat between 2–10 minutes ago (Desktop may be idle/sleeping).
+- **Red** — heartbeat older than 10 minutes (Desktop is offline or disconnected).
+- **Gray** — no heartbeat ever recorded (Desktop has never connected).
 
 ### Read-Side Delta Feed — `GET /api/v1/sync/delta`
 - Purpose: Let Desktop **rehydrate** and keep up-to-date samples/slides/frames from the cloud.
