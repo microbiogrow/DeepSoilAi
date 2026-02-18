@@ -75,6 +75,31 @@
 
 > Desktop app assumption: the Desktop app always runs as a *lab operator* user. It never impersonates connected clients; instead, it sees their samples through the lab connection model.
 
+---
+
+**🎯 TL;DR FOR DESKTOP TEAM:**
+
+Labs, invite codes, and connections are **cloud-only** concepts. Desktop doesn't manage them.
+
+**What Desktop Does:**
+1. Sign in with `supabase.auth.signInWithPassword()` (same email/password as cloud)
+2. Fetch samples via `GET /api/v1/sync/delta` (backend automatically filters by lab ownership)
+3. Process samples (capture images, update `lab_status`)
+4. Sync changes via `POST /api/v1/sync/changes`
+5. Send heartbeat via `POST /api/labs/:labId/heartbeat` every 60s
+
+**What Desktop Does NOT Do:**
+- ❌ Create labs
+- ❌ Generate or enter invite codes
+- ❌ Manage lab connections
+- ❌ Call `/api/labs/connect` (that's for cloud web UI only)
+
+**Multi-client labs work automatically:** When you sign in as a lab owner, `/sync/delta` returns samples from all farmers connected to your lab. You don't need special logic to handle multiple clients — the backend does the filtering.
+
+**See "Desktop's Role in the Lab Ecosystem" section below for full visual explanation.**
+
+---
+
 ### Subscription Tiers & Lab Patterns
 
 | Tier | Labs | Samples | Multi-Client | Price |
@@ -232,6 +257,149 @@ The cloud UI's **ConnectionHealthPanel** reads heartbeat timestamps to show:
 - **Yellow** — heartbeat between 2–10 minutes ago (Desktop may be idle/sleeping).
 - **Red** — heartbeat older than 10 minutes (Desktop is offline or disconnected).
 - **Gray** — no heartbeat ever recorded (Desktop has never connected).
+
+### Desktop's Role in the Lab Ecosystem — IMPORTANT CLARIFICATION
+
+**Question from Desktop Team:** "Based on `POST /api/labs/connect`, the flow seems to be: Lab generates an invite code, then gives it to a client/farmer who enters it to connect. Which direction is it??"
+
+**Answer:** Labs, lab connections, and invite codes are **100% cloud-to-cloud** operations. Desktop **never** handles invite codes. Here's the complete picture:
+
+#### Lab Connection Flow (Cloud Only)
+1. **Lab Owner (Cloud User A)** creates a lab in the cloud web app at [/settings/labs](frontendv4/src/app/settings/labs/page.tsx)
+2. Lab is created with a 6-character `invite_code` (e.g., `ABC123`)
+3. **Lab Owner** shares that code with **Farmer (Cloud User B)** via email, text, etc.
+4. **Farmer** signs into the cloud web app, goes to Settings → Labs, enters `ABC123` in the "Connect to Another Lab" section
+5. Backend `POST /api/labs/connect` creates a `lab_connections` row: `{ lab_id, user_id: farmer_id, status: 'active', sample_visibility: 'all' }`
+6. **Now:** When Farmer creates samples in the cloud, the lab can see them (if `sample_visibility = 'all'`) or Farmer can explicitly share them
+
+#### Desktop's Role (Zero Lab Management)
+Desktop **does not**:
+- ❌ Generate invite codes
+- ❌ Enter invite codes
+- ❌ Create labs
+- ❌ Manage lab connections
+- ❌ Handle any `/api/labs/*` endpoints except health/heartbeat
+
+Desktop **does**:
+- ✅ Sign in as the lab owner/operator using `signInWithPassword()` (same credentials as cloud)
+- ✅ Automatically see all samples from farmers connected to that lab (via `lab_connections`)
+- ✅ Call `/api/v1/sync/delta` to fetch samples with `processing_lab_id` matching the operator's lab(s)
+- ✅ Send heartbeats to `/api/labs/:labId/heartbeat` to show "Desktop is online" status in cloud UI
+- ✅ Process samples (capture microscope images, update `lab_status`)
+
+#### Example Scenario
+**Cloud (before Desktop):**
+- Alice owns "Alice's Microscopy Lab" (lab_id = `lab-123`, invite_code = `XYZ789`)
+- Bob (a farmer) connects to Alice's lab using code `XYZ789` via cloud web app
+- Bob creates soil sample `sample-456` in the cloud
+- Because Bob is connected with `sample_visibility = 'all'`, the backend knows `lab-123` can access `sample-456`
+
+**Desktop (Alice's computer):**
+- Alice opens Desktop app, signs in with her email/password (same as cloud)
+- Desktop fetches samples via `GET /api/v1/sync/delta`
+- Backend sees Alice owns `lab-123`, returns all samples from farmers connected to `lab-123` (including Bob's `sample-456`)
+- Alice processes the sample in Desktop, captures microscope images
+- Desktop syncs changes via `POST /api/v1/sync/changes`
+- Bob sees the microscope images in the cloud web app
+
+**ZERO invite codes touched by Desktop.** All lab setup happens in the cloud web app. Desktop is just a specialized viewer/editor for the lab owner.
+
+#### Summary for Desktop Team
+- **You are building a microscope control app, not a lab management app.**
+- **Authentication:** `supabase.auth.signInWithPassword()` — done.
+- **Data access:** Automatic via the authenticated user's lab ownership/operator status.
+- **No invite code logic needed in Desktop.**
+- **Your sync endpoints already handle multi-client data** via the existing `requireAuth` + tenant scoping.
+
+The confusion likely arose because you saw `POST /api/labs/connect` in the backend code and thought Desktop needed to call it. **It doesn't.** That endpoint is called by the **cloud web frontend** when a farmer clicks "Connect" after entering an invite code.
+
+#### Visual Flow Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      CLOUD WEB APP ONLY                         │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  1. Lab Owner Alice                                             │
+│     └─→ Creates "Alice's Lab" in cloud                          │
+│         └─→ Backend generates invite_code = "XYZ789"            │
+│                                                                 │
+│  2. Lab Owner Alice                                             │
+│     └─→ Shares "XYZ789" with Farmer Bob (SMS, email, etc.)     │
+│                                                                 │
+│  3. Farmer Bob                                                  │
+│     └─→ Enters "XYZ789" in cloud UI                             │
+│         └─→ Frontend calls POST /api/labs/connect               │
+│             └─→ Backend creates lab_connections row             │
+│                                                                 │
+│  4. Farmer Bob                                                  │
+│     └─→ Creates sample-456 in cloud                             │
+│         └─→ Backend sees Bob connected to Alice's Lab           │
+│             └─→ Sample is visible to Alice's Lab                │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      DESKTOP APP (Alice)                        │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  1. Desktop on Alice's computer                                 │
+│     └─→ Alice signs in: supabase.auth.signInWithPassword()     │
+│         Email: alice@example.com                                │
+│         Password: (same as cloud)                               │
+│                                                                 │
+│  2. Desktop fetches data                                        │
+│     └─→ GET /api/v1/sync/delta                                  │
+│         Authorization: Bearer <alice_jwt>                       │
+│         └─→ Backend sees Alice owns lab-123                     │
+│             └─→ Returns Bob's sample-456 (+ others)             │
+│                                                                 │
+│  3. Alice processes sample-456                                  │
+│     └─→ Captures microscope images → creates slides/frames     │
+│         └─→ Desktop syncs: POST /api/v1/sync/changes            │
+│             └─→ Backend stores slides with source='desktop'     │
+│                                                                 │
+│  4. Desktop sends heartbeat every 60s                           │
+│     └─→ POST /api/labs/lab-123/heartbeat                        │
+│         └─→ Updates last_desktop_heartbeat_at                   │
+│             └─→ Cloud UI shows green "Desktop Online"           │
+│                                                                 │
+│  ❌ NO INVITE CODE LOGIC IN DESKTOP                             │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│                   BACK IN CLOUD WEB APP                         │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  5. Farmer Bob                                                  │
+│     └─→ Views sample-456 in cloud                               │
+│         └─→ Sees microscope images from Alice's Desktop         │
+│         └─→ Sees lab_status = "complete"                        │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Key Takeaway:** Desktop never touches invite codes. It's a **data consumer/producer** that authenticates as the lab owner and syncs via the standard `/api/v1/sync/*` endpoints. All lab relationship management happens in the cloud web app.
+
+#### Endpoint Ownership Quick Reference
+
+| Endpoint | Called By | Purpose |
+|----------|-----------|---------|
+| `POST /api/labs` | ☁️ Cloud Web | Lab owner creates a new lab |
+| `POST /api/labs/connect` | ☁️ Cloud Web | Farmer connects to a lab using invite code |
+| `POST /api/labs/:id/disconnect` | ☁️ Cloud Web | Farmer disconnects from a lab |
+| `POST /api/labs/:id/regenerate-code` | ☁️ Cloud Web | Lab owner regenerates invite code |
+| `GET /api/labs/:id/health` | ☁️ Cloud Web | Cloud UI checks Desktop connection status |
+| `POST /api/labs/:id/heartbeat` | 🖥️ Desktop | Desktop pings every 60s to show "online" |
+| `GET /api/v1/sync/delta` | 🖥️ Desktop | Desktop fetches samples/slides/frames |
+| `POST /api/v1/sync/changes` | 🖥️ Desktop | Desktop pushes local changes |
+| `POST /api/v1/sync/claim-sample` | 🖥️ Desktop | Lab operator claims a sample (Phase L2) |
+| `POST /api/v1/sync/presign` | 🖥️ Desktop | Desktop gets signed URL for media upload (Phase L3) |
+| `supabase.auth.signInWithPassword()` | 🖥️ Desktop | Desktop authenticates (Supabase client SDK) |
+
+**Cloud endpoints** (`/api/labs/*` except heartbeat) → handled by [frontendv4/src/app/settings/labs/](frontendv4/src/app/settings/labs/)  
+**Desktop endpoints** (`/api/v1/sync/*` + heartbeat) → handled by your Desktop app
 
 ### Read-Side Delta Feed — `GET /api/v1/sync/delta`
 - Purpose: Let Desktop **rehydrate** and keep up-to-date samples/slides/frames from the cloud.
@@ -777,7 +945,42 @@ Media pipeline status:
 - Legacy endpoints (`/storage/presigned-upload`, `/storage/upload`, `/media/link`) remain active and supported for general attachments
 - Lab-specific media pipeline (`/sync/presign` + `/sync/confirm-upload` → `media_assets`) deferred to Phase L2
 
-### Phase L2 — Lab Queue & Claim Flows
+#### Desktop Team Action Items (Right Now)
+
+**Phase L1 is COMPLETE.** You have everything you need to build a working Desktop app that processes samples for multiple farmers. Here's what you should focus on:
+
+**✅ Already Done (No Action Needed):**
+- Authentication via `signInWithPassword()` — you already have this
+- Fetching samples via `GET /api/v1/sync/delta` — already working
+- Pushing changes via `POST /api/v1/sync/changes` — already working
+- Lab fields (`processing_lab_id`, `lab_status`, etc.) are in the sync payload — your local DB schema already supports this
+
+**🎯 Focus Now (Core Features):**
+1. **Sample List/Grid View**
+   - Show all samples from `GET /sync/delta` where `processing_lab_id` matches the signed-in user's lab(s)
+   - Filter/sort by `lab_status` (`pending`, `in_progress`, `complete`)
+   - Show client name (from `owner_user_id` lookup) and sample status
+2. **Microscope Control & Image Capture**
+   - Open a sample → capture images → create slides/frames locally
+   - Set `source = 'desktop'` on created slides/frames
+   - Update sample `lab_status = 'in_progress'` when work starts
+3. **Sync Images**
+   - Use existing media upload endpoints (`/storage/presigned-upload` or wait for Phase L2's `/sync/presign`)
+   - Slides/frames sync via `/sync/changes` as `created` entities
+4. **Heartbeat**
+   - Start interval timer on sign-in: `POST /api/labs/:labId/heartbeat` every 60 seconds
+   - Stop timer on sign-out
+
+**❌ Do NOT Build (Cloud Handles This):**
+- ❌ Lab creation UI
+- ❌ Invite code generation or entry
+- ❌ Lab connection management
+- ❌ Lab operator assignment
+- ❌ Any `/api/labs/*` endpoints except heartbeat
+
+**The samples you fetch via `/sync/delta` already include all the farmers connected to your lab.** You don't need to do anything special to "set up" multi-client access — the backend already filters based on lab ownership and connections.
+
+### Phase L2 — Lab Queue & Claim Flows (Future)
 - Implement a **Lab Queue** view in Desktop that:
   - Lists samples with `lab_status` in `pending | in_progress` for labs where the operator is a member.
   - Groups/filters by client, farm/project, status, and lab_status.
