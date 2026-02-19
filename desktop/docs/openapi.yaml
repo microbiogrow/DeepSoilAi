@@ -1,0 +1,265 @@
+openapi: 3.0.3
+info:
+  title: DeepSoilAI Desktop Integration (Pruned Spec)
+  version: 1.0.0
+  description: |
+    Minimal OpenAPI for desktop-consumed endpoints. Focused on read endpoints
+    and storage operations used by the Electron app. Authentication is required
+    for most endpoints; the desktop prefers JWT for storage/monitor routes.
+servers:
+  - url: https://api.deepsoil.ai/api/v1
+    description: Production
+  - url: http://localhost:8800/api/v1
+    description: Local Dev
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: |
+        API key in plaintext. Some routes also accept `Authorization: ApiKey <key>`.
+        Default scopes are minimal (sync); storage/monitor typically require JWT
+        or elevated key scopes.
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+    Sample:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        type: { type: string }
+        updated_at: { type: string, format: date-time }
+    Slide:
+      type: object
+      properties:
+        id: { type: string }
+        sample_id: { type: string }
+        name: { type: string }
+        updated_at: { type: string, format: date-time }
+    MonitorEvent:
+      type: object
+      properties:
+        ts: { type: string, format: date-time }
+        route: { type: string }
+        method: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+    PresignedUploadRequest:
+      type: object
+      required: [bucket, path]
+      properties:
+        bucket: { type: string }
+        path: { type: string }
+    PresignedUploadResponse:
+      type: object
+      properties:
+        signedUrl: { type: string }
+        token: { type: string }
+    SignedDownloadRequest:
+      type: object
+      required: [bucket, path]
+      properties:
+        bucket: { type: string }
+        path: { type: string }
+    SignedDownloadResponse:
+      type: object
+      properties:
+        signedUrl: { type: string }
+    ProxyUploadResponse:
+      type: object
+      properties:
+        path: { type: string }
+    MediaLinkRequest:
+      type: object
+      required: [bucket, path]
+      properties:
+        bucket: { type: string }
+        path: { type: string }
+        mime: { type: string, nullable: true }
+        size: { type: integer, nullable: true }
+        sampleId: { type: string, nullable: true }
+        slideId: { type: string, nullable: true }
+        gridPosition: { type: string, nullable: true }
+        depthLevel: { type: integer, nullable: true }
+        entityType: { type: string, enum: [slide, frame] }
+        entityId: { type: string, nullable: true }
+paths:
+  /users/me:
+    get:
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+  /soil-samples:
+    get:
+      summary: List soil samples
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100 }
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Samples list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sample'
+  /samples:
+    get:
+      summary: List samples (alias)
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100 }
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Samples list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sample'
+  /slides/{slideId}:
+    get:
+      summary: Get slide by id
+      parameters:
+        - in: path
+          name: slideId
+          required: true
+          schema: { type: string }
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Slide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Slide'
+  /monitor/events:
+    get:
+      summary: Recent monitor events
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 200 }
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      responses:
+        '200':
+          description: Event list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MonitorEvent'
+  /storage/presigned-upload:
+    post:
+      summary: Request presigned upload
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresignedUploadRequest'
+      responses:
+        '200':
+          description: Presigned token/URL
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresignedUploadResponse'
+  /storage/upload:
+    post:
+      summary: Proxy upload (multipart)
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                bucket: { type: string }
+                path: { type: string }
+                file: { type: string, format: binary }
+      responses:
+        '200':
+          description: Upload OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxyUploadResponse'
+  /storage/signed-download:
+    post:
+      summary: Request signed download
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignedDownloadRequest'
+      responses:
+        '200':
+          description: Signed download URL
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedDownloadResponse'
+  /media/link:
+    post:
+      summary: Link uploaded media to an entity
+      description: Associates a storage path to domain entities (slide/frame), recording metadata.
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaLinkRequest'
+      responses:
+        '200':
+          description: Link recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }

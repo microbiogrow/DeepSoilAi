@@ -1,0 +1,202 @@
+import React, { useState, useEffect } from 'react';
+import { useTheme } from '../contexts/ThemeContext';
+
+interface CreateSampleModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSampleCreated: (newSample: any) => void;
+}
+
+const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, onSampleCreated }) => {
+  const { theme } = useTheme();
+  const [userId, setUserId] = useState<string>('user-123');
+  const [newSample, setNewSample] = useState({
+    name: '',
+    description: '',
+    location: '',
+    collection_date: new Date().toISOString().split('T')[0],
+    sample_type: 'soil' as const,
+    planned: false
+  });
+  const [error, setError] = useState<string | null>(null);
+
+  // Resolve real user ID
+  useEffect(() => {
+    (async () => {
+      try {
+        const result = await window.electronAPI.getAuthUserId();
+        if (result?.userId) setUserId(result.userId);
+      } catch { /* fallback */ }
+    })();
+  }, []);
+
+  const createSample = async () => {
+    try {
+      setError(null);
+      const sampleData = {
+        user_id: userId,
+        name: newSample.name,
+        description: newSample.description || undefined,
+        location: newSample.location || undefined,
+        collection_date: newSample.collection_date,
+        sample_type: newSample.sample_type,
+        status: newSample.planned ? 'planned' : 'collected'
+      };
+      const createdSample = await window.electronAPI.createSample(sampleData);
+      onSampleCreated(createdSample);
+      onClose();
+    } catch (err) {
+      setError('Failed to create sample');
+      console.error('Error creating sample:', err);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div 
+        className="bg-white rounded-lg p-6 w-full max-w-md mx-4"
+        style={{ backgroundColor: theme.colors.surface.primary }}
+      >
+        <h2 className="text-xl font-semibold mb-4" style={{ color: theme.colors.text.primary }}>
+          Add New Sample
+        </h2>
+        
+        {error && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <strong className="font-bold">Error:</strong>
+            <span className="block sm:inline"> {error}</span>
+          </div>
+        )}
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+              Sample Name *
+            </label>
+            <input
+              type="text"
+              value={newSample.name}
+              onChange={(e) => setNewSample(prev => ({ ...prev, name: e.target.value }))}
+              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+              style={{ 
+                backgroundColor: theme.colors.surface.secondary,
+                color: theme.colors.text.primary,
+                borderColor: theme.colors.border.primary
+              }}
+              placeholder="Enter sample name"
+            />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+              Description
+            </label>
+            <textarea
+              value={newSample.description}
+              onChange={(e) => setNewSample(prev => ({ ...prev, description: e.target.value }))}
+              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+              style={{ 
+                backgroundColor: theme.colors.surface.secondary,
+                color: theme.colors.text.primary,
+                borderColor: theme.colors.border.primary
+              }}
+              placeholder="Sample description"
+              rows={3}
+            />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+              Location
+            </label>
+            <input
+              type="text"
+              value={newSample.location}
+              onChange={(e) => setNewSample(prev => ({ ...prev, location: e.target.value }))}
+              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+              style={{ 
+                backgroundColor: theme.colors.surface.secondary,
+                color: theme.colors.text.primary,
+                borderColor: theme.colors.border.primary
+              }}
+              placeholder="Collection location"
+            />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+              Sample Type *
+            </label>
+            <select
+              value={newSample.sample_type}
+              onChange={(e) => setNewSample(prev => ({ ...prev, sample_type: e.target.value as any }))}
+              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+              style={{ 
+                backgroundColor: theme.colors.surface.secondary,
+                color: theme.colors.text.primary,
+                borderColor: theme.colors.border.primary
+              }}
+            >
+              <option value="soil">Soil Sample</option>
+              <option value="compost_pile">Compost Pile</option>
+              <option value="compost_tea_extract">Compost Tea Extract</option>
+              <option value="compost_tea_brew">Compost Tea Brew</option>
+              <option value="vermicast">Vermicast</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          
+          <div>
+            <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+              Collection Date *
+            </label>
+            <input
+              type="date"
+              value={newSample.collection_date}
+              onChange={(e) => setNewSample(prev => ({ ...prev, collection_date: e.target.value }))}
+              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+              style={{ 
+                backgroundColor: theme.colors.surface.secondary,
+                color: theme.colors.text.primary,
+                borderColor: theme.colors.border.primary
+              }}
+            />
+          </div>
+
+          <div className="flex items-center space-x-2">
+            <input
+              id="planned-toggle"
+              type="checkbox"
+              checked={newSample.planned}
+              onChange={(e) => setNewSample(prev => ({ ...prev, planned: e.target.checked }))}
+              className="h-4 w-4"
+            />
+            <label htmlFor="planned-toggle" className="text-sm" style={{ color: theme.colors.text.primary }}>
+              Plan sample only (no collection yet)
+            </label>
+          </div>
+        </div>
+        
+        <div className="flex justify-end space-x-3 mt-6">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-gray-600 hover:text-gray-800"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={createSample}
+            disabled={!newSample.name.trim()}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Create Sample
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CreateSampleModal;

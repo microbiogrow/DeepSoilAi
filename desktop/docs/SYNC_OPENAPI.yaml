@@ -1,0 +1,154 @@
+openapi: 3.0.3
+info:
+  title: DeepSoilAI Sync API
+  version: 1.0.0
+servers:
+  - url: https://api.deepsoil.ai/api/v1
+paths:
+  /sync/delta:
+    get:
+      summary: Fetch changes since a given point in time
+      description: |
+        Returns a delta of changes (created, updated, tombstones) since a provided timestamp or cursor.
+        Use `cursor` for pagination when `hasMore` is true. The `since` parameter is ignored when `cursor` is provided.
+      parameters:
+        - in: query
+          name: since
+          schema:
+            type: string
+            format: date-time
+          description: ISO 8601 timestamp. When provided, returns changes since this time.
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+          description: Maximum number of change records to return per category.
+        - in: query
+          name: cursor
+          schema:
+            type: string
+          description: Opaque pagination token; if provided, `since` is ignored.
+      responses:
+        '200':
+          description: Delta changes returned successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  since:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  cursor:
+                    type: string
+                  hasMore:
+                    type: boolean
+                  limit:
+                    type: integer
+                  created:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChangeRecord'
+                  updated:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChangeRecord'
+                  tombstones:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TombstoneRecord'
+              examples:
+                success:
+                  summary: Example delta response
+                  value:
+                    since: 2026-02-03T00:00:00Z
+                    cursor: cursor-0001
+                    hasMore: false
+                    limit: 100
+                    created:
+                      - id: sample-001
+                        type: sample
+                        updatedAt: 2026-02-03T12:34:56.000Z
+                        data:
+                          name: Soil-001
+                          type: soil
+                    updated:
+                      - id: slide-abc
+                        type: slide
+                        updatedAt: 2026-02-03T12:34:56.000Z
+                        data:
+                          sampleId: sample-001
+                          name: Slide-1
+                    tombstones:
+                      - id: image-old-123
+                        type: image
+                        deletedAt: 2026-02-03T12:34:56.000Z
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidLimit:
+                  summary: Limit out of range
+                  value:
+                    error: INVALID_REQUEST
+                    message: "'limit' must be between 1 and 1000"
+                malformedParams:
+                  summary: Malformed query parameter
+                  value:
+                    error: INVALID_REQUEST
+                    message: "Invalid 'since' format; expected ISO 8601"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                serverError:
+                  summary: Unexpected error
+                  value:
+                    error: INTERNAL_ERROR
+                    message: Unexpected server error
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+    ChangeRecord:
+      type: object
+      required: [id, type, updatedAt, data]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          description: Entity type (e.g., sample, slide, image, video)
+        updatedAt:
+          type: string
+          format: date-time
+        data:
+          type: object
+          additionalProperties: true
+    TombstoneRecord:
+      type: object
+      required: [id, type, deletedAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          description: Entity type (e.g., sample, slide, image, video)
+        deletedAt:
+          type: string
+          format: date-time

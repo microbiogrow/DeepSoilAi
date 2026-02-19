@@ -1,0 +1,26 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 20010904//EN"
+ "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
+<svg version="1.0" xmlns="http://www.w3.org/2000/svg"
+ width="1351.000000pt" height="698.000000pt" viewBox="0 0 1351.000000 698.000000"
+ preserveAspectRatio="xMidYMid meet">
+<metadata>
+Created by potrace 1.16, written by Peter Selinger 2001-2019
+</metadata>
+<defs>
+  <filter id="mbg-shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.6"/>
+    <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#000000" flood-opacity="0.35"/>
+  </filter>
+</defs>
+<g transform="translate(0.000000,698.000000) scale(0.100000,-0.100000)"
+fill="#FFFFFF" stroke="#000000" stroke-opacity="0.25" stroke-width="10" filter="url(#mbg-shadow)">
+<path d="M0 3490 l0 -3490 6755 0 6755 0 0 3490 0 3490 -6755 0 -6755 0 0
+-3490z m12852 2074 c112 -42 205 -78 208 -80 2 -3 -10 -33 -28 -68 -17 -34
+-32 -64 -32 -68 0 -3 20 -13 45 -22 25 -10 45 -24 45 -32 0 -8 -108 -292 -239
+-631 -131 -340 -285 -738 -342 -885 -63 -163 -108 -268 -116 -268 -7 0 -40 11
+-73 24 l-60 25 -18 -37 c-14 -30 -23 -38 -50 -40 -33 -3 -274 70 -301 91 -13
+11 -11 50 4 102 5 17 -4 24 -57 45 -37 15 -64 32 -66 42 -2 9 22 81 52 159
+..."/>
+</g>
+</svg>

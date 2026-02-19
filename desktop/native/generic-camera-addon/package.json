@@ -1,0 +1,10 @@
+{
+  "name": "generic-camera-addon",
+  "version": "1.0.0",
+  "description": "Generic camera support for DeepSoilAI",
+  "main": "index.js",
+  "private": true,
+  "dependencies": {
+    "nan": "^2.18.0"
+  }
+}

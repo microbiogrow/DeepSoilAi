@@ -1,0 +1,159 @@
+openapi: 3.0.3
+info:
+  title: DeepSoilAI Sync Changes API
+  version: 1.0.0
+  description: |
+    Write-side synchronization endpoint for batching client changes to the server.
+    Accepts created, updated, and deleted entities with version tracking and timestamps.
+externalDocs:
+  description: Curl examples and usage notes
+  url: ./CURL_EXAMPLES.md
+servers:
+  - url: https://api.deepsoil.ai/api/v1
+    description: Production
+  - url: http://localhost:8000/api/v1
+    description: Local mock API
+paths:
+  /sync/changes:
+    post:
+      summary: Submit batched changes from client
+      operationId: postSyncChanges
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncChangesRequest'
+            examples:
+              okBatch:
+                summary: Happy path batch
+                value:
+                  created:
+                    - { id: "sample-123", type: "sample", version: 1, updatedAt: "2026-02-03T10:20:00Z", data: { name: "Garden Soil", user_id: "user-123" } }
+                  updated:
+                    - { id: "slide-555", type: "slide", version: 2, updatedAt: "2026-02-03T10:22:00Z", data: { name: "Slide A", slide_number: 1, sample_id: "sample-123" } }
+                  deleted:
+                    - { id: "slide-556", type: "slide", version: 3, deletedAt: "2026-02-03T10:25:00Z" }
+              conflictBatch:
+                summary: Conflict batch (stale writes)
+                value:
+                  created: []
+                  updated:
+                    - { id: "sample-789", type: "sample", version: 3, updatedAt: "2026-02-03T11:00:00Z", data: { name: "Updated Name" } }
+                  deleted: []
+      responses:
+        '200':
+          description: Changes accepted and applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncChangesResponse'
+              examples:
+                success:
+                  value:
+                    accepted:
+                      created: 1
+                      updated: 1
+                      deleted: 1
+                    message: "Applied 3 changes"
+        '409':
+          description: Conflict detected (stale write)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncConflictsResponse'
+              examples:
+                conflict:
+                  value:
+                    message: "STALE_WRITE"
+                    conflicts:
+                      - { id: "sample-789", type: "sample", clientVersion: 3, serverVersion: 4, message: "Client version behind server", clientData: { name: "Updated Name" } }
+        '400':
+          description: Bad request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid:
+                  value:
+                    error: "VALIDATION_ERROR"
+                    message: "Missing required field: type"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  value:
+                    error: "SERVER_ERROR"
+                    message: "Unexpected error while processing changes"
+components:
+  schemas:
+    SyncChangesRequest:
+      type: object
+      required: [created, updated, deleted]
+      properties:
+        created:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncEntityCreateUpdate'
+        updated:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncEntityCreateUpdate'
+        deleted:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncEntityDelete'
+    SyncEntityCreateUpdate:
+      type: object
+      required: [id, type, version, updatedAt, data]
+      properties:
+        id: { type: string }
+        type: { type: string, description: "Entity type (e.g., sample, slide, frame, media)" }
+        version: { type: integer, minimum: 1 }
+        updatedAt: { type: string, format: date-time }
+        data: { type: object, description: "Partial or full entity payload" }
+    SyncEntityDelete:
+      type: object
+      required: [id, type, version, deletedAt]
+      properties:
+        id: { type: string }
+        type: { type: string }
+        version: { type: integer, minimum: 1 }
+        deletedAt: { type: string, format: date-time }
+    SyncChangesResponse:
+      type: object
+      properties:
+        accepted:
+          type: object
+          properties:
+            created: { type: integer }
+            updated: { type: integer }
+            deleted: { type: integer }
+        message: { type: string }
+    SyncConflictsResponse:
+      type: object
+      properties:
+        message: { type: string }
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncConflict'
+    SyncConflict:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string }
+        clientVersion: { type: integer }
+        serverVersion: { type: integer }
+        message: { type: string }
+        clientData: { type: object }
+    ErrorResponse:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }

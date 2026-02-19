@@ -1,0 +1,216 @@
+openapi: 3.0.3
+info:
+  title: DeepSoilAI Sync API (Combined)
+  version: 1.0.0
+  description: |
+    Combined OpenAPI spec for Desktop ↔ Cloud synchronization.
+    Includes read-side delta and write-side changes with conflict handling.
+servers:
+  - url: https://www.deepsoil.ai/api/v1
+    description: Production
+  - url: https://api.deepsoil.ai/api/v1
+    description: Alternate Production
+  - url: http://localhost:8000/api/v1
+    description: Local mock API (default)
+  - url: http://localhost:8800/api/v1
+    description: Local mock API (alternate port)
+paths:
+  /sync/delta:
+    get:
+      summary: Fetch changes since a given point in time
+      description: |
+        Returns a delta of changes (created, updated, tombstones) since a provided timestamp or cursor.
+        Use `cursor` for pagination when `hasMore` is true. The `since` parameter is ignored when `cursor` is provided.
+      parameters:
+        - in: query
+          name: since
+          schema:
+            type: string
+            format: date-time
+          description: ISO 8601 timestamp. When provided, returns changes since this time.
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+          description: Maximum number of change records to return per category.
+        - in: query
+          name: cursor
+          schema:
+            type: string
+          description: Opaque pagination token; if provided, `since` is ignored.
+      responses:
+        '200':
+          description: Delta changes returned successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  since:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  cursor:
+                    type: string
+                  hasMore:
+                    type: boolean
+                  limit:
+                    type: integer
+                  created:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChangeRecord'
+                  updated:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChangeRecord'
+                  tombstones:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TombstoneRecord'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /sync/changes:
+    post:
+      summary: Submit batched changes from client
+      operationId: postSyncChanges
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncChangesRequest'
+      responses:
+        '200':
+          description: Changes accepted and applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncChangesResponse'
+        '409':
+          description: Conflict detected (stale write)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncConflictsResponse'
+        '400':
+          description: Bad request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+    ChangeRecord:
+      type: object
+      required: [id, type, updatedAt, data]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          description: Entity type (e.g., sample, slide, image, video)
+        updatedAt:
+          type: string
+          format: date-time
+        data:
+          type: object
+          additionalProperties: true
+    TombstoneRecord:
+      type: object
+      required: [id, type, deletedAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          description: Entity type (e.g., sample, slide, image, video)
+        deletedAt:
+          type: string
+          format: date-time
+    SyncChangesRequest:
+      type: object
+      required: [created, updated, deleted]
+      properties:
+        created:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncEntityCreateUpdate'
+        updated:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncEntityCreateUpdate'
+        deleted:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncEntityDelete'
+    SyncEntityCreateUpdate:
+      type: object
+      required: [id, type, version, updatedAt, data]
+      properties:
+        id: { type: string }
+        type: { type: string, description: 'Entity type (e.g., sample, slide, frame, media)' }
+        version: { type: integer, minimum: 1 }
+        updatedAt: { type: string, format: date-time }
+        data: { type: object, description: 'Partial or full entity payload' }
+    SyncEntityDelete:
+      type: object
+      required: [id, type, version, deletedAt]
+      properties:
+        id: { type: string }
+        type: { type: string }
+        version: { type: integer, minimum: 1 }
+        deletedAt: { type: string, format: date-time }
+    SyncChangesResponse:
+      type: object
+      properties:
+        accepted:
+          type: object
+          properties:
+            created: { type: integer }
+            updated: { type: integer }
+            deleted: { type: integer }
+        message: { type: string }
+    SyncConflictsResponse:
+      type: object
+      properties:
+        message: { type: string }
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncConflict'
+    SyncConflict:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string }
+        clientVersion: { type: integer }
+        serverVersion: { type: integer }
+        message: { type: string }
+        clientData: { type: object }

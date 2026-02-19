@@ -1,0 +1,287 @@
+openapi: 3.0.3
+info:
+  title: DeepSoilAI Storage API
+  version: 1.0.0
+servers:
+  - url: https://api.deepsoil.ai/api/v1
+externalDocs:
+  description: Curl examples for Storage and Sync
+  url: ./CURL_EXAMPLES.md
+paths:
+  /storage/signed-download:
+    post:
+      summary: Get signed URL for downloading an object
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bucket:
+                  type: string
+                path:
+                  type: string
+              required: [bucket, path]
+      responses:
+        '200':
+          description: Signed URL generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+              examples:
+                success:
+                  summary: Example signed download response
+                  value:
+                    url: https://cdn.deepsoil.ai/sample-media/test/uploads/example.jpg?token=abc123
+                    expiresAt: 2026-02-03T12:00:00Z
+        '400':
+          description: Invalid request (missing bucket/path)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidRequest:
+                  summary: Missing bucket or path
+                  value:
+                    error: INVALID_REQUEST
+                    message: "Missing 'bucket' or 'path'"
+        '404':
+          description: Object not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  summary: Object not found
+                  value:
+                    error: SIGNED_URL_ERROR
+                    message: Object not found
+        '401':
+          description: Unauthorized (missing or invalid auth)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  summary: Missing token
+                  value:
+                    error: UNAUTHORIZED
+                    message: Missing token
+        '403':
+          description: Forbidden (insufficient permissions)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  summary: Insufficient permissions
+                  value:
+                    error: FORBIDDEN
+                    message: Role lacks read access
+        '501':
+          description: Storage not configured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notImplemented:
+                  summary: Storage not configured
+                  value:
+                    error: NOT_IMPLEMENTED
+                    message: Storage not configured
+  /storage/presigned-upload:
+    post:
+      summary: Get presigned URL for uploading an object
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bucket:
+                  type: string
+                path:
+                  type: string
+              required: [bucket, path]
+      responses:
+        '200':
+          description: Presigned upload URL generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                  token:
+                    type: string
+              examples:
+                success:
+                  summary: Example presigned upload response
+                  value:
+                    url: https://upload.deepsoil.ai/sample-media/test/uploads/upload.jpg?token=xyz789
+                    token: xyz789
+        '400':
+          description: Invalid request (missing bucket/path)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidRequest:
+                  summary: Missing bucket or path
+                  value:
+                    error: INVALID_REQUEST
+                    message: "Missing 'bucket' or 'path'"
+        '401':
+          description: Unauthorized (missing or invalid auth)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  summary: Missing token
+                  value:
+                    error: UNAUTHORIZED
+                    message: Missing token
+        '403':
+          description: Forbidden (insufficient permissions)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  summary: Insufficient permissions
+                  value:
+                    error: FORBIDDEN
+                    message: Role lacks write access
+        '501':
+          description: Storage not configured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notImplemented:
+                  summary: Storage not configured
+                  value:
+                    error: NOT_IMPLEMENTED
+                    message: Storage not configured
+  /storage/upload:
+    post:
+      summary: Proxy upload via server-side buffer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                bucket:
+                  type: string
+                path:
+                  type: string
+                file:
+                  type: string
+                  format: binary
+              required: [bucket, path, file]
+      responses:
+        '200':
+          description: Upload successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  path:
+                    type: string
+              examples:
+                success:
+                  summary: Example proxy upload response
+                  value:
+                    path: test/uploads/cli-upload-2026-02-03.jpg
+        '400':
+          description: Invalid request (missing bucket/path/file)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidRequest:
+                  summary: Missing required fields
+                  value:
+                    error: INVALID_REQUEST
+                    message: "Missing 'bucket', 'path', or 'file'"
+        '401':
+          description: Unauthorized (missing or invalid auth)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  summary: Missing token
+                  value:
+                    error: UNAUTHORIZED
+                    message: Missing token
+        '403':
+          description: Forbidden (insufficient permissions)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  summary: Insufficient permissions
+                  value:
+                    error: FORBIDDEN
+                    message: Role lacks write access
+        '500':
+          description: Upload failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                serverError:
+                  summary: Upload failed
+                  value:
+                    error: UPLOAD_FAILED
+                    message: Error buffering upload
+        '501':
+          description: Storage not configured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notImplemented:
+                  summary: Storage not configured
+                  value:
+                    error: NOT_IMPLEMENTED
+                    message: Storage not configured
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string

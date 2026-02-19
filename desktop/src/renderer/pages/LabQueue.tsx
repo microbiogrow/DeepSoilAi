@@ -1,0 +1,388 @@
+/**
+ * Lab Queue — Sample Processing Queue for Lab Operators
+ * 
+ * This view shows samples that need processing by the active lab.
+ * Operators can:
+ * - Claim samples from connected clients
+ * - Link samples via code
+ * - View incoming samples (lab_status=pending)
+ * - Track in-progress work (lab_status=in_progress)
+ * - Complete samples (lab_status=complete)
+ */
+
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../contexts/ThemeContext';
+
+interface Sample {
+  id: string;
+  user_id: string;
+  name: string;
+  description?: string;
+  location?: string;
+  collection_date: string;
+  sample_type: string;
+  status?: string;
+  lab_status?: 'pending' | 'in_progress' | 'complete';
+  processing_lab_id?: string | null;
+  farm_id?: string | null;
+  organization_id?: string | null;
+  created_at: string;
+  updated_at: string;
+  // Client info (if available from cloud)
+  client_name?: string;
+  client_email?: string;
+  farm_name?: string;
+}
+
+const LabQueue: React.FC = () => {
+  const { theme } = useTheme();
+  const navigate = useNavigate();
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [labId, setLabId] = useState<string | null>(null);
+  const [activeFilter, setActiveFilter] = useState<'all' | 'pending' | 'in_progress' | 'complete'>('pending');
+
+  // Load active lab ID on mount
+  useEffect(() => {
+    (async () => {
+      try {
+        const result = await window.electronAPI.getActiveLab();
+        if (result?.ok && result?.labId) {
+          setLabId(result.labId);
+        }
+      } catch (err) {
+        console.warn('Failed to get active lab:', err);
+      }
+    })();
+  }, []);
+
+  // Load samples for the lab
+  useEffect(() => {
+    if (!labId) {
+      setLoading(false);
+      return;
+    }
+    loadSamples();
+  }, [labId, activeFilter]);
+
+  const loadSamples = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      // Get all local samples
+      const userId = (await window.electronAPI.getAuthUserId())?.userId || 'user-123';
+      const allSamples = await window.electronAPI.getSamples(userId);
+      
+      // Filter to samples for this lab
+      const labSamples = allSamples.filter((s: Sample) => {
+        // Include samples assigned to this lab
+        if (s.processing_lab_id === labId) return true;
+        // Include claimable samples (pending, no lab assigned)
+        if (s.lab_status === 'pending' && !s.processing_lab_id) return true;
+        return false;
+      });
+
+      // Apply status filter
+      let filtered = labSamples;
+      if (activeFilter !== 'all') {
+        filtered = labSamples.filter((s: Sample) => s.lab_status === activeFilter);
+      }
+
+      setSamples(filtered);
+    } catch (err) {
+      setError('Failed to load lab queue');
+      console.error('Error loading lab queue:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClaimSample = async (sampleId: string) => {
+    try {
+      setError(null);
+      const result = await window.electronAPI.claimSample(sampleId);
+      if (!result.ok) {
+        if (result.status === 409) {
+          setError('Sample already claimed by another lab');
+        } else if (result.status === 403) {
+          setError('Not authorized to claim this sample');
+        } else {
+          setError(result.error || 'Failed to claim sample');
+        }
+        return;
+      }
+      // Update local sample
+      if (result.sample) {
+        await window.electronAPI.updateSample(sampleId, {
+          processing_lab_id: labId,
+          lab_status: 'in_progress',
+          lab_received_at: new Date().toISOString()
+        });
+      }
+      // Reload queue
+      loadSamples();
+    } catch (err) {
+      setError('Failed to claim sample');
+      console.error('Error claiming sample:', err);
+    }
+  };
+
+  const handleStatusTransition = async (sampleId: string, newStatus: 'in_progress' | 'complete') => {
+    try {
+      setError(null);
+      const updates: Record<string, any> = { lab_status: newStatus };
+      if (newStatus === 'complete') {
+        updates.lab_completed_at = new Date().toISOString();
+      }
+      await window.electronAPI.updateSample(sampleId, updates);
+      loadSamples();
+    } catch (err) {
+      setError('Failed to update sample status');
+      console.error('Error updating sample status:', err);
+    }
+  };
+
+  const getLabStatusBadge = (status?: string) => {
+    const map: Record<string, { bg: string; text: string; label: string }> = {
+      pending: { bg: 'rgba(251,191,36,0.15)', text: '#fbbf24', label: 'Pending' },
+      in_progress: { bg: 'rgba(96,165,250,0.15)', text: '#60a5fa', label: 'In Progress' },
+      complete: { bg: 'rgba(74,222,128,0.15)', text: '#4ade80', label: 'Complete' },
+    };
+    return map[status || 'pending'] || map.pending;
+  };
+
+  if (!labId) {
+    return (
+      <div className="space-y-6">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold" style={{ color: theme.colors.text.primary }}>
+            Lab Queue
+          </h1>
+          <p className="mt-2" style={{ color: theme.colors.text.secondary }}>
+            Sample processing and workflow management for labs
+          </p>
+        </div>
+        <div className="p-8 rounded-xl border text-center" style={{
+          backgroundColor: theme.colors.surface.secondary,
+          borderColor: theme.colors.border.primary
+        }}>
+          <div className="text-6xl mb-4">🔬</div>
+          <h2 className="text-xl font-semibold mb-2" style={{ color: theme.colors.text.primary }}>
+            No Active Lab
+          </h2>
+          <p className="mb-4" style={{ color: theme.colors.text.secondary }}>
+            Go to Workspace to select or register your lab identity.
+          </p>
+          <button
+            onClick={() => navigate('/workspace')}
+            className="px-6 py-2 rounded-lg font-medium"
+            style={{
+              background: 'linear-gradient(135deg, #5df2ff 0%, #7cff85 100%)',
+              color: '#0a0e14'
+            }}
+          >
+            Open Workspace →
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-3">
+            <h1 className="text-3xl font-bold" style={{ color: theme.colors.text.primary }}>
+              Lab Queue
+            </h1>
+            <span className="px-3 py-1 rounded-full text-sm font-medium" style={{
+              background: 'linear-gradient(135deg, #5df2ff 0%, #7cff85 100%)',
+              color: '#0a0e14'
+            }}>
+              {samples.length} sample{samples.length !== 1 ? 's' : ''}
+            </span>
+          </div>
+        </div>
+        <p style={{ color: theme.colors.text.secondary }}>
+          Manage samples assigned to your lab or claim new work.
+        </p>
+      </div>
+
+      {/* Error Display */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <span className="text-red-400">⚠️</span>
+            </div>
+            <div className="ml-3">
+              <p className="text-sm text-red-800">{error}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Filter Tabs */}
+      <div className="flex gap-2 border-b" style={{ borderColor: theme.colors.border.primary }}>
+        {(['all', 'pending', 'in_progress', 'complete'] as const).map(filter => {
+          const count = filter === 'all' ? samples.length : samples.filter(s => s.lab_status === filter).length;
+          const isActive = activeFilter === filter;
+          return (
+            <button
+              key={filter}
+              onClick={() => setActiveFilter(filter)}
+              className="px-4 py-2 font-medium transition-all relative"
+              style={{
+                color: isActive ? theme.colors.text.primary : theme.colors.text.secondary,
+                borderBottom: isActive ? `2px solid ${theme.colors.text.primary}` : '2px solid transparent'
+              }}
+            >
+              {filter === 'all' && 'All'}
+              {filter === 'pending' && 'Pending'}
+              {filter === 'in_progress' && 'In Progress'}
+              {filter === 'complete' && 'Complete'}
+              <span className="ml-2 text-xs px-2 py-0.5 rounded-full" style={{
+                backgroundColor: isActive ? 'rgba(93,242,255,0.2)' : 'rgba(156,163,175,0.2)',
+                color: isActive ? '#5df2ff' : theme.colors.text.tertiary
+              }}>
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Sample Cards */}
+      {loading && (
+        <div className="text-center py-12" style={{ color: theme.colors.text.secondary }}>
+          Loading samples...
+        </div>
+      )}
+      {!loading && samples.length === 0 && (
+        <div className="text-center py-12" style={{ color: theme.colors.text.secondary }}>
+          <div className="text-4xl mb-2">📭</div>
+          <p>No samples in queue for this filter</p>
+        </div>
+      )}
+      {!loading && samples.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {samples.map(sample => {
+            const statusBadge = getLabStatusBadge(sample.lab_status);
+            const isClaimable = sample.lab_status === 'pending' && !sample.processing_lab_id;
+            return (
+              <div
+                key={sample.id}
+                className="p-4 rounded-xl border hover:shadow-lg transition-all cursor-pointer"
+                style={{
+                  backgroundColor: theme.colors.surface.secondary,
+                  borderColor: theme.colors.border.primary
+                }}
+                onClick={() => !isClaimable && navigate(`/samples`)}
+              >
+                <div className="flex items-start justify-between mb-2">
+                  <h3 className="font-semibold text-lg" style={{ color: theme.colors.text.primary }}>
+                    {sample.name}
+                  </h3>
+                  <span
+                    className="px-2 py-1 rounded-full text-xs font-medium"
+                    style={{
+                      backgroundColor: statusBadge.bg,
+                      color: statusBadge.text
+                    }}
+                  >
+                    {statusBadge.label}
+                  </span>
+                </div>
+                {sample.description && (
+                  <p className="text-sm mb-2" style={{ color: theme.colors.text.secondary }}>
+                    {sample.description}
+                  </p>
+                )}
+                <div className="space-y-1 text-sm mb-3" style={{ color: theme.colors.text.tertiary }}>
+                  {sample.client_name && (
+                    <div>👤 {sample.client_name}</div>
+                  )}
+                  {sample.farm_name && (
+                    <div>🌱 {sample.farm_name}</div>
+                  )}
+                  <div>📅 {new Date(sample.collection_date).toLocaleDateString()}</div>
+                </div>
+                {/* Action Buttons */}
+                <div className="flex gap-2">
+                  {isClaimable && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleClaimSample(sample.id);
+                      }}
+                      className="flex-1 px-3 py-1.5 rounded-lg text-sm font-medium"
+                      style={{
+                        background: 'linear-gradient(135deg, #5df2ff 0%, #7cff85 100%)',
+                        color: '#0a0e14'
+                      }}
+                    >
+                      Claim Sample
+                    </button>
+                  )}
+                  {sample.lab_status === 'pending' && sample.processing_lab_id === labId && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleStatusTransition(sample.id, 'in_progress');
+                      }}
+                      className="flex-1 px-3 py-1.5 rounded-lg text-sm font-medium"
+                      style={{
+                        background: 'linear-gradient(135deg, #60a5fa 0%, #a855f7 100%)',
+                        color: '#fff'
+                      }}
+                    >
+                      Start Work
+                    </button>
+                  )}
+                  {sample.lab_status === 'in_progress' && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleStatusTransition(sample.id, 'complete');
+                      }}
+                      className="flex-1 px-3 py-1.5 rounded-lg text-sm font-medium"
+                      style={{
+                        background: 'linear-gradient(135deg, #4ade80 0%, #22d3ee 100%)',
+                        color: '#0a0e14'
+                      }}
+                    >
+                      Mark Complete
+                    </button>
+                  )}
+                  {!isClaimable && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/samples`);
+                      }}
+                      className="flex-1 px-3 py-1.5 rounded-lg text-sm font-medium"
+                      style={{
+                        backgroundColor: theme.colors.surface.primary,
+                        color: theme.colors.text.primary,
+                        border: `1px solid ${theme.colors.border.primary}`
+                      }}
+                    >
+                      View Details
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+    </div>
+  );
+};
+
+export default LabQueue;

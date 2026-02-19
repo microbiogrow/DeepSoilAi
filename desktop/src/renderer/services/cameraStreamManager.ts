@@ -1,0 +1,354 @@
+type FrameHandler = (event: any, frameData: any) => void;
+
+class CameraStreamManager {
+  private handlers: Set<FrameHandler> = new Set();
+  private aggregatorRegistered = false;
+  private setupInProgress = false;
+  private stopInProgress = false;
+  private previewActive = false;
+  private currentCallbackChannel?: string;
+  private underlyingListener?: FrameHandler;
+
+  async startPreview(): Promise<void> {
+    if (this.setupInProgress || this.previewActive) {
+      return;
+    }
+    this.setupInProgress = true;
+    try {
+      await window.electronAPI.startCameraPreview();
+      this.previewActive = true;
+    } finally {
+      this.setupInProgress = false;
+    }
+  }
+
+  async stopPreview(): Promise<void> {
+    if (this.stopInProgress) {
+      return;
+    }
+    this.stopInProgress = true;
+    try {
+      await window.electronAPI.stopCameraPreview();
+      this.previewActive = false;
+    } finally {
+      this.stopInProgress = false;
+    }
+  }
+
+  async getStatus(): Promise<any> {
+    return window.electronAPI.getCameraStatus();
+  }
+
+  async ensureFrameCallback(channelName: string): Promise<void> {
+    if (this.currentCallbackChannel === channelName) {
+      return;
+    }
+    await window.electronAPI.setFrameCallback(channelName);
+    this.currentCallbackChannel = channelName;
+  }
+
+  async ensureFrameListener(): Promise<void> {
+    if (this.aggregatorRegistered) {
+      return;
+    }
+
+    try {
+      window.electronAPI.removeAllListeners('camera:frame-data');
+    } catch (_) {
+      // ignore
+    }
+
+    this.underlyingListener = (event: any, frameData: any) => {
+      for (const handler of this.handlers) {
+        try {
+          handler(event, frameData);
+        } catch (_) {
+          // ignore handler errors
+        }
+      }
+    };
+
+    window.electronAPI.onCameraFrame(this.underlyingListener);
+    this.aggregatorRegistered = true;
+  }
+
+  registerFrameHandler(handler: FrameHandler): void {
+    this.handlers.add(handler);
+  }
+
+  unregisterFrameHandler(handler: FrameHandler): void {
+    this.handlers.delete(handler);
+  }
+
+  clearFrameHandlers(): void {
+    this.handlers.clear();
+  }
+
+  detachAggregator(): void {
+    try {
+      window.electronAPI.removeAllListeners('camera:frame-data');
+    } catch (_) {
+      // ignore
+    }
+    this.aggregatorRegistered = false;
+    this.underlyingListener = undefined;
+    this.handlers.clear();
+  }
+
+  // ---- DOM lifecycle helpers ----
+  ensureContainer(containerId: string = 'camera-preview-container'): HTMLElement {
+    let container = document.getElementById(containerId);
+    if (!container) {
+      const mainContent =
+        (document.querySelector('.main-content') as HTMLElement) ||
+        (document.querySelector('.content') as HTMLElement) ||
+        (document.querySelector('main') as HTMLElement) ||
+        document.body;
+      container = document.createElement('div');
+      container.id = containerId;
+      container.className = 'w-full bg-gray-100 rounded flex items-center justify-center mb-3 overflow-hidden';
+      (container as HTMLElement).style.height = '70vh';
+      (container as HTMLElement).style.minHeight = '550px';
+      mainContent.appendChild(container);
+    }
+    return container as HTMLElement;
+  }
+
+  createFreshVideoElement(container?: HTMLElement): HTMLVideoElement {
+    const host = container || this.ensureContainer();
+    // Empty container completely
+    while (host.firstChild) {
+      host.removeChild(host.firstChild);
+    }
+    const video = document.createElement('video');
+    video.id = 'camera-preview';
+    video.style.width = '100%';
+    video.style.height = '100%';
+    video.style.objectFit = 'contain';
+    video.style.backgroundColor = '#000';
+    video.muted = true;
+    video.playsInline = true;
+    video.autoplay = false;
+    host.appendChild(video);
+    return video;
+  }
+
+  cleanupVideoElement(): void {
+    const videoElement = document.getElementById('camera-preview') as HTMLVideoElement | null;
+    if (!videoElement) return;
+    try {
+      if (typeof videoElement.pause === 'function') {
+        try {
+          videoElement.pause();
+        } catch (_) {}
+      }
+      if (videoElement.srcObject) {
+        const stream = videoElement.srcObject as MediaStream;
+        if (stream && typeof stream.getTracks === 'function') {
+          stream.getTracks().forEach((track) => track.stop());
+        }
+        videoElement.srcObject = null as any;
+      }
+      if (videoElement.src) {
+        try {
+          videoElement.removeAttribute('src');
+          videoElement.load();
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  cleanupImageElement(): void {
+    try {
+      const imgElement = document.getElementById('camera-preview-img') as HTMLImageElement | null;
+      if (imgElement && imgElement.src) {
+        try {
+          imgElement.removeAttribute('src');
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  cleanupCanvas(): void {
+    try {
+      const canvas = document.getElementById('toupcam-canvas') as HTMLCanvasElement | null;
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          try {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          } catch (_) {}
+        }
+        if (canvas.parentNode) {
+          try {
+            canvas.parentNode.removeChild(canvas);
+          } catch (_) {
+            try {
+              canvas.style.display = 'none';
+            } catch (_) {}
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  cleanupAllPreviewElements(): void {
+    this.cleanupVideoElement();
+    this.cleanupImageElement();
+    this.cleanupCanvas();
+  }
+
+  // ---- Canvas rendering helpers ----
+  /**
+   * Creates a reusable frame handler that renders RGB24 frameData into the given canvas.
+   * Options allow preview scaling and throttling. Provide getPaused() to support pause state.
+   */
+  createCanvasFrameHandler(
+    canvas: HTMLCanvasElement,
+    options?: {
+      previewWidth?: number;
+      previewHeight?: number;
+      minFrameIntervalMs?: number; // throttle interval (fallback)
+      getMinIntervalMs?: () => number; // dynamic throttle provider
+      logIntervalMs?: number; // lightweight log frequency
+      getPaused?: () => boolean;
+    }
+  ): FrameHandler {
+    const previewWidth = options?.previewWidth ?? canvas.width;
+    const previewHeight = options?.previewHeight ?? canvas.height;
+    const getMinInterval = options?.getMinIntervalMs ?? (() => {
+      // Read preferred FPS from localStorage; default ~3 FPS
+      try {
+        const raw = window.localStorage.getItem('dsai.camera.previewFPS');
+        const fps = Math.max(1, Math.min(30, raw ? parseInt(raw) || 3 : 3));
+        return Math.floor(1000 / fps);
+      } catch (_) {
+        return 333; // fallback
+      }
+    });
+    const logIntervalMs = options?.logIntervalMs ?? 2000;
+    const getPaused = options?.getPaused ?? (() => false);
+
+    const ctx = canvas.getContext('2d');
+    const offscreen = document.createElement('canvas');
+    let offscreenCtx = offscreen.getContext('2d');
+    let cachedImageData: ImageData | null = null;
+    let cachedFrameWidth = 0;
+    let cachedFrameHeight = 0;
+
+    let lastFrameTime = 0;
+    let lastLogTime = 0;
+
+    return (_event: any, frameData: any) => {
+      // Respect pause state
+      if (getPaused()) {
+        if (lastFrameTime === 0) {
+          // lightweight initial pause log
+          try { console.log('⏸️ Frame processing paused'); } catch (_) {}
+        }
+        return;
+      }
+
+      const minFrameInterval = getMinInterval();
+      const now = Date.now();
+      if (now - lastFrameTime < minFrameInterval) {
+        return;
+      }
+
+      if (!frameData || !frameData.data) {
+        if (now - lastLogTime > logIntervalMs) {
+          try { console.warn('❌ Missing frame data for canvas render'); } catch (_) {}
+          lastLogTime = now;
+        }
+        return;
+      }
+
+      try {
+        const { width, height } = frameData;
+
+        // Initialize offscreen buffers when size changes
+        if (width !== cachedFrameWidth || height !== cachedFrameHeight || !offscreenCtx) {
+          offscreen.width = width;
+          offscreen.height = height;
+          offscreenCtx = offscreen.getContext('2d');
+          if (!offscreenCtx) return;
+          cachedImageData = offscreenCtx.createImageData(width, height);
+          cachedFrameWidth = width;
+          cachedFrameHeight = height;
+        }
+
+        // Convert RGB24 -> RGBA into cached ImageData buffer
+        const rgba = (cachedImageData as ImageData).data;
+        const rgb = new Uint8Array(frameData.data);
+        rgb24ToRgba(rgb, rgba);
+
+        // Draw to offscreen, then scale into preview canvas on rAF
+        offscreenCtx!.putImageData(cachedImageData as ImageData, 0, 0);
+
+        const renderStart = Date.now();
+        requestAnimationFrame(() => {
+          if (!ctx) return;
+          ctx.drawImage(offscreen, 0, 0, width, height, 0, 0, previewWidth, previewHeight);
+          lastFrameTime = Date.now();
+
+          if (lastFrameTime - lastLogTime > logIntervalMs) {
+            try {
+              console.log(
+                `🎨 Rendered ${width}x${height} -> ${previewWidth}x${previewHeight} (dt=${lastFrameTime - renderStart}ms)`
+              );
+            } catch (_) {}
+            lastLogTime = lastFrameTime;
+          }
+        });
+      } catch (err) {
+        try { console.error('❌ Error rendering frame to canvas:', err); } catch (_) {}
+      }
+    };
+  }
+
+  /**
+   * Draws an initial connecting message to confirm canvas is active and sized.
+   * Safe no-op if context is unavailable.
+   */
+  prepareCanvasConnectingMessage(
+    canvas: HTMLCanvasElement,
+    previewWidth: number,
+    previewHeight: number,
+    opts?: { message?: string; subMessage?: string }
+  ): void {
+    canvas.width = previewWidth;
+    canvas.height = previewHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    try {
+      const message = opts?.message ?? 'Connecting to camera...';
+      const sub = opts?.subMessage ?? 'Please wait while frames are loaded';
+      ctx.fillStyle = '#222';
+      ctx.fillRect(0, 0, previewWidth, previewHeight);
+      ctx.font = '24px Arial';
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.fillText(message, previewWidth / 2, previewHeight / 2 - 50);
+      ctx.font = '18px Arial';
+      ctx.fillText(sub, previewWidth / 2, previewHeight / 2);
+      ctx.fillText(new Date().toISOString(), previewWidth / 2, previewHeight / 2 + 50);
+    } catch (_) {
+      // ignore drawing errors
+    }
+  }
+}
+
+export const cameraStreamManager = new CameraStreamManager();
+
+// Pure helper for unit testing and reuse: convert packed RGB24 to RGBA
+export function rgb24ToRgba(rgb: Uint8Array, outRgba: Uint8ClampedArray): void {
+  const pixels = Math.floor(rgb.length / 3);
+  let j = 0;
+  let k = 0;
+  for (let i = 0; i < pixels; i++, j += 3, k += 4) {
+    outRgba[k] = rgb[j];
+    outRgba[k + 1] = rgb[j + 1];
+    outRgba[k + 2] = rgb[j + 2];
+    outRgba[k + 3] = 255;
+  }
+}

@@ -1,0 +1,104 @@
+# Supabase Storage Setup (Media/CDN)
+
+Goal: confirm exact download URL pattern and bucket structure so desktop can reliably upload and fetch media.
+
+Your Project
+- Project ref: ddsrypwylgrutelawafo
+- Base URL: https://ddsrypwylgrutelawafo.supabase.co
+
+## Inputs To Collect (from Supabase project)
+- Project URL (API Base): e.g., `https://<project-ref>.supabase.co`
+- Storage CDN base: typically same domain via `storage/v1/object/...`
+- Buckets: names for media (e.g., `media`), thumbnails (e.g., `thumbs`), and any temp.
+- Visibility per bucket: `public` (readable via CDN) or `private` (signed URLs only).
+- Upload method: presigned URL vs direct client upload (recommended: presigned).
+- Max file size: confirmed `10MB` per file (current constraint).
+- Checksum: store SHA-256 per object (server verifies on upload).
+- Caching headers: desired TTL for CDN objects (e.g., 7d for images).
+
+## Official Download URL Patterns
+- Public object:
+  - `https://ddsrypwylgrutelawafo.supabase.co/storage/v1/object/public/<bucket>/<path>`
+- Signed object (private buckets):
+  - `https://ddsrypwylgrutelawafo.supabase.co/storage/v1/object/sign/<bucket>/<path>?token=<jwt>`
+
+Choose one per bucket:
+- Public bucket → client uses the `public` URL pattern.
+- Private bucket → API returns short-lived signed URLs or clients request them on demand.
+
+## API Response Fields (recommended)
+- `file_path`: `<bucket>/<path>` (authoritative storage location)
+- `checksum_sha256`: hex string of the uploaded file
+- `file_type`: `photo|video` (or mime-type)
+- Optional `media_url`: full CDN URL if you prefer server-generated URLs
+
+Recommendation: store `file_path` + `checksum_sha256` and let clients construct URLs using the CDN base. Add `media_url` only when convenient.
+
+## Bucket Inventory (from screenshot)
+- Public buckets (direct CDN URL):
+  - `sample-media` — visibility: PUBLIC, size limit: unset (defaults up to 50MB), mime: Any
+  - `sample-cores-media` — PUBLIC, size limit: 10MB, mime: Any
+  - `xylo_chat_message_images` — PUBLIC, size limit: 5MB, mime: image/jpeg|png|gif|webp
+  - `plant-growth-photos` — PUBLIC, size limit: 10MB, mime: image/jpeg|png|gif|webp|heic|image/*
+- Likely private buckets (signed URLs recommended; please confirm):
+  - `plant-photos` — visibility not marked PUBLIC
+  - `xylo_report_images` — visibility not marked PUBLIC
+  - `plant-species-images` — visibility not marked PUBLIC
+
+If any of the “likely private” buckets should be public, we can switch visibility; otherwise the API should return short-lived signed URLs for download.
+
+### Examples
+- Public URL (sample-cores-media):
+  - `https://ddsrypwylgrutelawafo.supabase.co/storage/v1/object/public/sample-cores-media/org123/user456/sample789/slide3/frame42/2026-02-03T15-31-00Z_6f2c9a.jpeg`
+- Signed URL (xylo_report_images):
+  - `https://ddsrypwylgrutelawafo.supabase.co/storage/v1/object/sign/xylo_report_images/org123/report555/image998.jpeg?token=<jwt>`
+
+## Path Convention (proposed)
+- `<bucket>/<org_id>/<user_id>/<sample_id>/<slide_id>/<frame_id>/<timestamp>_<sha256_prefix>.<ext>`
+- Example:
+  - `media/acme/uid_123/sid_555/slid_3/fid_42/2026-02-03T15-31-00Z_6f2c9a.jpeg`
+  - Full public URL example:
+    - `https://ddsrypwylgrutelawafo.supabase.co/storage/v1/object/public/media/acme/uid_123/sid_555/slid_3/fid_42/2026-02-03T15-31-00Z_6f2c9a.jpeg`
+- Benefits: deterministic lookup, avoids collisions, easy to purge per entity.
+
+## Upload Content-Type & Headers
+- Set `Content-Type` (e.g., `image/jpeg`, `video/mp4`).
+- Set caching headers if allowed (e.g., `Cache-Control: public, max-age=604800`).
+
+## Verification Steps
+1) Public object test
+```bash
+# Replace `<bucket>/<path>` with a real object in your project
+curl -I "https://ddsrypwylgrutelawafo.supabase.co/storage/v1/object/public/<bucket>/<path>"
+```
+- Expect `200 OK`, valid `Content-Type`.
+
+2) Signed object test (private)
+```bash
+# Call API to get a signed URL (server returns full URL)
+curl -I "https://ddsrypwylgrutelawafo.supabase.co/storage/v1/object/sign/<bucket>/<path>?token=<jwt>"
+```
+- Expect `200 OK` within token expiry window.
+
+## Decisions To Finalize
+- Bucket names and visibility (public vs private).
+- Whether API returns `media_url` or clients derive from `file_path`.
+- Final path template and whether to include org/user segmentation.
+- Max object size enforcement and checksum policy.
+
+## Next Actions
+- Provide bucket names and visibility per bucket.
+- Confirm the exact `media_url` pattern to document in the spec.
+- Desktop will use `file_path` + CDN base to render media; upload via presigned URLs.
+
+Client helper (example)
+```ts
+const SUPABASE_URL = 'https://ddsrypwylgrutelawafo.supabase.co';
+
+export function publicMediaUrl(filePath: string) {
+  // filePath is '<bucket>/<path>' e.g. 'media/acme/.../file.jpg'
+  return `${SUPABASE_URL}/storage/v1/object/public/${filePath}`;
+}
+
+// Signed URLs are generated by the server; clients use the returned full URL.
+```

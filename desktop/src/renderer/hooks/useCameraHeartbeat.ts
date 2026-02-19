@@ -1,0 +1,144 @@
+import { useEffect, useRef } from 'react';
+
+interface HeartbeatOptions {
+  isPreviewActive: boolean;
+  stallThresholdMs?: number; // time without frames before considering stalled
+  cooldownMs?: number; // cooldown period between recovery attempts
+  onRecoveryStatus?: (status: string) => void; // optional UI/status updates
+}
+
+/**
+ * useCameraHeartbeat
+ * Lightweight frame heartbeat monitor with guarded recovery and cooldown.
+ * - Monitors incoming frame events to detect stalls.
+ * - Attempts minimal recovery (re-register callback), then backend restart once per cooldown.
+ * - Avoids global listener removal; uses an "active" flag for safe teardown.
+ */
+export function useCameraHeartbeat(options: HeartbeatOptions) {
+  const {
+    isPreviewActive,
+    stallThresholdMs = 5000,
+    cooldownMs = 30000,
+    onRecoveryStatus,
+  } = options;
+
+  const lastFrameTimeRef = useRef<number>(Date.now());
+  const recoveryInProgressRef = useRef<boolean>(false);
+  const cooldownUntilRef = useRef<number>(0);
+  const intervalIdRef = useRef<number | null>(null);
+  const activeRef = useRef<boolean>(false);
+  const stalledSamplesRef = useRef<number>(0);
+
+  useEffect(() => {
+    // Only monitor when preview is active
+    if (!isPreviewActive || typeof window === 'undefined' || !window.electronAPI) {
+      return;
+    }
+
+    activeRef.current = true;
+    lastFrameTimeRef.current = Date.now();
+
+    // Lightweight frame listener; no global removals
+    const frameHandler = (_event: any, _frameData: any) => {
+      if (!activeRef.current) return;
+      lastFrameTimeRef.current = Date.now();
+    };
+
+    try {
+      // Register listener (no remove on cleanup to avoid global side effects)
+      window.electronAPI.onCameraFrame(frameHandler);
+    } catch (err) {
+      // Swallow errors; heartbeat will still run on status checks
+      console.error('Heartbeat: error registering frame listener:', err);
+    }
+
+    // Periodic stall check
+    intervalIdRef.current = window.setInterval(async () => {
+      if (!activeRef.current) return;
+
+      const now = Date.now();
+      const last = lastFrameTimeRef.current;
+
+      // Skip if within cooldown
+      if (now < cooldownUntilRef.current) {
+        return;
+      }
+
+      // If stalled beyond threshold, attempt recovery with guard
+      if (now - last > stallThresholdMs && !recoveryInProgressRef.current) {
+        recoveryInProgressRef.current = true;
+        onRecoveryStatus?.('⚠️ Camera frames stalled — attempting recovery…');
+
+        try {
+          // Confirm stall with backend status to avoid false positives
+          let backendStalled = false;
+          try {
+            const status = await (window.electronAPI?.getCameraStatus?.() ?? Promise.resolve(null));
+            backendStalled = !status?.isPreviewActive || Boolean((status as any)?.isStalled);
+          } catch (e) {
+            // If status check fails, proceed cautiously
+            backendStalled = true;
+          }
+
+          if (!backendStalled) {
+            // Not a confirmed stall; defer recovery and reset sample counter
+            stalledSamplesRef.current = 0;
+            recoveryInProgressRef.current = false;
+            return;
+          }
+
+          // Count consecutive stall samples; require two before restart
+          stalledSamplesRef.current += 1;
+          if (stalledSamplesRef.current < 2) {
+            onRecoveryStatus?.('⏳ Heartbeat: confirming stall…');
+            recoveryInProgressRef.current = false;
+            return;
+          }
+
+          // Step 1: Try re-registering frame callback
+          await window.electronAPI.setFrameCallback('camera-preview');
+          onRecoveryStatus?.('🔄 Heartbeat: re-registered frame callback');
+
+          // Give a short window to resume
+          await new Promise(res => setTimeout(res, 1000));
+
+          // If still stalled, attempt a backend restart (single attempt per cooldown)
+          const stillStalled = Date.now() - lastFrameTimeRef.current > stallThresholdMs;
+          if (stillStalled) {
+            onRecoveryStatus?.('🛠️ Heartbeat: restarting preview (backend)…');
+            try {
+              await window.electronAPI.stopCameraPreview();
+              await new Promise(res => setTimeout(res, 500));
+              await window.electronAPI.startCameraPreview();
+              onRecoveryStatus?.('✅ Heartbeat: preview restart requested');
+            } catch (restartErr) {
+              console.error('Heartbeat: error during backend restart:', restartErr);
+              onRecoveryStatus?.('❌ Heartbeat: restart failed');
+            }
+
+            // Enter cooldown to avoid loops
+            cooldownUntilRef.current = Date.now() + cooldownMs;
+            stalledSamplesRef.current = 0;
+          }
+        } catch (recErr) {
+          console.error('Heartbeat: recovery attempt failed:', recErr);
+          onRecoveryStatus?.('❌ Heartbeat: recovery attempt failed');
+          // Enter cooldown to prevent rapid retries
+          cooldownUntilRef.current = Date.now() + cooldownMs;
+          stalledSamplesRef.current = 0;
+        } finally {
+          recoveryInProgressRef.current = false;
+        }
+      }
+    }, 2000); // check every 2s
+
+    // Cleanup: stop interval and mark inactive (do not remove global listener)
+    return () => {
+      activeRef.current = false;
+      if (intervalIdRef.current) {
+        window.clearInterval(intervalIdRef.current);
+        intervalIdRef.current = null;
+      }
+    };
+  }, [isPreviewActive, stallThresholdMs, cooldownMs, onRecoveryStatus]);
+}

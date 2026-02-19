@@ -1,0 +1,188 @@
+// src/main/services/camera/drivers/ToupCamDriver.ts
+
+import * as path from 'path';
+import * as fs from 'fs';
+import { ICameraDriver, CameraCapabilities } from './ICameraDriver';
+import { CameraDevice, FrameData } from '../../camera';
+
+let ToupCamCamera: any = null;
+let addonLoaded = false;
+
+try {
+  const isDev = process.env.NODE_ENV === 'development' || !process.resourcesPath;
+  let possiblePaths: string[] = [];
+  if (isDev) {
+    possiblePaths = [
+      path.resolve(__dirname, '../../../../native/toupcam-addon'),
+      path.resolve(process.cwd(), 'native/toupcam-addon'),
+    ];
+  } else {
+    possiblePaths = [
+      path.join(process.resourcesPath, 'native/toupcam-addon'),
+      path.join(process.resourcesPath, 'app.asar.unpacked/native/toupcam-addon'),
+      path.join(path.dirname(process.execPath), '..', 'Resources', 'native/toupcam-addon'),
+    ];
+  }
+
+  for (const addonPath of possiblePaths) {
+    try {
+      if (fs.existsSync(addonPath)) {
+        const addon = require(addonPath);
+        if (addon && addon.ToupCamCamera) {
+          ToupCamCamera = addon.ToupCamCamera;
+          addonLoaded = true;
+          console.log(`✅ Successfully loaded ToupCam addon from: ${addonPath}`);
+          break;
+        }
+      }
+    } catch (error) {
+      console.log(`❌ Failed to load ToupCam addon from ${addonPath}:`, (error as Error).message);
+    }
+  }
+
+  if (!addonLoaded) {
+    console.error('❌ CRITICAL: ToupCam native addon could not be loaded from any path!');
+  }
+} catch (error) {
+  console.error('❌ Error loading ToupCam addon:', error);
+}
+
+export class ToupCamDriver implements ICameraDriver {
+  readonly name = 'ToupCamDriver';
+  readonly manufacturer = 'ToupTek';
+  readonly supportLevel = 'advanced' as const;
+  readonly requiresNativeAddon = true;
+
+  private nativeCamera: any = null;
+  private static detectionCache: CameraDevice[] | null = null;
+
+  async detect(): Promise<CameraDevice[]> {
+    if (!addonLoaded || !ToupCamCamera) {
+      return [];
+    }
+
+    if (ToupCamDriver.detectionCache !== null) {
+      return ToupCamDriver.detectionCache;
+    }
+
+    const testCamera = new ToupCamCamera();
+    try {
+      const cameraInfo = await testCamera.open();
+      await testCamera.stop();
+
+      const omaxCamera: CameraDevice = {
+        id: 'omax-sdk', // Keep original ID for now
+        name: 'OMAX Microscope Camera (SDK)',
+        type: 'microscope',
+        manufacturer: 'OMAX', // Could be ToupTek, but let's keep it as is for now
+        resolution: `${cameraInfo.width}x${cameraInfo.height}`,
+        connected: false,
+      };
+
+      ToupCamDriver.detectionCache = [omaxCamera];
+      return [omaxCamera];
+    } catch (error) {
+      ToupCamDriver.detectionCache = [];
+      return [];
+    }
+  }
+
+  async connect(deviceId: string): Promise<boolean> {
+    if (deviceId !== 'omax-sdk' || !addonLoaded) {
+      return false;
+    }
+
+    if (this.nativeCamera) {
+      await this.disconnect();
+    }
+
+    this.nativeCamera = new ToupCamCamera();
+    try {
+      await this.nativeCamera.open();
+      return true;
+    } catch (error) {
+      this.nativeCamera = null;
+      return false;
+    }
+  }
+
+  async disconnect(): Promise<boolean> {
+    if (!this.nativeCamera) {
+      return true;
+    }
+    try {
+      await this.nativeCamera.stop();
+      this.nativeCamera = null;
+      return true;
+    } catch (error) {
+      console.error('Error disconnecting ToupCam:', error);
+      this.nativeCamera = null;
+      return false;
+    }
+  }
+
+  async startPreview(frameCallback: (frame: FrameData) => void): Promise<boolean> {
+    if (!this.nativeCamera) return false;
+    try {
+      await this.nativeCamera.startStream(frameCallback);
+      return true;
+    } catch (error) {
+      console.error('Error starting ToupCam preview:', error);
+      return false;
+    }
+  }
+
+  async stopPreview(): Promise<boolean> {
+    if (!this.nativeCamera) return true;
+    // The native implementation handles stopping the stream on disconnect/stop
+    return true;
+  }
+
+  async capture(): Promise<FrameData> {
+    if (!this.nativeCamera) {
+      throw new Error('ToupCam camera not connected for capture');
+    }
+    // This is a simplified capture. The original implementation has more logic.
+    // For now, we assume the latest frame from the stream is what we want.
+    // A proper implementation would call a specific capture method on the native addon.
+    const frame = await new Promise<FrameData>((resolve, reject) => {
+        // This is a temporary solution. We should get the latest frame
+        // without restarting the stream.
+        this.nativeCamera.startStream((frameData: FrameData) => {
+            this.nativeCamera.stop(); // stop immediately after getting one frame
+            resolve(frameData);
+        });
+        setTimeout(() => reject(new Error('Capture timeout')), 2000);
+    });
+    return frame;
+  }
+
+  async getCapabilities(): Promise<CameraCapabilities> {
+    // These should be dynamically fetched from the camera if possible
+    return {
+      resolutions: ['3328x2548'],
+      exposure: { min: 1, max: 1000000, step: 1 },
+      gain: { min: 1, max: 100, step: 1 },
+      focus: { min: 0, max: 1, step: 0.01 },
+      canStream: true,
+      canCapture: true,
+      canControlExposure: true,
+      canControlGain: false, // Not implemented in original
+      canControlFocus: false, // Not implemented in original
+    };
+  }
+
+  async getSettings(): Promise<Partial<any>> {
+    if (!this.nativeCamera) return {};
+    const exposure = await this.nativeCamera.getExposure();
+    return { exposure };
+  }
+
+  async updateSettings(settings: Partial<any>): Promise<boolean> {
+    if (!this.nativeCamera) return false;
+    if (settings.exposure !== undefined) {
+      return this.nativeCamera.setExposure(settings.exposure);
+    }
+    return true;
+  }
+}
