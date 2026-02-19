@@ -54,6 +54,7 @@ export class ToupCamDriver implements ICameraDriver {
   readonly requiresNativeAddon = true;
 
   private nativeCamera: any = null;
+  private lastResolution?: string;
   private static detectionCache: CameraDevice[] | null = null;
 
   async detect(): Promise<CameraDevice[]> {
