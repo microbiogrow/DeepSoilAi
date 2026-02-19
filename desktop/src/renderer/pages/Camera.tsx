@@ -1543,7 +1543,7 @@ const Camera: React.FC = () => {
           console.log('Video element available for streaming:', !!videoElement);
           
           // If the React video element is missing, bail out gracefully
-          if (!videoElement && streamInfo?.type !== 'toupcam_sdk') {
+          if (!videoElement && streamInfo?.type !== 'toupcam_sdk' && streamInfo?.type !== 'ToupCamDriver' && streamInfo?.captureMethod !== 'native_sdk') {
             throw new Error('Video element not available');
           }
           

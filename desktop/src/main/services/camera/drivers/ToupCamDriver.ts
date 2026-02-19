@@ -98,7 +98,10 @@ export class ToupCamDriver implements ICameraDriver {
 
     this.nativeCamera = new ToupCamCamera();
     try {
-      await this.nativeCamera.open();
+      const cameraInfo = await this.nativeCamera.open();
+      if (cameraInfo?.width && cameraInfo?.height) {
+        this.lastResolution = `${cameraInfo.width}x${cameraInfo.height}`;
+      }
       return true;
     } catch (error) {
       this.nativeCamera = null;
@@ -158,9 +161,9 @@ export class ToupCamDriver implements ICameraDriver {
   }
 
   async getCapabilities(): Promise<CameraCapabilities> {
-    // These should be dynamically fetched from the camera if possible
+    const defaultResolution = this.lastResolution || '3328x2548';
     return {
-      resolutions: ['3328x2548'],
+      resolutions: [defaultResolution],
       exposure: { min: 1, max: 1000000, step: 1 },
       gain: { min: 1, max: 100, step: 1 },
       focus: { min: 0, max: 1, step: 0.01 },
