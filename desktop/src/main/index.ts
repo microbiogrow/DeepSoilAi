@@ -1867,35 +1867,10 @@ function setupIpcHandlers(): void {
           console.warn('Could not track account switch:', accountErr);
         }
         
-        // Migrate pre-existing samples with dummy user IDs
-        try {
-          const realUserId = await resolveActiveUserId();
-          if (realUserId && tenantDbManager) {
-            const allServices = tenantDbManager.getAllServices();
-            let migratedCount = 0;
-            for (const [tenantKey, entry] of allServices.entries()) {
-              try {
-                // Get all samples with dummy user IDs
-                const dummySamples = await entry.service.getSamples('user-123').catch(() => []);
-                for (const sample of dummySamples) {
-                  await entry.service.updateSample(sample.id, {
-                    user_id: realUserId,
-                    updated_at: new Date().toISOString()
-                  });
-                  migratedCount++;
-                }
-              } catch (migrationErr) {
-                console.warn(`⚠️ Failed to migrate samples for tenant ${tenantKey}:`, migrationErr);
-              }
-            }
-            if (migratedCount > 0) {
-              sendDiag('auth:set-token → migrated samples', { count: migratedCount, from: 'user-123', to: realUserId });
-              console.log(`✅ Migrated ${migratedCount} sample(s) to authenticated user ${realUserId}`);
-            }
-          }
-        } catch (migrationErr) {
-          console.warn('⚠️ Sample migration failed:', migrationErr);
-        }
+        // NOTE: Legacy orphan sample migration disabled.
+        // Pre-existing samples with user_id='user-123' will NOT be assigned to the logged-in user.
+        // Users should start fresh or manually import their data.
+        // Original code looked for getSamples('user-123') and reassigned to authenticated user.
         
         // Auto-extract tenant context from JWT claims
         try {
