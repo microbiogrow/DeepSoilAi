@@ -80,9 +80,13 @@ const LabQueue: React.FC = () => {
     profiles: sample.profiles || null,
   }), [resolveFarmName]);
 
-  // Load active lab ID on mount
+  // Load active lab ID on mount and when workspace context changes
   useEffect(() => {
     (async () => {
+      if (workspace.labId) {
+        setLabId(workspace.labId);
+        return;
+      }
       try {
         const result = await window.electronAPI.getActiveLab();
         if (result?.ok && result?.labId) {
@@ -92,7 +96,7 @@ const LabQueue: React.FC = () => {
         console.warn('Failed to get active lab:', err);
       }
     })();
-  }, []);
+  }, [workspace.labId]);
 
   // Load samples for the lab (cloud first, local fallback)
   useEffect(() => {

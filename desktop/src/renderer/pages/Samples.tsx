@@ -128,7 +128,7 @@ const Samples: React.FC = () => {
   const [slideStats, setSlideStats] = useState<Record<string, { count: number; lastUpdated: string | null }>>({});
   const [mediaStats, setMediaStats] = useState<Record<string, { images: number; videos: number; frames: number }>>({});
   const [hoveredAddButton, setHoveredAddButton] = useState(false);
-  const [userId, setUserId] = useState<string>('user-123');
+  const [userId, setUserId] = useState<string | null>(null);
 
   // Resolve authenticated user ID on mount
   useEffect(() => {
@@ -137,13 +137,42 @@ const Samples: React.FC = () => {
         const result = await window.electronAPI.getAuthUserId();
         if (result?.userId) {
           setUserId(result.userId);
+          return;
         }
-      } catch { /* fallback to user-123 */ }
+      } catch {
+        // ignore
+      }
+      setUserId('user-123');
     })();
   }, []);
 
-  // Load samples on component mount
+  // Listen for auth state changes to refresh user context
   useEffect(() => {
+    const handler = async (info: { status: 'signed-in' | 'signed-out' }) => {
+      if (info?.status === 'signed-in') {
+        try {
+          const result = await window.electronAPI.getAuthUserId();
+          if (result?.userId) {
+            setUserId(result.userId);
+            return;
+          }
+        } catch {
+          // ignore
+        }
+      }
+      setUserId('user-123');
+    };
+    const unsubscribe = window.electronAPI.onAuthState(handler);
+    return () => {
+      if (typeof unsubscribe === 'function') {
+        unsubscribe();
+      }
+    };
+  }, []);
+
+  // Load samples once userId is resolved
+  useEffect(() => {
+    if (!userId) return;
     loadSamples();
     // Listen for real-time sample updates
     const unsubscribe = window.electronAPI.onSampleUpdate((payload: any) => {
@@ -157,9 +186,10 @@ const Samples: React.FC = () => {
     return () => {
       // No explicit remove in our wrapper; rely on renderer lifecycle
     };
-  }, []);
+  }, [userId]);
 
   const loadSamples = async () => {
+    if (!userId) return;
     try {
       setLoading(true);
       setError(null);

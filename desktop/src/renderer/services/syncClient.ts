@@ -27,6 +27,16 @@ function getApiBase(): string {
   return envBase?.replace(/\/$/, '') || 'http://localhost:8000/api/v1';
 }
 
+let currentSyncUserId: string | null = null;
+
+export function setSyncUserId(userId: string | null) {
+  currentSyncUserId = userId;
+}
+
+function cursorStorageKey(): string {
+  return currentSyncUserId ? `sync:lastCursor:${currentSyncUserId}` : 'sync:lastCursor';
+}
+
 export async function fetchDelta(params: { since?: string; cursor?: string; limit?: number } = {}): Promise<DeltaResponse> {
   const search = new URLSearchParams();
   if (params.since) search.set('since', params.since);
@@ -58,12 +68,12 @@ export async function fetchDelta(params: { since?: string; cursor?: string; limi
 
 export function persistCursor(cursor: string | null) {
   if (cursor) {
-    localStorage.setItem('sync:lastCursor', cursor);
+    localStorage.setItem(cursorStorageKey(), cursor);
   }
 }
 
 export function getLastCursor(): string | null {
-  return localStorage.getItem('sync:lastCursor');
+  return localStorage.getItem(cursorStorageKey());
 }
 
 // Placeholder: apply delta to local DB (SQLite)

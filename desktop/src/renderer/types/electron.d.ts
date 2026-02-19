@@ -159,7 +159,7 @@ interface ElectronAPIBridge {
   getSavedCredentials: () => Promise<{ email: string; password: string }>;
   saveCredentials: (email: string, password: string) => Promise<void>;
   deleteCredentials: (email?: string) => Promise<void>;
-  onAuthState: (callback: (info: { status: 'signed-in' | 'signed-out'; token?: string | null }) => void) => void;
+  onAuthState: (callback: (info: { status: 'signed-in' | 'signed-out'; token?: string | null }) => void) => (() => void) | void;
   
   // Lab workflow operations
   setActiveLab: (labId: string) => Promise<any>;

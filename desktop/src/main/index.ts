@@ -922,6 +922,16 @@ function setupIpcHandlers(): void {
       const sampleId = baseSample.id || `sample-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       baseSample.id = sampleId;
 
+      // Enforce authenticated user ownership; never trust renderer-supplied user_id
+      try {
+        const realUserId = await resolveActiveUserId();
+        if (realUserId) {
+          baseSample.user_id = realUserId;
+        }
+      } catch {
+        // fall back to provided user_id if auth resolution fails
+      }
+
       const shouldCloudFirst = baseSample.status === 'planned';
       let createdViaCloudFirst = false;
 

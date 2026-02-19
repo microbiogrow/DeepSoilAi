@@ -178,7 +178,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   // Auth state broadcast
   onAuthState: (callback: (info: { status: 'signed-in'|'signed-out'; email?: string|null; token?: string|null }) => void) => {
-    ipcRenderer.on('auth:state', (_event, info) => callback(info));
+    const listener = (_event: Electron.IpcRendererEvent, info: { status: 'signed-in'|'signed-out'; email?: string|null; token?: string|null }) => callback(info);
+    ipcRenderer.on('auth:state', listener);
+    return () => ipcRenderer.removeListener('auth:state', listener);
   },
   broadcastAuthState: (info: { status: 'signed-in'|'signed-out'; email?: string|null; token?: string|null }) => {
     ipcRenderer.send('auth:broadcast-state', info);

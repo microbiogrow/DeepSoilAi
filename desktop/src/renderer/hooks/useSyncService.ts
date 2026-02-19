@@ -7,7 +7,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { fetchDelta, applyDeltaToLocal, getLastCursor, persistCursor } from '../services/syncClient';
+import { fetchDelta, applyDeltaToLocal, getLastCursor, persistCursor, setSyncUserId } from '../services/syncClient';
 
 export type CloudStatus = 'connected' | 'checking' | 'offline' | 'auth-error';
 export type SyncPhase = 'idle' | 'pulling' | 'pushing' | 'error';
@@ -44,9 +44,7 @@ const HEALTH_CHECK_INTERVAL_MS = 30_000; // 30 seconds
 export function useSyncService(): [SyncState, SyncActions] {
   const [cloudStatus, setCloudStatus] = useState<CloudStatus>('checking');
   const [phase, setPhase] = useState<SyncPhase>('idle');
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(
-    localStorage.getItem('sync:lastSyncedAt')
-  );
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [outbox, setOutbox] = useState({ pending: 0, errors: 0, conflicts: 0 });
   const [lastError, setLastError] = useState<string | null>(null);
   const [autoSyncEnabled, setAutoSyncEnabled] = useState(true);
@@ -56,6 +54,41 @@ export function useSyncService(): [SyncState, SyncActions] {
   const healthTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const anyWindow = typeof window !== 'undefined' ? (window as any) : null;
+  const syncUserIdRef = useRef<string | null>(null);
+
+  const getSyncedAtKey = useCallback((uid?: string | null) => {
+    const target = typeof uid === 'undefined' ? syncUserIdRef.current : uid;
+    return target ? `sync:lastSyncedAt:${target}` : 'sync:lastSyncedAt';
+  }, []);
+
+  const refreshSyncIdentity = useCallback(async () => {
+    try {
+      const result = await anyWindow?.electronAPI?.getAuthUserId?.();
+      const uid = result?.userId || null;
+      syncUserIdRef.current = uid;
+      setSyncUserId(uid);
+      setLastSyncedAt(localStorage.getItem(getSyncedAtKey(uid)));
+    } catch {
+      syncUserIdRef.current = null;
+      setSyncUserId(null);
+      setLastSyncedAt(localStorage.getItem(getSyncedAtKey(null)));
+    }
+  }, [anyWindow, getSyncedAtKey]);
+
+  useEffect(() => {
+    refreshSyncIdentity();
+  }, [refreshSyncIdentity]);
+
+  useEffect(() => {
+    const unsubscribe = anyWindow?.electronAPI?.onAuthState?.(() => {
+      refreshSyncIdentity();
+    });
+    return () => {
+      if (typeof unsubscribe === 'function') {
+        unsubscribe();
+      }
+    };
+  }, [anyWindow, refreshSyncIdentity]);
 
   // --- Health check ---
   const checkHealth = useCallback(async () => {
@@ -128,7 +161,7 @@ export function useSyncService(): [SyncState, SyncActions] {
       // 3. Mark success
       const now = new Date().toISOString();
       setLastSyncedAt(now);
-      localStorage.setItem('sync:lastSyncedAt', now);
+      localStorage.setItem(getSyncedAtKey(), now);
       setPhase('idle');
       setCloudStatus('connected');
     } catch (err: any) {
@@ -232,7 +265,7 @@ export function useSyncService(): [SyncState, SyncActions] {
 
     if (autoSyncEnabled && cloudStatus === 'connected') {
       // Do initial sync if we haven't synced recently
-      const lastSync = localStorage.getItem('sync:lastSyncedAt');
+      const lastSync = localStorage.getItem(getSyncedAtKey());
       const stale = !lastSync || (Date.now() - new Date(lastSync).getTime()) > AUTOSYNC_INTERVAL_MS;
       if (stale) {
         syncNow();
