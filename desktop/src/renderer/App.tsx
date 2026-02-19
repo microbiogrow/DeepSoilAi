@@ -74,15 +74,17 @@ const App: React.FC = () => {
           return;
         }
 
-        const labs = labsResponse.body;
+        const labsData = labsResponse.body;
         
-        // Find the first owned lab (user is the owner)
-        const ownedLab = labs.find((lab: any) => lab.owner_user_id);
+        // Backend returns { owned: [...], operated: [...] }
+        const ownedLabs = Array.isArray(labsData.owned) ? labsData.owned : [];
         
-        if (!ownedLab) {
+        if (ownedLabs.length === 0) {
           console.warn('[App] No owned lab found for user');
           return;
         }
+
+        const ownedLab = ownedLabs[0];
 
         console.log('[App] Setting active lab:', ownedLab.id, ownedLab.name);
 
