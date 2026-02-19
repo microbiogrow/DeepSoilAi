@@ -2068,16 +2068,14 @@ function setupIpcHandlers(): void {
       if (!AUTH_TOKEN) return { ok: false, error: 'Not authenticated' };
       if (!ACTIVE_LAB_ID) return { ok: false, error: 'No active lab set' };
       const base = resolveApiBase().replace(/\/$/, '');
-      const resp = await fetch(`${base}/sync/claim-sample`, {
+      const resp = await fetch(`${base}/labs/${ACTIVE_LAB_ID}/claim-sample`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${AUTH_TOKEN}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          sampleId,
-          labId: ACTIVE_LAB_ID,
-          desktopSessionId: DESKTOP_SESSION_ID
+          sampleId
         })
       });
       if (!resp.ok) {

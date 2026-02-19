@@ -34,19 +34,47 @@ const Workspace: React.FC = () => {
 
   const anyWindow = typeof window !== 'undefined' ? (window as any) : null;
 
+  const resolveFarmName = useCallback((farmId?: string | null) => {
+    if (!farmId) return workspace.activeFarm?.name || '';
+    for (const org of workspace.organizations) {
+      const match = org.farms.find(f => f.id === farmId);
+      if (match) return match.name;
+    }
+    return workspace.activeFarm?.name || '';
+  }, [workspace.organizations, workspace.activeFarm]);
+
   // Load incoming samples for the active farm
   const loadIncomingSamples = useCallback(async () => {
-    if (!workspace.activeFarm) return;
+    if (!workspace.activeFarm) {
+      setIncomingSamples([]);
+      return;
+    }
     setLoadingIncoming(true);
     try {
-      // Try cloud API first
-      const result = await anyWindow?.electronAPI?.apiFetch?.(
-        `/farms/${workspace.activeFarm.id}/samples?lab_status=pending&limit=50`
-      );
-      if (result?.ok && result?.body) {
-        const samples = result.body.data || result.body.samples || result.body || [];
-        setIncomingSamples(Array.isArray(samples) ? samples : []);
-        return;
+      if (workspace.labId) {
+        const params = new URLSearchParams({ status: 'pending', limit: '50' });
+        if (workspace.activeFarm?.id) {
+          params.set('farm_id', workspace.activeFarm.id);
+        }
+        const cloudResult = await anyWindow?.electronAPI?.apiFetch?.(
+          `/labs/${workspace.labId}/sample-queue?${params.toString()}`
+        );
+        if (cloudResult?.ok && cloudResult?.body) {
+          const samples = cloudResult.body.samples || cloudResult.body.data || [];
+          if (Array.isArray(samples)) {
+            setIncomingSamples(samples.map((sample: any) => ({
+              id: sample.id,
+              name: sample.name,
+              sample_type: sample.sample_type || 'soil',
+              collection_date: sample.collection_date || sample.created_at || '',
+              status: sample.status || '',
+              lab_status: sample.lab_status || 'pending',
+              created_by: sample.profiles?.display_name || sample.profiles?.email || sample.user_id,
+              farm_name: resolveFarmName(sample.farm_id) || sample.farm_id || '',
+            })));
+            return;
+          }
+        }
       }
       // Fall back to local DB samples with pending lab_status
       const localSamples = await anyWindow?.electronAPI?.getSamples?.();
@@ -63,7 +91,7 @@ const Workspace: React.FC = () => {
           status: s.status || '',
           lab_status: s.lab_status || 'pending',
           created_by: s.user_id || '',
-          farm_name: workspace.activeFarm?.name || '',
+          farm_name: resolveFarmName(s.farm_id) || workspace.activeFarm?.name || '',
         })));
       }
     } catch (err) {
@@ -71,7 +99,7 @@ const Workspace: React.FC = () => {
     } finally {
       setLoadingIncoming(false);
     }
-  }, [workspace.activeFarm]);
+  }, [workspace.activeFarm, workspace.labId, resolveFarmName]);
 
   useEffect(() => {
     loadIncomingSamples();
@@ -80,11 +108,17 @@ const Workspace: React.FC = () => {
   // Accept a sample for lab processing
   const acceptSample = async (sampleId: string) => {
     try {
-      await anyWindow?.electronAPI?.updateSample?.(sampleId, {
-        lab_status: 'in_progress',
-        lab_received_at: new Date().toISOString(),
-      });
-      // Refresh the list
+      const claimResult = await anyWindow?.electronAPI?.claimSample?.(sampleId);
+      if (!claimResult?.ok) {
+        console.error('Failed to claim sample via cloud:', claimResult?.error || claimResult?.status);
+      }
+      if (claimResult?.sample) {
+        await anyWindow?.electronAPI?.updateSample?.(sampleId, {
+          processing_lab_id: workspace.labId,
+          lab_status: 'in_progress',
+          lab_received_at: new Date().toISOString(),
+        });
+      }
       loadIncomingSamples();
     } catch (err) {
       console.error('Failed to accept sample:', err);

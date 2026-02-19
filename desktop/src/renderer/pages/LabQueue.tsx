@@ -10,9 +10,10 @@
  * - Complete samples (lab_status=complete)
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { useWorkspace } from '../contexts/WorkspaceContext';
 
 interface Sample {
   id: string;
@@ -33,16 +34,51 @@ interface Sample {
   client_name?: string;
   client_email?: string;
   farm_name?: string;
+  profiles?: {
+    email?: string;
+    display_name?: string;
+  } | null;
 }
 
 const LabQueue: React.FC = () => {
   const { theme } = useTheme();
+  const { state: workspace } = useWorkspace();
   const navigate = useNavigate();
   const [samples, setSamples] = useState<Sample[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [labId, setLabId] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<'all' | 'pending' | 'in_progress' | 'complete'>('pending');
+
+  const resolveFarmName = useCallback((farmId?: string | null) => {
+    if (!farmId) return undefined;
+    for (const org of workspace.organizations) {
+      const match = org.farms.find(f => f.id === farmId);
+      if (match) return match.name;
+    }
+    return undefined;
+  }, [workspace.organizations]);
+
+  const mapCloudSample = useCallback((sample: any): Sample => ({
+    id: sample.id,
+    user_id: sample.user_id,
+    name: sample.name,
+    description: sample.description,
+    location: sample.location,
+    collection_date: sample.collection_date || sample.created_at || new Date().toISOString(),
+    sample_type: sample.sample_type || 'soil',
+    status: sample.status,
+    lab_status: sample.lab_status || 'pending',
+    processing_lab_id: sample.processing_lab_id,
+    farm_id: sample.farm_id,
+    organization_id: sample.organization_id,
+    created_at: sample.created_at || sample.collection_date || new Date().toISOString(),
+    updated_at: sample.updated_at || sample.created_at || sample.collection_date || new Date().toISOString(),
+    client_name: sample.client_name || sample.profiles?.display_name || sample.profiles?.email,
+    client_email: sample.client_email || sample.profiles?.email,
+    farm_name: sample.farm_name || resolveFarmName(sample.farm_id) || undefined,
+    profiles: sample.profiles || null,
+  }), [resolveFarmName]);
 
   // Load active lab ID on mount
   useEffect(() => {
@@ -58,12 +94,8 @@ const LabQueue: React.FC = () => {
     })();
   }, []);
 
-  // Load samples for the lab
+  // Load samples for the lab (cloud first, local fallback)
   useEffect(() => {
-    if (!labId) {
-      setLoading(false);
-      return;
-    }
     loadSamples();
   }, [labId, activeFilter]);
 
@@ -71,20 +103,39 @@ const LabQueue: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      // Get all local samples
+      if (labId) {
+        const params = new URLSearchParams();
+        if (activeFilter !== 'all') params.set('status', activeFilter);
+        params.set('limit', '100');
+        const result = await window.electronAPI.apiFetch(`/labs/${labId}/sample-queue?${params.toString()}`);
+        if (result?.ok && result?.body) {
+          const remoteSamples = result.body.samples || result.body.data || [];
+          if (Array.isArray(remoteSamples)) {
+            setSamples(remoteSamples.map(mapCloudSample));
+            return;
+          }
+        } else if (result && !result.ok) {
+          console.warn('Cloud lab queue fetch failed', result.status, result.error || result.body);
+        }
+      }
+
       const userId = (await window.electronAPI.getAuthUserId())?.userId || 'user-123';
       const allSamples = await window.electronAPI.getSamples(userId);
-      
-      // Filter to samples for this lab
-      const labSamples = allSamples.filter((s: Sample) => {
-        // Include samples assigned to this lab
-        if (s.processing_lab_id === labId) return true;
-        // Include claimable samples (pending, no lab assigned)
-        if (s.lab_status === 'pending' && !s.processing_lab_id) return true;
-        return false;
-      });
 
-      // Apply status filter
+      const labSamples = allSamples
+        .filter((s: Sample) => {
+          if (labId) {
+            if (s.processing_lab_id === labId) return true;
+            if (!s.processing_lab_id && s.lab_status === 'pending') return true;
+            return false;
+          }
+          return s.lab_status === 'pending' || !!s.processing_lab_id;
+        })
+        .map((s: Sample) => ({
+          ...s,
+          farm_name: s.farm_name || resolveFarmName(s.farm_id),
+        }));
+
       let filtered = labSamples;
       if (activeFilter !== 'all') {
         filtered = labSamples.filter((s: Sample) => s.lab_status === activeFilter);
@@ -102,6 +153,10 @@ const LabQueue: React.FC = () => {
   const handleClaimSample = async (sampleId: string) => {
     try {
       setError(null);
+      if (!labId) {
+        setError('Select an active lab in Workspace before claiming samples');
+        return;
+      }
       const result = await window.electronAPI.claimSample(sampleId);
       if (!result.ok) {
         if (result.status === 409) {
@@ -113,12 +168,12 @@ const LabQueue: React.FC = () => {
         }
         return;
       }
-      // Update local sample
-      if (result.sample) {
+      const claimedSample = result.sample;
+      if (claimedSample) {
         await window.electronAPI.updateSample(sampleId, {
           processing_lab_id: labId,
           lab_status: 'in_progress',
-          lab_received_at: new Date().toISOString()
+          lab_received_at: new Date().toISOString(),
         });
       }
       // Reload queue
@@ -132,6 +187,19 @@ const LabQueue: React.FC = () => {
   const handleStatusTransition = async (sampleId: string, newStatus: 'in_progress' | 'complete') => {
     try {
       setError(null);
+      if (labId) {
+        const result = await window.electronAPI.apiFetch(`/labs/${labId}/samples/${sampleId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ labStatus: newStatus })
+        });
+        if (!result?.ok) {
+          const serverMessage = typeof result?.body === 'object'
+            ? (result.body.message || result.body.error)
+            : result?.error;
+          setError(serverMessage || 'Failed to update sample status');
+          return;
+        }
+      }
       const updates: Record<string, any> = { lab_status: newStatus };
       if (newStatus === 'complete') {
         updates.lab_completed_at = new Date().toISOString();
