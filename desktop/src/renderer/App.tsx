@@ -13,6 +13,8 @@ import Login from './pages/Login';
 import Monitoring from './pages/Monitoring';
 import Workspace from './pages/Workspace';
 import LabQueue from './pages/LabQueue';
+import { startHeartbeat, stopHeartbeat } from './services/heartbeatService';
+import { useSyncService } from './hooks/useSyncService';
 
 /**
  * Main application component
@@ -20,6 +22,17 @@ import LabQueue from './pages/LabQueue';
  */
 const App: React.FC = () => {
   const [authToken, setAuthToken] = useState<string | null>(typeof window !== 'undefined' ? window.sessionStorage.getItem('authToken') : null);
+  
+  // Initialize sync service (handles auto-sync when authenticated)
+  const [syncState] = useSyncService();
+  
+  // Log sync status for monitoring
+  useEffect(() => {
+    if (syncState.cloudStatus === 'connected' && syncState.lastSyncedAt) {
+      console.log('[App] Sync status:', syncState.phase, '| Last sync:', syncState.lastSyncedAt);
+    }
+  }, [syncState.phase, syncState.lastSyncedAt, syncState.cloudStatus]);
+
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const anyWindow: any = window as any;
@@ -39,6 +52,54 @@ const App: React.FC = () => {
       }
     }).catch(() => {});
   }, []);
+
+  // Initialize lab context and heartbeat when authenticated
+  useEffect(() => {
+    if (!authToken) {
+      // Stop heartbeat when signed out
+      stopHeartbeat();
+      return;
+    }
+
+    // Fetch user's labs and start heartbeat
+    const initializeLabContext = async () => {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const anyWindow: any = window as any;
+
+        // Fetch user's labs
+        const labsResponse = await anyWindow?.electronAPI?.apiFetch?.('/labs');
+        if (!labsResponse?.ok || !labsResponse?.body) {
+          console.warn('[App] Failed to fetch labs:', labsResponse);
+          return;
+        }
+
+        const labs = labsResponse.body;
+        
+        // Find the first owned lab (user is the owner)
+        const ownedLab = labs.find((lab: any) => lab.owner_user_id);
+        
+        if (!ownedLab) {
+          console.warn('[App] No owned lab found for user');
+          return;
+        }
+
+        console.log('[App] Setting active lab:', ownedLab.id, ownedLab.name);
+
+        // Set active lab in main process
+        await anyWindow?.electronAPI?.setActiveLab?.(ownedLab.id);
+
+        // Start heartbeat service
+        startHeartbeat(ownedLab.id);
+
+      } catch (err) {
+        console.error('[App] Failed to initialize lab context:', err);
+      }
+    };
+
+    initializeLabContext();
+  }, [authToken]);
+
   const RequireAuth: React.FC<{ children: React.ReactElement }> = ({ children }) => {
     const loc = useLocation();
     if (!authToken) {
