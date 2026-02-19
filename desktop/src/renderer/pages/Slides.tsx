@@ -131,7 +131,7 @@ const Slides: React.FC = () => {
     // Listen for slide updates (created) for this sample
     const unsubscribe = window.electronAPI.onSlideUpdate((payload: any) => {
       if (payload?.action === 'created' && payload.slide?.sample_id === sampleId) {
-        setSlides(prev => [payload.slide, ...prev]);
+        setSlides(prev => (prev.some(s => s.id === payload.slide.id) ? prev : [payload.slide, ...prev]));
       }
     });
     return () => {
@@ -215,8 +215,8 @@ const Slides: React.FC = () => {
       } catch (_) {}
       setSettingsMap(prev => ({ ...prev, [createdSlide.id]: { ...newSlideSettings } }));
 
-      // Add to slides list
-      setSlides(prev => [createdSlide, ...prev]);
+      // Add to slides list (dedupe against IPC broadcast)
+      setSlides(prev => (prev.some(s => s.id === createdSlide.id) ? prev : [createdSlide, ...prev]));
       
       // Reset form and close modal
       setNewSlide({

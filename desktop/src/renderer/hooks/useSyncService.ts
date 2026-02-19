@@ -52,6 +52,7 @@ export function useSyncService(): [SyncState, SyncActions] {
   const syncInProgress = useRef(false);
   const autoSyncTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const healthTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pendingAuthSync = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const anyWindow = typeof window !== 'undefined' ? (window as any) : null;
   const syncUserIdRef = useRef<string | null>(null);
@@ -79,33 +80,25 @@ export function useSyncService(): [SyncState, SyncActions] {
     refreshSyncIdentity();
   }, [refreshSyncIdentity]);
 
-  useEffect(() => {
-    const unsubscribe = anyWindow?.electronAPI?.onAuthState?.(() => {
-      refreshSyncIdentity();
-    });
-    return () => {
-      if (typeof unsubscribe === 'function') {
-        unsubscribe();
-      }
-    };
-  }, [anyWindow, refreshSyncIdentity]);
+  const setCloudStatusIfChanged = useCallback((next: CloudStatus) => {
+    setCloudStatus(prev => (prev === next ? prev : next));
+  }, []);
 
   // --- Health check ---
   const checkHealth = useCallback(async () => {
     try {
-      setCloudStatus('checking');
       const result = await anyWindow?.electronAPI?.apiHealth?.();
       if (result?.ok) {
-        setCloudStatus('connected');
+        setCloudStatusIfChanged('connected');
       } else if (result?.status === 401 || result?.status === 403) {
-        setCloudStatus('auth-error');
+        setCloudStatusIfChanged('auth-error');
       } else {
-        setCloudStatus('offline');
+        setCloudStatusIfChanged('offline');
       }
     } catch {
-      setCloudStatus('offline');
+      setCloudStatusIfChanged('offline');
     }
-  }, []);
+  }, [anyWindow, setCloudStatusIfChanged]);
 
   // --- Refresh outbox counts ---
   const refreshOutbox = useCallback(async () => {
@@ -204,6 +197,24 @@ export function useSyncService(): [SyncState, SyncActions] {
       }
     }
   }, [refreshOutbox]);
+
+  useEffect(() => {
+    const unsubscribe = anyWindow?.electronAPI?.onAuthState?.((info?: { status?: 'signed-in' | 'signed-out' }) => {
+      refreshSyncIdentity();
+      if (info?.status === 'signed-in') {
+        if (pendingAuthSync.current) clearTimeout(pendingAuthSync.current);
+        pendingAuthSync.current = setTimeout(() => {
+          syncNow();
+        }, 2000);
+      }
+    });
+    return () => {
+      if (pendingAuthSync.current) clearTimeout(pendingAuthSync.current);
+      if (typeof unsubscribe === 'function') {
+        unsubscribe();
+      }
+    };
+  }, [anyWindow, refreshSyncIdentity, syncNow]);
 
   // --- Flush outbox ---
   const flushOutbox = useCallback(async () => {

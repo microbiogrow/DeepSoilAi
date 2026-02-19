@@ -14,7 +14,6 @@ import Monitoring from './pages/Monitoring';
 import Workspace from './pages/Workspace';
 import LabQueue from './pages/LabQueue';
 import { startHeartbeat, stopHeartbeat } from './services/heartbeatService';
-import { useSyncService } from './hooks/useSyncService';
 
 /**
  * Main application component
@@ -23,16 +22,6 @@ import { useSyncService } from './hooks/useSyncService';
 const App: React.FC = () => {
   const [authToken, setAuthToken] = useState<string | null>(typeof window !== 'undefined' ? window.sessionStorage.getItem('authToken') : null);
   
-  // Initialize sync service (handles auto-sync when authenticated)
-  const [syncState] = useSyncService();
-  
-  // Log sync status for monitoring
-  useEffect(() => {
-    if (syncState.cloudStatus === 'connected' && syncState.lastSyncedAt) {
-      console.log('[App] Sync status:', syncState.phase, '| Last sync:', syncState.lastSyncedAt);
-    }
-  }, [syncState.phase, syncState.lastSyncedAt, syncState.cloudStatus]);
-
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const anyWindow: any = window as any;
