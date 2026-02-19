@@ -225,8 +225,6 @@ const Slides: React.FC = () => {
       });
       setNewSlideSettings({ totalMagnification: '40x', objective: '40x', cameraResolution: '3328x2548', notes: '' });
       setShowAddSlideModal(false);
-      // Optionally navigate directly to Camera with new context
-      navigate(`/camera?sampleId=${sampleId}&slideId=${createdSlide.id}`);
       
       console.log('Slide created:', createdSlide);
     } catch (err) {

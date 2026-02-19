@@ -2,6 +2,8 @@
 
 import { ICameraDriver, CameraCapabilities } from './ICameraDriver';
 import { CameraDevice, FrameData } from '../../camera';
+import * as path from 'path';
+import * as fs from 'fs';
 
 type GenericCameraWrapper = {
   new (): GenericCameraInstance;
@@ -19,16 +21,57 @@ type GenericCameraInstance = {
 let GenericCamera: GenericCameraWrapper | null = null;
 let genericAddonLoaded = false;
 
-try {
-  const genericCameraModule = require('../../../../native/generic-camera-addon');
-  if (genericCameraModule?.GenericCamera) {
-    GenericCamera = genericCameraModule.GenericCamera;
-    genericAddonLoaded = true;
-    console.log('✅ Generic camera addon loaded successfully.');
+const tryLoadGenericAddon = () => {
+  const isDev = process.env.NODE_ENV === 'development' || !process.resourcesPath;
+  const candidatePaths: string[] = [];
+
+  if (isDev) {
+    candidatePaths.push(
+      path.resolve(__dirname, '../../../../native/generic-camera-addon'),
+      path.resolve(process.cwd(), 'native/generic-camera-addon')
+    );
+  } else if (process.resourcesPath) {
+    candidatePaths.push(
+      path.join(process.resourcesPath, 'native/generic-camera-addon'),
+      path.join(process.resourcesPath, 'app.asar.unpacked/native/generic-camera-addon'),
+      path.join(path.dirname(process.execPath), '..', 'Resources', 'native/generic-camera-addon')
+    );
   }
-} catch (e) {
-  console.warn('⚠️ Generic camera addon not yet built or failed to load.', e);
-}
+
+  for (const candidate of candidatePaths) {
+    try {
+      if (!fs.existsSync(candidate)) {
+        continue;
+      }
+      const genericCameraModule = require(candidate);
+      if (genericCameraModule?.GenericCamera) {
+        GenericCamera = genericCameraModule.GenericCamera;
+        genericAddonLoaded = true;
+        console.log(`✅ Generic camera addon loaded from: ${candidate}`);
+        return;
+      }
+    } catch (err) {
+      console.warn(`⚠️ Failed to load generic camera addon from ${candidate}:`, err);
+    }
+  }
+
+  // Fallback attempt using original relative path for legacy setups
+  try {
+    const fallbackModule = require('../../../../native/generic-camera-addon');
+    if (fallbackModule?.GenericCamera) {
+      GenericCamera = fallbackModule.GenericCamera;
+      genericAddonLoaded = true;
+      console.log('✅ Generic camera addon loaded via legacy relative path.');
+      return;
+    }
+  } catch (err) {
+    console.warn('⚠️ Legacy generic camera addon path failed as well.', err);
+  }
+
+  console.warn('⚠️ Generic camera addon not yet built or failed to load from any known path.');
+};
+
+tryLoadGenericAddon();
 
 
 export class GenericCameraDriver implements ICameraDriver {
