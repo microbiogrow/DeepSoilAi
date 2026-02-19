@@ -280,7 +280,8 @@ export default function Monitoring() {
         setTokenTail(t ? `${t.slice(-12)}` : 'none');
       }).catch(() => setTokenTail('none'));
     }
-    const timer = setInterval(() => { refreshAll(); loadServerEvents(); }, 5000);
+    // Refresh monitoring data every 15 seconds (reduced from 5s to minimize log spam)
+    const timer = setInterval(() => { refreshAll(); loadServerEvents(); }, 15000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

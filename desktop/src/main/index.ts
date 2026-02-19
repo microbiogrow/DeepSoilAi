@@ -2155,7 +2155,10 @@ function setupIpcHandlers(): void {
   ipcMain.handle('sync:get-outbox', async (_event, status?: 'pending'|'sent'|'error'|'conflict') => {
     try {
       const rows = await databaseService.getOutbox(status);
-      console.log(`📦 Outbox query [${status ?? 'all'}]: ${rows?.length ?? 0} item(s)`);
+      // Only log if there are items to avoid spamming console
+      if (rows && rows.length > 0) {
+        console.log(`📦 Outbox [${status ?? 'all'}]: ${rows.length} item(s)`);
+      }
       return rows;
     } catch (error) {
       console.error('Error getting outbox:', error);

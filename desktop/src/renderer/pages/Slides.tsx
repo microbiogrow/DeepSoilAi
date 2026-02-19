@@ -478,10 +478,19 @@ const Slides: React.FC = () => {
 
       {/* Add Slide Modal */}
       {showAddSlideModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+          onClick={(e) => {
+            // Close modal only when clicking the backdrop, not the modal content
+            if (e.target === e.currentTarget) {
+              setShowAddSlideModal(false);
+            }
+          }}
+        >
           <div 
             className="bg-white rounded-lg p-6 w-full max-w-md mx-4"
             style={{ backgroundColor: theme.colors.surface.primary }}
+            onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-xl font-semibold mb-4" style={{ color: theme.colors.text.primary }}>
               Add New Slide
@@ -598,8 +607,13 @@ const Slides: React.FC = () => {
                 Cancel
               </button>
               <button
-                onClick={createSlide}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  createSlide();
+                }}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                type="button"
               >
                 Create Slide
               </button>

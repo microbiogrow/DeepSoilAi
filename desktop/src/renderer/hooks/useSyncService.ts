@@ -283,9 +283,9 @@ export function useSyncService(): [SyncState, SyncActions] {
     };
   }, [autoSyncEnabled, cloudStatus, syncNow]);
 
-  // Refresh outbox counts periodically
+  // Refresh outbox counts periodically (every 30s to reduce log spam)
   useEffect(() => {
-    const t = setInterval(refreshOutbox, 10_000);
+    const t = setInterval(refreshOutbox, 30_000);
     return () => clearInterval(t);
   }, [refreshOutbox]);
 
