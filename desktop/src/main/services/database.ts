@@ -1,4 +1,5 @@
 import { app } from 'electron';
+import { randomUUID } from 'crypto';
 import * as path from 'path';
 import * as sqlite3 from 'sqlite3';
 import { promisify } from 'util';
@@ -1453,7 +1454,7 @@ class DatabaseService {
   // Slide operations
   async createSlide(slide: Omit<Slide, 'created_at' | 'updated_at' | 'id'>): Promise<Slide> {
     const now = new Date().toISOString();
-    const slideId = `slide-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const slideId = randomUUID();
     const version = typeof slide.version === 'number' ? slide.version : 1;
     
     return new Promise((resolve, reject) => {
@@ -1592,7 +1593,7 @@ class DatabaseService {
   // Frame operations
   async createFrame(frame: Omit<Frame, 'created_at' | 'updated_at'>): Promise<Frame> {
     const now = new Date().toISOString();
-    const frameId = frame.id || `frame-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const frameId = frame.id || randomUUID();
     // Merge current equipment into frame metadata JSON
     let metadataStr: string | null = null;
     try {
@@ -1679,7 +1680,7 @@ class DatabaseService {
   // Media file operations
   async createMediaFile(mediaFile: Omit<MediaFile, 'created_at' | 'updated_at'>): Promise<MediaFile> {
     const now = new Date().toISOString();
-    const mediaId = mediaFile.id || `media-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const mediaId = mediaFile.id || randomUUID();
     // Merge current equipment into media metadata JSON
     let metadataMerged: any = mediaFile.metadata ? { ...(mediaFile.metadata as any) } : {};
     try {

@@ -479,6 +479,11 @@ async function linkUploadedMedia(params: {
   size?: number | null;
   entityType?: 'sample' | 'slide' | 'frame';
   entityId?: string;
+  sampleId?: string | null;
+  slideId?: string | null;
+  gridPosition?: string | null;
+  depthLevel?: number | null;
+  mediaNumber?: number | null;
 }): Promise<{ ok: boolean; error?: string }>{
   try {
     const base = resolveApiBase().replace(/\/$/, '');
@@ -496,7 +501,12 @@ async function linkUploadedMedia(params: {
       mime: params.mime || null,
       size: (typeof params.size === 'number' && params.size >= 0) ? params.size : null,
       entityType: params.entityType || 'slide',
-      entityId: params.entityId || null
+      entityId: params.entityId || null,
+      sampleId: params.sampleId || null,
+      slideId: params.slideId || null,
+      gridPosition: params.gridPosition || null,
+      depthLevel: typeof params.depthLevel === 'number' ? params.depthLevel : null,
+      mediaNumber: typeof params.mediaNumber === 'number' ? params.mediaNumber : null
     };
     const resp = await fetch(`${base}/media/link`, {
       method: 'POST',
@@ -1142,7 +1152,9 @@ function setupIpcHandlers(): void {
         sample_id: createdSlide.sample_id,
         name: createdSlide.name,
         slide_number: createdSlide.slide_number,
-        description: createdSlide.description
+        description: createdSlide.description,
+        status: 'draft',
+        source: 'desktop'
       }, 1, createdSlide.updated_at);
     } catch (e) {
       console.warn('⚠️ Failed to enqueue slide outbox:', e);
@@ -1232,7 +1244,8 @@ function setupIpcHandlers(): void {
           image_number: created.image_number,
           file_path: created.file_path,
           file_type: created.file_type,
-          metadata: created.metadata
+          metadata: created.metadata,
+          source: 'desktop'
         }, 1, created.updated_at);
       } catch (e) {
         console.warn('⚠️ Failed to enqueue frame outbox:', e);
@@ -1278,7 +1291,8 @@ function setupIpcHandlers(): void {
           gridPosition: created.gridPosition,
           depthLevel: created.depthLevel,
           mediaNumber: created.mediaNumber,
-          organisms: created.organisms
+          organisms: created.organisms,
+          source: 'desktop'
         }, 1, created.updated_at);
       } catch (e) {
         console.warn('⚠️ Failed to enqueue media outbox:', e);
@@ -1302,7 +1316,12 @@ function setupIpcHandlers(): void {
               mime: created.fileType,
               size: created.fileSize,
               entityType: 'slide',
-              entityId: created.slideId
+              entityId: created.slideId,
+              sampleId: created.sampleId,
+              slideId: created.slideId,
+              gridPosition: created.gridPosition,
+              depthLevel: created.depthLevel,
+              mediaNumber: created.mediaNumber
             });
             const windows2 = BrowserWindow.getAllWindows();
             windows2.forEach(win => {
@@ -1367,7 +1386,12 @@ function setupIpcHandlers(): void {
           mime: media.fileType,
           size: media.fileSize,
           entityType: 'slide',
-          entityId: media.slideId
+          entityId: media.slideId,
+          sampleId: media.sampleId,
+          slideId: media.slideId,
+          gridPosition: media.gridPosition,
+          depthLevel: media.depthLevel,
+          mediaNumber: media.mediaNumber
         });
       }
       return res;
@@ -2515,7 +2539,12 @@ function setupIpcHandlers(): void {
               mime: created.fileType,
               size: created.fileSize,
               entityType: 'slide',
-              entityId: created.slideId
+              entityId: created.slideId,
+              sampleId: created.sampleId,
+              slideId: created.slideId,
+              gridPosition: created.gridPosition,
+              depthLevel: created.depthLevel,
+              mediaNumber: created.mediaNumber
             });
             const windows2 = BrowserWindow.getAllWindows();
             windows2.forEach(win => {
