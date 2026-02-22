@@ -19,11 +19,22 @@ class ToupCamCamera {
     async open() {
         try {
             console.log('🔍 Opening ToupCam camera...');
-            this.cameraInfo = toupcam.openCamera();
+            const openResult = toupcam.openCamera();
+            if (!openResult || openResult.success === false) {
+                this.isOpen = false;
+                this.cameraInfo = null;
+                const errorMessage = openResult?.error || 'Failed to open camera';
+                console.error('❌ Failed to open camera:', errorMessage);
+                throw new Error(errorMessage);
+            }
+
+            this.cameraInfo = openResult;
             this.isOpen = true;
             console.log('✅ Camera opened:', this.cameraInfo);
             return this.cameraInfo;
         } catch (error) {
+            this.isOpen = false;
+            this.cameraInfo = null;
             console.error('❌ Failed to open camera:', error.message);
             throw error;
         }
@@ -72,6 +83,9 @@ class ToupCamCamera {
     async stop() {
         try {
             console.log('🛑 Stopping camera...');
+            if (!this.isOpen && !this.isStreaming) {
+                return true;
+            }
             const result = toupcam.stopStream();
             this.isOpen = false;
             this.isStreaming = false;
@@ -79,6 +93,9 @@ class ToupCamCamera {
             console.log('✅ Camera stopped');
             return result;
         } catch (error) {
+            this.isOpen = false;
+            this.isStreaming = false;
+            this.cameraInfo = null;
             console.error('❌ Failed to stop camera:', error.message);
             throw error;
         }

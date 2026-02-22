@@ -62,7 +62,7 @@ class CameraSDKService {
   private storageService: any; // Reference to the main storage service
   private databaseService: any; // Reference to the main database service
   private frameSkipCounter: number = 0; // Add frame skipping for performance
-  private frameSkipInterval: number = 10; // Process every 10th frame when not actively viewing
+  private frameSkipInterval: number = 1; // Default to no skipping for reliable live preview
 
   constructor(
     storageService?: any,
@@ -159,7 +159,10 @@ class CameraSDKService {
       if (connected) {
         this.activeDriver = driver;
         this.state.isConnected = true;
+        this.state.isPreviewActive = false;
         this.state.currentCamera = { ...deviceToConnect, connected: true };
+        this.latestFrame = null;
+        this.frameSkipCounter = 0;
         this.sendStatusUpdate();
         console.log(`✅ Successfully connected to ${deviceToConnect.name}`);
         return true;
@@ -169,7 +172,10 @@ class CameraSDKService {
     } catch (error) {
       console.error('❌ Failed to connect to camera:', error);
       this.state.isConnected = false;
+      this.state.isPreviewActive = false;
       this.state.currentCamera = undefined;
+      this.latestFrame = null;
+      this.frameSkipCounter = 0;
       this.activeDriver = null;
       this.sendStatusUpdate();
       return false;
@@ -189,8 +195,12 @@ class CameraSDKService {
 
       // Update state
       this.state.isConnected = false;
+      this.state.isPreviewActive = false;
       this.state.currentCamera = undefined;
       this.activeDriver = null;
+      this.latestFrame = null;
+      this.frameCallback = null;
+      this.frameSkipCounter = 0;
       this.sendStatusUpdate();
 
       console.log('✅ Camera disconnected successfully');
@@ -212,12 +222,19 @@ class CameraSDKService {
 
     try {
       console.log('📹 Starting camera preview...');
-      await this.activeDriver.startPreview((frameData: FrameData) => {
+      const previewStarted = await this.activeDriver.startPreview((frameData: FrameData) => {
         this.latestFrame = frameData;
         if (this.frameCallback) {
           this.frameCallback(frameData);
         }
       });
+
+      if (!previewStarted) {
+        console.error('❌ Driver reported preview start failure.');
+        this.state.isPreviewActive = false;
+        this.sendStatusUpdate();
+        return false;
+      }
 
       this.state.isPreviewActive = true;
       this.sendStatusUpdate();
@@ -243,6 +260,7 @@ class CameraSDKService {
       await this.activeDriver.stopPreview();
       this.state.isPreviewActive = false;
       this.frameCallback = null;
+      this.frameSkipCounter = 0;
       this.sendStatusUpdate();
       console.log('✅ Camera preview stopped');
       return true;
@@ -375,6 +393,9 @@ class CameraSDKService {
     // Set up frame callback that sends data to renderer
     this.setFrameCallback((frameData: FrameData) => {
       console.log('🔍 DEBUG_EXP_BACKEND: Frame callback executing, sending to renderer...');
+      if (webContents.isDestroyed()) {
+        return;
+      }
       // Frame skipping: only process every Nth frame to reduce load
       this.frameSkipCounter++;
       if (this.frameSkipCounter % this.frameSkipInterval !== 0) {

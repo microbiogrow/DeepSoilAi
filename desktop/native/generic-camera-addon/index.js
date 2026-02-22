@@ -23,7 +23,17 @@ class GenericCamera {
 
     static async detect() {
         const NativeCamera = ensureAddon();
-        return NativeCamera.detect();
+        if (typeof NativeCamera.detect === 'function') {
+            return NativeCamera.detect();
+        }
+
+        const tempInstance = new NativeCamera();
+        if (typeof tempInstance.detect === 'function') {
+            return tempInstance.detect();
+        }
+
+        console.warn('Generic camera detect API unavailable on native addon.');
+        return [];
     }
 
     async open(deviceId) {

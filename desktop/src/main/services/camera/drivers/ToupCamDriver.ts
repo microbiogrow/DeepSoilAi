@@ -71,12 +71,16 @@ export class ToupCamDriver implements ICameraDriver {
       const cameraInfo = await testCamera.open();
       await testCamera.stop();
 
+      const width = cameraInfo?.width;
+      const height = cameraInfo?.height;
+      const resolution = (width && height) ? `${width}x${height}` : undefined;
+
       const omaxCamera: CameraDevice = {
         id: 'omax-sdk', // Keep original ID for now
         name: 'OMAX Microscope Camera (SDK)',
         type: 'microscope',
         manufacturer: 'OMAX', // Could be ToupTek, but let's keep it as is for now
-        resolution: `${cameraInfo.width}x${cameraInfo.height}`,
+        resolution,
         connected: false,
       };
 
@@ -100,6 +104,10 @@ export class ToupCamDriver implements ICameraDriver {
     this.nativeCamera = new ToupCamCamera();
     try {
       const cameraInfo = await this.nativeCamera.open();
+      if (!cameraInfo || cameraInfo.success === false) {
+        this.nativeCamera = null;
+        return false;
+      }
       if (cameraInfo?.width && cameraInfo?.height) {
         this.lastResolution = `${cameraInfo.width}x${cameraInfo.height}`;
       }
@@ -128,8 +136,8 @@ export class ToupCamDriver implements ICameraDriver {
   async startPreview(frameCallback: (frame: FrameData) => void): Promise<boolean> {
     if (!this.nativeCamera) return false;
     try {
-      await this.nativeCamera.startStream(frameCallback);
-      return true;
+      const started = await this.nativeCamera.startStream(frameCallback);
+      return !!started;
     } catch (error) {
       console.error('Error starting ToupCam preview:', error);
       return false;
