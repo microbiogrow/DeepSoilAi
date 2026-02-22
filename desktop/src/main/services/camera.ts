@@ -101,13 +101,6 @@ class CameraSDKService {
    * Get current camera status
    */
   getStatus(): CameraState {
-    // Add diagnostic info about frame status
-    const frameStatus = this.latestFrame 
-      ? `Frame available: ${this.latestFrame.width}x${this.latestFrame.height}, ${this.latestFrame.data?.length || 0} bytes` 
-      : 'No frames received yet';
-    
-    console.log(`📊 Camera Status: connected=${this.state.isConnected}, preview=${this.state.isPreviewActive}, ${frameStatus}`);
-    
     return { ...this.state };
   }
   
@@ -390,30 +383,24 @@ class CameraSDKService {
    * Set frame callback for live streaming
    */
   setFrameCallback(callback: (frame: FrameData) => void): void {
-    console.log('🔍 DEBUG_EXP_BACKEND: setFrameCallback called, registering new callback');
     this.frameCallback = callback;
-    console.log('🔍 DEBUG_EXP_BACKEND: frameCallback registered, this.frameCallback exists:', !!this.frameCallback);
   }
 
   /**
    * Set frame callback for renderer process via IPC
    */
   setFrameCallbackForRenderer(webContents: Electron.WebContents, callbackId: string): void {
-    console.log('🔍 DEBUG_EXP_BACKEND: setFrameCallbackForRenderer called with callbackId:', callbackId);
     // Set up frame callback that sends data to renderer
     this.setFrameCallback((frameData: FrameData) => {
-      console.log('🔍 DEBUG_EXP_BACKEND: Frame callback executing, sending to renderer...');
       if (webContents.isDestroyed()) {
         return;
       }
       // Frame skipping: only process every Nth frame to reduce load
       this.frameSkipCounter++;
       if (this.frameSkipCounter % this.frameSkipInterval !== 0) {
-        console.log('🔍 DEBUG_EXP_BACKEND: Frame skipped due to frame skip interval');
         return; // Skip this frame
       }
 
-      console.log('🔍 DEBUG_EXP_BACKEND: Sending frame data to renderer via webContents.send');
       // Send frame data to renderer process
       webContents.send('camera:frame-data', {
         callbackId,
@@ -424,9 +411,7 @@ class CameraSDKService {
           timestamp: frameData.timestamp
         }
       });
-      console.log('🔍 DEBUG_EXP_BACKEND: Frame data sent to renderer successfully');
     });
-    console.log('🔍 DEBUG_EXP_BACKEND: setFrameCallbackForRenderer completed');
   }
 
   /**
@@ -496,13 +481,8 @@ class CameraSDKService {
     };
   }): Promise<{ filePath: string; fileSize?: string }> {
     try {
-      console.log('🔍 [INVESTIGATION] ==========================================');
       console.log('📸 [FRAME] Capturing image for frame capture...');
       console.log('📸 [FRAME] Metadata received:', JSON.stringify(options?.metadata, null, 2));
-      console.log('🔍 [INVESTIGATION] Options object type:', typeof options);
-      console.log('🔍 [INVESTIGATION] Options object keys:', options ? Object.keys(options) : 'undefined');
-      console.log('🔍 [INVESTIGATION] Metadata object type:', typeof options?.metadata);
-      console.log('🔍 [INVESTIGATION] Metadata object keys:', options?.metadata ? Object.keys(options.metadata) : 'undefined');
       
       // Capture the image using the existing still image capture
       // Pass the enhanced metadata to enable proper filename generation
@@ -523,8 +503,6 @@ class CameraSDKService {
           organisms: options?.metadata?.organisms || []
         }
       };
-      
-      console.log('🔍 [INVESTIGATION] Passing to captureStillImage:', JSON.stringify(captureOptions, null, 2));
       
       const result = await this.captureStillImage(captureOptions);
       
@@ -872,20 +850,6 @@ class CameraSDKService {
     const format = options?.format || storageConfig.fileFormat.images;
     let filename: string = `DeepSoil_${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}.${format}`; // Default fallback
     let filepath: string;
-    
-    console.log('🔍 [INVESTIGATION] ==========================================');
-    console.log('🔍 [INVESTIGATION] saveImageToFile called with options:', JSON.stringify(options, null, 2));
-    console.log('🔍 [INVESTigation] Metadata received:', JSON.stringify(options?.metadata, null, 2));
-    console.log('🔍 [INVESTIGATION] sampleId:', options?.metadata?.sampleId);
-    console.log('🔍 [INVESTIGATION] slideId:', options?.metadata?.slideId);
-    console.log('🔍 [INVESTIGATION] gridPosition:', options?.metadata?.gridPosition);
-    console.log('🔍 [INVESTIGATION] depthLevel:', options?.metadata?.depthLevel);
-    console.log('🔍 [INVESTIGATION] All required fields present?', {
-      hasSampleId: !!options?.metadata?.sampleId,
-      hasSlideId: !!options?.metadata?.slideId,
-      hasGridPosition: !!options?.metadata?.gridPosition,
-      hasDepthLevel: !!options?.metadata?.depthLevel
-    });
     
     try {
       // Use new clean naming system if metadata is available

@@ -54,6 +54,7 @@ class CameraStreamManager {
     try {
       await window.electronAPI.stopCameraPreview();
       this.previewActive = false;
+      this.currentCallbackChannel = undefined;
     } finally {
       this.stopInProgress = false;
     }
@@ -116,7 +117,15 @@ class CameraStreamManager {
     }
     this.aggregatorRegistered = false;
     this.underlyingListener = undefined;
+    this.currentCallbackChannel = undefined;
     this.handlers.clear();
+  }
+
+  fullReset(): void {
+    this.detachAggregator();
+    this.previewActive = false;
+    this.setupInProgress = false;
+    this.stopInProgress = false;
   }
 
   // ---- DOM lifecycle helpers ----

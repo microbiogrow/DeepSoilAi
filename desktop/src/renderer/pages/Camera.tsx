@@ -436,6 +436,8 @@ const Camera: React.FC = () => {
 
   // Check camera connection status on component mount and when page becomes visible
   useEffect(() => {
+    cameraStreamManager.fullReset();
+
     const initCamera = async () => {
       try {
         // First clear any error messages that might be displayed
@@ -541,7 +543,7 @@ const Camera: React.FC = () => {
       setIsPreviewActive(status.isPreviewActive);
       
       // Handle automatic preview start when connected but not active
-      if (status.isConnected && !status.isPreviewActive) {
+      if (status.isConnected && !status.isPreviewActive && !isStreamAlreadySetup.current) {
         console.log('📹 Camera connected but preview not active, auto-starting preview...');
         // Use timeout to avoid potential race conditions
         const now = Date.now();
@@ -685,60 +687,21 @@ const Camera: React.FC = () => {
     }
   }, [isPreviewActive]);
 
-  // Set up video stream when preview becomes active
   useEffect(() => {
-    // Setup stream if preview is active and we're not currently setting up
-    // Note: We removed the isStreamAlreadySetup check to ensure frame callback gets registered
-    if (isPreviewActive && !isSettingUp.current) {
-      isSettingUp.current = true;
-      
-      // Robust container detection with retry mechanism
-      const waitForContainer = (retries = 0, maxRetries = 50) => {
-        const container = document.getElementById('camera-preview-container');
-        if (container) {
-          const setup = async () => {
-            try {
-              const streamInfo = await window.electronAPI.getCameraStreamInfo();
-              
-              if (streamInfo?.type === 'toupcam_sdk') {
-                await setupToupCamSDKStream(streamInfo);
-                isStreamAlreadySetup.current = true;
-              } else {
-                await setupVideoStream();
-                isStreamAlreadySetup.current = true;
-              }
-            } catch (error) {
-              console.error('Error setting up stream:', error);
-              setError('Failed to initialize camera stream. Please try refreshing the page.');
-            }
-            isSettingUp.current = false;
-          };
-
-          setup();
-        } else if (retries < maxRetries) {
-          console.log(`[DEBUG] Container not found, retrying... (${retries + 1}/${maxRetries})`);
-          setTimeout(() => waitForContainer(retries + 1, maxRetries), 50);
-        } else {
-          console.error('[DEBUG] Container not found after maximum retries');
-          isSettingUp.current = false;
-          setError('Camera preview container not found. Please try refreshing the page.');
-        }
-      };
-
-      // Start container detection
-      console.log('Starting container detection...');
-      waitForContainer();
-    } else {
-      console.log('Stream setup skipped - conditions not met');
-      if (!isPreviewActive) console.log('- isPreviewActive is false');
-      if (isSettingUp.current) console.log('- already setting up');
-      if (isStreamAlreadySetup.current) console.log('- stream already setup');
+    if (!isPreviewActive) {
+      isStreamAlreadySetup.current = false;
+      return;
     }
-  }, [isPreviewActive, isPreviewPaused]);
+
+    if (!isStreamAlreadySetup.current && !isSettingUp.current) {
+      console.warn('Preview active but stream not marked as setup; waiting for startPreview orchestration');
+    }
+  }, [isPreviewActive]);
 
   useEffect(() => {
     return () => {
       cleanupVideoStream();
+      cameraStreamManager.fullReset();
     };
   }, []);
   
@@ -1544,9 +1507,6 @@ const Camera: React.FC = () => {
           
           await cameraStreamManager.startPreview();
           
-          // Set UI state to match the intended preview state
-          setIsPreviewActive(true);
-          
           console.log('Preview started in main process, now setting up video stream... (attempt', attempt, ')');
         
         // Use the existing React-rendered video element
@@ -1617,6 +1577,8 @@ const Camera: React.FC = () => {
               console.error('Cannot create mock stream - no video element available');
             }
           }
+          setIsPreviewActive(true);
+          isStreamAlreadySetup.current = true;
           // If we got here, setup succeeded
           break;
         } catch (streamError) {
@@ -1711,6 +1673,7 @@ const Camera: React.FC = () => {
       }
       // Ensure React switches away from canvas
       setCameraContentType('placeholder');
+      cameraStreamManager.detachAggregator();
       
       console.log('🔍 STOP PREVIEW: Calling stopCameraPreview from stopPreview function');
       console.trace('Stack trace for manual stop:');

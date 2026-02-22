@@ -48,8 +48,11 @@ const SampleDetail: React.FC = () => {
   const [slides, setSlides] = useState<Slide[]>([]);
   const [slideFrameCounts, setSlideFrameCounts] = useState<Record<string, number>>({});
   const [slideMediaStats, setSlideMediaStats] = useState<Record<string, { images: number; videos: number }>>({});
+  const [preprocessedSlides, setPreprocessedSlides] = useState<Record<string, boolean>>({});
   const [selectedSlideMedia, setSelectedSlideMedia] = useState<MediaFile[]>([]);
   const [selectedSlide, setSelectedSlide] = useState<Slide | null>(null);
+  const [pendingRunSlide, setPendingRunSlide] = useState<Slide | null>(null);
+  const [showRunSlidePrompt, setShowRunSlidePrompt] = useState(false);
   const [showFramesModal, setShowFramesModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -163,6 +166,41 @@ const SampleDetail: React.FC = () => {
     }
   }, [sampleId]);
 
+  const isSlidePreprocessed = (slideId: string): boolean => {
+    try {
+      return window.localStorage.getItem(`dsai.slide.status.${slideId}`) === 'preprocessed';
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const setSlidePreprocessed = (slideId: string, isPreprocessed: boolean) => {
+    try {
+      const key = `dsai.slide.status.${slideId}`;
+      if (isPreprocessed) {
+        window.localStorage.setItem(key, 'preprocessed');
+      } else {
+        window.localStorage.removeItem(key);
+      }
+    } catch (_) {}
+
+    setPreprocessedSlides(prev => ({
+      ...prev,
+      [slideId]: isPreprocessed,
+    }));
+  };
+
+  const runSlide = (slide: Slide) => {
+    setSlidePreprocessed(slide.id, false);
+    navigate(`/camera?sampleId=${sampleId}&slideId=${slide.id}`);
+  };
+
+  const saveSlideForLater = (slide: Slide) => {
+    setSlidePreprocessed(slide.id, true);
+    setShowRunSlidePrompt(false);
+    setPendingRunSlide(null);
+  };
+
   const loadSampleData = async (id: string) => {
     try {
       setLoading(true);
@@ -173,6 +211,11 @@ const SampleDetail: React.FC = () => {
 
       setSample(sampleData);
       setSlides(slidesData);
+      const preprocessed: Record<string, boolean> = {};
+      for (const slide of slidesData) {
+        preprocessed[slide.id] = isSlidePreprocessed(slide.id);
+      }
+      setPreprocessedSlides(preprocessed);
 
       // Load frame counts and media stats for each slide
       const counts: Record<string, number> = {};
@@ -238,8 +281,8 @@ const SampleDetail: React.FC = () => {
       setShowAddSlideModal(false);
 
       console.log('Slide created:', createdSlide);
-      // Navigate directly to Camera with the new slide context to continue the flow
-      navigate(`/camera?sampleId=${sampleId}&slideId=${createdSlide.id}`);
+      setPendingRunSlide(createdSlide);
+      setShowRunSlidePrompt(true);
     } catch (err) {
       setError('Failed to create slide');
       console.error('Error creating slide:', err);
@@ -600,6 +643,9 @@ const SampleDetail: React.FC = () => {
             {slides.length > 0 ? (
               <div className="space-y-4">
                 {slides.map(slide => (
+                  (() => {
+                    const isPreprocessed = !!preprocessedSlides[slide.id];
+                    return (
                   <div
                     key={slide.id}
                     className="p-5 transition-all cursor-pointer group rounded-xl border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/40"
@@ -654,9 +700,31 @@ const SampleDetail: React.FC = () => {
                           <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: theme.colors.surface.primary }}>🖼️ {slideMediaStats[slide.id]?.images || 0} image{slideMediaStats[slide.id]?.images !== 1 ? 's' : ''}</span>
                           <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: theme.colors.surface.primary }}>🎥 {slideMediaStats[slide.id]?.videos || 0} video{slideMediaStats[slide.id]?.videos !== 1 ? 's' : ''}</span>
                           <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: theme.colors.surface.primary }}>🎞️ {slideFrameCounts[slide.id] || 0} frame{slideFrameCounts[slide.id] !== 1 ? 's' : ''}</span>
+                          {isPreprocessed && (
+                            <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: 'rgba(255, 209, 102, 0.2)', color: '#ffd166' }}>
+                              PreProcessed
+                            </span>
+                          )}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
+                        {isPreprocessed && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              runSlide(slide);
+                            }}
+                            className="px-3 py-1 rounded-lg text-sm transition-all focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                            style={{
+                              background: 'linear-gradient(135deg, #5df2ff 0%, #7cff85 100%)',
+                              color: '#0a0e14',
+                              fontWeight: 600
+                            }}
+                            title="Run slide"
+                          >
+                            Run Slide
+                          </button>
+                        )}
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -692,6 +760,8 @@ const SampleDetail: React.FC = () => {
                       </div>
                     </div>
                   </div>
+                    );
+                  })()
                 ))}
               </div>
             ) : (
@@ -934,6 +1004,47 @@ const SampleDetail: React.FC = () => {
           slideId={selectedSlide.id}
           sampleId={sampleId!}
         />
+      )}
+
+      {showRunSlidePrompt && pendingRunSlide && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div
+            className="bg-white rounded-lg p-6 w-full max-w-md mx-4"
+            style={{ backgroundColor: theme.colors.surface.primary }}
+          >
+            <h2 className="text-xl font-semibold mb-3" style={{ color: theme.colors.text.primary }}>
+              Run Sample Slide now?
+            </h2>
+            <p className="text-sm mb-6" style={{ color: theme.colors.text.secondary }}>
+              Slide {pendingRunSlide.slide_number} is created. Start collection now, or save it as PreProcessed to run later.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => saveSlideForLater(pendingRunSlide)}
+                className="px-4 py-2 rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-gray-500/40"
+                style={{
+                  borderColor: theme.colors.border.primary,
+                  backgroundColor: theme.colors.surface.secondary,
+                  color: theme.colors.text.secondary
+                }}
+              >
+                No, Save for Later
+              </button>
+              <button
+                onClick={() => runSlide(pendingRunSlide)}
+                className="px-4 py-2 rounded-lg transition-all focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                style={{
+                  background: 'linear-gradient(135deg, #5df2ff 0%, #7cff85 100%)',
+                  color: '#0a0e14',
+                  fontWeight: 600,
+                  boxShadow: '0 0 20px rgba(93, 242, 255, 0.3)'
+                }}
+              >
+                Yes, Run Slide
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
