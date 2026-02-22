@@ -1,5 +1,29 @@
 type FrameHandler = (event: any, frameData: any) => void;
 
+function toUint8Array(data: any): Uint8Array | null {
+  if (!data) {
+    return null;
+  }
+
+  if (data instanceof Uint8Array) {
+    return data;
+  }
+
+  if (data instanceof ArrayBuffer) {
+    return new Uint8Array(data);
+  }
+
+  if (Array.isArray(data)) {
+    return Uint8Array.from(data);
+  }
+
+  if (typeof data === 'object' && Array.isArray((data as any).data)) {
+    return Uint8Array.from((data as any).data);
+  }
+
+  return null;
+}
+
 class CameraStreamManager {
   private handlers: Set<FrameHandler> = new Set();
   private aggregatorRegistered = false;
@@ -238,6 +262,7 @@ class CameraStreamManager {
 
     let lastFrameTime = 0;
     let lastLogTime = 0;
+    let didLogFirstValidFrame = false;
 
     return (_event: any, frameData: any) => {
       // Respect pause state
@@ -265,6 +290,32 @@ class CameraStreamManager {
 
       try {
         const { width, height } = frameData;
+        const rgb = toUint8Array(frameData.data);
+        if (!rgb || rgb.length === 0) {
+          if (now - lastLogTime > logIntervalMs) {
+            try { console.warn('❌ Frame payload had no usable byte buffer'); } catch (_) {}
+            lastLogTime = now;
+          }
+          return;
+        }
+
+        const expectedRgbLength = Math.max(0, Number(width || 0) * Number(height || 0) * 3);
+        if (!expectedRgbLength || rgb.length < expectedRgbLength) {
+          if (now - lastLogTime > logIntervalMs) {
+            try {
+              console.warn(`❌ Invalid RGB frame size. expected>=${expectedRgbLength}, actual=${rgb.length}, width=${width}, height=${height}`);
+            } catch (_) {}
+            lastLogTime = now;
+          }
+          return;
+        }
+
+        if (!didLogFirstValidFrame) {
+          try {
+            console.log(`✅ First valid frame payload received: ${width}x${height}, rgbBytes=${rgb.length}`);
+          } catch (_) {}
+          didLogFirstValidFrame = true;
+        }
 
         // Initialize offscreen buffers when size changes
         if (width !== cachedFrameWidth || height !== cachedFrameHeight || !offscreenCtx) {
@@ -279,7 +330,6 @@ class CameraStreamManager {
 
         // Convert RGB24 -> RGBA into cached ImageData buffer
         const rgba = (cachedImageData as ImageData).data;
-        const rgb = new Uint8Array(frameData.data);
         rgb24ToRgba(rgb, rgba);
 
         // Draw to offscreen, then scale into preview canvas on rAF
