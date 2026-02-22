@@ -57,6 +57,17 @@ export class ToupCamDriver implements ICameraDriver {
   private lastResolution?: string;
   private static detectionCache: CameraDevice[] | null = null;
 
+  private createOmaxDevice(): CameraDevice {
+    return {
+      id: 'omax-sdk',
+      name: 'OMAX Microscope Camera (SDK)',
+      type: 'microscope',
+      manufacturer: 'OMAX',
+      resolution: this.lastResolution,
+      connected: false,
+    };
+  }
+
   async detect(): Promise<CameraDevice[]> {
     if (!addonLoaded || !ToupCamCamera) {
       return [];
@@ -66,30 +77,9 @@ export class ToupCamDriver implements ICameraDriver {
       return ToupCamDriver.detectionCache;
     }
 
-    const testCamera = new ToupCamCamera();
-    try {
-      const cameraInfo = await testCamera.open();
-      await testCamera.stop();
-
-      const width = cameraInfo?.width;
-      const height = cameraInfo?.height;
-      const resolution = (width && height) ? `${width}x${height}` : undefined;
-
-      const omaxCamera: CameraDevice = {
-        id: 'omax-sdk', // Keep original ID for now
-        name: 'OMAX Microscope Camera (SDK)',
-        type: 'microscope',
-        manufacturer: 'OMAX', // Could be ToupTek, but let's keep it as is for now
-        resolution,
-        connected: false,
-      };
-
-      ToupCamDriver.detectionCache = [omaxCamera];
-      return [omaxCamera];
-    } catch (error) {
-      ToupCamDriver.detectionCache = [];
-      return [];
-    }
+    const fallbackDevice = this.createOmaxDevice();
+    ToupCamDriver.detectionCache = [fallbackDevice];
+    return [fallbackDevice];
   }
 
   async connect(deviceId: string): Promise<boolean> {

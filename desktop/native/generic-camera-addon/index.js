@@ -28,6 +28,9 @@ class GenericCamera {
         }
 
         const tempInstance = new NativeCamera();
+        if (typeof tempInstance.Detect === 'function') {
+            return tempInstance.Detect();
+        }
         if (typeof tempInstance.detect === 'function') {
             return tempInstance.detect();
         }

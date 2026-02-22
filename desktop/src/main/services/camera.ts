@@ -136,7 +136,17 @@ class CameraSDKService {
       console.log(`🔗 Connecting to camera: ${cameraId}`);
 
       const availableDevices = await this.getAvailableCameras();
-      const deviceToConnect = availableDevices.find(d => d.id === cameraId);
+      let deviceToConnect = availableDevices.find(d => d.id === cameraId);
+
+      if (!deviceToConnect && cameraId === 'omax-sdk') {
+        deviceToConnect = {
+          id: 'omax-sdk',
+          name: 'OMAX Microscope Camera (SDK)',
+          type: 'microscope',
+          manufacturer: 'OMAX',
+          connected: false,
+        };
+      }
 
       if (!deviceToConnect) {
         throw new Error(`Camera with ID ${cameraId} not found.`);
