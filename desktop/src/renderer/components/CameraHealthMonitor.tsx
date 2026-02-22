@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 interface CameraHealthMonitorProps {
   isPreviewActive: boolean;
@@ -40,26 +40,33 @@ const CameraHealthMonitor: React.FC<CameraHealthMonitorProps> = ({
     fps: 0
   });
 
-  useEffect(() => {
-    if (!isPreviewActive || !isConnected) return;
+  const lastFrameTimeRef = useRef<number>(0);
+  const totalFrameCountRef = useRef<number>(0);
+  const frameCountWindowRef = useRef<number>(0);
 
-    let frameMonitorCount = 0;
-    let frameCountWindow = 0;
+  useEffect(() => {
+    if (!isPreviewActive || !isConnected) {
+      setHealthStatus({
+        lastFrameTime: 0,
+        frameCount: 0,
+        isReceivingFrames: false,
+        connectionStable: true,
+        fps: 0,
+      });
+      return;
+    }
+
     let active = true;
+    lastFrameTimeRef.current = Date.now();
+    totalFrameCountRef.current = 0;
+    frameCountWindowRef.current = 0;
     
     // Monitor frame reception
     const frameMonitor = (_event: any, _frameData: any) => {
       if (!active) return;
-      frameMonitorCount++;
-      frameCountWindow++;
-      setHealthStatus(prev => ({
-        ...prev,
-        lastFrameTime: Date.now(),
-        frameCount: frameMonitorCount,
-        isReceivingFrames: true,
-        connectionStable: true,
-        warningMessage: undefined
-      }));
+      totalFrameCountRef.current++;
+      frameCountWindowRef.current++;
+      lastFrameTimeRef.current = Date.now();
     };
 
     // Register frame monitoring
@@ -71,29 +78,35 @@ const CameraHealthMonitor: React.FC<CameraHealthMonitorProps> = ({
     const healthCheckInterval = setInterval(() => {
       if (!active) return;
       const now = Date.now();
-      const timeSinceLastFrame = now - healthStatus.lastFrameTime;
-      
-      // No frames for 3 seconds = warning
-      if (timeSinceLastFrame > 3000 && healthStatus.frameCount > 0) {
-        setHealthStatus(prev => ({
-          ...prev,
-          isReceivingFrames: false,
-          connectionStable: false,
-          warningMessage: `No frames received for ${Math.round(timeSinceLastFrame / 1000)}s`
-        }));
-      }
-      
+      const lastFrameTime = lastFrameTimeRef.current;
+      const frameCount = totalFrameCountRef.current;
+      const timeSinceLastFrame = lastFrameTime ? now - lastFrameTime : 0;
+      const isReceivingFrames = frameCount > 0 && timeSinceLastFrame <= 3000;
+
+      setHealthStatus(prev => ({
+        ...prev,
+        lastFrameTime,
+        frameCount,
+        isReceivingFrames,
+        connectionStable: isReceivingFrames || frameCount === 0,
+        warningMessage:
+          frameCount > 0 && timeSinceLastFrame > 3000
+            ? `No frames received for ${Math.round(timeSinceLastFrame / 1000)}s`
+            : undefined,
+      }));
+
       // Log health status every 10 seconds
-      if (frameMonitorCount > 0) {
-        console.log(`🏥 Camera Health: ${frameMonitorCount} frames, last frame ${Math.round(timeSinceLastFrame / 1000)}s ago`);
+      if (frameCount > 0 && now % 10000 < 1000) {
+        console.log(`🏥 Camera Health: ${frameCount} frames, last frame ${Math.round(timeSinceLastFrame / 1000)}s ago`);
       }
     }, 1000);
 
     // FPS compute window
     const fpsInterval = setInterval(() => {
       if (!active) return;
-      setHealthStatus(prev => ({ ...prev, fps: frameCountWindow }));
-      frameCountWindow = 0;
+      const fps = frameCountWindowRef.current;
+      frameCountWindowRef.current = 0;
+      setHealthStatus(prev => ({ ...prev, fps }));
     }, 1000);
 
     return () => {
@@ -102,7 +115,7 @@ const CameraHealthMonitor: React.FC<CameraHealthMonitorProps> = ({
       clearInterval(fpsInterval);
       // Intentionally do not remove global frame listeners to avoid disrupting other components
     };
-  }, [isPreviewActive, isConnected, healthStatus.lastFrameTime, healthStatus.frameCount]);
+  }, [isPreviewActive, isConnected]);
 
   // Don't render if camera is off
   if (!isPreviewActive || !isConnected) return null;

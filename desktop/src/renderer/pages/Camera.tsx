@@ -74,6 +74,7 @@ interface CaptureSession {
 const Camera: React.FC = () => {
   const isSettingUp = React.useRef(false);
   const isStreamAlreadySetup = React.useRef(false);
+  const nextAutoStartAllowedAt = React.useRef<number>(0);
   const cameraContainerRef = useRef<HTMLDivElement>(null);
   const videoElementRef = useRef<HTMLVideoElement>(null);
   const canvasElementRef = useRef<HTMLCanvasElement>(null);
@@ -459,6 +460,11 @@ const Camera: React.FC = () => {
           } else {
             // Only start preview if it's not already running
             try {
+              const now = Date.now();
+              if (now < nextAutoStartAllowedAt.current || isSettingUp.current) {
+                return;
+              }
+              nextAutoStartAllowedAt.current = now + 1200;
               await startPreview();
               // Double check preview status after attempt
               const updatedStatus = await checkCameraStatus();
@@ -469,6 +475,11 @@ const Camera: React.FC = () => {
                 // Allow a short moment for resources to settle, then try once more
                 setTimeout(async () => {
                   try {
+                    const retryNow = Date.now();
+                    if (retryNow < nextAutoStartAllowedAt.current || isSettingUp.current) {
+                      return;
+                    }
+                    nextAutoStartAllowedAt.current = retryNow + 1200;
                     await startPreview();
                   } catch (retryErr) {
                     console.error('Second preview start attempt failed:', retryErr);
@@ -499,7 +510,11 @@ const Camera: React.FC = () => {
         // If a camera appears and preview is inactive, start it
         if (status?.isConnected && !status.isPreviewActive && !isSettingUp.current) {
           // small debounce to avoid thrashing
-          setTimeout(() => { startPreview(); }, 300);
+          const now = Date.now();
+          if (now >= nextAutoStartAllowedAt.current) {
+            nextAutoStartAllowedAt.current = now + 1200;
+            setTimeout(() => { startPreview(); }, 300);
+          }
         }
         // If camera disconnected, reflect state and show message
         if (!status?.isConnected) {
@@ -529,13 +544,17 @@ const Camera: React.FC = () => {
       if (status.isConnected && !status.isPreviewActive) {
         console.log('📹 Camera connected but preview not active, auto-starting preview...');
         // Use timeout to avoid potential race conditions
-        setTimeout(async () => {
-          try {
-            await startPreview();
-          } catch (err) {
-            console.error('Failed to auto-start preview during status update:', err);
-          }
-        }, 300);
+        const now = Date.now();
+        if (now >= nextAutoStartAllowedAt.current && !isSettingUp.current) {
+          nextAutoStartAllowedAt.current = now + 1200;
+          setTimeout(async () => {
+            try {
+              await startPreview();
+            } catch (err) {
+              console.error('Failed to auto-start preview during status update:', err);
+            }
+          }, 300);
+        }
       }
       
       // Clear error if camera is connected
@@ -3468,7 +3487,9 @@ const Camera: React.FC = () => {
 
             {/* Large Video Container - Optimized for maximum viewing */}
             <div className="camera-preview-wrapper relative w-full" style={{ height: '55vh', minHeight: '350px', maxHeight: '500px' }}>
-                <ErrorBoundary fallback={
+                <ErrorBoundary
+                  resetKey={`${isConnected}-${isPreviewActive}-${cameraContentType}-${canvasId}`}
+                  fallback={
                   <div className="p-4 rounded-lg border bg-red-50 border-red-200">
                     <div className="flex items-center justify-between">
                       <div className="text-sm text-red-700">Preview failed to render. Try reconnecting.</div>
@@ -3485,7 +3506,8 @@ const Camera: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                }>
+                }
+                >
                   <div 
                     ref={cameraContainerRef}
                     id="camera-preview-container" 
