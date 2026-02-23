@@ -168,7 +168,7 @@ function resolveMediaBucket(): string {
       if (m2 && m2[1]) return m2[1].trim().replace(/^"|"$/g, '');
     }
   } catch {}
-  return 'deepsoil-media';
+  return 'sample-media';
 }
 
 // Compute canonical cloud path for a media record
