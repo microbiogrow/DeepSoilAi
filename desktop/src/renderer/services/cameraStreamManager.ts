@@ -241,14 +241,16 @@ class CameraStreamManager {
     options?: {
       previewWidth?: number;
       previewHeight?: number;
+      getPreviewSize?: () => { width: number; height: number };
       minFrameIntervalMs?: number; // throttle interval (fallback)
       getMinIntervalMs?: () => number; // dynamic throttle provider
       logIntervalMs?: number; // lightweight log frequency
       getPaused?: () => boolean;
     }
   ): FrameHandler {
-    const previewWidth = options?.previewWidth ?? canvas.width;
-    const previewHeight = options?.previewHeight ?? canvas.height;
+    let previewWidth = options?.previewWidth ?? canvas.width;
+    let previewHeight = options?.previewHeight ?? canvas.height;
+    const getPreviewSize = options?.getPreviewSize;
     const getMinInterval = options?.getMinIntervalMs ?? (() => {
       if (typeof options?.minFrameIntervalMs === 'number') {
         return Math.max(16, Math.floor(options.minFrameIntervalMs));
@@ -270,6 +272,8 @@ class CameraStreamManager {
     let previewImageData: ImageData | null = null;
     let cachedSourceWidth = 0;
     let cachedSourceHeight = 0;
+    let cachedPreviewWidth = 0;
+    let cachedPreviewHeight = 0;
     let xMap: Int32Array | null = null;
     let yMap: Int32Array | null = null;
 
@@ -291,6 +295,23 @@ class CameraStreamManager {
       const now = Date.now();
       if (now - lastFrameTime < minFrameInterval) {
         return;
+      }
+
+      if (getPreviewSize) {
+        try {
+          const next = getPreviewSize();
+          const nextWidth = Math.max(1, Math.floor(next.width || previewWidth));
+          const nextHeight = Math.max(1, Math.floor(next.height || previewHeight));
+          if (nextWidth !== previewWidth || nextHeight !== previewHeight) {
+            previewWidth = nextWidth;
+            previewHeight = nextHeight;
+            previewImageData = null;
+            xMap = null;
+            yMap = null;
+          }
+        } catch (_) {
+          // ignore sizing errors
+        }
       }
 
       if (!frameData || !frameData.data) {
@@ -331,8 +352,14 @@ class CameraStreamManager {
           didLogFirstValidFrame = true;
         }
 
-        if (!previewImageData) {
+        if (!previewImageData || previewWidth !== cachedPreviewWidth || previewHeight !== cachedPreviewHeight) {
+          if (canvas.width !== previewWidth || canvas.height !== previewHeight) {
+            canvas.width = previewWidth;
+            canvas.height = previewHeight;
+          }
           previewImageData = new ImageData(previewWidth, previewHeight);
+          cachedPreviewWidth = previewWidth;
+          cachedPreviewHeight = previewHeight;
         }
 
         if (

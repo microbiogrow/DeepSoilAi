@@ -1224,11 +1224,25 @@ const Camera: React.FC = () => {
       }
 
       console.log('[DEBUG] Canvas element available from React ref');
+
+      const getDynamicPreviewSize = () => {
+        const container = cameraContainerRef.current;
+        const containerWidth = container?.clientWidth || 800;
+        const containerHeight = container?.clientHeight || 600;
+
+        // Maintain 4:3 while fitting container bounds
+        let width = Math.max(480, Math.floor(containerWidth));
+        let height = Math.floor((width * 3) / 4);
+        if (height > containerHeight && containerHeight > 0) {
+          height = Math.max(360, Math.floor(containerHeight));
+          width = Math.floor((height * 4) / 3);
+        }
+
+        return { width, height };
+      };
       
-      // Preview resolution: keep 4:3 and adapt to current container width
-      const containerWidth = cameraContainerRef.current?.clientWidth || 800;
-      const previewWidth = Math.max(800, Math.min(1400, Math.floor(containerWidth)));
-      const previewHeight = Math.floor((previewWidth * 3) / 4);
+      // Preview resolution: initialize from current container bounds
+      const { width: previewWidth, height: previewHeight } = getDynamicPreviewSize();
       cameraStreamManager.prepareCanvasConnectingMessage(canvas, previewWidth, previewHeight);
       console.log('Initial waiting message drawn on canvas');
       console.log('📋 Canvas prepared successfully');
@@ -1237,6 +1251,7 @@ const Camera: React.FC = () => {
       const frameHandler = cameraStreamManager.createCanvasFrameHandler(canvas, {
         previewWidth,
         previewHeight,
+        getPreviewSize: getDynamicPreviewSize,
         getMinIntervalMs: () => {
           const fps = Math.max(10, Math.min(30, Number(previewFps) || 12));
           return Math.floor(1000 / fps);
