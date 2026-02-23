@@ -409,6 +409,7 @@ const Camera: React.FC = () => {
   // Capture control state
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
+  const [isCaptureBusy, setIsCaptureBusy] = useState(false);
   const [captureStatus, setCaptureStatus] = useState<string | null>(null);
   const [showCapturePulse, setShowCapturePulse] = useState(false);
   const [captureFormat, setCaptureFormat] = useState<'jpg' | 'png' | 'tiff'>('jpg');
@@ -937,13 +938,13 @@ const Camera: React.FC = () => {
     }
 
     // Prevent multiple captures if already in progress
-    if (isLoading) {
+    if (isCaptureBusy) {
       console.log('⚠️ Frame capture already in progress, ignoring click');
       return false;
     }
 
     try {
-      setIsLoading(true);
+      setIsCaptureBusy(true);
       setError(null);
       setCaptureStatus('🎯 Capturing frame...');
       
@@ -962,6 +963,8 @@ const Camera: React.FC = () => {
       }
       const currentSample = sampleInfo;
       const currentSlide = selectedSlide;
+      const selectedOrganismsSnapshot = [...selectedOrganisms];
+      const organismDetailsSnapshot = { ...organismDetails };
       
       const gridPosition = captureSession.currentGridPosition;
       const depth = captureSession.currentDepth;
@@ -1043,91 +1046,19 @@ const Camera: React.FC = () => {
       // Clear any previous errors
       setError(null);
 
-      // Persist organism annotations and microscope settings using new APIs
-      try {
-        const sampleId = currentSample?.id || 'unknown';
-        const slideId = currentSlide?.id || 'unknown';
-        const mediaRows = await window.electronAPI.getMediaForGridPosition(sampleId, slideId, gridPosition);
-        const matchedMedia = (mediaRows || []).find((m: any) => m.filePath === capture.filePath) || mediaRows[mediaRows.length - 1];
-        if (matchedMedia?.id) {
-          // Create organism annotations for selected organisms
-          for (const orgName of selectedOrganisms) {
-            const details = organismDetails[orgName];
-            try {
-              if (orgName === 'Fungi' && details?.instances?.length) {
-                for (const inst of details.instances) {
-                  await window.electronAPI.createOrganismAnnotation({
-                    media_id: matchedMedia.id,
-                    taxon_id: orgName,
-                    name: orgName,
-                    confidence: 0.5,
-                    tags: [
-                      'user-selected',
-                      ...(inst.diameterUm ? [`fungi:diameter=${inst.diameterUm}um`] : []),
-                      ...(inst.lengthUm ? [`fungi:length=${inst.lengthUm}um`] : []),
-                      ...(inst.colorless ? ['fungi:colorless'] : inst.color ? [`fungi:color=${String(inst.color).toLowerCase()}`] : []),
-                      ...(inst.septate ? ['fungi:septate'] : [])
-                    ]
-                  });
-                }
-                // also add summary tag with count
-                await window.electronAPI.createOrganismAnnotation({
-                  media_id: matchedMedia.id,
-                  taxon_id: orgName,
-                  name: orgName,
-                  confidence: 0.5,
-                  tags: generateOrganismTags(orgName, details)
-                });
-              } else if (orgName === 'Amoebae' && details?.instances?.length) {
-                for (const inst of details.instances) {
-                  await window.electronAPI.createOrganismAnnotation({
-                    media_id: matchedMedia.id,
-                    taxon_id: orgName,
-                    name: orgName,
-                    confidence: 0.5,
-                    tags: ['user-selected', ...(inst.type ? [`amoebae:${String(inst.type).toLowerCase()}`] : [])]
-                  });
-                }
-                await window.electronAPI.createOrganismAnnotation({
-                  media_id: matchedMedia.id,
-                  taxon_id: orgName,
-                  name: orgName,
-                  confidence: 0.5,
-                  tags: generateOrganismTags(orgName, details)
-                });
-              } else {
-                await window.electronAPI.createOrganismAnnotation({
-                  media_id: matchedMedia.id,
-                  taxon_id: orgName,
-                  name: orgName,
-                  confidence: 0.5,
-                  tags: generateOrganismTags(orgName, details)
-                });
-              }
-            } catch (orgErr) {
-              console.warn('⚠️ Failed to create organism annotation:', orgErr);
-            }
-          }
-  setCaptureStatus(`✅ Captured ${gridPosition} at depth ${depth}μm - ${capturedFilename}`);
-  // Reset organism selections and details after capture
-  setSelectedOrganisms([]);
-  setOrganismDetails({});
+      // Reset organism selections and details immediately so UI is ready for the next frame
+      setSelectedOrganisms([]);
+      setOrganismDetails({});
 
-          // Upsert minimal microscope settings (placeholder; to be wired to settings panel)
-          try {
-            await window.electronAPI.upsertMicroscopeSettings({
-              media_id: matchedMedia.id,
-              notes: 'Auto-upserted from capture flow'
-            });
-          } catch (micErr) {
-            console.warn('⚠️ Failed to upsert microscope settings:', micErr);
-          }
-        } else {
-          console.warn('⚠️ Could not resolve media ID for metadata persistence');
-        }
-      } catch (metaErr) {
-        console.warn('⚠️ Post-capture metadata persistence failed:', metaErr);
-      }
+      // Persist metadata asynchronously (do not block Next Frame responsiveness)
+      void persistPostCaptureMetadata(capture.filePath, 'Auto-upserted from capture flow', {
+        sampleId: currentSample?.id,
+        slideId: currentSlide?.id,
+        gridPosition,
+        selectedOrganisms: selectedOrganismsSnapshot,
+        organismDetails: organismDetailsSnapshot,
+      });
+
       return true;
       
     } catch (err) {
@@ -1137,7 +1068,7 @@ const Camera: React.FC = () => {
       setCaptureStatus('❌ Capture failed');
       return false;
     } finally {
-      setIsLoading(false);
+      setIsCaptureBusy(false);
     }
   };
 
@@ -1159,16 +1090,28 @@ const Camera: React.FC = () => {
   };
 
   // Helper: persist organism annotations and microscope settings after any capture
-  const persistPostCaptureMetadata = async (filePath: string, note: string) => {
+  const persistPostCaptureMetadata = async (
+    filePath: string,
+    note: string,
+    overrides?: {
+      sampleId?: string;
+      slideId?: string;
+      gridPosition?: string;
+      selectedOrganisms?: string[];
+      organismDetails?: Record<string, any>;
+    }
+  ) => {
     try {
-      const sampleId = sampleInfo?.id || 'unknown';
-      const slideId = selectedSlide?.id || 'unknown';
-      const gridPosition = captureSession.currentGridPosition || 'unknown';
+      const sampleId = overrides?.sampleId || sampleInfo?.id || 'unknown';
+      const slideId = overrides?.slideId || selectedSlide?.id || 'unknown';
+      const gridPosition = overrides?.gridPosition || captureSession.currentGridPosition || 'unknown';
+      const localSelectedOrganisms = overrides?.selectedOrganisms || selectedOrganisms;
+      const localOrganismDetails = overrides?.organismDetails || organismDetails;
       const mediaRows = await window.electronAPI.getMediaForGridPosition(sampleId, slideId, gridPosition);
       const matchedMedia = (mediaRows || []).find((m: any) => m.filePath === filePath) || mediaRows[mediaRows.length - 1];
       if (matchedMedia?.id) {
-        for (const orgName of selectedOrganisms) {
-          const details = organismDetails[orgName];
+        for (const orgName of localSelectedOrganisms) {
+          const details = localOrganismDetails[orgName];
           try {
             if (orgName === 'Fungi' && details?.instances?.length) {
               for (const inst of details.instances) {
@@ -1282,9 +1225,10 @@ const Camera: React.FC = () => {
 
       console.log('[DEBUG] Canvas element available from React ref');
       
-      // Preview resolution (downscaled, safer defaults for dev)
-      const previewWidth = 800;
-      const previewHeight = 600;
+      // Preview resolution: keep 4:3 and adapt to current container width
+      const containerWidth = cameraContainerRef.current?.clientWidth || 800;
+      const previewWidth = Math.max(800, Math.min(1400, Math.floor(containerWidth)));
+      const previewHeight = Math.floor((previewWidth * 3) / 4);
       cameraStreamManager.prepareCanvasConnectingMessage(canvas, previewWidth, previewHeight);
       console.log('Initial waiting message drawn on canvas');
       console.log('📋 Canvas prepared successfully');
@@ -1293,7 +1237,10 @@ const Camera: React.FC = () => {
       const frameHandler = cameraStreamManager.createCanvasFrameHandler(canvas, {
         previewWidth,
         previewHeight,
-        minFrameIntervalMs: 333,
+        getMinIntervalMs: () => {
+          const fps = Math.max(10, Math.min(30, Number(previewFps) || 12));
+          return Math.floor(1000 / fps);
+        },
         logIntervalMs: 2000,
         getPaused: () => isPreviewPaused,
       });
@@ -3453,7 +3400,7 @@ const Camera: React.FC = () => {
             )}
 
             {/* Large Video Container - Optimized for maximum viewing */}
-            <div className="camera-preview-wrapper relative w-full" style={{ height: '55vh', minHeight: '350px', maxHeight: '500px' }}>
+            <div className="camera-preview-wrapper relative w-full max-w-6xl mx-auto" style={{ aspectRatio: '4 / 3', minHeight: '420px', maxHeight: '72vh' }}>
                 <ErrorBoundary
                   resetKey={`${isConnected}-${isPreviewActive}-${cameraContentType}-${canvasId}`}
                   fallback={
@@ -3478,8 +3425,8 @@ const Camera: React.FC = () => {
                   <div 
                     ref={cameraContainerRef}
                     id="camera-preview-container" 
-                    className="w-full h-full bg-gray-100 rounded-2xl flex items-center justify-center mb-3 overflow-hidden" 
-                    style={{ position: 'relative' }}
+                    className="w-full h-full bg-black rounded-2xl border flex items-center justify-center mb-3 overflow-hidden" 
+                    style={{ position: 'relative', borderColor: theme.colors.border.primary }}
                   >
                 {/* Camera Health Monitor - Overlays status indicator */}
                 <CameraHealthMonitor 
@@ -3602,12 +3549,12 @@ const Camera: React.FC = () => {
                       onClick={captureCurrentFrame}
                       onMouseEnter={() => setHoveredAction('capture')}
                       onMouseLeave={() => setHoveredAction(null)}
-                      disabled={!isPreviewActive || isLoading || !capturePrereqsMet}
+                      disabled={!isPreviewActive || isCaptureBusy || !capturePrereqsMet}
                       className="h-10 min-w-[120px] px-3 rounded-md border transition-colors hover:ring-1 hover:ring-[var(--color-primary)] disabled:opacity-50 disabled:cursor-not-allowed text-sm flex items-center justify-center gap-2"
                       style={{ borderColor: theme.colors.border.primary, color: theme.colors.text.primary, backgroundColor: theme.colors.surface.primary }}
                       title={!capturePrereqsMet ? 'Select a Sample and Slide to enable Capture' : 'Capture Frame (C)'}
                     >
-                      <IconCapture disabled={!isPreviewActive || isLoading || !capturePrereqsMet} hover={hoveredAction === 'capture'} />
+                      <IconCapture disabled={!isPreviewActive || isCaptureBusy || !capturePrereqsMet} hover={hoveredAction === 'capture'} />
                       <span>Capture</span>
                     </button>
                     <button
@@ -3626,12 +3573,12 @@ const Camera: React.FC = () => {
                       onClick={captureAndMoveToNextFrame}
                       onMouseEnter={() => setHoveredAction('next')}
                       onMouseLeave={() => setHoveredAction(null)}
-                      disabled={!isPreviewActive || isLoading || !capturePrereqsMet}
+                      disabled={!isPreviewActive || isCaptureBusy || !capturePrereqsMet}
                       className="h-10 min-w-[120px] px-3 rounded-md border transition-colors hover:ring-1 hover:ring-[var(--color-primary)] disabled:opacity-50 disabled:cursor-not-allowed text-sm flex items-center justify-center gap-2"
                       style={{ borderColor: theme.colors.border.primary, color: theme.colors.text.primary, backgroundColor: theme.colors.surface.primary }}
                       title={!capturePrereqsMet ? 'Select a Sample and Slide to enable Capture' : 'Capture and move to next frame'}
                     >
-                      <IconNext disabled={!isPreviewActive || isLoading || !capturePrereqsMet} hover={hoveredAction === 'next'} />
+                      <IconNext disabled={!isPreviewActive || isCaptureBusy || !capturePrereqsMet} hover={hoveredAction === 'next'} />
                       <span>Next Frame</span>
                     </button>
                     <button

@@ -250,6 +250,9 @@ class CameraStreamManager {
     const previewWidth = options?.previewWidth ?? canvas.width;
     const previewHeight = options?.previewHeight ?? canvas.height;
     const getMinInterval = options?.getMinIntervalMs ?? (() => {
+      if (typeof options?.minFrameIntervalMs === 'number') {
+        return Math.max(16, Math.floor(options.minFrameIntervalMs));
+      }
       // Read preferred FPS from localStorage; default 12 FPS for usable live focus
       try {
         const raw = window.localStorage.getItem('dsai.camera.previewFPS');
