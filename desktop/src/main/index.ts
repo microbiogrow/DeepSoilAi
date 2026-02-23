@@ -1279,59 +1279,34 @@ function setupIpcHandlers(): void {
       const bucket = resolveMediaBucket();
       const userId = await resolveActiveUserId();
       const cloudPath = buildCloudMediaPath({ filename: created.filename, sampleId: created.sampleId, slideId: created.slideId, gridPosition: created.gridPosition, depthLevel: created.depthLevel }, userId);
-
-      // Enqueue outbox for write sync of media
-      try {
-        await databaseService.enqueueOutbox('created', 'media', created.id, {
-          filename: created.filename,
-          filePath: created.filePath,
-          fileType: created.fileType,
-          fileSize: created.fileSize,
-          timestamp: created.timestamp,
-          sampleId: created.sampleId,
-          slideId: created.slideId,
-          gridPosition: created.gridPosition,
-          depthLevel: created.depthLevel,
-          mediaNumber: created.mediaNumber,
-          organisms: created.organisms,
-          bucket,
-          path: cloudPath,
-          cloudPath,
-          source: 'desktop'
-        }, 1, created.updated_at);
-      } catch (e) {
-        console.warn('⚠️ Failed to enqueue media outbox:', e);
-      }
       // Automatic background upload to cloud
       try {
         const destPath = cloudPath;
-        // Fire and forget upload; log result
-        (async () => {
-          const res = await performCloudUpload(bucket, destPath, created.filePath);
-          const windows = BrowserWindow.getAllWindows();
-          windows.forEach(win => {
-            win.webContents.send('media:upload-status', { id: created.id, ok: res.ok, path: res.path || destPath, error: res.error || null });
+        const res = await performCloudUpload(bucket, destPath, created.filePath);
+        const windows = BrowserWindow.getAllWindows();
+        windows.forEach(win => {
+          win.webContents.send('media:upload-status', { id: created.id, ok: res.ok, path: res.path || destPath, error: res.error || null });
+        });
+
+        if (res.ok) {
+          const link = await linkUploadedMedia({
+            bucket,
+            path: res.path || destPath,
+            mime: created.fileType,
+            size: created.fileSize,
+            entityType: 'slide',
+            entityId: created.slideId,
+            sampleId: created.sampleId,
+            slideId: created.slideId,
+            gridPosition: created.gridPosition,
+            depthLevel: created.depthLevel,
+            mediaNumber: created.mediaNumber
           });
-          if (res.ok) {
-            const link = await linkUploadedMedia({
-              bucket,
-              path: res.path || destPath,
-              mime: created.fileType,
-              size: created.fileSize,
-              entityType: 'slide',
-              entityId: created.slideId,
-              sampleId: created.sampleId,
-              slideId: created.slideId,
-              gridPosition: created.gridPosition,
-              depthLevel: created.depthLevel,
-              mediaNumber: created.mediaNumber
-            });
-            const windows2 = BrowserWindow.getAllWindows();
-            windows2.forEach(win => {
-              win.webContents.send('media:link-status', { id: created.id, ok: link.ok, path: res.path || destPath, error: link.error || null });
-            });
-          }
-        })();
+          const windows2 = BrowserWindow.getAllWindows();
+          windows2.forEach(win => {
+            win.webContents.send('media:link-status', { id: created.id, ok: link.ok, path: res.path || destPath, error: link.error || null });
+          });
+        }
       } catch (uplErr) {
         console.warn('⚠️ Auto upload scheduling failed:', uplErr);
       }
