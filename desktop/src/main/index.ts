@@ -1235,6 +1235,7 @@ function setupIpcHandlers(): void {
       // Enqueue outbox for write sync of frame
       try {
         await databaseService.enqueueOutbox('created', 'frame', created.id, {
+          sample_id: created.sample_id,
           slide_id: created.slide_id,
           gridPosition: created.gridPosition,
           depth_level: created.depth_level,
@@ -1275,6 +1276,10 @@ function setupIpcHandlers(): void {
   ipcMain.handle('database:create-media-file', async (event, mediaFile) => {
     try {
       const created = await databaseService.createMediaFile(mediaFile);
+      const bucket = resolveMediaBucket();
+      const userId = await resolveActiveUserId();
+      const cloudPath = buildCloudMediaPath({ filename: created.filename, sampleId: created.sampleId, slideId: created.slideId, gridPosition: created.gridPosition, depthLevel: created.depthLevel }, userId);
+
       // Enqueue outbox for write sync of media
       try {
         await databaseService.enqueueOutbox('created', 'media', created.id, {
@@ -1289,6 +1294,9 @@ function setupIpcHandlers(): void {
           depthLevel: created.depthLevel,
           mediaNumber: created.mediaNumber,
           organisms: created.organisms,
+          bucket,
+          path: cloudPath,
+          cloudPath,
           source: 'desktop'
         }, 1, created.updated_at);
       } catch (e) {
@@ -1296,9 +1304,7 @@ function setupIpcHandlers(): void {
       }
       // Automatic background upload to cloud
       try {
-        const bucket = resolveMediaBucket();
-        const userId = await resolveActiveUserId();
-        const destPath = buildCloudMediaPath({ filename: created.filename, sampleId: created.sampleId, slideId: created.slideId, gridPosition: created.gridPosition, depthLevel: created.depthLevel }, userId);
+        const destPath = cloudPath;
         // Fire and forget upload; log result
         (async () => {
           const res = await performCloudUpload(bucket, destPath, created.filePath);
@@ -1718,6 +1724,20 @@ function setupIpcHandlers(): void {
         const body = await resp.json().catch(() => ({ accepted: { created: 0, updated: 0, deleted: 0 }, message: 'OK' }));
         const acceptedCounts = body.accepted || { created: 0, updated: 0, deleted: 0 };
         console.log(`✅ Outbox worker (${tenantKey}): accepted ${acceptedCounts.created} created, ${acceptedCounts.updated} updated, ${acceptedCounts.deleted} deleted`);
+
+        const acceptedCreatedIds = new Set<string>((body.accepted?.created || []).map((id: unknown) => String(id)));
+        const acceptedUpdatedIds = new Set<string>((body.accepted?.updated || []).map((id: unknown) => String(id)));
+        const acceptedDeletedIds = new Set<string>((body.accepted?.deleted || []).map((id: unknown) => String(id)));
+
+        const acceptedOutboxRows = pending.filter((p: any) => {
+          const entityId = String(p.entity_id);
+          if (p.op === 'created') return acceptedCreatedIds.has(entityId);
+          if (p.op === 'updated') return acceptedUpdatedIds.has(entityId);
+          if (p.op === 'deleted') return acceptedDeletedIds.has(entityId);
+          return false;
+        });
+
+        const unacceptedOutboxRows = pending.filter((p: any) => !acceptedOutboxRows.some((a: any) => a.id === p.id));
         
         // If server returns detailed entity updates (future enhancement), apply them
         if (body.entities && Array.isArray(body.entities)) {
@@ -1741,9 +1761,21 @@ function setupIpcHandlers(): void {
           }
         }
         
-        await service.markOutboxResult(pending.map((p: any) => p.id), 'sent');
-        await service.incrementMetric?.('successes', pending.length);
-        await service.appendMetricsRun?.({ ts: new Date().toISOString(), batch_size: pending.length, status: 'ok', attempts: 1, successes: pending.length, conflicts: 0, errors: 0, auth_errors: 0 });
+        if (acceptedOutboxRows.length > 0) {
+          await service.markOutboxResult(acceptedOutboxRows.map((p: any) => p.id), 'sent');
+        }
+
+        if (unacceptedOutboxRows.length > 0) {
+          for (const row of unacceptedOutboxRows) {
+            // keep pending for retry, but annotate error for visibility
+            await service.markOutboxResult([row.id], 'error', 'SYNC_NOT_ACCEPTED_BY_SERVER');
+            await service.retryOutboxItem(row.id);
+          }
+          console.warn(`⚠️ Outbox worker (${tenantKey}): ${unacceptedOutboxRows.length} item(s) not accepted by server; kept for retry`);
+        }
+
+        await service.incrementMetric?.('successes', acceptedOutboxRows.length);
+        await service.appendMetricsRun?.({ ts: new Date().toISOString(), batch_size: pending.length, status: unacceptedOutboxRows.length > 0 ? 'partial' : 'ok', attempts: 1, successes: acceptedOutboxRows.length, conflicts: 0, errors: unacceptedOutboxRows.length, auth_errors: 0 });
       } else if (resp.status === 409) {
         const body = await resp.json().catch(() => ({ message: 'Conflict' }));
         const conflicts = body.conflicts || [];
