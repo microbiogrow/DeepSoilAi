@@ -55,6 +55,8 @@ export class ToupCamDriver implements ICameraDriver {
 
   private nativeCamera: any = null;
   private lastResolution?: string;
+  private latestLiveFrame: FrameData | null = null;
+  private captureListeners: Array<(frame: FrameData) => void> = [];
   private static detectionCache: CameraDevice[] | null = null;
 
   private createOmaxDevice(): CameraDevice {
@@ -126,7 +128,18 @@ export class ToupCamDriver implements ICameraDriver {
   async startPreview(frameCallback: (frame: FrameData) => void): Promise<boolean> {
     if (!this.nativeCamera) return false;
     try {
-      const started = await this.nativeCamera.startStream(frameCallback);
+      const started = await this.nativeCamera.startStream((frame: FrameData) => {
+        this.latestLiveFrame = frame;
+        if (this.captureListeners.length > 0) {
+          const pending = this.captureListeners.splice(0);
+          for (const listener of pending) {
+            try {
+              listener(frame);
+            } catch (_) {}
+          }
+        }
+        frameCallback(frame);
+      });
       return !!started;
     } catch (error) {
       console.error('Error starting ToupCam preview:', error);
@@ -136,27 +149,45 @@ export class ToupCamDriver implements ICameraDriver {
 
   async stopPreview(): Promise<boolean> {
     if (!this.nativeCamera) return true;
-    // The native implementation handles stopping the stream on disconnect/stop
-    return true;
+    try {
+      await this.nativeCamera.stop();
+      this.latestLiveFrame = null;
+      this.captureListeners = [];
+      return true;
+    } catch (error) {
+      console.error('Error stopping ToupCam preview:', error);
+      return false;
+    }
   }
 
   async capture(): Promise<FrameData> {
     if (!this.nativeCamera) {
       throw new Error('ToupCam camera not connected for capture');
     }
-    // This is a simplified capture. The original implementation has more logic.
-    // For now, we assume the latest frame from the stream is what we want.
-    // A proper implementation would call a specific capture method on the native addon.
-    const frame = await new Promise<FrameData>((resolve, reject) => {
-        // This is a temporary solution. We should get the latest frame
-        // without restarting the stream.
-        this.nativeCamera.startStream((frameData: FrameData) => {
-            this.nativeCamera.stop(); // stop immediately after getting one frame
-            resolve(frameData);
-        });
-        setTimeout(() => reject(new Error('Capture timeout')), 2000);
+
+    if (this.latestLiveFrame) {
+      return { ...this.latestLiveFrame };
+    }
+
+    return new Promise<FrameData>((resolve, reject) => {
+      let handler: ((frame: FrameData) => void) | null = null;
+      const timer = setTimeout(() => {
+        if (handler) {
+          const idx = this.captureListeners.indexOf(handler);
+          if (idx !== -1) {
+            this.captureListeners.splice(idx, 1);
+          }
+        }
+        reject(new Error('Capture timeout waiting for frame'));
+      }, 5000);
+
+      handler = (frame: FrameData) => {
+        clearTimeout(timer);
+        resolve({ ...frame });
+      };
+
+      this.captureListeners.push(handler);
     });
-    return frame;
   }
 
   async getCapabilities(): Promise<CameraCapabilities> {

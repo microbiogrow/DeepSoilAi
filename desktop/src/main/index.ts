@@ -783,10 +783,7 @@ function initializeApp(): void {
         
         // Advanced features only in real implementation
         ipcMain.handle('camera:set-frame-callback', (event, callbackId) => {
-          console.log('🔍 DEBUG_EXP_IPC: camera:set-frame-callback called with callbackId:', callbackId);
-          const result = (cameraService as CameraSDKService).setFrameCallbackForRenderer(event.sender, callbackId);
-          console.log('🔍 DEBUG_EXP_IPC: setFrameCallbackForRenderer completed');
-          return result;
+          return (cameraService as CameraSDKService).setFrameCallbackForRenderer(event.sender, callbackId);
         });
         ipcMain.handle('camera:set-frame-skip', (event, interval) => 
           (cameraService as CameraSDKService).setFrameSkipInterval(interval));

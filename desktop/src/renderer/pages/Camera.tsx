@@ -929,17 +929,17 @@ const Camera: React.FC = () => {
   };
 
   // Enhanced capture current frame function with robust file naming
-  const captureCurrentFrame = async () => {
+  const captureCurrentFrame = async (): Promise<boolean> => {
     // Validate system state before capture
     if (!validateSystemState()) {
       setError(`System validation failed: ${validationErrors.join(', ')}`);
-      return;
+      return false;
     }
 
     // Prevent multiple captures if already in progress
     if (isLoading) {
       console.log('⚠️ Frame capture already in progress, ignoring click');
-      return;
+      return false;
     }
 
     try {
@@ -958,7 +958,7 @@ const Camera: React.FC = () => {
           setContextSlideId(selectedSlide?.id || '');
           setIsContextConfigOpen(true);
         }
-        return;
+        return false;
       }
       const currentSample = sampleInfo;
       const currentSlide = selectedSlide;
@@ -1128,12 +1128,14 @@ const Camera: React.FC = () => {
       } catch (metaErr) {
         console.warn('⚠️ Post-capture metadata persistence failed:', metaErr);
       }
+      return true;
       
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
       console.error('❌ Frame capture failed:', err);
       setError(`Capture failed: ${errorMessage}`);
       setCaptureStatus('❌ Capture failed');
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -1241,8 +1243,10 @@ const Camera: React.FC = () => {
   };
 
   const captureAndMoveToNextFrame = async () => {
-    await captureCurrentFrame();
-    moveToNextFrame();
+    const captureSucceeded = await captureCurrentFrame();
+    if (captureSucceeded) {
+      moveToNextFrame();
+    }
   };
 
   // Duplicate changeDepth function removed - using the one above

@@ -250,24 +250,25 @@ class CameraStreamManager {
     const previewWidth = options?.previewWidth ?? canvas.width;
     const previewHeight = options?.previewHeight ?? canvas.height;
     const getMinInterval = options?.getMinIntervalMs ?? (() => {
-      // Read preferred FPS from localStorage; default ~3 FPS
+      // Read preferred FPS from localStorage; default 12 FPS for usable live focus
       try {
         const raw = window.localStorage.getItem('dsai.camera.previewFPS');
-        const fps = Math.max(1, Math.min(30, raw ? parseInt(raw) || 3 : 3));
+        const parsed = raw ? parseInt(raw, 10) : 12;
+        const fps = Math.max(10, Math.min(30, Number.isFinite(parsed) ? parsed : 12));
         return Math.floor(1000 / fps);
       } catch (_) {
-        return 333; // fallback
+        return 84; // ~12 FPS fallback
       }
     });
     const logIntervalMs = options?.logIntervalMs ?? 2000;
     const getPaused = options?.getPaused ?? (() => false);
 
     const ctx = canvas.getContext('2d');
-    const offscreen = document.createElement('canvas');
-    let offscreenCtx = offscreen.getContext('2d');
-    let cachedImageData: ImageData | null = null;
-    let cachedFrameWidth = 0;
-    let cachedFrameHeight = 0;
+    let previewImageData: ImageData | null = null;
+    let cachedSourceWidth = 0;
+    let cachedSourceHeight = 0;
+    let xMap: Int32Array | null = null;
+    let yMap: Int32Array | null = null;
 
     let lastFrameTime = 0;
     let lastLogTime = 0;
@@ -298,7 +299,8 @@ class CameraStreamManager {
       }
 
       try {
-        const { width, height } = frameData;
+        const width = Number(frameData.width || 0);
+        const height = Number(frameData.height || 0);
         const rgb = toUint8Array(frameData.data);
         if (!rgb || rgb.length === 0) {
           if (now - lastLogTime > logIntervalMs) {
@@ -326,39 +328,47 @@ class CameraStreamManager {
           didLogFirstValidFrame = true;
         }
 
-        // Initialize offscreen buffers when size changes
-        if (width !== cachedFrameWidth || height !== cachedFrameHeight || !offscreenCtx) {
-          offscreen.width = width;
-          offscreen.height = height;
-          offscreenCtx = offscreen.getContext('2d');
-          if (!offscreenCtx) return;
-          cachedImageData = offscreenCtx.createImageData(width, height);
-          cachedFrameWidth = width;
-          cachedFrameHeight = height;
+        if (!previewImageData) {
+          previewImageData = new ImageData(previewWidth, previewHeight);
         }
 
-        // Convert RGB24 -> RGBA into cached ImageData buffer
-        const rgba = (cachedImageData as ImageData).data;
-        rgb24ToRgba(rgb, rgba);
-
-        // Draw to offscreen, then scale into preview canvas on rAF
-        offscreenCtx!.putImageData(cachedImageData as ImageData, 0, 0);
-
-        const renderStart = Date.now();
-        requestAnimationFrame(() => {
-          if (!ctx) return;
-          ctx.drawImage(offscreen, 0, 0, width, height, 0, 0, previewWidth, previewHeight);
-          lastFrameTime = Date.now();
-
-          if (lastFrameTime - lastLogTime > logIntervalMs) {
-            try {
-              console.log(
-                `🎨 Rendered ${width}x${height} -> ${previewWidth}x${previewHeight} (dt=${lastFrameTime - renderStart}ms)`
-              );
-            } catch (_) {}
-            lastLogTime = lastFrameTime;
+        if (
+          !xMap ||
+          !yMap ||
+          width !== cachedSourceWidth ||
+          height !== cachedSourceHeight
+        ) {
+          xMap = new Int32Array(previewWidth);
+          yMap = new Int32Array(previewHeight);
+          for (let x = 0; x < previewWidth; x++) {
+            const srcX = Math.min(width - 1, Math.floor((x / previewWidth) * width));
+            xMap[x] = srcX * 3;
           }
-        });
+          for (let y = 0; y < previewHeight; y++) {
+            const srcY = Math.min(height - 1, Math.floor((y / previewHeight) * height));
+            yMap[y] = srcY * width * 3;
+          }
+          cachedSourceWidth = width;
+          cachedSourceHeight = height;
+        }
+
+        const rgba = previewImageData.data;
+        let out = 0;
+        for (let y = 0; y < previewHeight; y++) {
+          const rowBase = yMap[y];
+          for (let x = 0; x < previewWidth; x++) {
+            const src = rowBase + xMap[x];
+            rgba[out++] = rgb[src];
+            rgba[out++] = rgb[src + 1];
+            rgba[out++] = rgb[src + 2];
+            rgba[out++] = 255;
+          }
+        }
+
+        if (ctx) {
+          ctx.putImageData(previewImageData, 0, 0);
+        }
+        lastFrameTime = now;
       } catch (err) {
         try { console.error('❌ Error rendering frame to canvas:', err); } catch (_) {}
       }
