@@ -32,6 +32,11 @@ export function updateAuthToken(token: string | null) {
   AUTH_TOKEN = token;
 }
 
+function isUuid(value: string | null | undefined): boolean {
+  if (!value) return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 /**
  * Detect MIME type from file extension
  */
@@ -162,15 +167,18 @@ export async function linkMediaToFrame(params: {
       authHeaders['Authorization'] = `Bearer ${AUTH_TOKEN}`;
     }
 
+    const normalizedSlideId = isUuid(params.slideId) ? params.slideId : undefined;
+    const normalizedSampleId = isUuid(params.sampleId) ? params.sampleId : undefined;
+
     const body = {
       bucket: params.bucket,
       path: params.path,
       mime: params.mime || null,
       size: typeof params.size === 'number' && params.size >= 0 ? params.size : null,
       entityType: 'slide',
-      entityId: params.slideId || null,
-      sampleId: params.sampleId || null,
-      slideId: params.slideId || null,
+      entityId: normalizedSlideId || params.slideId || params.path,
+      sampleId: normalizedSampleId,
+      slideId: normalizedSlideId,
       gridPosition: params.gridPosition || null,
       depthLevel: typeof params.depthLevel === 'number' ? params.depthLevel : null,
       mediaNumber: typeof params.mediaNumber === 'number' ? params.mediaNumber : null,

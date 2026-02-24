@@ -956,7 +956,7 @@ function setupIpcHandlers(): void {
   ipcMain.handle('database:create-sample', async (event, sample) => {
     try {
       const baseSample = { ...sample };
-      const sampleId = baseSample.id || `sample-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const sampleId = baseSample.id || crypto.randomUUID();
       baseSample.id = sampleId;
 
       // Enforce authenticated user ownership; never trust renderer-supplied user_id

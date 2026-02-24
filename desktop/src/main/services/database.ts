@@ -1176,7 +1176,7 @@ class DatabaseService {
   // Sample operations
   async createSample(sample: Omit<Sample, 'created_at' | 'updated_at'>): Promise<Sample> {
     const now = new Date().toISOString();
-    const sampleId = sample.id || `sample-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const sampleId = sample.id || randomUUID();
 
     // Tenant / context fields are optional for now; default lifecycle/sync metadata
     const organizationId = sample.organization_id ?? null;
