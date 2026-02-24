@@ -198,6 +198,7 @@ export async function linkMediaToFrame(params: {
   path: string;
   mime?: string | null;
   size?: number | null;
+  metadata?: unknown;
   sampleId?: string | null;
   slideId?: string | null;
   gridPosition?: string | null;
@@ -222,6 +223,7 @@ export async function linkMediaToFrame(params: {
       path: params.path,
       mime: params.mime || null,
       size: typeof params.size === 'number' && params.size >= 0 ? params.size : null,
+      metadata: params.metadata ?? null,
       entityType,
       entityId,
       sampleId: normalizedSampleId,
@@ -271,6 +273,7 @@ export async function uploadAndLinkMedia(params: {
   gridPosition: string;
   depthLevel: number;
   mediaNumber: number;
+  metadata?: unknown;
 }): Promise<{ ok: boolean; error?: string }> {
   // Step 1: Upload to storage
   const uploadResult = await uploadMediaToCloud({
@@ -292,6 +295,7 @@ export async function uploadAndLinkMedia(params: {
     path: uploadResult.path || params.cloudPath,
     mime: detectMimeType(params.filePath),
     size: params.fileSize,
+    metadata: params.metadata,
     sampleId: params.sampleId,
     slideId: params.slideId,
     gridPosition: params.gridPosition,

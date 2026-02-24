@@ -526,6 +526,7 @@ async function linkUploadedMedia(params: {
   path: string;
   mime?: string | null;
   size?: number | null;
+  metadata?: unknown;
   entityType?: 'sample' | 'slide' | 'frame';
   entityId?: string;
   sampleId?: string | null;
@@ -549,6 +550,7 @@ async function linkUploadedMedia(params: {
       path: params.path,
       mime: params.mime || null,
       size: (typeof params.size === 'number' && params.size >= 0) ? params.size : null,
+      metadata: params.metadata ?? null,
       entityType: params.entityType || 'slide',
       entityId: params.entityId || null,
       sampleId: params.sampleId || null,
@@ -1370,6 +1372,7 @@ function setupIpcHandlers(): void {
             path: res.path || destPath,
             mime: created.fileType,
             size: created.fileSize,
+            metadata: created.metadata,
             entityType: 'slide',
             entityId: created.slideId,
             sampleId: created.sampleId,
@@ -1439,6 +1442,7 @@ function setupIpcHandlers(): void {
           path: res.path || destPath,
           mime: media.fileType,
           size: media.fileSize,
+          metadata: media.metadata,
           entityType: 'slide',
           entityId: media.slideId,
           sampleId: media.sampleId,
@@ -2811,6 +2815,7 @@ function setupIpcHandlers(): void {
               path: res.path || destPath,
               mime: created.fileType,
               size: created.fileSize,
+              metadata: created.metadata,
               entityType: 'slide',
               entityId: created.slideId,
               sampleId: created.sampleId,
