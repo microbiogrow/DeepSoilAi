@@ -760,12 +760,23 @@ function initializeApp(): void {
     
     // Inject cloud sync config into camera service for automatic uploads
     if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
-      (cameraService as any).setCloudSyncConfig({
-        bucket: resolveMediaBucket(),
-        userId: await resolveActiveUserId(),
-        buildCloudPath: buildCloudMediaPath
-      });
-      console.log('☁️ Camera service cloud sync configured');
+      resolveActiveUserId()
+        .then((userId) => {
+          (cameraService as any).setCloudSyncConfig({
+            bucket: resolveMediaBucket(),
+            userId,
+            buildCloudPath: buildCloudMediaPath
+          });
+          console.log('☁️ Camera service cloud sync configured');
+        })
+        .catch((err) => {
+          console.warn('⚠️ Failed to resolve userId for initial camera cloud sync config:', (err as Error).message);
+          (cameraService as any).setCloudSyncConfig({
+            bucket: resolveMediaBucket(),
+            userId: null,
+            buildCloudPath: buildCloudMediaPath
+          });
+        });
     }
 
     // Register central IPC handlers for camera operations
@@ -1899,6 +1910,18 @@ function setupIpcHandlers(): void {
   ipcMain.handle('auth:set-token', async (_event, token: string) => {
     AUTH_TOKEN = token || null;
     updateAuthToken(AUTH_TOKEN); // Keep cloudSync in sync
+    try {
+      if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
+        (cameraService as any).setCloudSyncConfig({
+          bucket: resolveMediaBucket(),
+          userId: await resolveActiveUserId(),
+          buildCloudPath: buildCloudMediaPath
+        });
+        console.log('☁️ Camera service cloud sync refreshed after auth:set-token');
+      }
+    } catch (syncConfigErr) {
+      console.warn('⚠️ Failed to refresh camera cloud sync config on auth:set-token:', (syncConfigErr as Error).message);
+    }
     // Broadcast updated auth state to all windows, resolving email if possible
     try {
       const windows = BrowserWindow.getAllWindows();
@@ -2004,6 +2027,18 @@ function setupIpcHandlers(): void {
       if (newToken) {
         AUTH_TOKEN = newToken;
         updateAuthToken(AUTH_TOKEN); // Keep cloudSync in sync
+        try {
+          if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
+            (cameraService as any).setCloudSyncConfig({
+              bucket: resolveMediaBucket(),
+              userId: await resolveActiveUserId(),
+              buildCloudPath: buildCloudMediaPath
+            });
+            console.log('☁️ Camera service cloud sync refreshed after auth:refresh-token');
+          }
+        } catch (syncConfigErr) {
+          console.warn('⚠️ Failed to refresh camera cloud sync config on auth:refresh-token:', (syncConfigErr as Error).message);
+        }
         if (newRefresh) REFRESH_TOKEN = newRefresh;
         // Broadcast updated token to all windows
         const windows = BrowserWindow.getAllWindows();

@@ -580,11 +580,11 @@ class CameraSDKService {
               gridPosition: options.metadata.gridPosition,
               depthLevel: options.metadata.depthLevel || 1,
               mediaNumber: options.metadata.mediaNumber || 1
-            }).then(result => {
-              if (result.ok) {
+            }).then(uploadResult => {
+              if (uploadResult.ok) {
                 console.log('☁️✅ Background upload+link successful for', path.basename(result.filepath));
               } else {
-                console.warn('☁️⚠️ Background upload+link failed:', result.error);
+                console.warn('☁️⚠️ Background upload+link failed:', uploadResult.error);
               }
             }).catch(err => {
               console.error('☁️❌ Background upload+link error:', err);

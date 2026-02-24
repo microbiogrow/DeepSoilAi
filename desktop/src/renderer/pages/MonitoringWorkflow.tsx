@@ -46,7 +46,7 @@ interface SyncHealth {
 }
 
 export default function MonitoringWorkflow() {
-  const { theme } = useTheme();
+  const { themeName } = useTheme();
   const navigate = useNavigate();
 
   // Incoming samples state
@@ -222,7 +222,7 @@ export default function MonitoringWorkflow() {
     return () => clearInterval(interval);
   }, [loadIncomingSamples, loadSyncHealth]);
 
-  const isDark = theme === 'dark';
+  const isDark = themeName === 'dark';
 
   return (
     <div className={`min-h-screen ${isDark ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
@@ -311,7 +311,7 @@ export default function MonitoringWorkflow() {
                   {syncHealth.connection === 'online' ? 'Cloud Connected' : 'Cloud Disconnected'}
                 </p>
                 <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                  {sync Health.outboxPending} pending · {syncHealth.outboxErrors} errors
+                  {syncHealth.outboxPending} pending · {syncHealth.outboxErrors} errors
                   {syncHealth.lastSync && ` · Last sync: ${new Date(syncHealth.lastSync).toLocaleTimeString()}`}
                 </p>
               </div>

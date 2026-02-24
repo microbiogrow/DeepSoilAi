@@ -110,7 +110,7 @@ const App: React.FC = () => {
         <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
         <Route path="/phase2-diagnostics" element={<RequireAuth><Phase2Diagnostics /></RequireAuth>} />
         <Route path="/sync-test" element={<RequireAuth><SyncTest /></RequireAuth>} />
-        <Route path="/monitoring" element={<RequireAuth><Monitoring /></RequireAuth>} />
+        <Route path="/monitoring" element={<RequireAuth><MonitoringWorkflow /></RequireAuth>} />
         <Route path="/workspace" element={<RequireAuth><Workspace /></RequireAuth>} />
         <Route path="/lab-queue" element={<RequireAuth><LabQueue /></RequireAuth>} />
         <Route path="/login" element={<Login />} />
