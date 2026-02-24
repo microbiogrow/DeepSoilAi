@@ -1787,25 +1787,51 @@ function setupIpcHandlers(): void {
       });
       const deleted = pending.filter((p: any) => p.op === 'deleted').map((p: any) => ({ id: p.entity_id, type: p.type, deletedAt: p.updated_at, version: p.version ?? 1, user_id: activeUserId || null }));
 
-      // For sync routes: use JWT-only when available (backend checks API key first, so mixing headers breaks JWT)
-      const headers: Record<string,string> = { 'Content-Type': 'application/json', 'X-Device-ID': getDeviceFingerprint() };
-      if (AUTH_TOKEN) {
-        headers['Authorization'] = `Bearer ${AUTH_TOKEN}`;
-      } else if (API_KEY) {
-        headers['X-API-Key'] = API_KEY;
-        headers['Authorization'] = `ApiKey ${API_KEY}`;
+      const buildSyncHeaders = (mode: 'jwt' | 'apiKey' | 'none'): Record<string, string> => {
+        const h: Record<string, string> = { 'Content-Type': 'application/json', 'X-Device-ID': getDeviceFingerprint() };
+        if (mode === 'jwt' && AUTH_TOKEN) {
+          h['Authorization'] = `Bearer ${AUTH_TOKEN}`;
+        } else if (mode === 'apiKey' && API_KEY) {
+          h['X-API-Key'] = API_KEY;
+          h['Authorization'] = `ApiKey ${API_KEY}`;
+        }
+        return h;
+      };
+
+      const authModes: Array<'jwt' | 'apiKey' | 'none'> = [];
+      if (AUTH_TOKEN) authModes.push('jwt');
+      if (API_KEY) authModes.push('apiKey');
+      if (authModes.length === 0) authModes.push('none');
+
+      let resp: Response | null = null;
+      let authModeUsed: 'jwt' | 'apiKey' | 'none' = authModes[0];
+      for (const mode of authModes) {
+        authModeUsed = mode;
+        const candidateResp = await fetch(`${API_BASE}/sync/changes`, {
+          method: 'POST',
+          headers: buildSyncHeaders(mode),
+          body: JSON.stringify({ created, updated, deleted })
+        });
+
+        // If this auth mode fails auth and we have another mode, try the next one.
+        if ((candidateResp.status === 401 || candidateResp.status === 403) && mode !== authModes[authModes.length - 1]) {
+          console.warn(`⚠️ Outbox worker (${tenantKey}): auth failed with ${mode}, retrying with fallback auth mode`);
+          continue;
+        }
+
+        resp = candidateResp;
+        break;
       }
-      const resp = await fetch(`${API_BASE}/sync/changes`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ created, updated, deleted })
-      });
+
+      if (!resp) {
+        throw new Error('No response from /sync/changes after auth attempts');
+      }
 
       if (resp.status === 200) {
         // Parse response to extract accepted counts and any entity updates
         const body = await resp.json().catch(() => ({ accepted: { created: 0, updated: 0, deleted: 0 }, message: 'OK' }));
         const acceptedCounts = body.accepted || { created: 0, updated: 0, deleted: 0 };
-        console.log(`✅ Outbox worker (${tenantKey}): accepted ${acceptedCounts.created} created, ${acceptedCounts.updated} updated, ${acceptedCounts.deleted} deleted`);
+        console.log(`✅ Outbox worker (${tenantKey}): accepted ${acceptedCounts.created} created, ${acceptedCounts.updated} updated, ${acceptedCounts.deleted} deleted (auth: ${authModeUsed})`);
 
         const acceptedCreatedIds = new Set<string>((body.accepted?.created || []).map((id: unknown) => String(id)));
         const acceptedUpdatedIds = new Set<string>((body.accepted?.updated || []).map((id: unknown) => String(id)));
@@ -1869,7 +1895,7 @@ function setupIpcHandlers(): void {
         await service.appendMetricsRun?.({ ts: new Date().toISOString(), batch_size: pending.length, status: 'conflict', attempts: 1, successes: 0, conflicts: conflicts.length || pending.length, errors: 0, auth_errors: 0 });
       } else if (resp.status === 401 || resp.status === 403) {
         const text = await resp.text();
-        await service.markOutboxResult(pending.map((p: any) => p.id), 'error', `AUTH_REQUIRED ${resp.status}: ${text}`);
+        await service.markOutboxResult(pending.map((p: any) => p.id), 'error', `AUTH_REQUIRED ${resp.status} (${authModeUsed}): ${text}`);
         await service.incrementMetric?.('auth_errors', 1);
         await service.appendMetricsRun?.({ ts: new Date().toISOString(), batch_size: pending.length, status: 'auth', attempts: 1, successes: 0, conflicts: 0, errors: 0, auth_errors: 1 });
         try {

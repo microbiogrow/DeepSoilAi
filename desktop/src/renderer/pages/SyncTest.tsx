@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { fetchDelta, persistCursor, getLastCursor, applyDeltaToLocal, type DeltaResponse } from '../services/syncClient';
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function SyncTest() {
+  const { theme } = useTheme();
   const [since, setSince] = useState<string>('');
   const [limit, setLimit] = useState<number>(100);
   const [delta, setDelta] = useState<DeltaResponse | null>(null);
@@ -181,35 +183,56 @@ export default function SyncTest() {
     }
   };
 
+  const panelStyle = {
+    backgroundColor: theme.colors.surface.primary,
+    borderColor: theme.colors.border.primary,
+    color: theme.colors.text.primary,
+  };
+  const panelMutedStyle = {
+    backgroundColor: theme.colors.surface.secondary,
+    borderColor: theme.colors.border.primary,
+    color: theme.colors.text.primary,
+  };
+  const inputStyle = {
+    backgroundColor: theme.colors.surface.primary,
+    borderColor: theme.colors.border.primary,
+    color: theme.colors.text.primary,
+  };
+  const primaryButtonStyle = {
+    backgroundColor: theme.colors.surface.secondary,
+    borderColor: theme.colors.border.primary,
+    color: theme.colors.text.primary,
+  };
+
   return (
-    <div className="p-4 space-y-4">
+    <div className="p-4 space-y-4" style={{ color: theme.colors.text.primary }}>
       {authRequired && (
-        <div className="bg-red-100 text-red-700 p-2 rounded text-sm flex items-center justify-between">
+        <div className="p-2 rounded text-sm flex items-center justify-between border" style={{ backgroundColor: theme.colors.surface.secondary, borderColor: theme.colors.status.error, color: theme.colors.status.error }}>
           <span>{authRequired.message} (HTTP {authRequired.status}). Please sign in to continue.</span>
           <a href="#/login" className="underline">Go to Login</a>
         </div>
       )}
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Sync Delta Test</h1>
-        <div className="text-xs text-gray-600">
+        <div className="text-xs" style={{ color: theme.colors.text.secondary }}>
           Last Cursor: {getLastCursor() || 'none'}
         </div>
       </div>
 
       {tenantDbInfo && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="bg-gray-50 p-2 rounded border">
+          <div className="p-2 rounded border" style={panelStyle}>
             <div className="font-semibold mb-1">Local DB Mode</div>
             <div>Mode: {tenantDbInfo.mode}</div>
             <div>Samples: {tenantDbInfo.samplesCount ?? 0}</div>
           </div>
-          <div className="bg-gray-50 p-2 rounded border">
+          <div className="p-2 rounded border" style={panelStyle}>
             <div className="font-semibold mb-1">Tenant Context</div>
             <div>org: {tenantDbInfo.tenant?.organization_id || '—'}</div>
             <div>farm: {tenantDbInfo.tenant?.farm_id || '—'}</div>
             <div>project: {tenantDbInfo.tenant?.project_id || '—'}</div>
           </div>
-          <div className="bg-gray-50 p-2 rounded border">
+          <div className="p-2 rounded border" style={panelStyle}>
             <div className="font-semibold mb-1">DB Path</div>
             <div>{tenantDbInfo.dbPath || '—'}</div>
           </div>
@@ -218,12 +241,12 @@ export default function SyncTest() {
 
       {metrics && (
         <div className="grid grid-cols-5 gap-2 text-xs">
-          <div className="bg-gray-50 p-2 rounded border">Attempts: <span className="font-semibold">{metrics.attempts}</span></div>
-          <div className="bg-green-50 p-2 rounded border">Successes: <span className="font-semibold text-green-700">{metrics.successes}</span></div>
-          <div className="bg-yellow-50 p-2 rounded border">Conflicts: <span className="font-semibold text-yellow-700">{metrics.conflicts}</span></div>
-          <div className="bg-red-50 p-2 rounded border">Errors: <span className="font-semibold text-red-700">{metrics.errors}</span></div>
-          <div className="bg-red-100 p-2 rounded border">Auth Errors: <span className="font-semibold text-red-800">{metrics.auth_errors}</span></div>
-          <div className="col-span-5 text-gray-600">Last Outbox Run: {metrics.last_outbox_run || 'never'}</div>
+          <div className="p-2 rounded border" style={panelStyle}>Attempts: <span className="font-semibold">{metrics.attempts}</span></div>
+          <div className="p-2 rounded border" style={panelStyle}>Successes: <span className="font-semibold" style={{ color: theme.colors.status.success }}>{metrics.successes}</span></div>
+          <div className="p-2 rounded border" style={panelStyle}>Conflicts: <span className="font-semibold" style={{ color: theme.colors.status.warning }}>{metrics.conflicts}</span></div>
+          <div className="p-2 rounded border" style={panelStyle}>Errors: <span className="font-semibold" style={{ color: theme.colors.status.error }}>{metrics.errors}</span></div>
+          <div className="p-2 rounded border" style={panelStyle}>Auth Errors: <span className="font-semibold" style={{ color: theme.colors.status.error }}>{metrics.auth_errors}</span></div>
+          <div className="col-span-5" style={{ color: theme.colors.text.secondary }}>Last Outbox Run: {metrics.last_outbox_run || 'never'}</div>
         </div>
       )}
 
@@ -231,6 +254,7 @@ export default function SyncTest() {
         <label className="block text-sm">Since (ISO 8601)</label>
         <input
           className="border rounded px-2 py-1 w-full"
+          style={inputStyle}
           placeholder="2026-02-03T00:00:00Z"
           value={since}
           onChange={(e) => setSince(e.target.value)}
@@ -242,36 +266,37 @@ export default function SyncTest() {
         <input
           type="number"
           className="border rounded px-2 py-1 w-32"
+          style={inputStyle}
           value={limit}
           onChange={(e) => setLimit(parseInt(e.target.value || '100', 10))}
         />
       </div>
 
       <div className="flex gap-2">
-        <button className="bg-blue-600 text-white px-3 py-1 rounded" onClick={onFetchSince} disabled={loading}>
+        <button className="px-3 py-1 rounded border" style={primaryButtonStyle} onClick={onFetchSince} disabled={loading}>
           Fetch by Since
         </button>
-        <button className="bg-indigo-600 text-white px-3 py-1 rounded" onClick={onFetchCursor} disabled={loading}>
+        <button className="px-3 py-1 rounded border" style={primaryButtonStyle} onClick={onFetchCursor} disabled={loading}>
           Fetch by Cursor
         </button>
-        <button className="bg-gray-700 text-white px-3 py-1 rounded" onClick={loadAlignment} disabled={loading}>
+        <button className="px-3 py-1 rounded border" style={primaryButtonStyle} onClick={loadAlignment} disabled={loading}>
           Refresh Alignment
         </button>
-        <button className="bg-gray-600 text-white px-3 py-1 rounded" onClick={loadConflicts} disabled={loading}>
+        <button className="px-3 py-1 rounded border" style={primaryButtonStyle} onClick={loadConflicts} disabled={loading}>
           Refresh Conflicts
         </button>
-        <button className="bg-gray-500 text-white px-3 py-1 rounded" onClick={() => loadOutbox('pending')} disabled={loading}>
+        <button className="px-3 py-1 rounded border" style={primaryButtonStyle} onClick={() => loadOutbox('pending')} disabled={loading}>
           View Outbox (Pending)
         </button>
-        <button className="bg-gray-500 text-white px-3 py-1 rounded" onClick={() => loadOutbox('error')} disabled={loading}>
+        <button className="px-3 py-1 rounded border" style={primaryButtonStyle} onClick={() => loadOutbox('error')} disabled={loading}>
           View Outbox (Errors)
         </button>
-        <button className="bg-gray-700 text-white px-3 py-1 rounded" onClick={flushOutbox} disabled={loading}>
+        <button className="px-3 py-1 rounded border" style={primaryButtonStyle} onClick={flushOutbox} disabled={loading}>
           Flush Now
         </button>
         <div className="flex items-center gap-2 ml-auto">
           <label className="text-sm">Status Filter</label>
-          <select className="border rounded px-2 py-1 text-sm" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <select className="border rounded px-2 py-1 text-sm" style={inputStyle} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">All</option>
             <option value="aligned">Aligned</option>
             <option value="missing_slides">Missing Slides</option>
@@ -285,17 +310,17 @@ export default function SyncTest() {
         </div>
       </div>
 
-      {loading && <div className="text-sm text-gray-600">Loading…</div>}
-      {error && <div className="text-sm text-red-600">Error: {error}</div>}
+      {loading && <div className="text-sm" style={{ color: theme.colors.text.secondary }}>Loading…</div>}
+      {error && <div className="text-sm" style={{ color: theme.colors.status.error }}>Error: {error}</div>}
 
       {delta && (
         <div className="space-y-2">
           <div className="text-sm">Cursor: {delta.cursor || 'null'}</div>
           {applied && (
-            <div className="text-xs text-gray-700">Applied - created: {applied.created}, updated: {applied.updated}, deleted: {applied.deleted}</div>
+            <div className="text-xs" style={{ color: theme.colors.text.secondary }}>Applied - created: {applied.created}, updated: {applied.updated}, deleted: {applied.deleted}</div>
           )}
           {totals && (
-            <div className="text-xs text-gray-500">Totals - created: {totals.created}, updated: {totals.updated}, deleted: {totals.deleted}</div>
+            <div className="text-xs" style={{ color: theme.colors.text.secondary }}>Totals - created: {totals.created}, updated: {totals.updated}, deleted: {totals.deleted}</div>
           )}
           <div className="grid grid-cols-3 gap-4">
             <div>
@@ -329,9 +354,9 @@ export default function SyncTest() {
       {alignment.length > 0 && (
         <div className="space-y-2">
           <h2 className="font-medium">Per-Sample Alignment</h2>
-          <table className="text-sm w-full border">
+          <table className="text-sm w-full border" style={{ borderColor: theme.colors.border.primary }}>
             <thead>
-              <tr className="bg-gray-100">
+              <tr style={panelMutedStyle}>
                 <th className="text-left p-2 border">Sample ID</th>
                 <th className="text-left p-2 border">Name</th>
                 <th className="text-left p-2 border">Slides</th>
@@ -347,16 +372,16 @@ export default function SyncTest() {
                 .filter((row) => (showOnlyIncomplete ? row.status !== 'aligned' : true))
               ).map((row) => (
                 <tr key={`al-${row.sampleId}`}>
-                  <td className="p-2 border">{row.sampleId}</td>
-                  <td className="p-2 border">{row.name}</td>
-                  <td className="p-2 border">{row.slidesCount}</td>
-                  <td className="p-2 border">{row.framesCount}</td>
-                  <td className="p-2 border">{row.mediaCount}</td>
-                  <td className="p-2 border">
-                    <span className={`px-2 py-1 rounded text-xs ${row.status === 'aligned' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>{row.status}</span>
+                  <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{row.sampleId}</td>
+                  <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{row.name}</td>
+                  <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{row.slidesCount}</td>
+                  <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{row.framesCount}</td>
+                  <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{row.mediaCount}</td>
+                  <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>
+                    <span className="px-2 py-1 rounded text-xs" style={{ backgroundColor: theme.colors.surface.secondary, color: row.status === 'aligned' ? theme.colors.status.success : theme.colors.status.warning }}>{row.status}</span>
                   </td>
-                  <td className="p-2 border">
-                    <button className="bg-gray-600 text-white px-2 py-1 rounded" onClick={() => loadDetails(row.sampleId)}>Details</button>
+                  <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>
+                    <button className="px-2 py-1 rounded border" style={primaryButtonStyle} onClick={() => loadDetails(row.sampleId)}>Details</button>
                   </td>
                 </tr>
               ))}
@@ -367,7 +392,8 @@ export default function SyncTest() {
               <div className="flex items-center justify-between">
                 <h3 className="font-medium">Details for {selectedSample}</h3>
                 <button
-                  className="bg-blue-600 text-white px-2 py-1 rounded text-xs"
+                  className="px-2 py-1 rounded text-xs border"
+                  style={primaryButtonStyle}
                   onClick={async () => {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     const anyWindow: any = window as any;
@@ -385,9 +411,9 @@ export default function SyncTest() {
                   Reconcile Sample
                 </button>
               </div>
-              <table className="text-xs w-full border mt-2">
+              <table className="text-xs w-full border mt-2" style={{ borderColor: theme.colors.border.primary }}>
                 <thead>
-                  <tr className="bg-gray-50">
+                  <tr style={panelMutedStyle}>
                     <th className="text-left p-2 border">Slide ID</th>
                     <th className="text-left p-2 border">Name</th>
                     <th className="text-left p-2 border">Grid Positions</th>
@@ -411,15 +437,15 @@ export default function SyncTest() {
                   ))}
                 </tbody>
               </table>
-              <div className="text-xs text-gray-600 mt-2">Hint: capture frames for missing grid positions to complete alignment; ensure no orphan media remains.</div>
+              <div className="text-xs mt-2" style={{ color: theme.colors.text.secondary }}>Hint: capture frames for missing grid positions to complete alignment; ensure no orphan media remains.</div>
             </div>
           )}
           {conflicts.length > 0 && (
             <div className="space-y-2 mt-6">
               <h2 className="font-medium">Sync Conflicts</h2>
-              <table className="text-xs w-full border">
+              <table className="text-xs w-full border" style={{ borderColor: theme.colors.border.primary }}>
                 <thead>
-                  <tr className="bg-gray-50">
+                  <tr style={panelMutedStyle}>
                     <th className="text-left p-2 border">ID</th>
                     <th className="text-left p-2 border">Type</th>
                     <th className="text-left p-2 border">Entity</th>
@@ -435,8 +461,8 @@ export default function SyncTest() {
                       <td className="p-2 border">{c.entity_id}</td>
                       <td className="p-2 border">{c.message}</td>
                       <td className="p-2 border flex gap-2">
-                        <button className="bg-gray-500 text-white px-2 py-1 rounded" onClick={() => resolveConflict(c.id, 'accept_server')}>Accept Server</button>
-                        <button className="bg-blue-600 text-white px-2 py-1 rounded" onClick={() => resolveConflict(c.id, 'force_client')}>Force Client</button>
+                        <button className="px-2 py-1 rounded border" style={primaryButtonStyle} onClick={() => resolveConflict(c.id, 'accept_server')}>Accept Server</button>
+                        <button className="px-2 py-1 rounded border" style={primaryButtonStyle} onClick={() => resolveConflict(c.id, 'force_client')}>Force Client</button>
                       </td>
                     </tr>
                   ))}
@@ -448,9 +474,9 @@ export default function SyncTest() {
           {outbox.length > 0 && (
             <div className="space-y-2 mt-6">
               <h2 className="font-medium">Outbox Queue</h2>
-              <table className="text-xs w-full border">
+              <table className="text-xs w-full border" style={{ borderColor: theme.colors.border.primary }}>
                 <thead>
-                  <tr className="bg-gray-50">
+                  <tr style={panelMutedStyle}>
                     <th className="text-left p-2 border">ID</th>
                     <th className="text-left p-2 border">Op</th>
                     <th className="text-left p-2 border">Type</th>
@@ -478,10 +504,10 @@ export default function SyncTest() {
                       <td className="p-2 border">{o.nextAttemptHint || ''}</td>
                       <td className="p-2 border">{o.last_error || ''}</td>
                       <td className="p-2 border flex gap-2">
-                        <button className="bg-blue-600 text-white px-2 py-1 rounded" onClick={() => retryOutboxItem(o.id)} disabled={o.status === 'pending'}>
+                        <button className="px-2 py-1 rounded border" style={primaryButtonStyle} onClick={() => retryOutboxItem(o.id)} disabled={o.status === 'pending'}>
                           Retry
                         </button>
-                        <button className="bg-gray-500 text-white px-2 py-1 rounded" onClick={() => cancelOutboxItem(o.id)}>
+                        <button className="px-2 py-1 rounded border" style={primaryButtonStyle} onClick={() => cancelOutboxItem(o.id)}>
                           Cancel
                         </button>
                       </td>

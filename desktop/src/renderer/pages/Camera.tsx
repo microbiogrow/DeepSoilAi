@@ -947,18 +947,22 @@ const Camera: React.FC = () => {
       setIsCaptureBusy(true);
       setError(null);
       setCaptureStatus('🎯 Capturing frame...');
+
+      const isUuid = (value?: string | null) =>
+        Boolean(value) && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value as string);
       
       // Require selected sample and slide before proceeding
-      if (!sampleInfo?.id || !selectedSlide?.id) {
-        setError('Please select a sample and a slide before capturing.');
+      if (!sampleInfo?.id || !selectedSlide?.id || !isUuid(sampleInfo.id) || !isUuid(selectedSlide.id)) {
+        const reason = !sampleInfo?.id || !selectedSlide?.id
+          ? 'Please select a sample and a slide before capturing.'
+          : 'Selected sample/slide is invalid for cloud sync. Please create/select a valid sample and slide.';
+        setError(reason);
         setCaptureStatus(null);
         // Open selection modals to guide the user
-        if (!sampleInfo?.id || !selectedSlide?.id) {
-          setContextSampleId(sampleInfo?.id || '');
-          setContextSlides(availableSlides);
-          setContextSlideId(selectedSlide?.id || '');
-          setIsContextConfigOpen(true);
-        }
+        setContextSampleId(sampleInfo?.id || '');
+        setContextSlides(availableSlides);
+        setContextSlideId(selectedSlide?.id || '');
+        setIsContextConfigOpen(true);
         return false;
       }
       const currentSample = sampleInfo;
@@ -981,14 +985,14 @@ const Camera: React.FC = () => {
       // Capture image with enhanced metadata for proper filename generation
       const capture = await window.electronAPI.captureImage({
         metadata: {
-          sampleId: currentSample?.id || 'unknown',
-          sampleName: currentSample?.name || 'unknown', // Add sample name for user-friendly filenames
-          slideId: currentSlide?.id || 'unknown',
+          sampleId: currentSample.id,
+          sampleName: currentSample?.name || currentSample.id, // Add sample name for user-friendly filenames
+          slideId: currentSlide.id,
           slideNumber: currentSlide?.slide_number || 1, // Pass slide number for directory naming
           slideDescription: currentSlide?.description || 'unknown', // Add slide description for user-friendly directory names
           gridPosition: gridPosition,
           depthLevel: depth,
-          mediaNumber: await getNextMediaNumber(currentSample?.id || 'unknown', currentSlide?.id || 'unknown', gridPosition, depth),
+          mediaNumber: await getNextMediaNumber(currentSample.id, currentSlide.id, gridPosition, depth),
           userId: authUserId, // Resolved from auth system
           organisms: selectedOrganisms,
           organismDetails: Object.fromEntries(
