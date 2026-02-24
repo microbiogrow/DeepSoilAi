@@ -1662,6 +1662,37 @@ function setupIpcHandlers(): void {
   // (API_BASE, API_KEY, AUTH_TOKEN) declared at top for wider scope
   const processOutboxForService = async (service: any, tenantKey: string, activeUserId: string | null) => {
     try {
+      // Promote retryable error rows back to pending so they can be re-sent automatically.
+      // Skip non-retryable errors (auth/quota/user-cancelled) and cap retries.
+      try {
+        const errored = await service.getOutbox?.('error', 200);
+        const maxAutoRetries = 8;
+        let promoted = 0;
+
+        for (const row of errored || []) {
+          const retries = Number(row?.retries || 0);
+          const lastError = String(row?.last_error || '').toUpperCase();
+          const isNonRetryable =
+            lastError.includes('AUTH_REQUIRED') ||
+            lastError.includes('QUOTA_EXCEEDED') ||
+            lastError.includes('FREE TIER') ||
+            lastError.includes('RATE LIMIT') ||
+            lastError.includes('CANCELLED BY USER');
+
+          if (isNonRetryable) continue;
+          if (retries >= maxAutoRetries) continue;
+
+          await service.retryOutboxItem(row.id);
+          promoted += 1;
+        }
+
+        if (promoted > 0) {
+          console.log(`🔁 Outbox worker (${tenantKey}): re-queued ${promoted} retryable error item(s)`);
+        }
+      } catch (retryPrepErr) {
+        console.warn(`⚠️ Outbox worker (${tenantKey}): failed preparing error retries`, retryPrepErr);
+      }
+
       const pending = await service.getPendingOutbox(50);
       if (pending.length === 0) return;
 

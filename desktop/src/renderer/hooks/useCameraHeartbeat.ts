@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import cameraStreamManager from '../services/cameraStreamManager';
 
 interface HeartbeatOptions {
   isPreviewActive: boolean;
@@ -12,7 +13,7 @@ interface HeartbeatOptions {
  * Lightweight frame heartbeat monitor with guarded recovery and cooldown.
  * - Monitors incoming frame events to detect stalls.
  * - Attempts minimal recovery (re-register callback), then backend restart once per cooldown.
- * - Avoids global listener removal; uses an "active" flag for safe teardown.
+ * - Uses shared cameraStreamManager aggregation to avoid listener buildup.
  */
 export function useCameraHeartbeat(options: HeartbeatOptions) {
   const {
@@ -38,15 +39,19 @@ export function useCameraHeartbeat(options: HeartbeatOptions) {
     activeRef.current = true;
     lastFrameTimeRef.current = Date.now();
 
-    // Lightweight frame listener; no global removals
+    // Lightweight frame listener via shared stream manager
     const frameHandler = (_event: any, _frameData: any) => {
       if (!activeRef.current) return;
       lastFrameTimeRef.current = Date.now();
     };
 
+    let handlerRegistered = false;
     try {
-      // Register listener (no remove on cleanup to avoid global side effects)
-      window.electronAPI.onCameraFrame(frameHandler);
+      void cameraStreamManager.ensureFrameListener().catch((err) => {
+        console.error('Heartbeat: error ensuring frame listener:', err);
+      });
+      cameraStreamManager.registerFrameHandler(frameHandler);
+      handlerRegistered = true;
     } catch (err) {
       // Swallow errors; heartbeat will still run on status checks
       console.error('Heartbeat: error registering frame listener:', err);
@@ -132,9 +137,12 @@ export function useCameraHeartbeat(options: HeartbeatOptions) {
       }
     }, 2000); // check every 2s
 
-    // Cleanup: stop interval and mark inactive (do not remove global listener)
+    // Cleanup: stop interval, mark inactive, and unregister local handler
     return () => {
       activeRef.current = false;
+      if (handlerRegistered) {
+        cameraStreamManager.unregisterFrameHandler(frameHandler);
+      }
       if (intervalIdRef.current) {
         window.clearInterval(intervalIdRef.current);
         intervalIdRef.current = null;
