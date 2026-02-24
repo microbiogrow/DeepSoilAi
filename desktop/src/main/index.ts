@@ -18,6 +18,7 @@ import { MediaCaptureService } from './services/media-capture';
 import { DatabaseServiceInterface } from './services/database-interface';
 import TenantDatabaseManager, { TenantContext } from './services/tenant-database-manager';
 import { AutoUpdaterService } from './services/auto-updater';
+import { initCloudSync, updateAuthToken } from './services/cloudSync.js';
 // Supabase client for main-process auth (avoids renderer CORS)
 let SupabaseMainClient: any = null;
 try {
@@ -747,6 +748,24 @@ function initializeApp(): void {
       const MockCameraService = require('./services/mock-camera').default;
       cameraService = new MockCameraService(storageService, databaseService, mainWindow || undefined);
       console.log('✅ Camera service initialized (mock fallback)');
+    }
+    
+    // Initialize cloud sync module with current auth state
+    initCloudSync({
+      apiBase: API_BASE,
+      apiKey: API_KEY,
+      authToken: AUTH_TOKEN
+    });
+    console.log('☁️ Cloud sync module initialized');
+    
+    // Inject cloud sync config into camera service for automatic uploads
+    if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
+      (cameraService as any).setCloudSyncConfig({
+        bucket: resolveMediaBucket(),
+        userId: await resolveActiveUserId(),
+        buildCloudPath: buildCloudMediaPath
+      });
+      console.log('☁️ Camera service cloud sync configured');
     }
 
     // Register central IPC handlers for camera operations
@@ -1879,6 +1898,7 @@ function setupIpcHandlers(): void {
   // Auth token IPC
   ipcMain.handle('auth:set-token', async (_event, token: string) => {
     AUTH_TOKEN = token || null;
+    updateAuthToken(AUTH_TOKEN); // Keep cloudSync in sync
     // Broadcast updated auth state to all windows, resolving email if possible
     try {
       const windows = BrowserWindow.getAllWindows();
@@ -1983,6 +2003,7 @@ function setupIpcHandlers(): void {
       const newRefresh = data?.session?.refresh_token || null;
       if (newToken) {
         AUTH_TOKEN = newToken;
+        updateAuthToken(AUTH_TOKEN); // Keep cloudSync in sync
         if (newRefresh) REFRESH_TOKEN = newRefresh;
         // Broadcast updated token to all windows
         const windows = BrowserWindow.getAllWindows();

@@ -5,6 +5,7 @@ import { cameraDriverManager } from './camera/CameraDriverManager';
 import { ToupCamDriver } from './camera/drivers/ToupCamDriver';
 import { GenericCameraDriver } from './camera/drivers/GenericCameraDriver';
 import { ICameraDriver } from './camera/drivers/ICameraDriver';
+import { uploadAndLinkMedia } from './cloudSync.js';
 
 // Register drivers
 cameraDriverManager.registerDriver(new ToupCamDriver());
@@ -63,6 +64,13 @@ class CameraSDKService {
   private databaseService: any; // Reference to the main database service
   private frameSkipCounter: number = 0; // Add frame skipping for performance
   private frameSkipInterval: number = 1; // Default to no skipping for reliable live preview
+  
+  // Cloud sync configuration injected from main process
+  private cloudSyncConfig: {
+    bucket: string;
+    userId: string | null;
+    buildCloudPath: (params: any, userId: string | null) => string;
+  } | null = null;
 
   constructor(
     storageService?: any,
@@ -81,6 +89,18 @@ class CameraSDKService {
     }
     
     console.log('🎥 CameraSDKService initialized with driver manager');
+  }
+
+  /**
+   * Inject cloud sync dependencies (called from main process after setup)
+   */
+  setCloudSyncConfig(config: {
+    bucket: string;
+    userId: string | null;
+    buildCloudPath: (params: any, userId: string | null) => string;
+  }) {
+    this.cloudSyncConfig = config;
+    console.log('☁️ Camera service cloud sync configured');
   }
 
   // ... (rest of the class will be refactored)
@@ -537,6 +557,41 @@ class CameraSDKService {
           });
           
           console.log('✅ Media file record created in database:', mediaFile);
+          
+          // Trigger background cloud upload + link immediately after DB insert
+          if (this.cloudSyncConfig) {
+            const cloudPath = this.cloudSyncConfig.buildCloudPath({
+              filename: path.basename(result.filepath),
+              sampleId: options.metadata.sampleId,
+              slideId: options.metadata.slideId,
+              gridPosition: options.metadata.gridPosition,
+              depthLevel: options.metadata.depthLevel
+            }, this.cloudSyncConfig.userId);
+            
+            // Fire and forget — don't block the capture
+            uploadAndLinkMedia({
+              filePath: result.filepath,
+              filename: path.basename(result.filepath),
+              fileSize: mediaFile.fileSize || 0,
+              bucket: this.cloudSyncConfig.bucket,
+              cloudPath,
+              sampleId: options.metadata.sampleId,
+              slideId: options.metadata.slideId,
+              gridPosition: options.metadata.gridPosition,
+              depthLevel: options.metadata.depthLevel || 1,
+              mediaNumber: options.metadata.mediaNumber || 1
+            }).then(result => {
+              if (result.ok) {
+                console.log('☁️✅ Background upload+link successful for', path.basename(result.filepath));
+              } else {
+                console.warn('☁️⚠️ Background upload+link failed:', result.error);
+              }
+            }).catch(err => {
+              console.error('☁️❌ Background upload+link error:', err);
+            });
+          } else {
+            console.warn('☁️⚠️ Cloud sync not configured, media will not upload automatically');
+          }
         } catch (dbError) {
           console.warn('⚠️ Failed to create database record for media file:', dbError);
           // Don't fail the capture if database record creation fails

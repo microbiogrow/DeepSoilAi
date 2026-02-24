@@ -10,7 +10,7 @@ import SampleDetail from './pages/SampleDetail';
 import Phase2Diagnostics from './components/Phase2Diagnostics';
 import SyncTest from './pages/SyncTest';
 import Login from './pages/Login';
-import Monitoring from './pages/Monitoring';
+import MonitoringWorkflow from './pages/MonitoringWorkflow';
 import Workspace from './pages/Workspace';
 import LabQueue from './pages/LabQueue';
 import { startHeartbeat, stopHeartbeat } from './services/heartbeatService';
