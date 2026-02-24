@@ -45,7 +45,7 @@ export default function Monitoring() {
   const [tokenTail, setTokenTail] = useState<string>('');
   const [apiKeyPresent, setApiKeyPresent] = useState<boolean>(false);
   const [authStatus, setAuthStatus] = useState<string>('unknown');
-  const [outboxErrorsList, setOutboxErrorsList] = useState<Array<{id:number; type:string; entity_id:string; last_error:string|null}>>([]);
+  const [outboxErrorsList, setOutboxErrorsList] = useState<Array<{id:number; type:string; entity_id:string; last_error:string|null; reason?:string; retryable?:boolean; nextAttemptHint?:string}>>([]);
   const [cloudSamples, setCloudSamples] = useState<Array<any>>([]);
   const [cloudSamplesStatus, setCloudSamplesStatus] = useState<string>('');
   const [cloudSlides, setCloudSlides] = useState<Array<any>>([]);
@@ -105,7 +105,15 @@ export default function Monitoring() {
       setOutboxErrors((errors || []).length);
       setOutboxConflicts((conflicts || []).length);
       setPendingItems((pending || []).slice(0, 10).map((p: any) => ({ id: p.id, op: p.op, type: p.type, entity_id: p.entity_id })));
-      setOutboxErrorsList((errors || []).slice(0, 10).map((e: any) => ({ id: e.id, type: e.type, entity_id: e.entity_id, last_error: e.last_error })));
+      setOutboxErrorsList((errors || []).slice(0, 10).map((e: any) => ({
+        id: e.id,
+        type: e.type,
+        entity_id: e.entity_id,
+        last_error: e.last_error,
+        reason: e.reason,
+        retryable: e.retryable,
+        nextAttemptHint: e.nextAttemptHint
+      })));
     } catch {
       // ignore
     }
@@ -626,6 +634,9 @@ export default function Monitoring() {
                     <th className="text-left p-2 border" style={{ borderColor: theme.colors.border.primary }}>ID</th>
                     <th className="text-left p-2 border" style={{ borderColor: theme.colors.border.primary }}>Type</th>
                     <th className="text-left p-2 border" style={{ borderColor: theme.colors.border.primary }}>Entity</th>
+                    <th className="text-left p-2 border" style={{ borderColor: theme.colors.border.primary }}>Reason</th>
+                    <th className="text-left p-2 border" style={{ borderColor: theme.colors.border.primary }}>Retryable</th>
+                    <th className="text-left p-2 border" style={{ borderColor: theme.colors.border.primary }}>Next Attempt</th>
                     <th className="text-left p-2 border" style={{ borderColor: theme.colors.border.primary }}>Error</th>
                   </tr>
                 </thead>
@@ -635,6 +646,9 @@ export default function Monitoring() {
                       <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.id}</td>
                       <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.type}</td>
                       <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.entity_id}</td>
+                      <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.reason || '—'}</td>
+                      <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{typeof e.retryable === 'boolean' ? (e.retryable ? 'yes' : 'no') : '—'}</td>
+                      <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.nextAttemptHint || '—'}</td>
                       <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.last_error || ''}</td>
                     </tr>
                   ))}

@@ -11,7 +11,7 @@ export default function SyncTest() {
   const [selectedSample, setSelectedSample] = useState<string | null>(null);
   const [details, setDetails] = useState<{ sampleId: string; slides: Array<{ slideId: string; name: string; gridPositions: number; frames: number; media: number; orphanMedia: number }> } | null>(null);
   const [conflicts, setConflicts] = useState<Array<{ id:number; type:string; entity_id:string; message:string }>>([]);
-  const [outbox, setOutbox] = useState<Array<{ id:number; op:string; type:string; entity_id:string; status:string; retries:number; last_error:string|null; created_at:string; updated_at:string }>>([]);
+  const [outbox, setOutbox] = useState<Array<{ id:number; op:string; type:string; entity_id:string; status:string; retries:number; last_error:string|null; created_at:string; updated_at:string; reason?:string; retryable?:boolean; nextAttemptHint?:string }>>([]);
   const [authRequired, setAuthRequired] = useState<{ status:number; message:string } | null>(null);
   const [metrics, setMetrics] = useState<{ attempts:number; successes:number; conflicts:number; errors:number; auth_errors:number; last_outbox_run:string|null } | null>(null);
   const [tenantDbInfo, setTenantDbInfo] = useState<{ mode: string; tenant?: { organization_id?: string|null; farm_id?: string|null; project_id?: string|null } | null; dbPath?: string; samplesCount?: number } | null>(null);
@@ -457,6 +457,9 @@ export default function SyncTest() {
                     <th className="text-left p-2 border">Entity</th>
                     <th className="text-left p-2 border">Status</th>
                     <th className="text-left p-2 border">Retries</th>
+                    <th className="text-left p-2 border">Reason</th>
+                    <th className="text-left p-2 border">Retryable</th>
+                    <th className="text-left p-2 border">Next Attempt</th>
                     <th className="text-left p-2 border">Last Error</th>
                     <th className="text-left p-2 border">Actions</th>
                   </tr>
@@ -470,6 +473,9 @@ export default function SyncTest() {
                       <td className="p-2 border">{o.entity_id}</td>
                       <td className="p-2 border">{o.status}</td>
                       <td className="p-2 border">{o.retries}</td>
+                      <td className="p-2 border">{o.reason || ''}</td>
+                      <td className="p-2 border">{typeof o.retryable === 'boolean' ? (o.retryable ? 'yes' : 'no') : ''}</td>
+                      <td className="p-2 border">{o.nextAttemptHint || ''}</td>
                       <td className="p-2 border">{o.last_error || ''}</td>
                       <td className="p-2 border flex gap-2">
                         <button className="bg-blue-600 text-white px-2 py-1 rounded" onClick={() => retryOutboxItem(o.id)} disabled={o.status === 'pending'}>
