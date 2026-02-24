@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import cameraStreamManager from '../services/cameraStreamManager';
+import { cameraStreamManager } from '../services/cameraStreamManager';
 
 interface HeartbeatOptions {
   isPreviewActive: boolean;

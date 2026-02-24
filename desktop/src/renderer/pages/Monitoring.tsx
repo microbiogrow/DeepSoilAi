@@ -33,6 +33,7 @@ export default function Monitoring() {
   const [outboxErrors, setOutboxErrors] = useState<number>(0);
   const [outboxConflicts, setOutboxConflicts] = useState<number>(0);
   const [showPendingList, setShowPendingList] = useState<boolean>(false);
+  const [showRetryableOnly, setShowRetryableOnly] = useState<boolean>(false);
   const [pendingItems, setPendingItems] = useState<Array<{id:number; op:string; type:string; entity_id:string}>>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [banner, setBanner] = useState<string | null>(null);
@@ -627,7 +628,17 @@ export default function Monitoring() {
           </table>
           {outboxErrorsList.length > 0 && (
             <div className="mt-3">
-              <div className="font-medium" style={{ color: theme.colors.text.primary }}>Recent Outbox Errors (first 10)</div>
+              <div className="flex items-center justify-between mb-1">
+                <div className="font-medium" style={{ color: theme.colors.text.primary }}>Recent Outbox Errors (first 10)</div>
+                <label className="flex items-center gap-1 text-xs" style={{ color: theme.colors.text.secondary }}>
+                  <input
+                    type="checkbox"
+                    checked={showRetryableOnly}
+                    onChange={(event) => setShowRetryableOnly(event.target.checked)}
+                  />
+                  Retryable only
+                </label>
+              </div>
               <table className="w-full border" style={{ borderColor: theme.colors.border.primary }}>
                 <thead>
                   <tr style={{ backgroundColor: theme.colors.surface.secondary }}>
@@ -641,13 +652,30 @@ export default function Monitoring() {
                   </tr>
                 </thead>
                 <tbody>
-                  {outboxErrorsList.map((e) => (
+                  {outboxErrorsList
+                    .filter((e) => (showRetryableOnly ? e.retryable === true : true))
+                    .map((e) => (
                     <tr key={`err-${e.id}`} style={{ backgroundColor: theme.colors.surface.primary }}>
                       <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.id}</td>
                       <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.type}</td>
                       <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.entity_id}</td>
                       <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.reason || '—'}</td>
-                      <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{typeof e.retryable === 'boolean' ? (e.retryable ? 'yes' : 'no') : '—'}</td>
+                      <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>
+                        {typeof e.retryable === 'boolean' ? (
+                          <span
+                            className="px-2 py-1 rounded border"
+                            style={{
+                              borderColor: theme.colors.border.primary,
+                              backgroundColor: theme.colors.surface.secondary,
+                              color: theme.colors.text.primary,
+                            }}
+                          >
+                            {e.retryable ? 'retryable' : 'blocked'}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
                       <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.nextAttemptHint || '—'}</td>
                       <td className="p-2 border" style={{ borderColor: theme.colors.border.primary }}>{e.last_error || ''}</td>
                     </tr>
