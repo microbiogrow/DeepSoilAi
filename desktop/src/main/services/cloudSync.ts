@@ -12,6 +12,33 @@ let API_BASE: string = '';
 let API_KEY: string | null = null;
 let AUTH_TOKEN: string | null = null;
 
+function authModesInOrder(): Array<'apiKey' | 'bearer' | 'none'> {
+  const modes: Array<'apiKey' | 'bearer' | 'none'> = [];
+  if (API_KEY) modes.push('apiKey');
+  if (AUTH_TOKEN) modes.push('bearer');
+  if (modes.length === 0) modes.push('none');
+  return modes;
+}
+
+function buildAuthHeaders(mode: 'apiKey' | 'bearer' | 'none'): Record<string, string> {
+  if (mode === 'apiKey' && API_KEY) {
+    return {
+      'X-API-Key': API_KEY,
+      Authorization: `ApiKey ${API_KEY}`,
+    };
+  }
+  if (mode === 'bearer' && AUTH_TOKEN) {
+    return {
+      Authorization: `Bearer ${AUTH_TOKEN}`,
+    };
+  }
+  return {};
+}
+
+function isAuthFailureStatus(status: number): boolean {
+  return status === 401 || status === 403;
+}
+
 /**
  * Initialize cloud sync with current auth state
  */
@@ -30,6 +57,10 @@ export function initCloudSync(config: {
  */
 export function updateAuthToken(token: string | null) {
   AUTH_TOKEN = token;
+}
+
+export function updateApiKey(apiKey: string | null) {
+  API_KEY = apiKey;
 }
 
 function isUuid(value: string | null | undefined): boolean {
@@ -70,75 +101,90 @@ export async function uploadMediaToCloud(params: {
   const { bucket, destPath, filePath } = params;
 
   try {
-    const authHeaders: Record<string, string> = {};
-    if (API_KEY) {
-      authHeaders['X-API-Key'] = API_KEY;
-      authHeaders['Authorization'] = `ApiKey ${API_KEY}`;
-    } else if (AUTH_TOKEN) {
-      authHeaders['Authorization'] = `Bearer ${AUTH_TOKEN}`;
-    }
+    let lastError = 'Upload failed: no valid auth mode';
 
-    // Get presigned upload URL
-    const presignedResp = await fetch(`${API_BASE}/storage/presigned-upload`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({ bucket, path: destPath }),
-    });
+    for (const mode of authModesInOrder()) {
+      const authHeaders = buildAuthHeaders(mode);
 
-    if (!presignedResp.ok) {
-      // Fallback to proxy upload
-      try {
-        const FormData = (global as any).FormData;
-        const fd = new FormData();
-        fd.append('bucket', bucket);
-        fd.append('path', destPath);
-        fd.append('file', fs.createReadStream(filePath) as any);
-        
-        const proxyResp = await fetch(`${API_BASE}/storage/upload`, {
-          method: 'POST',
-          headers: authHeaders,
-          body: fd,
-        });
-
-        if (!proxyResp.ok) {
-          const pt = await proxyResp.text().catch(() => '');
-          return { ok: false, error: `Proxy upload failed: ${proxyResp.status} ${pt}` };
-        }
-
-        const body = await proxyResp.json().catch(() => ({ path: destPath }));
-        return { ok: true, path: body?.path || destPath };
-      } catch (err) {
-        return { ok: false, error: `Upload failed: ${(err as Error).message}` };
-      }
-    }
-
-    const presigned = (await presignedResp.json().catch(() => null)) as
-      | { url?: string; token?: string }
-      | null;
-    const token = presigned?.token || '';
-    const signedUrl = presigned?.url || '';
-
-    // Direct upload to presigned URL
-    if (signedUrl && token) {
-      const fileBuffer = await fs.promises.readFile(filePath);
-      const bodyBytes = new Uint8Array(fileBuffer);
-      const contentType = detectMimeType(filePath);
-
-      const directResp = await fetch(signedUrl, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': contentType,
-        },
-        body: bodyBytes,
+      const presignedResp = await fetch(`${API_BASE}/storage/presigned-upload`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({ bucket, path: destPath }),
       });
 
-      if (directResp.ok) {
-        return { ok: true, path: destPath };
+      if (!presignedResp.ok) {
+        if (isAuthFailureStatus(presignedResp.status) && mode !== authModesInOrder().slice(-1)[0]) {
+          const text = await presignedResp.text().catch(() => '');
+          lastError = `Presigned auth failed (${mode}): ${presignedResp.status} ${text}`;
+          continue;
+        }
+
+        // Fallback to proxy upload for non-auth failures or last auth mode
+        try {
+          const FormData = (global as any).FormData;
+          const fd = new FormData();
+          fd.append('bucket', bucket);
+          fd.append('path', destPath);
+          fd.append('file', fs.createReadStream(filePath) as any);
+
+          const proxyResp = await fetch(`${API_BASE}/storage/upload`, {
+            method: 'POST',
+            headers: authHeaders,
+            body: fd,
+          });
+
+          if (!proxyResp.ok) {
+            const pt = await proxyResp.text().catch(() => '');
+            lastError = `Proxy upload failed (${mode}): ${proxyResp.status} ${pt}`;
+            if (isAuthFailureStatus(proxyResp.status) && mode !== authModesInOrder().slice(-1)[0]) {
+              continue;
+            }
+            return { ok: false, error: lastError };
+          }
+
+          const body = await proxyResp.json().catch(() => ({ path: destPath }));
+          return { ok: true, path: body?.path || destPath };
+        } catch (err) {
+          lastError = `Upload failed (${mode}): ${(err as Error).message}`;
+          if (mode !== authModesInOrder().slice(-1)[0]) {
+            continue;
+          }
+          return { ok: false, error: lastError };
+        }
+      }
+
+      const presigned = (await presignedResp.json().catch(() => null)) as
+        | { url?: string; token?: string }
+        | null;
+      const token = presigned?.token || '';
+      const signedUrl = presigned?.url || '';
+
+      if (signedUrl && token) {
+        const fileBuffer = await fs.promises.readFile(filePath);
+        const bodyBytes = new Uint8Array(fileBuffer);
+        const contentType = detectMimeType(filePath);
+
+        const directResp = await fetch(signedUrl, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': contentType,
+          },
+          body: bodyBytes,
+        });
+
+        if (directResp.ok) {
+          return { ok: true, path: destPath };
+        }
+
+        const text = await directResp.text().catch(() => '');
+        lastError = `Direct upload failed (${mode}): ${directResp.status} ${text}`;
+      } else {
+        lastError = `Upload failed (${mode}): no valid presigned URL/token`;
       }
     }
 
-    return { ok: false, error: 'Upload failed: no valid presigned URL' };
+    return { ok: false, error: lastError };
   } catch (err) {
     return { ok: false, error: `Upload error: ${(err as Error).message}` };
   }
@@ -159,24 +205,25 @@ export async function linkMediaToFrame(params: {
   mediaNumber?: number | null;
 }): Promise<{ ok: boolean; error?: string }> {
   try {
-    const authHeaders: Record<string, string> = {};
-    if (API_KEY) {
-      authHeaders['X-API-Key'] = API_KEY;
-      authHeaders['Authorization'] = `ApiKey ${API_KEY}`;
-    } else if (AUTH_TOKEN) {
-      authHeaders['Authorization'] = `Bearer ${AUTH_TOKEN}`;
-    }
-
     const normalizedSlideId = isUuid(params.slideId) ? params.slideId : undefined;
     const normalizedSampleId = isUuid(params.sampleId) ? params.sampleId : undefined;
+
+    const entityType: 'slide' | 'sample' = normalizedSlideId ? 'slide' : 'sample';
+    const entityId = normalizedSlideId || normalizedSampleId;
+    if (!entityId) {
+      return {
+        ok: false,
+        error: 'Link failed: missing valid UUID for slideId/sampleId in capture metadata',
+      };
+    }
 
     const body = {
       bucket: params.bucket,
       path: params.path,
       mime: params.mime || null,
       size: typeof params.size === 'number' && params.size >= 0 ? params.size : null,
-      entityType: 'slide',
-      entityId: normalizedSlideId || params.slideId || params.path,
+      entityType,
+      entityId,
       sampleId: normalizedSampleId,
       slideId: normalizedSlideId,
       gridPosition: params.gridPosition || null,
@@ -184,18 +231,27 @@ export async function linkMediaToFrame(params: {
       mediaNumber: typeof params.mediaNumber === 'number' ? params.mediaNumber : null,
     };
 
-    const resp = await fetch(`${API_BASE}/media/link`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify(body),
-    });
+    let lastError = 'Link failed: no valid auth mode';
+    for (const mode of authModesInOrder()) {
+      const authHeaders = buildAuthHeaders(mode);
+      const resp = await fetch(`${API_BASE}/media/link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify(body),
+      });
 
-    if (!resp.ok) {
+      if (resp.ok) {
+        return { ok: true };
+      }
+
       const t = await resp.text().catch(() => '');
-      return { ok: false, error: `Link failed: ${resp.status} ${t}` };
+      lastError = `Link failed (${mode}): ${resp.status} ${t}`;
+      if (isAuthFailureStatus(resp.status)) {
+        continue;
+      }
+      return { ok: false, error: lastError };
     }
-
-    return { ok: true };
+    return { ok: false, error: lastError };
   } catch (err) {
     return { ok: false, error: (err as Error).message };
   }

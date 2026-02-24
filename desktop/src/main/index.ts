@@ -18,7 +18,7 @@ import { MediaCaptureService } from './services/media-capture';
 import { DatabaseServiceInterface } from './services/database-interface';
 import TenantDatabaseManager, { TenantContext } from './services/tenant-database-manager';
 import { AutoUpdaterService } from './services/auto-updater';
-import { initCloudSync, updateAuthToken } from './services/cloudSync.js';
+import { initCloudSync, updateAuthToken, updateApiKey } from './services/cloudSync.js';
 // Supabase client for main-process auth (avoids renderer CORS)
 let SupabaseMainClient: any = null;
 try {
@@ -344,6 +344,14 @@ let ACTIVE_LAB_ID: string | null = null;
 let DESKTOP_SESSION_ID: string = `desktop-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 let DEVICE_ID: string | null = null;
 const sampleCloudClient = new SampleCloudClient();
+
+function refreshCloudSyncAuthState(): void {
+  initCloudSync({
+    apiBase: API_BASE,
+    apiKey: API_KEY,
+    authToken: AUTH_TOKEN,
+  });
+}
 
 console.log(`[config] API_BASE resolved to ${API_BASE}`);
 if (!API_KEY) {
@@ -764,6 +772,8 @@ function initializeApp(): void {
           const storedKey = await keytar.getPassword(service, 'api-key');
           if (storedKey && typeof storedKey === 'string' && storedKey.trim().length > 0) {
             API_KEY = storedKey.trim();
+            updateApiKey(API_KEY);
+            refreshCloudSyncAuthState();
             console.log('🔑 Loaded API key from Keychain');
           }
         }
@@ -791,11 +801,7 @@ function initializeApp(): void {
     }
     
     // Initialize cloud sync module with current auth state
-    initCloudSync({
-      apiBase: API_BASE,
-      apiKey: API_KEY,
-      authToken: AUTH_TOKEN
-    });
+    refreshCloudSyncAuthState();
     console.log('☁️ Cloud sync module initialized');
     
     // Inject cloud sync config into camera service for automatic uploads
@@ -1950,6 +1956,7 @@ function setupIpcHandlers(): void {
   ipcMain.handle('auth:set-token', async (_event, token: string) => {
     AUTH_TOKEN = token || null;
     updateAuthToken(AUTH_TOKEN); // Keep cloudSync in sync
+    refreshCloudSyncAuthState();
     try {
       if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
         (cameraService as any).setCloudSyncConfig({
@@ -2067,6 +2074,7 @@ function setupIpcHandlers(): void {
       if (newToken) {
         AUTH_TOKEN = newToken;
         updateAuthToken(AUTH_TOKEN); // Keep cloudSync in sync
+        refreshCloudSyncAuthState();
         try {
           if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
             (cameraService as any).setCloudSyncConfig({
@@ -2284,6 +2292,8 @@ function setupIpcHandlers(): void {
       if (!value) return { ok: false, error: 'Empty key' };
       await keytar.setPassword(service, 'api-key', value);
       API_KEY = value;
+      updateApiKey(API_KEY);
+      refreshCloudSyncAuthState();
       console.log('🔐 API key stored in Keychain and applied');
       return { ok: true };
     } catch (error) {
@@ -2298,6 +2308,8 @@ function setupIpcHandlers(): void {
       const service = 'DeepSoilAI Desktop';
       await keytar.deletePassword(service, 'api-key');
       API_KEY = null;
+      updateApiKey(API_KEY);
+      refreshCloudSyncAuthState();
       console.log('🧹 API key removed from Keychain and cleared');
       return { ok: true };
     } catch (error) {
@@ -2848,6 +2860,8 @@ function setupIpcHandlers(): void {
   ipcMain.handle('api:set-key', async (_event, apiKey: string) => {
     try {
       API_KEY = (apiKey || '').trim() || null;
+      updateApiKey(API_KEY);
+      refreshCloudSyncAuthState();
       return { ok: true };
     } catch (error) {
       return { ok: false, error: (error as Error).message };
