@@ -581,13 +581,38 @@ class CameraSDKService {
               depthLevel: options.metadata.depthLevel || 1,
               mediaNumber: options.metadata.mediaNumber || 1
             }).then(uploadResult => {
+              const statusId = String(mediaFile?.id || path.basename(result.filepath));
               if (uploadResult.ok) {
                 console.log('☁️✅ Background upload+link successful for', path.basename(result.filepath));
+                if (this.mainWindow) {
+                  this.mainWindow.webContents.send('media:upload-status', {
+                    id: statusId,
+                    ok: true,
+                    path: cloudPath,
+                    error: null
+                  });
+                }
               } else {
                 console.warn('☁️⚠️ Background upload+link failed:', uploadResult.error);
+                if (this.mainWindow) {
+                  this.mainWindow.webContents.send('media:upload-status', {
+                    id: statusId,
+                    ok: false,
+                    path: cloudPath,
+                    error: uploadResult.error || 'Upload/link failed'
+                  });
+                }
               }
             }).catch(err => {
               console.error('☁️❌ Background upload+link error:', err);
+              if (this.mainWindow) {
+                this.mainWindow.webContents.send('media:upload-status', {
+                  id: String(mediaFile?.id || path.basename(result.filepath)),
+                  ok: false,
+                  path: cloudPath,
+                  error: err instanceof Error ? err.message : String(err)
+                });
+              }
             });
           } else {
             console.warn('☁️⚠️ Cloud sync not configured, media will not upload automatically');

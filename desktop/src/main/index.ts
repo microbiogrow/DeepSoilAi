@@ -98,21 +98,71 @@ console.log('✅ Media capture service initialized');
 
 let mainWindow: BrowserWindow | null = null;
 
-// Resolve API base from env or .env.local (fallback to localhost)
+const DEFAULT_API_BASE = 'https://api.deepsoil.ai/api/v1';
+const DEFAULT_MEDIA_BUCKET = 'sample-media';
+let cachedEnvLocalContent: string | null | undefined;
+
+function getEnvLocalCandidates(): string[] {
+  const candidates = new Set<string>();
+  candidates.add(path.resolve(process.cwd(), '.env.local'));
+  candidates.add(path.resolve(__dirname, '..', '..', '.env.local'));
+  candidates.add(path.resolve(__dirname, '.env.local'));
+  try {
+    const appPath = app.getAppPath();
+    if (appPath) {
+      candidates.add(path.resolve(appPath, '.env.local'));
+      candidates.add(path.resolve(appPath, '..', '.env.local'));
+    }
+  } catch {}
+  try {
+    const resourcesPath = (process as any).resourcesPath as string | undefined;
+    if (resourcesPath) {
+      candidates.add(path.resolve(resourcesPath, '.env.local'));
+      candidates.add(path.resolve(resourcesPath, 'app', '.env.local'));
+      candidates.add(path.resolve(resourcesPath, 'app.asar.unpacked', '.env.local'));
+    }
+  } catch {}
+  return [...candidates];
+}
+
+function getEnvLocalContent(): string | null {
+  if (cachedEnvLocalContent !== undefined) return cachedEnvLocalContent;
+  for (const envPath of getEnvLocalCandidates()) {
+    try {
+      if (!fs.existsSync(envPath)) continue;
+      cachedEnvLocalContent = fs.readFileSync(envPath, 'utf8');
+      console.log(`[config] Loaded .env.local from ${envPath}`);
+      return cachedEnvLocalContent;
+    } catch {}
+  }
+  cachedEnvLocalContent = null;
+  return null;
+}
+
+function readEnvLocalValue(keys: string[], trimTrailingSlash = false): string | null {
+  const content = getEnvLocalContent();
+  if (!content) return null;
+  for (const key of keys) {
+    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`^${escapedKey}\\s*=\\s*(.+)$`, 'm');
+    const match = content.match(regex);
+    if (match && match[1]) {
+      const value = match[1].trim().replace(/^"|"$/g, '');
+      return trimTrailingSlash ? value.replace(/\/$/, '') : value;
+    }
+  }
+  return null;
+}
+
+// Resolve API base from env or .env.local (fallback to production)
 function resolveApiBase(): string {
   try {
     const envBase = (process.env.API_BASE || '').trim();
     if (envBase) return envBase.replace(/^"|"$/g, '').replace(/\/$/, '');
-    const envPath = path.resolve(process.cwd(), '.env.local');
-    if (fs.existsSync(envPath)) {
-      const content = fs.readFileSync(envPath, 'utf8');
-      const m1 = content.match(/^API_BASE\s*=\s*(.+)$/m);
-      if (m1 && m1[1]) return m1[1].trim().replace(/^"|"$/g, '').replace(/\/$/, '');
-      const m2 = content.match(/^VITE_API_BASE_URL\s*=\s*(.+)$/m);
-      if (m2 && m2[1]) return m2[1].trim().replace(/^"|"$/g, '').replace(/\/$/, '');
-    }
+    const localBase = readEnvLocalValue(['API_BASE', 'VITE_API_BASE_URL'], true);
+    if (localBase) return localBase;
   } catch {}
-  return 'http://localhost:8000/api/v1';
+  return DEFAULT_API_BASE;
 }
 
 // Resolve API key from env or .env.local (optional, used if Bearer token is not accepted)
@@ -120,16 +170,8 @@ function resolveApiKey(): string | null {
   try {
     const envKey = (process.env.API_KEY || process.env.VITE_API_KEY || process.env.DEEPSOIL_DESKTOP_API_KEY || '').trim();
     if (envKey) return envKey.replace(/^"|"$/g, '');
-    const envPath = path.resolve(process.cwd(), '.env.local');
-    if (fs.existsSync(envPath)) {
-      const content = fs.readFileSync(envPath, 'utf8');
-      const m1 = content.match(/^API_KEY\s*=\s*(.+)$/m);
-      if (m1 && m1[1]) return m1[1].trim().replace(/^"|"$/g, '');
-      const m2 = content.match(/^VITE_API_KEY\s*=\s*(.+)$/m);
-      if (m2 && m2[1]) return m2[1].trim().replace(/^"|"$/g, '');
-      const m3 = content.match(/^DEEPSOIL_DESKTOP_API_KEY\s*=\s*(.+)$/m);
-      if (m3 && m3[1]) return m3[1].trim().replace(/^\"|\"$/g, '');
-    }
+    const localKey = readEnvLocalValue(['API_KEY', 'VITE_API_KEY', 'DEEPSOIL_DESKTOP_API_KEY']);
+    if (localKey) return localKey;
   } catch {}
   return null;
 }
@@ -142,14 +184,13 @@ function resolveSupabaseEnv(): { url: string|null; anonKey: string|null } {
   anonKey = anonKey ? anonKey.replace(/^"|"$/g, '') : anonKey;
   if (url && anonKey) return { url, anonKey };
   try {
-    const envPath = path.resolve(process.cwd(), '.env.local');
-    if (fs.existsSync(envPath)) {
-      const content = fs.readFileSync(envPath, 'utf8');
-      const mUrl = content.match(/^VITE_SUPABASE_URL\s*=\s*(.+)$/m);
-      const mKey = content.match(/^VITE_SUPABASE_ANON_KEY\s*=\s*(.+)$/m);
-      const u = mUrl && mUrl[1] ? mUrl[1].trim().replace(/^"|"$/g, '') : '';
-      const k = mKey && mKey[1] ? mKey[1].trim().replace(/^"|"$/g, '') : '';
-      return { url: u || null, anonKey: k || null };
+    const localUrl = readEnvLocalValue(['VITE_SUPABASE_URL', 'SUPABASE_URL']);
+    const localAnonKey = readEnvLocalValue(['VITE_SUPABASE_ANON_KEY', 'SUPABASE_ANON_KEY']);
+    if (localUrl || localAnonKey) {
+      return {
+        url: localUrl || null,
+        anonKey: localAnonKey || null,
+      };
     }
   } catch {}
   return { url: null, anonKey: null };
@@ -160,16 +201,10 @@ function resolveMediaBucket(): string {
   try {
     const envBucket = (process.env.MEDIA_BUCKET || process.env.VITE_MEDIA_BUCKET || '').trim();
     if (envBucket) return envBucket.replace(/^"|"$/g, '');
-    const envPath = path.resolve(process.cwd(), '.env.local');
-    if (fs.existsSync(envPath)) {
-      const content = fs.readFileSync(envPath, 'utf8');
-      const m1 = content.match(/^MEDIA_BUCKET\s*=\s*(.+)$/m);
-      if (m1 && m1[1]) return m1[1].trim().replace(/^"|"$/g, '');
-      const m2 = content.match(/^VITE_MEDIA_BUCKET\s*=\s*(.+)$/m);
-      if (m2 && m2[1]) return m2[1].trim().replace(/^"|"$/g, '');
-    }
+    const localBucket = readEnvLocalValue(['MEDIA_BUCKET', 'VITE_MEDIA_BUCKET']);
+    if (localBucket) return localBucket;
   } catch {}
-  return 'sample-media';
+  return DEFAULT_MEDIA_BUCKET;
 }
 
 // Compute canonical cloud path for a media record
@@ -309,6 +344,11 @@ let ACTIVE_LAB_ID: string | null = null;
 let DESKTOP_SESSION_ID: string = `desktop-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 let DEVICE_ID: string | null = null;
 const sampleCloudClient = new SampleCloudClient();
+
+console.log(`[config] API_BASE resolved to ${API_BASE}`);
+if (!API_KEY) {
+  console.warn('[config] API key not found in env; desktop will rely on Bearer auth token for protected API calls.');
+}
 
 // Generate persistent device fingerprint (prevents free trial abuse)
 function getDeviceFingerprint(): string {
