@@ -11,6 +11,8 @@ export default class MockDatabaseService implements DatabaseServiceInterface {
   private slides: Array<any> = [];
   private frames: Array<any> = [];
   private media: Array<any> = [];
+  private microscopeSettings: Map<string, any> = new Map();
+  private slideDefaults: Map<string, any> = new Map();
   private outbox: Array<{id:number; op:string; type:string; entity_id:string; payload:any; version:number|null; updated_at:string; status:'pending'|'sent'|'error'|'conflict'; retries:number; last_error:string|null; created_at:string}> = [];
   private metrics = { attempts: 0, successes: 0, conflicts: 0, errors: 0, auth_errors: 0, last_outbox_run: null as string|null };
   private trend: Array<{ ts:string; batch_size:number; status:string; attempts:number; successes:number; conflicts:number; errors:number; auth_errors:number }> = [];
@@ -185,14 +187,31 @@ export default class MockDatabaseService implements DatabaseServiceInterface {
   }
 
   async upsertMicroscopeSettings(settings: any): Promise<any> {
-    console.warn('Database features disabled in this build');
     const now = new Date().toISOString();
-    return { id: settings.id || `mock-mic-${Date.now()}`, ...settings, created_at: now, updated_at: now };
+    const next = { id: settings.id || `mock-mic-${Date.now()}`, ...settings, created_at: now, updated_at: now };
+    this.microscopeSettings.set(settings.media_id, next);
+    return next;
   }
 
   async getMicroscopeSettingsForMedia(mediaId: string): Promise<any | null> {
-    console.warn('Database features disabled in this build');
-    return null;
+    return this.microscopeSettings.get(mediaId) || null;
+  }
+
+  async upsertSlideDefaults(slideId: string, settings: any): Promise<any> {
+    const now = new Date().toISOString();
+    const next = {
+      id: `mock-sdef-${Date.now()}`,
+      slide_id: slideId,
+      ...settings,
+      created_at: now,
+      updated_at: now,
+    };
+    this.slideDefaults.set(slideId, next);
+    return next;
+  }
+
+  async getSlideDefaults(slideId: string): Promise<any | null> {
+    return this.slideDefaults.get(slideId) || null;
   }
 
   // Sync read-side (mock)

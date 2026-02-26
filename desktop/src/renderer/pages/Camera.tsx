@@ -240,14 +240,48 @@ const Camera: React.FC = () => {
   const [persistObjectiveUntilNextCapture, setPersistObjectiveUntilNextCapture] = useState(false);
   const [persistBacteriaAcrossFrames, setPersistBacteriaAcrossFrames] = useState(false);
 
+  const parseTotalMagnitude = (value?: string): number | undefined => {
+    if (!value) return undefined;
+    const parsed = parseInt(String(value).replace(/[^0-9]/g, ''), 10);
+    return Number.isNaN(parsed) ? undefined : parsed;
+  };
+
+  const normalizeSlideSettings = (defaults: any): { totalMagnification?: string; objective?: string; cameraResolution?: string; notes?: string } | null => {
+    if (!defaults) return null;
+    return {
+      totalMagnification: typeof defaults.total_mag === 'number' ? String(defaults.total_mag) : undefined,
+      objective: defaults.objective ? String(defaults.objective).replace(/x/i, '×') : undefined,
+      cameraResolution: defaults.camera_resolution ? String(defaults.camera_resolution) : undefined,
+      notes: defaults.notes ? String(defaults.notes) : undefined,
+    };
+  };
+
+  const loadSlideSettings = async (slideId?: string) => {
+    if (!slideId) {
+      setSlideSettings(null);
+      return;
+    }
+    try {
+      const defaults = await window.electronAPI.getSlideDefaults(slideId);
+      setSlideSettings(normalizeSlideSettings(defaults));
+    } catch (err) {
+      console.warn('Failed to load slide defaults:', err);
+      setSlideSettings(null);
+    }
+  };
+
   const saveSlideSettings = (next: any) => {
     setSlideSettings(next);
-    try {
-      if (selectedSlide?.id) {
-        const key = `dsai.slide.settings.${selectedSlide.id}`;
-        window.localStorage.setItem(key, JSON.stringify(next));
-      }
-    } catch (_) {}
+    if (!selectedSlide?.id) return;
+
+    window.electronAPI.upsertSlideDefaults(selectedSlide.id, {
+      objective: next?.objective,
+      total_mag: parseTotalMagnitude(next?.totalMagnification),
+      camera_resolution: next?.cameraResolution,
+      notes: next?.notes,
+    }).catch((err: unknown) => {
+      console.warn('Failed to persist slide defaults:', err);
+    });
   };
 
   const maybeRevertMagnificationAfterCapture = () => {
@@ -260,31 +294,13 @@ const Camera: React.FC = () => {
     setPersistObjectiveUntilNextCapture(false);
   };
 
-  // Load global microscope defaults into slide settings when empty
+  // Load slide-level microscope defaults from SQLite
   React.useEffect(() => {
-    const applyGlobalDefaults = async () => {
-      try {
-        if (!selectedSlide?.id) return;
-        const hasObjective = Boolean(slideSettings?.objective);
-        const hasTotal = Boolean(slideSettings?.totalMagnification);
-        if (hasObjective && hasTotal) return;
-        const defaults = await window.electronAPI.getMicroscopeSettingsForMedia('global-default');
-        if (!defaults) return;
-        const normalizedObjective = defaults.objective ? String(defaults.objective).replace(/x/i, '×') : undefined;
-        const normalizedTotal = typeof defaults.total_mag === 'number' ? String(defaults.total_mag) : undefined;
-        const next = {
-          ...(slideSettings || {}),
-          objective: slideSettings?.objective || normalizedObjective,
-          totalMagnification: slideSettings?.totalMagnification || normalizedTotal,
-        };
-        if (next.objective || next.totalMagnification) {
-          saveSlideSettings(next);
-        }
-      } catch (err) {
-        console.warn('Failed to apply global microscope defaults:', err);
-      }
+    const applySlideDefaults = async () => {
+      if (!selectedSlide?.id) return;
+      await loadSlideSettings(selectedSlide.id);
     };
-    applyGlobalDefaults();
+    applySlideDefaults();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSlide?.id]);
   // Sleek inline SVG icons for actions with hover glow
@@ -1174,9 +1190,9 @@ const Camera: React.FC = () => {
           await window.electronAPI.upsertMicroscopeSettings({
             media_id: matchedMedia.id,
             notes: note,
-            totalMagnification: slideSettings?.totalMagnification,
+            total_mag: parseTotalMagnitude(slideSettings?.totalMagnification),
             objective: slideSettings?.objective,
-            cameraResolution: slideSettings?.cameraResolution,
+            camera_model: slideSettings?.cameraResolution,
           });
         } catch (micErr) {
           console.warn('⚠️ Failed to upsert microscope settings (post-capture):', micErr);
@@ -1410,19 +1426,10 @@ const Camera: React.FC = () => {
       if (slideId) {
         const slide = slides.find(s => s.id === slideId);
         setSelectedSlide(slide);
-        // Load slide settings from local storage
-        try {
-          const key = `dsai.slide.settings.${slideId}`;
-          const raw = window.localStorage.getItem(key);
-          setSlideSettings(raw ? JSON.parse(raw) : null);
-        } catch (_) { setSlideSettings(null); }
+        await loadSlideSettings(slideId);
       } else if (slides.length > 0) {
         setSelectedSlide(slides[0]);
-        try {
-          const key = `dsai.slide.settings.${slides[0].id}`;
-          const raw = window.localStorage.getItem(key);
-          setSlideSettings(raw ? JSON.parse(raw) : null);
-        } catch (_) { setSlideSettings(null); }
+        await loadSlideSettings(slides[0].id);
       }
       
       console.log('Sample context loaded:', { sample, slides });
@@ -2053,7 +2060,7 @@ const Camera: React.FC = () => {
     }
   };
 
-  const captureVideo = async (duration: number = 5) => {
+  const captureVideo = async (duration: number = 5): Promise<any | null> => {
     // Require selected sample and slide before proceeding
     if (!sampleInfo?.id || !selectedSlide?.id) {
       setError('Please select a sample and a slide before recording.');
@@ -2063,13 +2070,35 @@ const Camera: React.FC = () => {
         setContextSlideId(selectedSlide?.id || '');
         setIsContextConfigOpen(true);
       }
-      return;
+      return null;
     }
     try {
       setIsLoading(true);
       setError(null);
+
+      const sampleId = sampleInfo?.id || 'unknown';
+      const slideId = selectedSlide?.id || 'unknown';
+      const gridPosition = captureSession.currentGridPosition || 'unknown';
+      const depthLevel = captureSession.currentDepth || 1;
+      const mediaNumber = await getNextMediaNumber(sampleId, slideId, gridPosition, depthLevel);
       
-      const capture = await window.electronAPI.captureVideo(duration);
+      const capture = await window.electronAPI.captureVideo(duration, {
+        metadata: {
+          sampleId,
+          sampleName: sampleInfo?.name || 'unknown',
+          slideId,
+          slideNumber: selectedSlide?.slide_number,
+          slideDescription: selectedSlide?.description || 'unknown',
+          gridPosition,
+          depthLevel,
+          mediaNumber,
+          userId: authUserId,
+          organisms: selectedOrganisms,
+          organismDetails: Object.fromEntries(
+            selectedOrganisms.map((org) => [org, organismDetails[org] || getDefaultOrganismDetails(org)])
+          ),
+        }
+      });
       
       console.log('Video captured:', capture);
       // Persist minimal metadata if filepath available
@@ -2086,9 +2115,11 @@ const Camera: React.FC = () => {
       // Reset organism selections and details after video capture
       setSelectedOrganisms([]);
       setOrganismDetails({});
+      return capture;
     } catch (err) {
-      setError('Failed to capture video');
+      setError((err as Error)?.message || 'Failed to capture video');
       console.error('Error capturing video:', err);
+      return null;
     } finally {
       setIsLoading(false);
     }
@@ -3030,7 +3061,10 @@ const Camera: React.FC = () => {
             try {
               await window.electronAPI.upsertMicroscopeSettings({
                 media_id: matchedMedia.id,
-                notes: 'Auto-upserted from high-res capture flow'
+                notes: slideSettings?.notes || 'Auto-upserted from high-res capture flow',
+                total_mag: parseTotalMagnitude(slideSettings?.totalMagnification),
+                objective: slideSettings?.objective,
+                camera_model: slideSettings?.cameraResolution,
               });
             } catch (micErr) {
               console.warn('⚠️ Failed to upsert microscope settings (high-res):', micErr);
@@ -3150,7 +3184,17 @@ const Camera: React.FC = () => {
         (window as any).__recordingInterval = durationInterval;
         
         // Start 10-second video recording
-        const result = await window.electronAPI.captureVideo(10);
+        const result = await captureVideo(10);
+        if (!result) {
+          setCaptureStatus('⚠️ Video recording did not start. Check sample/slide context.');
+          setIsRecording(false);
+          if ((window as any).__recordingInterval) {
+            clearInterval((window as any).__recordingInterval);
+            delete (window as any).__recordingInterval;
+          }
+          setTimeout(() => setCaptureStatus(null), 3000);
+          return;
+        }
         
         setCaptureStatus('✅ Video recording completed!');
         maybeRevertMagnificationAfterCapture();

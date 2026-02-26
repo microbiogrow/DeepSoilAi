@@ -270,11 +270,17 @@ const SampleDetail: React.FC = () => {
 
       setSlides(prev => [...prev, createdSlide]);
 
-      // Persist microscope/acquisition settings for the new slide
+      // Persist microscope/acquisition settings for the new slide in SQLite defaults
       try {
-        const key = `dsai.slide.settings.${createdSlide.id}`;
-        window.localStorage.setItem(key, JSON.stringify(newSlideSettings));
-      } catch (_) {}
+        await window.electronAPI.upsertSlideDefaults(createdSlide.id, {
+          objective: newSlideSettings.objective,
+          total_mag: parseInt(String(newSlideSettings.totalMagnification || '').replace(/[^0-9]/g, ''), 10) || undefined,
+          camera_resolution: newSlideSettings.cameraResolution,
+          notes: newSlideSettings.notes,
+        });
+      } catch (defaultsError) {
+        console.warn('Failed to persist slide defaults for new slide:', defaultsError);
+      }
 
       setNewSlide({ name: '', description: '' });
       setNewSlideSettings({ totalMagnification: '40x', objective: '40x', cameraResolution: '3328x2548', notes: '' });

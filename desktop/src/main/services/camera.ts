@@ -64,6 +64,7 @@ class CameraSDKService {
   private databaseService: any; // Reference to the main database service
   private frameSkipCounter: number = 0; // Add frame skipping for performance
   private frameSkipInterval: number = 1; // Default to no skipping for reliable live preview
+  private isRecording: boolean = false;
   
   // Cloud sync configuration injected from main process
   private cloudSyncConfig: {
@@ -500,6 +501,10 @@ class CameraSDKService {
       organisms?: string[];
     };
   }): Promise<{ filePath: string; fileSize?: string }> {
+    if (this.isRecording) {
+      throw new Error('Video recording is in progress. Please wait for it to finish.');
+    }
+
     try {
       console.log('📸 [FRAME] Capturing image for frame capture...');
       console.log('📸 [FRAME] Metadata received:', JSON.stringify(options?.metadata, null, 2));
@@ -712,15 +717,35 @@ class CameraSDKService {
   /**
    * Video recording using frame sequence capture
    */
-  async captureVideo(duration: number): Promise<string> {
+  async captureVideo(duration: number, options?: {
+    metadata?: {
+      sampleId?: string;
+      sampleName?: string;
+      slideId?: string;
+      slideNumber?: number;
+      slideDescription?: string;
+      gridPosition?: string;
+      depthLevel?: number;
+      mediaNumber?: number;
+      userId?: string;
+      organisms?: string[];
+      organismDetails?: Record<string, unknown>;
+    };
+  }): Promise<{ filePath: string; filename: string; mediaId?: string; metadataPath: string; framesDir: string }> {
     if (!this.activeDriver) {
       throw new Error('Camera not connected');
     }
 
+    if (this.isRecording) {
+      throw new Error('Video recording is already in progress');
+    }
+
+    this.isRecording = true;
+
     try {
       console.log(`🎥 Starting video recording for ${duration} seconds...`);
       
-      const fs = require('fs/promises');
+      const fsPromises = require('fs/promises');
       const path = require('path');
       const { app } = require('electron');
       const sharp = require('sharp');
@@ -740,7 +765,7 @@ class CameraSDKService {
         videoDir = path.join(mediaDir, 'videos');
       }
       
-      await fs.mkdir(videoDir, { recursive: true });
+      await fsPromises.mkdir(videoDir, { recursive: true });
       
       // Generate timestamp-based filename
       const timestamp = new Date();
@@ -804,34 +829,134 @@ class CameraSDKService {
       
       // Save video metadata
       const metadataPath = path.join(videoDir, `${videoFilename}.json`);
-      await fs.writeFile(metadataPath, JSON.stringify(videoInfo, null, 2));
+      await fsPromises.writeFile(metadataPath, JSON.stringify(videoInfo, null, 2));
+
+      // Create a marker video file so downstream paths are valid.
+      await fsPromises.writeFile(videoPath, Buffer.from(''));
       
       // Save frames as individual files for now
       // TODO: Combine into proper video format (MP4/WebM) when needed
       const framesDir = path.join(videoDir, `${dateStr}_frames`);
-      await fs.mkdir(framesDir, { recursive: true });
+      await fsPromises.mkdir(framesDir, { recursive: true });
       
       for (let i = 0; i < frames.length; i++) {
         const frameFilename = `frame_${i.toString().padStart(4, '0')}.jpg`;
         const framePath = path.join(framesDir, frameFilename);
-        await fs.writeFile(framePath, frames[i]);
+        await fsPromises.writeFile(framePath, frames[i]);
       }
       
       // Save first frame as video thumbnail
       if (frames.length > 0) {
         const thumbnailPath = path.join(videoDir, `${videoFilename}_thumb.jpg`);
-        await fs.writeFile(thumbnailPath, frames[0]);
+        await fsPromises.writeFile(thumbnailPath, frames[0]);
       }
 
       console.log(`✅ Video recording completed: ${frames.length} frames captured`);
       console.log(`📁 Video frames saved to: ${framesDir}`);
       console.log(`📄 Video metadata saved to: ${metadataPath}`);
+
+      let mediaId: string | undefined;
+      if (this.databaseService && options?.metadata?.sampleId && options?.metadata?.slideId && options?.metadata?.gridPosition) {
+        try {
+          const mediaFile = await this.databaseService.createMediaFile({
+            id: `media-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            filename: videoFilename,
+            filePath: videoPath,
+            fileType: 'video',
+            fileSize: fs.statSync(metadataPath).size,
+            timestamp: new Date().toISOString(),
+            metadata: {
+              ...(options.metadata || {}),
+              captureType: 'video-frame-sequence',
+              sourceVideoFilename: videoFilename,
+              sourceVideoPath: videoPath,
+              metadataPath,
+              frameCount: frames.length,
+              duration,
+              fps: 10,
+            },
+            sampleId: options.metadata.sampleId,
+            slideId: options.metadata.slideId,
+            gridPosition: options.metadata.gridPosition,
+            depthLevel: options.metadata.depthLevel || 1,
+            mediaNumber: options.metadata.mediaNumber || 1,
+            organisms: options.metadata.organisms || [],
+          });
+
+          mediaId = String(mediaFile?.id || '');
+
+          // Upload thumbnail as cloud preview and link to frame with video metadata.
+          const thumbnailPath = path.join(videoDir, `${videoFilename}_thumb.jpg`);
+          if (this.cloudSyncConfig && fs.existsSync(thumbnailPath)) {
+            const cloudFilename = path.basename(thumbnailPath);
+            const cloudPath = this.cloudSyncConfig.buildCloudPath({
+              filename: cloudFilename,
+              sampleId: options.metadata.sampleId,
+              slideId: options.metadata.slideId,
+              gridPosition: options.metadata.gridPosition,
+              depthLevel: options.metadata.depthLevel,
+            }, this.cloudSyncConfig.userId);
+
+            uploadAndLinkMedia({
+              filePath: thumbnailPath,
+              filename: cloudFilename,
+              fileSize: fs.statSync(thumbnailPath).size,
+              bucket: this.cloudSyncConfig.bucket,
+              cloudPath,
+              metadata: {
+                ...(options.metadata || {}),
+                captureType: 'video-frame-sequence',
+                sourceVideoFilename: videoFilename,
+                sourceVideoPath: videoPath,
+                metadataPath,
+                frameCount: frames.length,
+                duration,
+                fps: 10,
+              },
+              sampleId: options.metadata.sampleId,
+              slideId: options.metadata.slideId,
+              gridPosition: options.metadata.gridPosition,
+              depthLevel: options.metadata.depthLevel || 1,
+              mediaNumber: options.metadata.mediaNumber || 1,
+            }).then(uploadResult => {
+              if (uploadResult.ok) {
+                console.log('☁️✅ Background video upload+link successful for', videoFilename);
+              } else {
+                console.warn('☁️⚠️ Background video upload+link failed:', uploadResult.error);
+              }
+
+              if (this.mainWindow) {
+                this.mainWindow.webContents.send('media:upload-status', {
+                  id: mediaId || videoFilename,
+                  ok: uploadResult.ok,
+                  path: cloudPath,
+                  error: uploadResult.ok ? null : (uploadResult.error || 'Upload/link failed'),
+                });
+              }
+            }).catch(err => {
+              console.error('☁️❌ Background video upload+link error:', err);
+              if (this.mainWindow) {
+                this.mainWindow.webContents.send('media:upload-status', {
+                  id: mediaId || videoFilename,
+                  ok: false,
+                  path: cloudPath,
+                  error: err instanceof Error ? err.message : String(err),
+                });
+              }
+            });
+          }
+        } catch (dbError) {
+          console.warn('⚠️ Failed to create video media record:', dbError);
+        }
+      }
       
-      return videoPath;
+      return { filePath: videoPath, filename: videoFilename, mediaId, metadataPath, framesDir };
       
     } catch (error) {
       console.error('❌ Failed to capture video:', error);
       throw error;
+    } finally {
+      this.isRecording = false;
     }
   }
 
@@ -1125,6 +1250,19 @@ class CameraSDKService {
     quality?: 'ultrafast' | 'superfast' | 'veryfast' | 'faster' | 'fast' | 'medium' | 'slow' | 'slower' | 'veryslow';
     crf?: number;
     outputFormat?: 'mp4' | 'webm' | 'avi';
+    metadata?: {
+      sampleId?: string;
+      sampleName?: string;
+      slideId?: string;
+      slideNumber?: number;
+      slideDescription?: string;
+      gridPosition?: string;
+      depthLevel?: number;
+      mediaNumber?: number;
+      userId?: string;
+      organisms?: string[];
+      organismDetails?: Record<string, unknown>;
+    };
   }): Promise<{ success: boolean; filepath?: string; filename?: string; error?: string }> {
     
     if (!this.activeDriver || !this.latestFrame) {
@@ -1134,12 +1272,21 @@ class CameraSDKService {
       };
     }
 
+    if (this.isRecording) {
+      return {
+        success: false,
+        error: 'Video recording is already in progress'
+      };
+    }
+
+    this.isRecording = true;
+
     try {
       console.log(`🎬 Starting MP4 video recording for ${duration} seconds...`);
       
       // Import video encoding service (separate from camera functionality)
       const { videoEncodingService } = await import('./video-encoding');
-      const fs = require('fs/promises');
+      const fsPromises = require('fs/promises');
       const path = require('path');
       const { app } = require('electron');
       
@@ -1157,7 +1304,7 @@ class CameraSDKService {
         videoDir = path.join(mediaDir, 'videos');
       }
       
-      await fs.mkdir(videoDir, { recursive: true });
+      await fsPromises.mkdir(videoDir, { recursive: true });
       
       // Generate timestamp-based filename (same pattern as existing methods)
       const timestamp = new Date();
@@ -1189,13 +1336,11 @@ class CameraSDKService {
       console.log(`📹 Recording ${totalFrames} frames at 10 FPS for MP4...`);
       
       let framesCaptured = 0;
-      const recordingInterval = setInterval(async () => {
-        if (this.latestFrame && framesCaptured < totalFrames) {
+      for (let i = 0; i < totalFrames; i += 1) {
+        if (this.latestFrame) {
           try {
             await videoEncodingService.addFrame(this.latestFrame.data);
-            framesCaptured++;
-            
-            // Progress indicator every 10 frames
+            framesCaptured += 1;
             if (framesCaptured % 10 === 0) {
               console.log(`📹 MP4 frame ${framesCaptured}/${totalFrames} encoded`);
             }
@@ -1203,40 +1348,92 @@ class CameraSDKService {
             console.warn(`⚠️ Failed to add frame ${framesCaptured} to MP4:`, frameError);
           }
         }
-        
-        // Stop recording when duration reached
-        if (framesCaptured >= totalFrames) {
-          clearInterval(recordingInterval);
-          
-          try {
-            // Finalize the MP4 file
-            const result = await videoEncodingService.stopRecording();
-            
-            if (result.success) {
-              console.log('✅ MP4 video recording completed successfully');
-              console.log(`📁 File: ${result.filename}`);
-              console.log(`📊 Size: ${(result.fileSize! / 1024 / 1024).toFixed(2)} MB`);
-              console.log(`⏱️ Duration: ${result.duration!.toFixed(1)}s`);
-            }
-            
-          } catch (stopError) {
-            console.error('❌ Error finalizing MP4 recording:', stopError);
-          }
-        }
-      }, frameInterval);
-      
-      // Set a timeout to ensure recording stops
-      setTimeout(async () => {
-        clearInterval(recordingInterval);
+        await new Promise(resolve => setTimeout(resolve, frameInterval));
+      }
+
+      const finalized = await videoEncodingService.stopRecording();
+      if (!finalized.success) {
+        return {
+          success: false,
+          error: finalized.error || 'Failed to finalize MP4 recording',
+        };
+      }
+
+      if (this.databaseService && options?.metadata?.sampleId && options?.metadata?.slideId && options?.metadata?.gridPosition) {
         try {
-          const result = await videoEncodingService.stopRecording();
-          if (result.success) {
-            console.log('✅ MP4 video recording completed (timeout)');
+          const mediaFile = await this.databaseService.createMediaFile({
+            id: `media-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            filename: videoFilename,
+            filePath: videoPath,
+            fileType: 'video',
+            fileSize: finalized.fileSize || 0,
+            timestamp: new Date().toISOString(),
+            metadata: {
+              ...(options.metadata || {}),
+              captureType: 'video-mp4',
+              frameCount: framesCaptured,
+              duration,
+              fps: 10,
+            },
+            sampleId: options.metadata.sampleId,
+            slideId: options.metadata.slideId,
+            gridPosition: options.metadata.gridPosition,
+            depthLevel: options.metadata.depthLevel || 1,
+            mediaNumber: options.metadata.mediaNumber || 1,
+            organisms: options.metadata.organisms || [],
+          });
+
+          if (this.cloudSyncConfig) {
+            const cloudPath = this.cloudSyncConfig.buildCloudPath({
+              filename: videoFilename,
+              sampleId: options.metadata.sampleId,
+              slideId: options.metadata.slideId,
+              gridPosition: options.metadata.gridPosition,
+              depthLevel: options.metadata.depthLevel,
+            }, this.cloudSyncConfig.userId);
+
+            uploadAndLinkMedia({
+              filePath: videoPath,
+              filename: videoFilename,
+              fileSize: finalized.fileSize || 0,
+              bucket: this.cloudSyncConfig.bucket,
+              cloudPath,
+              metadata: {
+                ...(options.metadata || {}),
+                captureType: 'video-mp4',
+                frameCount: framesCaptured,
+                duration,
+                fps: 10,
+              },
+              sampleId: options.metadata.sampleId,
+              slideId: options.metadata.slideId,
+              gridPosition: options.metadata.gridPosition,
+              depthLevel: options.metadata.depthLevel || 1,
+              mediaNumber: options.metadata.mediaNumber || 1,
+            }).then(uploadResult => {
+              if (this.mainWindow) {
+                this.mainWindow.webContents.send('media:upload-status', {
+                  id: String(mediaFile?.id || videoFilename),
+                  ok: uploadResult.ok,
+                  path: cloudPath,
+                  error: uploadResult.ok ? null : (uploadResult.error || 'Upload/link failed'),
+                });
+              }
+            }).catch(err => {
+              if (this.mainWindow) {
+                this.mainWindow.webContents.send('media:upload-status', {
+                  id: String(mediaFile?.id || videoFilename),
+                  ok: false,
+                  path: cloudPath,
+                  error: err instanceof Error ? err.message : String(err),
+                });
+              }
+            });
           }
-        } catch (error) {
-          console.error('❌ Error stopping MP4 recording (timeout):', error);
+        } catch (dbError) {
+          console.warn('⚠️ Failed to create MP4 media record:', dbError);
         }
-      }, duration * 1000 + 1000); // Add 1 second buffer
+      }
       
       return {
         success: true,
@@ -1250,6 +1447,8 @@ class CameraSDKService {
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error'
       };
+    } finally {
+      this.isRecording = false;
     }
   }
 }

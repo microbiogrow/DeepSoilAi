@@ -265,6 +265,16 @@ export class TenantDatabaseManager implements DatabaseServiceInterface {
     return svc.getMicroscopeSettingsForMedia(mediaId);
   }
 
+  async upsertSlideDefaults(slideId: string, settings: any): Promise<any> {
+    const svc = this.getOrCreateService();
+    return svc.upsertSlideDefaults(slideId, settings);
+  }
+
+  async getSlideDefaults(slideId: string): Promise<any | null> {
+    const svc = this.getOrCreateService();
+    return svc.getSlideDefaults(slideId);
+  }
+
   async saveSyncDelta(delta: { cursor: string | null; created: Array<{ id: string; type: string; version?: number | null; updatedAt: string; data: any }>; updated: Array<{ id: string; type: string; version?: number | null; updatedAt: string; data: any }>; tombstones: Array<{ id: string; type: string; deletedAt: string }>; }): Promise<{ created: number; updated: number; deleted: number; cursor: string | null; }> {
     const svc = this.getOrCreateService();
     return svc.saveSyncDelta(delta);

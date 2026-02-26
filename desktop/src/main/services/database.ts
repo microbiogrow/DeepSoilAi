@@ -121,6 +121,20 @@ interface DbMicroscopeSettingsRow {
   updated_at: string;
 }
 
+interface DbSlideDefaultsRow {
+  id: string;
+  slide_id: string;
+  objective?: string | null;
+  total_mag?: number | null;
+  camera_resolution?: string | null;
+  notes?: string | null;
+  eyepiece_factor?: string | null;
+  camera_model?: string | null;
+  microscope_model?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 class DatabaseService {
   private db!: sqlite3.Database;
   private dbPath: string;
@@ -273,6 +287,23 @@ class DatabaseService {
       )
     `;
 
+    const createSlideDefaultsTable = `
+      CREATE TABLE IF NOT EXISTS slide_defaults (
+        id TEXT PRIMARY KEY,
+        slide_id TEXT NOT NULL UNIQUE,
+        objective TEXT,
+        total_mag REAL,
+        camera_resolution TEXT,
+        notes TEXT,
+        eyepiece_factor TEXT,
+        camera_model TEXT,
+        microscope_model TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (slide_id) REFERENCES slides (id) ON DELETE CASCADE
+      )
+    `;
+
     // Equipment assignment table for attaching equipment to any entity
     const createEquipmentAssignmentsTable = `
       CREATE TABLE IF NOT EXISTS equipment_assignments (
@@ -348,6 +379,7 @@ class DatabaseService {
       CREATE INDEX IF NOT EXISTS idx_analysis_type ON analysis (analysis_type);
       CREATE INDEX IF NOT EXISTS idx_org_annotations_media_id ON organism_annotations (media_id);
       CREATE INDEX IF NOT EXISTS idx_microscope_settings_media_id ON microscope_settings (media_id);
+      CREATE INDEX IF NOT EXISTS idx_slide_defaults_slide_id ON slide_defaults (slide_id);
     `;
 
     this.db.serialize(() => {
@@ -358,6 +390,7 @@ class DatabaseService {
       this.db.run(createAnalysisTable);
       this.db.run(createOrganismAnnotationsTable);
       this.db.run(createMicroscopeSettingsTable);
+      this.db.run(createSlideDefaultsTable);
       this.db.run(createEquipmentAssignmentsTable);
       this.db.run(createSyncStateTable);
       this.db.run(createSyncEventsTable);
@@ -2007,6 +2040,121 @@ class DatabaseService {
             updated_at: r.updated_at
           });
         }
+      });
+    });
+  }
+
+  async upsertSlideDefaults(slideId: string, settings: {
+    objective?: string;
+    total_mag?: number;
+    camera_resolution?: string;
+    notes?: string;
+    eyepiece_factor?: string;
+    camera_model?: string;
+    microscope_model?: string;
+  }): Promise<{
+    id: string;
+    slide_id: string;
+    objective?: string;
+    total_mag?: number;
+    camera_resolution?: string;
+    notes?: string;
+    eyepiece_factor?: string;
+    camera_model?: string;
+    microscope_model?: string;
+    created_at: string;
+    updated_at: string;
+  }> {
+    const now = new Date().toISOString();
+    const id = `sdef-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const sql = `
+      INSERT INTO slide_defaults (id, slide_id, objective, total_mag, camera_resolution, notes, eyepiece_factor, camera_model, microscope_model, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(slide_id) DO UPDATE SET
+        objective = excluded.objective,
+        total_mag = excluded.total_mag,
+        camera_resolution = excluded.camera_resolution,
+        notes = excluded.notes,
+        eyepiece_factor = excluded.eyepiece_factor,
+        camera_model = excluded.camera_model,
+        microscope_model = excluded.microscope_model,
+        updated_at = excluded.updated_at
+    `;
+
+    return new Promise((resolve, reject) => {
+      this.db.run(sql, [
+        id,
+        slideId,
+        settings.objective ?? null,
+        settings.total_mag ?? null,
+        settings.camera_resolution ?? null,
+        settings.notes ?? null,
+        settings.eyepiece_factor ?? null,
+        settings.camera_model ?? null,
+        settings.microscope_model ?? null,
+        now,
+        now
+      ], (err) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        resolve({
+          id,
+          slide_id: slideId,
+          objective: settings.objective,
+          total_mag: settings.total_mag,
+          camera_resolution: settings.camera_resolution,
+          notes: settings.notes,
+          eyepiece_factor: settings.eyepiece_factor,
+          camera_model: settings.camera_model,
+          microscope_model: settings.microscope_model,
+          created_at: now,
+          updated_at: now,
+        });
+      });
+    });
+  }
+
+  async getSlideDefaults(slideId: string): Promise<{
+    id: string;
+    slide_id: string;
+    objective?: string;
+    total_mag?: number;
+    camera_resolution?: string;
+    notes?: string;
+    eyepiece_factor?: string;
+    camera_model?: string;
+    microscope_model?: string;
+    created_at: string;
+    updated_at: string;
+  } | null> {
+    const sql = 'SELECT * FROM slide_defaults WHERE slide_id = ? LIMIT 1';
+
+    return new Promise((resolve, reject) => {
+      this.db.get(sql, [slideId], (err, row) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        if (!row) {
+          resolve(null);
+          return;
+        }
+        const r = row as DbSlideDefaultsRow;
+        resolve({
+          id: r.id,
+          slide_id: r.slide_id,
+          objective: r.objective ?? undefined,
+          total_mag: r.total_mag ?? undefined,
+          camera_resolution: r.camera_resolution ?? undefined,
+          notes: r.notes ?? undefined,
+          eyepiece_factor: r.eyepiece_factor ?? undefined,
+          camera_model: r.camera_model ?? undefined,
+          microscope_model: r.microscope_model ?? undefined,
+          created_at: r.created_at,
+          updated_at: r.updated_at,
+        });
       });
     });
   }

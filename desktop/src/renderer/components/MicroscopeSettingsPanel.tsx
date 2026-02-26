@@ -6,14 +6,37 @@ interface Props {
        value: MicroscopeSettings | undefined;
        onChange: (next: MicroscopeSettings) => void;
        mediaId?: string;
+       slideId?: string;
        compact?: boolean;
 }
 
-const MicroscopeSettingsPanel: React.FC<Props> = ({ value, onChange, mediaId, compact = false }) => {
+const MicroscopeSettingsPanel: React.FC<Props> = ({ value, onChange, mediaId, slideId, compact = false }) => {
        const { theme } = useTheme();
        const [local, setLocal] = React.useState<MicroscopeSettings>(value || {});
        const [loading, setLoading] = React.useState(false);
        const [status, setStatus] = React.useState<string | null>(null);
+
+       const fromDbRow = (row: any): MicroscopeSettings => ({
+              objective: row?.objective,
+              tubeMag: row?.tube_mag,
+              totalMag: row?.total_mag,
+              exposureMs: row?.exposure_ms,
+              gain: row?.gain,
+              whiteBalance: row?.white_balance,
+              illumination: row?.illumination,
+              notes: row?.notes,
+       });
+
+       const toDbRow = (settings: MicroscopeSettings) => ({
+              objective: settings.objective,
+              tube_mag: settings.tubeMag,
+              total_mag: settings.totalMag,
+              exposure_ms: settings.exposureMs,
+              gain: settings.gain,
+              white_balance: settings.whiteBalance,
+              illumination: settings.illumination,
+              notes: settings.notes,
+       });
 
        React.useEffect(() => {
               const load = async () => {
@@ -22,8 +45,26 @@ const MicroscopeSettingsPanel: React.FC<Props> = ({ value, onChange, mediaId, co
                             setLoading(true);
                             const settings = await window.electronAPI.getMicroscopeSettingsForMedia(mediaId);
                             if (settings) {
-                                   setLocal(settings);
-                                   onChange(settings);
+                                   const mapped = fromDbRow(settings);
+                                   setLocal(mapped);
+                                   onChange(mapped);
+                                   return;
+                            }
+
+                            if (slideId) {
+                                   const defaults = await window.electronAPI.getSlideDefaults(slideId);
+                                   if (defaults) {
+                                          const mapped: MicroscopeSettings = {
+                                                 objective: defaults.objective,
+                                                 totalMag: defaults.total_mag,
+                                                 cameraModel: defaults.camera_model || defaults.camera_resolution,
+                                                 microscopeModel: defaults.microscope_model,
+                                                 notes: defaults.notes,
+                                                 eyepieceFactor: defaults.eyepiece_factor,
+                                          };
+                                          setLocal(mapped);
+                                          onChange(mapped);
+                                   }
                             }
                      } catch (err) {
                             console.warn('Failed to load microscope settings:', err);
@@ -33,7 +74,7 @@ const MicroscopeSettingsPanel: React.FC<Props> = ({ value, onChange, mediaId, co
               };
               load();
               // eslint-disable-next-line react-hooks/exhaustive-deps
-       }, [mediaId]);
+       }, [mediaId, slideId]);
 
        const update = (patch: Partial<MicroscopeSettings>) => {
               const next = { ...local, ...patch };
@@ -69,7 +110,7 @@ const MicroscopeSettingsPanel: React.FC<Props> = ({ value, onChange, mediaId, co
                      setLoading(true);
                      await window.electronAPI.upsertMicroscopeSettings({
                             media_id: mediaId,
-                            ...local,
+                            ...toDbRow(local),
                      } as any);
                      setStatus('✅ Settings saved');
                      setTimeout(() => setStatus(null), 2000);

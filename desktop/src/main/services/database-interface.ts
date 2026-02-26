@@ -27,6 +27,8 @@ export interface DatabaseServiceInterface {
   getOrganismsForMedia(mediaId: string): Promise<any[]>;
   upsertMicroscopeSettings(settings: any): Promise<any>;
   getMicroscopeSettingsForMedia(mediaId: string): Promise<any | null>;
+  upsertSlideDefaults(slideId: string, settings: any): Promise<any>;
+  getSlideDefaults(slideId: string): Promise<any | null>;
 
   // Sync read-side
   saveSyncDelta(delta: { cursor: string | null; created: Array<{ id: string; type: string; version?: number | null; updatedAt: string; data: any }>; updated: Array<{ id: string; type: string; version?: number | null; updatedAt: string; data: any }>; tombstones: Array<{ id: string; type: string; deletedAt: string }>; }): Promise<{ created: number; updated: number; deleted: number; cursor: string | null; }>;

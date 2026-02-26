@@ -100,6 +100,31 @@ const Slides: React.FC = () => {
   const [settingsEditSlide, setSettingsEditSlide] = useState<Slide | null>(null);
   const [settingsDraft, setSettingsDraft] = useState<SlideSettings>({ totalMagnification: '40x', objective: '40x', cameraResolution: '3328x2548', notes: '' });
 
+  const parseTotalMag = (value?: string): number | undefined => {
+    if (!value) return undefined;
+    const parsed = parseInt(String(value).replace(/[^0-9]/g, ''), 10);
+    return Number.isNaN(parsed) ? undefined : parsed;
+  };
+
+  const normalizeDefaults = (defaults: any): SlideSettings | null => {
+    if (!defaults) return null;
+    return {
+      totalMagnification: typeof defaults.total_mag === 'number' ? String(defaults.total_mag) : undefined,
+      objective: defaults.objective ? String(defaults.objective).replace(/x/i, '×') : undefined,
+      cameraResolution: defaults.camera_resolution ? String(defaults.camera_resolution) : undefined,
+      notes: defaults.notes ? String(defaults.notes) : undefined,
+    };
+  };
+
+  const saveSlideDefaults = async (slideId: string, settings: SlideSettings) => {
+    await window.electronAPI.upsertSlideDefaults(slideId, {
+      objective: settings.objective,
+      total_mag: parseTotalMag(settings.totalMagnification),
+      camera_resolution: settings.cameraResolution,
+      notes: settings.notes,
+    });
+  };
+
   // Minimal inline icons
   const IconFrames: React.FC = () => (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={theme.colors.text.primary} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -169,9 +194,12 @@ const Slides: React.FC = () => {
       const status: Record<string, 'completed' | 'in_progress' | undefined> = {};
       for (const s of slidesData) {
         try {
-          const raw = window.localStorage.getItem(`dsai.slide.settings.${s.id}`);
-          if (raw) map[s.id] = JSON.parse(raw);
-        } catch (_) {}
+          const defaults = await window.electronAPI.getSlideDefaults(s.id);
+          const normalized = normalizeDefaults(defaults);
+          if (normalized) map[s.id] = normalized;
+        } catch (defaultsErr) {
+          console.warn('Failed to load slide defaults:', defaultsErr);
+        }
         try {
           const st = window.localStorage.getItem(`dsai.slide.status.${s.id}`) as 'completed' | 'in_progress' | null;
           status[s.id] = st ?? undefined;
@@ -208,11 +236,11 @@ const Slides: React.FC = () => {
       
       const createdSlide = await window.electronAPI.createSlide(slideData);
       
-      // Persist microscope settings for this slide (renderer-managed)
       try {
-        const key = `dsai.slide.settings.${createdSlide.id}`;
-        window.localStorage.setItem(key, JSON.stringify(newSlideSettings));
-      } catch (_) {}
+        await saveSlideDefaults(createdSlide.id, newSlideSettings);
+      } catch (defaultsErr) {
+        console.warn('Failed to persist slide defaults:', defaultsErr);
+      }
       setSettingsMap(prev => ({ ...prev, [createdSlide.id]: { ...newSlideSettings } }));
 
       // Add to slides list (dedupe against IPC broadcast)
@@ -686,12 +714,13 @@ const Slides: React.FC = () => {
                 Cancel
               </button>
               <button
-                onClick={() => {
+                onClick={async () => {
                   try {
-                    const key = `dsai.slide.settings.${settingsEditSlide.id}`;
-                    window.localStorage.setItem(key, JSON.stringify(settingsDraft));
+                    await saveSlideDefaults(settingsEditSlide.id, settingsDraft);
                     setSettingsMap(prev => ({ ...prev, [settingsEditSlide.id]: { ...settingsDraft } }));
-                  } catch (_) {}
+                  } catch (defaultsErr) {
+                    console.warn('Failed to save slide defaults:', defaultsErr);
+                  }
                   setSettingsEditSlide(null);
                 }}
                 className="px-4 py-2 rounded-xl border hover:ring-1 hover:ring-[var(--color-primary)] transition-all"

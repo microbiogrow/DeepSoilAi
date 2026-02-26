@@ -844,7 +844,7 @@ function initializeApp(): void {
       // Image capture - available in both real and mock
       ipcMain.handle('camera:capture-still-image', (_event, options) => cameraService.captureStillImage(options));
       ipcMain.handle('camera:capture-image', (_event, options) => cameraService.captureImage(options));
-      ipcMain.handle('camera:capture-video', (_event, duration) => cameraService.captureVideo(duration));
+      ipcMain.handle('camera:capture-video', (_event, duration, options) => cameraService.captureVideo(duration, options));
       ipcMain.handle('camera:capture-video-mp4', (_event, duration, options) => cameraService.captureVideoMP4(duration, options));
       ipcMain.handle('camera:get-still-resolutions', () => cameraService.getStillResolutions());
       
@@ -1501,6 +1501,24 @@ function setupIpcHandlers(): void {
       return await databaseService.getMicroscopeSettingsForMedia(mediaId);
     } catch (error) {
       console.error('Error getting microscope settings:', error);
+      throw error;
+    }
+  });
+
+  ipcMain.handle('database:upsert-slide-defaults', async (_event, slideId, settings) => {
+    try {
+      return await databaseService.upsertSlideDefaults(slideId, settings);
+    } catch (error) {
+      console.error('Error upserting slide defaults:', error);
+      throw error;
+    }
+  });
+
+  ipcMain.handle('database:get-slide-defaults', async (_event, slideId) => {
+    try {
+      return await databaseService.getSlideDefaults(slideId);
+    } catch (error) {
+      console.error('Error getting slide defaults:', error);
       throw error;
     }
   });

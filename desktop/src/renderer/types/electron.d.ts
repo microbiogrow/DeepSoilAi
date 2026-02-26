@@ -54,7 +54,7 @@ interface ElectronAPIBridge {
   stopCameraPreview: () => Promise<void>;
   captureImage: (options?: any) => Promise<any>;
   captureStillImage: (options?: any) => Promise<{ success: boolean; filepath?: string; filename?: string; error?: string }>;
-  captureVideo: (duration: number) => Promise<any>;
+  captureVideo: (duration: number, options?: any) => Promise<any>;
   captureVideoMP4: (duration: number, options?: any) => Promise<{ success: boolean; filepath?: string; filename?: string; error?: string }>;
   getStillResolutions: () => Promise<Array<{width: number, height: number}>>;
   getCameraStatus: () => Promise<any>;
@@ -86,6 +86,8 @@ interface ElectronAPIBridge {
   getOrganismsForMedia: (mediaId: string) => Promise<any[]>;
   upsertMicroscopeSettings: (settings: any) => Promise<any>;
   getMicroscopeSettingsForMedia: (mediaId: string) => Promise<any | null>;
+  upsertSlideDefaults: (slideId: string, settings: any) => Promise<any>;
+  getSlideDefaults: (slideId: string) => Promise<any | null>;
   
   // Additional slide operations
   getSlide: (id: string) => Promise<any>;

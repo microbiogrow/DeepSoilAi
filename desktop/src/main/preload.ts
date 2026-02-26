@@ -46,7 +46,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   stopCameraPreview: () => ipcRenderer.invoke('camera:stop-preview'),
   captureImage: (options?: any) => ipcRenderer.invoke('camera:capture-image', options),
   captureStillImage: (options?: any) => ipcRenderer.invoke('camera:capture-still-image', options),
-  captureVideo: (duration: number) => ipcRenderer.invoke('camera:capture-video', duration),
+  captureVideo: (duration: number, options?: any) => ipcRenderer.invoke('camera:capture-video', duration, options),
   captureVideoMP4: (duration: number, options?: any) => ipcRenderer.invoke('camera:capture-video-mp4', duration, options),
   getStillResolutions: () => ipcRenderer.invoke('camera:get-still-resolutions'),
   getCameraStatus: () => ipcRenderer.invoke('camera:get-status'),
@@ -83,6 +83,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Metadata services: microscope settings (upsert by mediaId)
   upsertMicroscopeSettings: (settings: any) => ipcRenderer.invoke('database:upsert-microscope-settings', settings),
   getMicroscopeSettingsForMedia: (mediaId: string) => ipcRenderer.invoke('database:get-microscope-settings', mediaId),
+  upsertSlideDefaults: (slideId: string, settings: any) => ipcRenderer.invoke('database:upsert-slide-defaults', slideId, settings),
+  getSlideDefaults: (slideId: string) => ipcRenderer.invoke('database:get-slide-defaults', slideId),
   
   // Additional slide operations (to be implemented)
   getSlide: (id: string) => ipcRenderer.invoke('slide:get', id),
