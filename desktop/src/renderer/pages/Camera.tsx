@@ -2990,7 +2990,11 @@ const Camera: React.FC = () => {
           gridPosition: captureSession.currentGridPosition || 'unknown',
           depthLevel: captureSession.currentDepth || 1,
           mediaNumber: await getNextMediaNumber(sampleInfo?.id || 'unknown', selectedSlide?.id || 'unknown', captureSession.currentGridPosition || 'unknown', captureSession.currentDepth || 1),
-          userId: authUserId
+          userId: authUserId,
+          organisms: selectedOrganisms,
+          organismDetails: Object.fromEntries(
+            selectedOrganisms.map((org) => [org, organismDetails[org] || getDefaultOrganismDetails(org)])
+          ),
         }
       });
       
@@ -3091,7 +3095,11 @@ const Camera: React.FC = () => {
           gridPosition: captureSession.currentGridPosition || 'unknown',
           depthLevel: captureSession.currentDepth || 1,
           mediaNumber: await getNextMediaNumber(sampleInfo?.id || 'unknown', selectedSlide?.id || 'unknown', captureSession.currentGridPosition || 'unknown', captureSession.currentDepth || 1),
-          userId: authUserId
+          userId: authUserId,
+          organisms: selectedOrganisms,
+          organismDetails: Object.fromEntries(
+            selectedOrganisms.map((org) => [org, organismDetails[org] || getDefaultOrganismDetails(org)])
+          ),
         }
       });
       

@@ -575,6 +575,7 @@ class CameraSDKService {
               fileSize: mediaFile.fileSize || 0,
               bucket: this.cloudSyncConfig.bucket,
               cloudPath,
+              metadata: options.metadata || {},
               sampleId: options.metadata.sampleId,
               slideId: options.metadata.slideId,
               gridPosition: options.metadata.gridPosition,
