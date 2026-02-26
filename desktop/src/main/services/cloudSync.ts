@@ -204,7 +204,7 @@ export async function linkMediaToFrame(params: {
   gridPosition?: string | null;
   depthLevel?: number | null;
   mediaNumber?: number | null;
-}): Promise<{ ok: boolean; error?: string }> {
+}): Promise<{ ok: boolean; error?: string; bridge?: unknown }> {
   try {
     const normalizedSlideId = isUuid(params.slideId) ? params.slideId : undefined;
     const normalizedSampleId = isUuid(params.sampleId) ? params.sampleId : undefined;
@@ -243,7 +243,20 @@ export async function linkMediaToFrame(params: {
       });
 
       if (resp.ok) {
-        return { ok: true };
+        const responseBody = await resp.json().catch(() => ({}));
+        const bridge = (responseBody as any)?._bridge ?? null;
+        if (bridge) {
+          const insertOk = bridge.insertOk === true;
+          const existingFound = bridge.existingRowFound === true;
+          if (insertOk) {
+            console.log('[cloudSync] ✅ sample_frame_media row created. frameId:', bridge.frameResolved, 'via:', bridge.frameSource);
+          } else if (existingFound) {
+            console.log('[cloudSync] ℹ️ sample_frame_media row already exists for this path. frameId:', bridge.frameResolved);
+          } else {
+            console.error('[cloudSync] ❌ sample_frame_media INSERT FAILED. Bridge diagnostics:', JSON.stringify(bridge, null, 2));
+          }
+        }
+        return { ok: true, bridge };
       }
 
       const t = await resp.text().catch(() => '');
@@ -309,5 +322,11 @@ export async function uploadAndLinkMedia(params: {
   }
 
   console.log('[cloudSync] ✅ Media linked to backend');
+  if (linkResult.bridge) {
+    const b = linkResult.bridge as any;
+    if (!b.insertOk && !b.existingRowFound) {
+      console.error('[cloudSync] ⚠️ Media row bridge FAILED — cloud will not show image. Bridge:', JSON.stringify(b, null, 2));
+    }
+  }
   return { ok: true };
 }
