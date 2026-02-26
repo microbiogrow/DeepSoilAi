@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { getAllGridPositions } from '../utils/gridUtils';
+import { getOrganismColor, summarizeOrganismDetail } from '../utils/bioColors';
 import OrganismAnnotationsPanel from './OrganismAnnotationsPanel';
 import MicroscopeSettingsPanel from './MicroscopeSettingsPanel';
 
@@ -16,6 +17,8 @@ interface MediaItem {
   gridPosition: string;
   depthLevel: number;
   organisms?: string[] | string;
+  organismDetails?: Record<string, unknown> | string;
+  metadata?: Record<string, unknown> | string;
 }
 
 interface GridMediaStats {
@@ -146,6 +149,51 @@ const SlideExplorer: React.FC<SlideExplorerProps> = ({ isOpen, onClose, sampleId
   };
 
   const formatTimestamp = (timestamp: string): string => new Date(timestamp).toLocaleString();
+
+  const parseMediaMetadata = (value: unknown): Record<string, unknown> | null => {
+    if (!value) return null;
+    if (typeof value === 'object' && !Array.isArray(value)) {
+      return value as Record<string, unknown>;
+    }
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return parsed as Record<string, unknown>;
+        }
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  };
+
+  const getOrganisms = (item: MediaItem): string[] => {
+    if (Array.isArray(item.organisms)) return item.organisms;
+    if (typeof item.organisms === 'string') {
+      try {
+        const parsed = JSON.parse(item.organisms);
+        return Array.isArray(parsed) ? parsed.filter((o): o is string => typeof o === 'string') : [];
+      } catch {
+        return [];
+      }
+    }
+
+    const metadata = parseMediaMetadata(item.metadata);
+    const metadataOrganisms = metadata?.organisms;
+    if (Array.isArray(metadataOrganisms)) {
+      return metadataOrganisms.filter((o): o is string => typeof o === 'string');
+    }
+    return [];
+  };
+
+  const getOrganismDetailMap = (item: MediaItem): Record<string, unknown> => {
+    const directDetails = parseMediaMetadata(item.organismDetails);
+    if (directDetails) return directDetails;
+    const metadata = parseMediaMetadata(item.metadata);
+    const metadataDetails = parseMediaMetadata(metadata?.organismDetails);
+    return metadataDetails || {};
+  };
 
   if (!isOpen) return null;
 
@@ -326,20 +374,34 @@ const SlideExplorer: React.FC<SlideExplorerProps> = ({ isOpen, onClose, sampleId
                     </div>
                     {/* Organisms badges */}
                     {(() => {
-                      let orgs: string[] = [];
-                      try {
-                        if (m.organisms) {
-                          if (typeof m.organisms === 'string') orgs = JSON.parse(m.organisms);
-                          else if (Array.isArray(m.organisms)) orgs = m.organisms;
-                        }
-                      } catch {}
-                      return orgs.length > 0 ? (
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          {orgs.map((o, idx) => (
-                            <span key={`${o}-${idx}`} className="px-2 py-0.5 text-[11px] rounded-full bg-blue-100 text-blue-800">{o}</span>
-                          ))}
+                      const orgs = getOrganisms(m);
+                      const details = getOrganismDetailMap(m);
+
+                      if (orgs.length === 0) return null;
+
+                      return (
+                        <div className="mt-2 grid grid-cols-1 gap-1.5">
+                          {orgs.map((o, idx) => {
+                            const color = getOrganismColor(o);
+                            const summary = summarizeOrganismDetail(details[o]);
+                            return (
+                              <div
+                                key={`${o}-${idx}`}
+                                className="rounded-md px-2 py-1"
+                                style={{
+                                  backgroundColor: color.bg,
+                                  color: color.text,
+                                  boxShadow: `0 0 6px ${color.glow}`,
+                                  border: `1px solid ${color.glow}`,
+                                }}
+                              >
+                                <div className="text-[11px] font-semibold">{o}</div>
+                                {summary && <div className="text-[10px] opacity-85 leading-snug">{summary}</div>}
+                              </div>
+                            );
+                          })}
                         </div>
-                      ) : null;
+                      );
                     })()}
                     <div className="mt-2 flex gap-2">
                       <button 
