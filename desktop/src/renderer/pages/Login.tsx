@@ -240,6 +240,7 @@ const Login: React.FC = () => {
   const onSignOut = async () => {
     try {
       setToken(null);
+      try { window.localStorage.removeItem('authToken'); } catch {}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const anyWindow: any = window as any;
       await anyWindow?.electronAPI?.setAuthToken?.('');

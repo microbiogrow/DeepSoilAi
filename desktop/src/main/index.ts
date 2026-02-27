@@ -343,6 +343,11 @@ let REFRESH_TOKEN: string | null = null;
 let ACTIVE_LAB_ID: string | null = null;
 let DESKTOP_SESSION_ID: string = `desktop-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 let DEVICE_ID: string | null = null;
+const KEYTAR_SERVICE = 'DeepSoilAI Desktop';
+const KEYTAR_AUTH_SERVICE = 'DeepSoilAI Desktop Auth';
+const KEYTAR_REFRESH_ACCOUNT = 'refresh-token';
+const AUTH_REFRESH_INTERVAL_MS = 50 * 60 * 1000;
+let authRefreshTimer: NodeJS.Timeout | null = null;
 const sampleCloudClient = new SampleCloudClient();
 
 function refreshCloudSyncAuthState(): void {
@@ -351,6 +356,110 @@ function refreshCloudSyncAuthState(): void {
     apiKey: API_KEY,
     authToken: AUTH_TOKEN,
   });
+}
+
+async function persistRefreshToken(token: string | null): Promise<void> {
+  if (!keytar) return;
+  try {
+    if (token && token.trim().length > 0) {
+      await keytar.setPassword(KEYTAR_AUTH_SERVICE, KEYTAR_REFRESH_ACCOUNT, token.trim());
+    } else {
+      await keytar.deletePassword(KEYTAR_AUTH_SERVICE, KEYTAR_REFRESH_ACCOUNT);
+    }
+  } catch (err) {
+    console.warn('⚠️ Failed to persist refresh token:', (err as Error).message);
+  }
+}
+
+async function loadPersistedRefreshToken(): Promise<string | null> {
+  if (!keytar) return null;
+  try {
+    const token = await keytar.getPassword(KEYTAR_AUTH_SERVICE, KEYTAR_REFRESH_ACCOUNT);
+    return token && token.trim().length > 0 ? token.trim() : null;
+  } catch (err) {
+    console.warn('⚠️ Failed to load refresh token from Keychain:', (err as Error).message);
+    return null;
+  }
+}
+
+async function refreshAuthTokenWithRefreshToken(refreshToken: string, reason: 'startup' | 'timer' | 'manual'): Promise<{ ok: boolean; token?: string; error?: string }> {
+  try {
+    if (!SupabaseMainClient) return { ok: false, error: 'Supabase client not loaded' };
+    const { url, anonKey } = resolveSupabaseEnv();
+    if (!url || !anonKey) return { ok: false, error: 'Supabase env missing' };
+
+    const client = SupabaseMainClient.createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    const { data, error } = await client.auth.refreshSession({ refresh_token: refreshToken });
+    if (error) return { ok: false, error: error.message };
+
+    const newToken = data?.session?.access_token || null;
+    const newRefresh = data?.session?.refresh_token || null;
+    if (!newToken) return { ok: false, error: 'No access token in refresh response' };
+
+    AUTH_TOKEN = newToken;
+    REFRESH_TOKEN = newRefresh || refreshToken;
+    await persistRefreshToken(REFRESH_TOKEN);
+
+    updateAuthToken(AUTH_TOKEN);
+    refreshCloudSyncAuthState();
+
+    try {
+      if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
+        (cameraService as any).setCloudSyncConfig({
+          bucket: resolveMediaBucket(),
+          userId: await resolveActiveUserId(),
+          buildCloudPath: buildCloudMediaPath
+        });
+      }
+    } catch (syncConfigErr) {
+      console.warn(`⚠️ Failed to refresh camera cloud sync config on auth refresh (${reason}):`, (syncConfigErr as Error).message);
+    }
+
+    const windows = BrowserWindow.getAllWindows();
+    windows.forEach(win => {
+      try { win.webContents.send('auth:state', { status: 'signed-in', token: newToken }); } catch {}
+    });
+
+    console.log(`🔄 Token refreshed successfully (${reason})`);
+    return { ok: true, token: newToken };
+  } catch (err) {
+    return { ok: false, error: (err as Error).message };
+  }
+}
+
+async function restoreAuthSessionFromKeychain(): Promise<boolean> {
+  const persistedRefreshToken = await loadPersistedRefreshToken();
+  if (!persistedRefreshToken) return false;
+  REFRESH_TOKEN = persistedRefreshToken;
+
+  const refreshed = await refreshAuthTokenWithRefreshToken(persistedRefreshToken, 'startup');
+  if (!refreshed.ok) {
+    AUTH_TOKEN = null;
+    REFRESH_TOKEN = null;
+    updateAuthToken(null);
+    await persistRefreshToken(null);
+    console.warn('⚠️ Failed to restore auth session from Keychain:', refreshed.error || 'unknown error');
+    return false;
+  }
+
+  console.log('🔐 Restored auth session from Keychain');
+  return true;
+}
+
+function startAuthRefreshTimer(): void {
+  if (authRefreshTimer) {
+    clearInterval(authRefreshTimer);
+  }
+
+  authRefreshTimer = setInterval(async () => {
+    if (!REFRESH_TOKEN) return;
+    const refreshed = await refreshAuthTokenWithRefreshToken(REFRESH_TOKEN, 'timer');
+    if (!refreshed.ok) {
+      console.warn('⚠️ Periodic auth refresh failed:', refreshed.error || 'unknown error');
+    }
+  }, AUTH_REFRESH_INTERVAL_MS);
 }
 
 console.log(`[config] API_BASE resolved to ${API_BASE}`);
@@ -765,24 +874,24 @@ function initializeApp(): void {
   console.log('🔧 Initializing services...');
   
   // This method will be called when Electron has finished initialization
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     // Attempt to load stored API key from Keychain on startup
-    (async () => {
-      try {
-        if (keytar && !API_KEY) {
-          const service = 'DeepSoilAI Desktop';
-          const storedKey = await keytar.getPassword(service, 'api-key');
-          if (storedKey && typeof storedKey === 'string' && storedKey.trim().length > 0) {
-            API_KEY = storedKey.trim();
-            updateApiKey(API_KEY);
-            refreshCloudSyncAuthState();
-            console.log('🔑 Loaded API key from Keychain');
-          }
+    try {
+      if (keytar && !API_KEY) {
+        const storedKey = await keytar.getPassword(KEYTAR_SERVICE, 'api-key');
+        if (storedKey && typeof storedKey === 'string' && storedKey.trim().length > 0) {
+          API_KEY = storedKey.trim();
+          updateApiKey(API_KEY);
+          refreshCloudSyncAuthState();
+          console.log('🔑 Loaded API key from Keychain');
         }
-      } catch (e) {
-        console.warn('⚠️ Could not load API key from Keychain:', (e as Error).message);
       }
-    })();
+    } catch (e) {
+      console.warn('⚠️ Could not load API key from Keychain:', (e as Error).message);
+    }
+
+    await restoreAuthSessionFromKeychain();
+
     createWindow();
     // Verify persistence after window creation for visibility into DB state
     verifyPersistenceOnStartup();
@@ -804,6 +913,7 @@ function initializeApp(): void {
     
     // Initialize cloud sync module with current auth state
     refreshCloudSyncAuthState();
+    startAuthRefreshTimer();
     console.log('☁️ Cloud sync module initialized');
     
     // Inject cloud sync config into camera service for automatic uploads
@@ -924,6 +1034,10 @@ function initializeApp(): void {
 
   // Handle app quit event
   app.on('before-quit', () => {
+    if (authRefreshTimer) {
+      clearInterval(authRefreshTimer);
+      authRefreshTimer = null;
+    }
     // TODO: Add cleanup logic here
     console.log('Application is quitting...');
   });
@@ -2003,6 +2117,10 @@ function setupIpcHandlers(): void {
   // Auth token IPC
   ipcMain.handle('auth:set-token', async (_event, token: string) => {
     AUTH_TOKEN = token || null;
+    if (!AUTH_TOKEN) {
+      REFRESH_TOKEN = null;
+      await persistRefreshToken(null);
+    }
     updateAuthToken(AUTH_TOKEN); // Keep cloudSync in sync
     refreshCloudSyncAuthState();
     try {
@@ -2109,45 +2227,8 @@ function setupIpcHandlers(): void {
 
   // Token refresh — use stored refresh token to get a new access token
   ipcMain.handle('auth:refresh-token', async () => {
-    try {
-      if (!REFRESH_TOKEN) return { ok: false, error: 'No refresh token available' };
-      if (!SupabaseMainClient) return { ok: false, error: 'Supabase client not loaded' };
-      const { url, anonKey } = resolveSupabaseEnv();
-      if (!url || !anonKey) return { ok: false, error: 'Supabase env missing' };
-      const client = SupabaseMainClient.createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { data, error } = await client.auth.refreshSession({ refresh_token: REFRESH_TOKEN });
-      if (error) return { ok: false, error: error.message };
-      const newToken = data?.session?.access_token || null;
-      const newRefresh = data?.session?.refresh_token || null;
-      if (newToken) {
-        AUTH_TOKEN = newToken;
-        updateAuthToken(AUTH_TOKEN); // Keep cloudSync in sync
-        refreshCloudSyncAuthState();
-        try {
-          if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
-            (cameraService as any).setCloudSyncConfig({
-              bucket: resolveMediaBucket(),
-              userId: await resolveActiveUserId(),
-              buildCloudPath: buildCloudMediaPath
-            });
-            console.log('☁️ Camera service cloud sync refreshed after auth:refresh-token');
-          }
-        } catch (syncConfigErr) {
-          console.warn('⚠️ Failed to refresh camera cloud sync config on auth:refresh-token:', (syncConfigErr as Error).message);
-        }
-        if (newRefresh) REFRESH_TOKEN = newRefresh;
-        // Broadcast updated token to all windows
-        const windows = BrowserWindow.getAllWindows();
-        windows.forEach(win => {
-          try { win.webContents.send('auth:state', { status: 'signed-in', token: newToken }); } catch {}
-        });
-        console.log('🔄 Token refreshed successfully');
-        return { ok: true, token: newToken };
-      }
-      return { ok: false, error: 'No access token in refresh response' };
-    } catch (err) {
-      return { ok: false, error: (err as Error).message };
-    }
+    if (!REFRESH_TOKEN) return { ok: false, error: 'No refresh token available' };
+    return refreshAuthTokenWithRefreshToken(REFRESH_TOKEN, 'manual');
   });
 
   // Extract user profile info (orgs, farms, roles) from JWT claims
@@ -2289,10 +2370,12 @@ function setupIpcHandlers(): void {
   ipcMain.handle('auth:get-saved-credentials', async () => {
     try {
       if (!keytar) return { email: '', password: '' };
-      const service = 'DeepSoilAI Desktop';
-      const accounts = await keytar.findCredentials(service);
-      if (accounts && accounts.length > 0) {
-        const { account, password } = accounts[0];
+      const accounts = await keytar.findCredentials(KEYTAR_SERVICE);
+      const preferred = (accounts || []).find((entry: { account: string }) =>
+        entry.account !== 'api-key' && entry.account.includes('@')
+      );
+      if (preferred) {
+        const { account, password } = preferred;
         return { email: account, password };
       }
       return { email: '', password: '' };
@@ -2304,8 +2387,7 @@ function setupIpcHandlers(): void {
   ipcMain.handle('auth:save-credentials', async (_event, email: string, password: string) => {
     try {
       if (!keytar) return { ok: false };
-      const service = 'DeepSoilAI Desktop';
-      await keytar.setPassword(service, email, password);
+      await keytar.setPassword(KEYTAR_SERVICE, email, password);
       return { ok: true };
     } catch (error) {
       console.error('Error saving credentials:', error);
@@ -2315,13 +2397,13 @@ function setupIpcHandlers(): void {
   ipcMain.handle('auth:delete-credentials', async (_event, email?: string) => {
     try {
       if (!keytar) return { ok: false };
-      const service = 'DeepSoilAI Desktop';
       if (email) {
-        await keytar.deletePassword(service, email);
+        await keytar.deletePassword(KEYTAR_SERVICE, email);
       } else {
-        const accounts = await keytar.findCredentials(service);
+        const accounts = await keytar.findCredentials(KEYTAR_SERVICE);
         for (const acc of accounts) {
-          await keytar.deletePassword(service, acc.account);
+          if (acc.account === 'api-key') continue;
+          await keytar.deletePassword(KEYTAR_SERVICE, acc.account);
         }
       }
       return { ok: true };
@@ -2335,10 +2417,9 @@ function setupIpcHandlers(): void {
   ipcMain.handle('api:store-key', async (_event, apiKey: string) => {
     try {
       if (!keytar) return { ok: false, error: 'Keytar not available' };
-      const service = 'DeepSoilAI Desktop';
       const value = (apiKey || '').trim();
       if (!value) return { ok: false, error: 'Empty key' };
-      await keytar.setPassword(service, 'api-key', value);
+      await keytar.setPassword(KEYTAR_SERVICE, 'api-key', value);
       API_KEY = value;
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
@@ -2353,8 +2434,7 @@ function setupIpcHandlers(): void {
   ipcMain.handle('api:remove-key', async () => {
     try {
       if (!keytar) return { ok: false, error: 'Keytar not available' };
-      const service = 'DeepSoilAI Desktop';
-      await keytar.deletePassword(service, 'api-key');
+      await keytar.deletePassword(KEYTAR_SERVICE, 'api-key');
       API_KEY = null;
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
@@ -3116,6 +3196,7 @@ function setupIpcHandlers(): void {
       const refreshToken = data?.session?.refresh_token || null;
       if (refreshToken) {
         REFRESH_TOKEN = refreshToken;
+        await persistRefreshToken(refreshToken);
       }
       return token ? { ok: true, token } : { ok: false, error: 'No access token returned' };
     } catch (err) {

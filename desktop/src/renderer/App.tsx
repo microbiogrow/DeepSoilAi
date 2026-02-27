@@ -20,7 +20,7 @@ import { startHeartbeat, stopHeartbeat } from './services/heartbeatService';
  * This component sets up the routing and main application structure
  */
 const App: React.FC = () => {
-  const [authToken, setAuthToken] = useState<string | null>(typeof window !== 'undefined' ? window.sessionStorage.getItem('authToken') : null);
+  const [authToken, setAuthToken] = useState<string | null>(typeof window !== 'undefined' ? window.localStorage.getItem('authToken') : null);
   
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -28,15 +28,19 @@ const App: React.FC = () => {
     // Subscribe to auth state broadcasts for reactive routing
     anyWindow?.electronAPI?.onAuthState?.((info: { status: 'signed-in'|'signed-out'; token?: string|null }) => {
       try {
-        if (info.status === 'signed-in') setAuthToken(info.token || window.sessionStorage.getItem('authToken'));
-        else setAuthToken(null);
+        if (info.status === 'signed-in') {
+          setAuthToken(info.token || window.localStorage.getItem('authToken'));
+        } else {
+          try { window.localStorage.removeItem('authToken'); } catch {}
+          setAuthToken(null);
+        }
       } catch {}
     });
     // Recover token from main process on mount to avoid unexpected redirects
     anyWindow?.electronAPI?.getAuthToken?.().then((r: { token?: string|null }) => {
       const t = r?.token || null;
       if (t) {
-        try { window.sessionStorage.setItem('authToken', t); } catch {}
+        try { window.localStorage.setItem('authToken', t); } catch {}
         setAuthToken(t);
       }
     }).catch(() => {});

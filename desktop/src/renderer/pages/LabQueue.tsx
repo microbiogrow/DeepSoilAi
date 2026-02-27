@@ -87,6 +87,11 @@ const LabQueue: React.FC = () => {
         setLabId(workspace.labId);
         return;
       }
+      const persistedLabId = window.localStorage.getItem('workspace:labId');
+      if (persistedLabId) {
+        setLabId(persistedLabId);
+        return;
+      }
       try {
         const result = await window.electronAPI.getActiveLab();
         if (result?.ok && result?.labId) {
@@ -225,43 +230,6 @@ const LabQueue: React.FC = () => {
     return map[status || 'pending'] || map.pending;
   };
 
-  if (!labId) {
-    return (
-      <div className="space-y-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold" style={{ color: theme.colors.text.primary }}>
-            Lab Queue
-          </h1>
-          <p className="mt-2" style={{ color: theme.colors.text.secondary }}>
-            Sample processing and workflow management for labs
-          </p>
-        </div>
-        <div className="p-8 rounded-xl border text-center" style={{
-          backgroundColor: theme.colors.surface.secondary,
-          borderColor: theme.colors.border.primary
-        }}>
-          <div className="text-6xl mb-4">🔬</div>
-          <h2 className="text-xl font-semibold mb-2" style={{ color: theme.colors.text.primary }}>
-            No Active Lab
-          </h2>
-          <p className="mb-4" style={{ color: theme.colors.text.secondary }}>
-            Go to Workspace to select or register your lab identity.
-          </p>
-          <button
-            onClick={() => navigate('/workspace')}
-            className="px-6 py-2 rounded-lg font-medium"
-            style={{
-              background: 'linear-gradient(135deg, #5df2ff 0%, #7cff85 100%)',
-              color: '#0a0e14'
-            }}
-          >
-            Open Workspace →
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -280,9 +248,37 @@ const LabQueue: React.FC = () => {
           </div>
         </div>
         <p style={{ color: theme.colors.text.secondary }}>
-          Manage samples assigned to your lab or claim new work.
+          {labId
+            ? 'Manage samples assigned to your lab or claim new work.'
+            : 'Showing local incoming samples. Connect your lab identity in Workspace to claim and sync queue actions.'}
         </p>
       </div>
+
+      {!labId && (
+        <div className="p-4 rounded-xl border" style={{
+          backgroundColor: theme.colors.surface.secondary,
+          borderColor: theme.colors.border.primary
+        }}>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold" style={{ color: theme.colors.text.primary }}>No Active Lab</p>
+              <p className="text-sm" style={{ color: theme.colors.text.secondary }}>
+                You can still review local pending samples. Open Workspace to register/select your lab for claim and status sync.
+              </p>
+            </div>
+            <button
+              onClick={() => navigate('/workspace')}
+              className="px-4 py-2 rounded-lg font-medium whitespace-nowrap"
+              style={{
+                background: 'linear-gradient(135deg, #5df2ff 0%, #7cff85 100%)',
+                color: '#0a0e14'
+              }}
+            >
+              Open Workspace →
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Error Display */}
       {error && (
@@ -344,7 +340,7 @@ const LabQueue: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {samples.map(sample => {
             const statusBadge = getLabStatusBadge(sample.lab_status);
-            const isClaimable = sample.lab_status === 'pending' && !sample.processing_lab_id;
+            const isClaimable = Boolean(labId) && sample.lab_status === 'pending' && !sample.processing_lab_id;
             return (
               <div
                 key={sample.id}

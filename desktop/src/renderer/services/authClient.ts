@@ -36,7 +36,7 @@ export async function login(email: string, password: string): Promise<LoginRespo
 
 export function getStoredToken(): string | null {
   try {
-    return window.sessionStorage.getItem('authToken');
+    return window.localStorage.getItem('authToken');
   } catch {
     return null;
   }
@@ -44,7 +44,7 @@ export function getStoredToken(): string | null {
 
 export function storeToken(token: string): void {
   try {
-    window.sessionStorage.setItem('authToken', token);
+    window.localStorage.setItem('authToken', token);
   } catch {
     // ignore
   }
