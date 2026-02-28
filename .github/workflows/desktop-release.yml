@@ -51,6 +51,29 @@ jobs:
         working-directory: desktop
         run: npm ci
 
+      - name: Restore ToupCam SDK dylib
+        # The dylib is gitignored (proprietary binary). We store it as an asset
+        # on a dedicated GitHub Release tagged 'sdk-assets'. Upload it once with:
+        #   gh release create sdk-assets --title "SDK Assets" --notes "Proprietary SDK binaries"
+        #   gh release upload sdk-assets desktop/sdk/toupcam/mac/libtoupcam.dylib
+        # If the release or asset doesn't exist the build continues with a warning
+        # (camera features will be absent from that DMG).
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p desktop/sdk/toupcam/mac
+          if gh release download sdk-assets \
+               --repo ${{ github.repository }} \
+               --pattern 'libtoupcam.dylib' \
+               --dir desktop/sdk/toupcam/mac \
+               --clobber 2>/dev/null; then
+            echo "✅ libtoupcam.dylib restored from sdk-assets release"
+          else
+            echo "⚠️  sdk-assets release not found — ToupCam SDK will be absent from this build"
+            echo "   Camera features will not work in this DMG."
+            echo "   To fix: gh release create sdk-assets && gh release upload sdk-assets desktop/sdk/toupcam/mac/libtoupcam.dylib"
+          fi
+
       - name: Compile TypeScript (main + renderer)
         working-directory: desktop
         run: npm run build

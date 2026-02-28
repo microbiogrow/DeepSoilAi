@@ -156,6 +156,16 @@ const targetLibPath = path.join(addonBuildDir, targetLibName);
 
 // Check if SDK library exists
 if (!fs.existsSync(sdkLibPath)) {
+  if (process.env.CI) {
+    // In CI the dylib is downloaded from the sdk-assets GitHub Release before this
+    // script runs. If it's still missing, warn but don't abort — the DMG will be
+    // produced without camera support. Fix by uploading to the sdk-assets release.
+    logWarning(`ToupCam SDK library not found at: ${sdkLibPath}`);
+    logWarning('DMG will be built without ToupCam camera support.');
+    logWarning('Upload the dylib to the sdk-assets GitHub Release to fix this.');
+    logSuccess('Native module rebuild complete (no ToupCam SDK).');
+    process.exit(0);
+  }
   logError(`ToupCam SDK library not found at: ${sdkLibPath}`);
   logError('Please ensure the ToupCam SDK is properly installed in the sdk/ directory');
   process.exit(1);
