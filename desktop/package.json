@@ -1,6 +1,6 @@
 {
   "name": "deepsoilai-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A cross-platform desktop application for soil sample analysis using microscope imaging and AI-powered organism detection",
   "main": "dist/main/index.js",
   "homepage": "./",
