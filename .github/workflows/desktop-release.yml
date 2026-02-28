@@ -1,0 +1,68 @@
+name: Desktop Release
+
+# Triggers when the release script pushes a version tag (e.g. v1.0.1)
+# or when manually triggered via the Actions UI.
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to GitHub Releases (always | never | onTag)'
+        required: false
+        default: 'always'
+
+permissions:
+  contents: write   # required to create/update GitHub Releases and upload assets
+
+jobs:
+  # ─── macOS ─────────────────────────────────────────────────────────────────
+  # Builds both arm64 (Apple Silicon) and x64 (Intel) DMGs in a single job
+  # because electron-builder cross-compiles them on the same macOS runner.
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Compile TypeScript (main + renderer)
+        working-directory: desktop
+        run: npm run build
+
+      - name: Rebuild native addons for Electron
+        working-directory: desktop
+        run: npm run rebuild-native
+
+      - name: Build DMGs and publish to GitHub Releases
+        working-directory: desktop
+        env:
+          # Built-in GITHUB_TOKEN is sufficient to create releases on this repo.
+          # electron-builder reads GH_TOKEN to authenticate with the GitHub API.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Skip Apple code-signing in CI (no certificates available).
+          # Users will see a Gatekeeper warning on first open; right-click → Open to bypass.
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          PUBLISH_MODE="${{ github.event.inputs.publish || 'always' }}"
+          npx electron-builder --mac --publish "$PUBLISH_MODE"
+
+      # Keep the DMGs as workflow artifacts as well (useful for debugging or
+      # if you want to download them directly from the Actions run page).
+      - name: Upload DMG artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg
+          path: desktop/release/*.dmg
+          retention-days: 30
