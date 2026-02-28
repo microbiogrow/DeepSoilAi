@@ -4,15 +4,22 @@ services:
 
   # Frontend Production Service
   frontend-prod:
-    image: ghcr.io/microbiogrow/deepsoilfrontendv4:${FRONTEND_TAG:-latest}
+    image: ghcr.io/microbiogrow/deepsoilfrontendv4:${FRONTEND_TAG:-prod}
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
     container_name: deepsoil_frontend_prod
     restart: always
+    env_file:
+      - ./.env
     environment:
       - NODE_ENV=production
       - NEXT_TELEMETRY_DISABLED=1
+      - NEXT_PUBLIC_SITE_URL=https://www.deepsoil.ai
+      - PORT=3000
       # Enable Next.js API fallback rewrites to backend for routes not handled
       # by filesystem-based API routes (e.g. /api/xylo/stream)
       - INTERNAL_BACKEND_API_URL=http://backend-prod:${PORT:-8000}
+      - XYLO_API_URL=http://backend-prod:8000
       # PAT (classic, repo scope) for the /api/releases/* download proxy.
       # Add GITHUB_TOKEN=ghp_... to the .env file on the DigitalOcean server.
       - GITHUB_TOKEN=${GITHUB_TOKEN}
@@ -22,21 +29,19 @@ services:
       - sharednet
 
   # Backend Production Service
+  # NOTE: Backend image is pinned to a specific tag on the server.
+  # Update BACKEND_TAG in .env or set it explicitly before deploying a new backend version.
   backend-prod:
-    image: ghcr.io/microbiogrow/deepsoilbackendv4:${BACKEND_TAG:-latest}
+    image: ghcr.io/microbiogrow/deepsoilbackendv4:${BACKEND_TAG:-20260228-1631}
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
     container_name: deepsoil_backend_prod
     restart: always
     env_file:
       - ./.env
-    # Environment variables below will be automatically sourced from a '.env' 
-    # file located in this same directory (/var/www/deepsoil-current/)
-    # Ensure that .env file exists and contains all necessary variables.
-    # Example: PORT=8000, SUPABASE_URL=..., etc.
-    # You can explicitly specify the file if needed:
-    # env_file: ./.env 
     environment:
-      # Optionally set NODE_ENV here if not in .env
       - NODE_ENV=production
+      - FRONTEND_URL=https://www.deepsoil.ai
       # Local LLM endpoint disabled for demo (cloud-only mode)
       # - OLLAMA_HOST=http://ollama:11434
       - XYLO_DISABLE_OLLAMA=true
@@ -46,8 +51,6 @@ services:
       - MEDIA_DEDUPE_TENANTS=${MEDIA_DEDUPE_TENANTS}
       # Other variables (PORT, SUPABASE_URL, etc.) are loaded from .env
     ports:
-      # Maps the host port (defined by $PORT in .env, defaults to 8000 if unset)
-      # to the container port (defined by $PORT in .env, defaults to 8000 if unset)
       - "${PORT:-8000}:${PORT:-8000}"
     networks:
       - sharednet
