@@ -33,9 +33,9 @@ native/*-modules/
 *.o
 *.d
 
-# SDK library files (these are large and should be downloaded separately)
-sdk/
-*.dylib
+# SDK library files — tracked in git (private repo, no public exposure risk).
+# Committing the dylib means CI can build without any external download step.
+# sdk/ and *.dylib are intentionally NOT ignored here.
 *.so
 *.dll
 
