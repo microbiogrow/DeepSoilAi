@@ -101,6 +101,8 @@ export async function uploadMediaToCloud(params: {
   const { bucket, destPath, filePath } = params;
 
   try {
+    const fileStat = await fs.promises.stat(filePath);
+    const expectedSizeBytes = Math.max(0, Number(fileStat.size || 0));
     let lastError = 'Upload failed: no valid auth mode';
 
     for (const mode of authModesInOrder()) {
@@ -109,7 +111,11 @@ export async function uploadMediaToCloud(params: {
       const presignedResp = await fetch(`${API_BASE}/storage/presigned-upload`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...authHeaders },
-        body: JSON.stringify({ bucket, path: destPath }),
+        body: JSON.stringify({
+          bucket,
+          path: destPath,
+          expected_size_bytes: expectedSizeBytes,
+        }),
       });
 
       if (!presignedResp.ok) {

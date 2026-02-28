@@ -14,6 +14,7 @@ export type SignedDownloadResponse = {
 export type PresignedUploadRequest = {
   bucket: string;
   path: string;
+  expected_size_bytes?: number;
 };
 
 export type PresignedUploadResponse = {
@@ -86,9 +87,19 @@ function getSupabaseClient(): SupabaseClient {
 // Upload a file via the signed upload URL token using Supabase SDK.
 // Usage: await uploadViaSignedUrl({ bucket, path }, fileOrBlob)
 export async function uploadViaSignedUrl(req: PresignedUploadRequest, file: File | Blob): Promise<{ path: string } | null> {
-  const { token } = await getPresignedUpload(req);
+  const requestWithSize: PresignedUploadRequest = {
+    ...req,
+    expected_size_bytes:
+      typeof req.expected_size_bytes === 'number'
+        ? req.expected_size_bytes
+        : ((file as File).size || 0),
+  };
+
+  const { token } = await getPresignedUpload(requestWithSize);
   const client = getSupabaseClient();
-  const { data, error } = await client.storage.from(req.bucket).uploadToSignedUrl(req.path, token, file);
+  const { data, error } = await client.storage
+    .from(req.bucket)
+    .uploadToSignedUrl(req.path, token, file);
   if (error) {
     throw new Error(`Upload failed: ${error.message}`);
   }

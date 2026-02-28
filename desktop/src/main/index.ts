@@ -532,6 +532,8 @@ async function resolveActiveUserId(): Promise<string|null> {
 // Internal helper to perform cloud upload of a local file for a given bucket/path
 async function performCloudUpload(bucket: string, destPath: string, filePath: string): Promise<{ ok: boolean; path?: string; error?: string }>{
   try {
+    const fileStat = await fs.promises.stat(filePath);
+    const expectedSizeBytes = Math.max(0, Number(fileStat.size || 0));
     const base = resolveApiBase().replace(/\/$/, '');
     const authHeaders: Record<string,string> = {};
     // Prefer scoped API key for storage uploads when available; JWT remains fallback
@@ -544,7 +546,11 @@ async function performCloudUpload(bucket: string, destPath: string, filePath: st
     const presignedResp = await fetch(`${base}/storage/presigned-upload`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({ bucket, path: destPath })
+      body: JSON.stringify({
+        bucket,
+        path: destPath,
+        expected_size_bytes: expectedSizeBytes,
+      })
     });
     if (!presignedResp.ok) {
       // Broadcast lightweight diag log for visibility
@@ -3100,6 +3106,8 @@ function setupIpcHandlers(): void {
       if (!bucket || !destPath || !filePath) {
         return { ok: false, error: 'Missing bucket, path or filePath' };
       }
+      const fileStat = await fs.promises.stat(filePath);
+      const expectedSizeBytes = Math.max(0, Number(fileStat.size || 0));
       // First, request a presigned upload token from the API
       const base = resolveApiBase().replace(/\/$/, '');
       const authHeaders: Record<string,string> = {};
@@ -3113,7 +3121,11 @@ function setupIpcHandlers(): void {
       const presignedResp = await fetch(`${base}/storage/presigned-upload`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...authHeaders },
-        body: JSON.stringify({ bucket, path: destPath })
+        body: JSON.stringify({
+          bucket,
+          path: destPath,
+          expected_size_bytes: expectedSizeBytes,
+        })
       });
       if (!presignedResp.ok) {
         const t = await presignedResp.text().catch(() => '');
