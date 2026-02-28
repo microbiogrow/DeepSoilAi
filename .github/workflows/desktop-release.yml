@@ -26,6 +26,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Python 3.11
+        # node-gyp (used by electron-rebuild) requires distutils, which was
+        # removed from the stdlib in Python 3.12. Pin 3.11 to avoid the error:
+        # "ModuleNotFoundError: No module named 'distutils'"
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
