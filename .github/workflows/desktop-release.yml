@@ -41,6 +41,12 @@ jobs:
           cache: 'npm'
           cache-dependency-path: desktop/package-lock.json
 
+      - name: Install system libraries for canvas native addon
+        # The 'canvas' npm package requires Cairo, Pango, and friends.
+        # These are not present on the macOS runner by default.
+        run: |
+          brew install cairo pango libpng jpeg giflib librsvg pkg-config
+
       - name: Install dependencies
         working-directory: desktop
         run: npm ci
