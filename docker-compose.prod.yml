@@ -27,7 +27,9 @@ services:
     ports:
       - "3000:3000"
     networks:
-      - sharednet
+      sharednet:
+        aliases:
+          - backend-prod
 
   # Backend Production Service
   # NOTE: Backend image is pinned to a specific tag on the server.

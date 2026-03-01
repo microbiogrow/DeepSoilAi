@@ -1,0 +1,72 @@
+name: Deploy Compose to Staging
+
+on:
+  push:
+    branches:
+      - staging
+      - dev
+
+  workflow_dispatch:
+
+jobs:
+  deploy-compose:
+    name: Sync Compose and Restart Services
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy docker-compose.staging.yml to staging server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.STAGING_SSH_HOST }}
+          username: ${{ secrets.STAGING_SSH_USERNAME }}
+          key: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
+          port: 22
+          source: docker-compose.staging.yml
+          target: /var/www/deepsoil-staging/
+          strip_components: 0
+
+      - name: Apply compose changes on staging server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.STAGING_SSH_HOST }}
+          username: ${{ secrets.STAGING_SSH_USERNAME }}
+          key: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            set -e
+            mkdir -p /var/www/deepsoil-staging
+            cd /var/www/deepsoil-staging
+
+            echo "Logging into GHCR..."
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+            echo "Pulling latest images..."
+            docker compose -f docker-compose.staging.yml pull
+
+            echo "Applying compose updates..."
+            docker compose -f docker-compose.staging.yml up -d --remove-orphans
+
+            echo "Waiting for services to stabilize..."
+            sleep 10
+
+            echo "Checking backend health..."
+            BACKEND_PORT="${PORT:-8000}"
+            if docker exec deepsoil_backend_staging curl -sf "http://localhost:${BACKEND_PORT}/api/health" >/dev/null 2>&1; then
+              echo "Backend is healthy"
+            else
+              echo "Backend health check failed. Showing last 100 log lines:"
+              docker logs deepsoil_backend_staging --tail 100 2>&1 || true
+              exit 1
+            fi
+
+            echo "Pruning dangling images..."
+            docker image prune -f
+
+            echo "Compose deployment complete"

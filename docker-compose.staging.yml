@@ -5,13 +5,21 @@ services:
     image: ghcr.io/microbiogrow/deepsoilfrontendv4:latest # Consider using a staging-specific tag in the future
     container_name: deepsoil_frontend_staging
     restart: always
+    env_file:
+      - ./.env.staging
     environment:
       - NODE_ENV=production # Staging should mimic production
-      - NEXT_TELEMETRY_DISABLED=1 
+      - NEXT_TELEMETRY_DISABLED=1
+      - PORT=3000
+      - BACKEND_PORT=${PORT:-8000}
+      - INTERNAL_BACKEND_API_URL=http://backend-staging:${PORT:-8000}
+      - XYLO_API_URL=http://backend-staging:${PORT:-8000}
     ports:
       - "3000:3000"
     networks:
-      - sharednet
+      sharednet:
+        aliases:
+          - backend-staging
 
   # Backend Staging Service
   backend-staging:
