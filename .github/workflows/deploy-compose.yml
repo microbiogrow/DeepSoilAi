@@ -29,7 +29,6 @@ jobs:
           port: 22
           source: docker-compose.prod.yml
           target: /var/www/deepsoil-current/
-          rm: true
           strip_components: 0
 
       - name: Apply compose changes on production server
