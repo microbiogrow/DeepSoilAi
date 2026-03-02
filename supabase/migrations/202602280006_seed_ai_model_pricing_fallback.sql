@@ -1,3 +1,6 @@
+-- Disable the pricing history trigger temporarily structure to prevent failing on no user ID
+ALTER TABLE ai_model_pricing DISABLE TRIGGER log_pricing_changes_trigger;
+
 INSERT INTO ai_model_pricing (
   model_id,
   model_name,
@@ -29,3 +32,5 @@ ON CONFLICT (model_id) DO UPDATE SET
   target_margin_percent = EXCLUDED.target_margin_percent,
   is_active = EXCLUDED.is_active,
   updated_at = CURRENT_TIMESTAMP;
+
+ALTER TABLE ai_model_pricing ENABLE TRIGGER log_pricing_changes_trigger;
