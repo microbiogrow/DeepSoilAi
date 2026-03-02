@@ -35,7 +35,7 @@ services:
   # NOTE: Backend image is pinned to a specific tag on the server.
   # Update BACKEND_TAG in .env or set it explicitly before deploying a new backend version.
   backend-prod:
-    image: ghcr.io/microbiogrow/deepsoilbackendv4:${BACKEND_TAG:-20260228-1631}
+    image: ghcr.io/microbiogrow/deepsoilbackendv4:${BACKEND_TAG:-prod}
     labels:
       - com.centurylinklabs.watchtower.enable=true
     container_name: deepsoil_backend_prod
