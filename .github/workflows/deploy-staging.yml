@@ -5,6 +5,8 @@ on:
     branches:
       - staging
       - dev
+    paths:
+      - 'docker-compose.staging.yml'
 
   workflow_dispatch:
 

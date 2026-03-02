@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'docker-compose.prod.yml'
 
   workflow_dispatch:
 
