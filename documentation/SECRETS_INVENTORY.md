@@ -4,17 +4,28 @@ This document captures the minimal set of GitHub secrets needed by active workfl
 
 ## Active Workflows and Required Secrets (Parent Monorepo)
 
+- deploy-compose.yml (production)
+  - Required:
+    - `PROD_SSH_HOST`
+    - `PROD_SSH_USER`
+    - `PROD_SSH_KEY`
+  - Notes:
+    - Uses the built-in `GITHUB_TOKEN` for GHCR login over SSH.
+    - GHCR packages must grant Actions access to the `DeepSoilAi` repo (package settings).
+
+- deploy-staging.yml (staging)
+  - Required:
+    - `STAGING_SSH_HOST`
+    - `STAGING_SSH_USERNAME`
+    - `STAGING_SSH_PRIVATE_KEY`
+  - Notes:
+    - Uses the built-in `GITHUB_TOKEN` for GHCR login over SSH.
+    - GHCR packages must grant Actions access to the `DeepSoilAi` repo (package settings).
+
 - db-migrate.yml (kept)
   - Required (environment-scoped): `DB_URL`
     - One per environment: production, staging, dev.
     - Use Supabase Project → Database → Connection string → Method: "Direct" (full Postgres URI).
-
-- Archived in parent (owned by service repos):
-  - backend-smoke-validate.yml
-  - frontend-build-publish.yml
-  - dispatch-frontend.yml / dispatch-backend.yml
-  - migrate-db*.yml variants
-  - publish-ui.yml (use only in UI repo if actively publishing)
 
 ## Runtime Environment Variables (managed outside GitHub)
 
@@ -28,7 +39,8 @@ Managed via production/staging compose or server env, not in Actions:
 ## Secrets Ownership (Decoupled CI)
 
 - Parent monorepo:
-  - Keep only environment-scoped `DB_URL` for migrations.
+  - Required for compose deploy: `PROD_SSH_HOST`, `PROD_SSH_USER`, `PROD_SSH_KEY`, plus staging equivalents.
+  - Required for migrations: environment-scoped `DB_URL`.
   - Do not store `NPM_TOKEN` here.
 
 - Frontend repo:
@@ -44,7 +56,6 @@ Managed via production/staging compose or server env, not in Actions:
 - Keep (must-have):
   - `DB_URL` in each environment used by `db-migrate.yml`.
 - Optional (keep only if intentionally used by parent):
-  - `PROD_SSH_HOST`, `PROD_SSH_USER`, `PROD_SSH_KEY`, `PROD_GHCR_TOKEN`, `PROD_COMPOSE_FILE_PATH`
   - `ORG_WORKFLOW_PAT` only if parent triggers child repos via repository_dispatch.
   - Do not keep `NPM_TOKEN` in parent; it belongs in frontend repo.
 
@@ -54,20 +65,20 @@ Managed via production/staging compose or server env, not in Actions:
    - GitHub → Repo → Settings → Environments → production/staging/dev → Add secret `DB_URL` with Supabase Direct URI.
 2. Verify `db-migrate.yml` runs:
    - Trigger with `inputs.environment=production` → confirm dry-run, then apply.
-3. If using remote backend smoke/ops:
-   - Recreate `PROD_SSH_*`, `PROD_GHCR_TOKEN`, `PROD_COMPOSE_FILE_PATH` in repo secrets.
+3. Verify compose deploy workflows have SSH secrets:
+  - Production: `PROD_SSH_HOST`, `PROD_SSH_USER`, `PROD_SSH_KEY`.
+  - Staging: `STAGING_SSH_HOST`, `STAGING_SSH_USERNAME`, `STAGING_SSH_PRIVATE_KEY`.
 4. For frontend/npm publishing (if needed):
    - Recreate `CROSS_REPO_TOKEN` and/or `NPM_TOKEN`.
 5. Confirm workflows pass; remove any remaining deprecated workflows to reduce confusion.
 
 ## Usage Scan Evidence (2026-02-10)
 
-- DB_URL: referenced in [/.github/workflows/db-migrate.yml](.github/workflows/db-migrate.yml#L31-L59) for Supabase migrations.
-- PROD_SSH_HOST/USER/KEY/GHCR_TOKEN/GHCR_USERNAME/COMPOSE_FILE_PATH: referenced in [/.github/workflows/backend-smoke-validate.yml](.github/workflows/backend-smoke-validate.yml#L640-L740) under the auto deploy job on `main`/`staging`. Pruning these will cause that job to fail on pushes unless guarded.
-- CROSS_REPO_TOKEN: referenced in [/.github/workflows/frontend-build-publish.yml](.github/workflows/frontend-build-publish.yml#L50-L244) and [/.github/workflows/backend-smoke-validate.yml](.github/workflows/backend-smoke-validate.yml#L26-L98, .github/workflows/backend-smoke-validate.yml#L497-L569). Workflows fall back to `GITHUB_TOKEN` where possible.
-- NPM_TOKEN: referenced in [frontendv4/.github/workflows/deploy.yml](frontendv4/.github/workflows/deploy.yml#L14-L117), [frontendv4/.npmrc](frontendv4/.npmrc#L2), and [frontendv4/Dockerfile](frontendv4/Dockerfile#L10). Needed if builds/install pull private packages via GitHub Packages.
-- GH_PACKAGES_TOKEN: referenced in [/.github/workflows/publish-ui.yml](.github/workflows/publish-ui.yml#L62) with fallback to `GITHUB_TOKEN`.
-- ORG_WORKFLOW_PAT: referenced in [/.github/workflows/dispatch-frontend.yml](.github/workflows/dispatch-frontend.yml#L21) and [/.github/workflows/dispatch-backend.yml](.github/workflows/dispatch-backend.yml#L21). These dispatch workflows are deprecated; prune token if workflows remain disabled.
+- DB_URL: referenced in [/.github/workflows/db-migrate.yml](.github/workflows/db-migrate.yml).
+- PROD_SSH_HOST/USER/KEY: referenced in [/.github/workflows/deploy-compose.yml](.github/workflows/deploy-compose.yml).
+- STAGING_SSH_HOST/USERNAME/PRIVATE_KEY: referenced in [/.github/workflows/deploy-staging.yml](.github/workflows/deploy-staging.yml).
+- NPM_TOKEN: referenced in [frontendv4/.github/workflows/deploy.yml](frontendv4/.github/workflows/deploy.yml).
 
-Recommendation: If you plan to prune `PROD_*` secrets now, consider disabling or gating the `deploy-prod` job to avoid failing CI on pushes to `main`/`staging`.
-Update: Parent no longer deploys services; service repos own build/deploy. Use repository_dispatch only if you want parent to trigger them and keep `ORG_WORKFLOW_PAT` for that case.
+Recommendation: If you prune `PROD_*` or `STAGING_*` secrets, the corresponding compose deploy workflows will fail on pushes.
+
+Update: Service repos still own image build/push. The parent repo owns **Compose deploy** only.

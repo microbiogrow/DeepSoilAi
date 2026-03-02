@@ -46,7 +46,7 @@ jobs:
 
             echo "Logging into GHCR..."
             docker logout ghcr.io || true
-            echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u microbiogrow --password-stdin
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u microbiogrow --password-stdin
 
             echo "Pulling latest images..."
             docker compose -f docker-compose.staging.yml pull
@@ -61,7 +61,8 @@ jobs:
             sleep 10
 
             echo "Checking backend health..."
-            BACKEND_PORT="${PORT:-8000}"
+            BACKEND_PORT="$(docker exec deepsoil_backend_staging sh -lc 'printf "%s" "${PORT:-8000}"' 2>/dev/null || true)"
+            BACKEND_PORT="${BACKEND_PORT:-8000}"
             if docker exec deepsoil_backend_staging curl -sf "http://localhost:${BACKEND_PORT}/api/health" >/dev/null 2>&1; then
               echo "Backend is healthy"
             else

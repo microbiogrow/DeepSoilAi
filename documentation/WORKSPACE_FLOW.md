@@ -11,13 +11,14 @@ This workspace includes multiple Git repositories side by side:
 - CI/CD runs in the corresponding remote repository:
   - Frontend changes → push to `frontendv4` repo → its Actions build/publish/deploy.
   - Backend changes → push to `deepsoilbackendv4` repo → its Actions build/publish/deploy.
-  - Parent changes → push to `DeepSoilAi` repo → only parent workflows (e.g., Supabase migrations) run.
+  - Parent changes → push to `DeepSoilAi` repo → parent workflows run (Supabase migrations + Compose deploy).
 
 ## Parent Monorepo responsibilities
 
 - Owns Supabase migrations (`db-migrate.yml`).
+- Owns Docker Compose for production/staging and deploys Compose changes to servers.
 - Does NOT build/publish frontend or backend images.
-- Optionally triggers child repos via `repository_dispatch` (requires `ORG_WORKFLOW_PAT`).
+- Optionally triggers child repos via `repository_dispatch` (requires `ORG_WORKFLOW_PAT`) — not used in the current deploy model.
 
 ## Service Repos responsibilities
 
@@ -26,6 +27,6 @@ This workspace includes multiple Git repositories side by side:
 
 ## Tips
 
-- Avoid editing subfolder `.github/workflows` in the parent; they won’t run here.
+- Parent workflows **do** run in the parent repo; avoid editing the *service repos’* workflows unless you intend to change their CI/CD.
 - If you need parent-triggered builds, use `repository_dispatch` and keep the PAT in parent secrets.
 - Keep environment secrets scoped to the repo that uses them.

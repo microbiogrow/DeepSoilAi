@@ -60,6 +60,7 @@ jobs:
             sleep 10
 
             echo "Checking backend health..."
+            BACKEND_PORT="$(docker exec deepsoil_backend_prod sh -lc 'printf "%s" "${PORT:-8000}"' 2>/dev/null || true)"
             BACKEND_PORT="${BACKEND_PORT:-8000}"
             if docker exec deepsoil_backend_prod curl -sf "http://localhost:${BACKEND_PORT}/api/health" >/dev/null 2>&1; then
               echo "Backend is healthy"

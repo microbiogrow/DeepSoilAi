@@ -25,12 +25,12 @@ This document outlines the steps required to set up and configure the staging en
     -   [ ] Install Docker Engine ([Docker's official documentation](https://docs.docker.com/engine/install/)).
     -   [ ] Install Docker Compose ([Docker's official documentation](https://docs.docker.com/compose/install/)).
 -   [ ] **Create Deployment Directory:**
-    -   [ ] Create the directory where the application code will be cloned (e.g., `/var/www/deepsoil-staging`).
-    -   [ ] Ensure the user who will perform the `git pull` (likely the SSH user for GitHub Actions) has write permissions to this directory.
+    -   [ ] Create the directory where the compose file and env file will live (e.g., `/var/www/deepsoil-staging`).
+    -   [ ] Ensure the SSH user used by GitHub Actions has write permissions to this directory.
 -   [ ] **Set up SSH Access for GitHub Actions:**
     -   [ ] Generate an SSH key pair specifically for GitHub Actions deployments if you don't already have one you want to reuse.
     -   [ ] Add the public key to the `~/.ssh/authorized_keys` file of the user that GitHub Actions will SSH in as (e.g., `root` or a dedicated `deploy` user).
-    -   [ ] Securely store the private key (this will become the `STAGING_SSH_KEY` secret in GitHub).
+    -   [ ] Securely store the private key (this will become the `STAGING_SSH_PRIVATE_KEY` secret in GitHub).
 -   [ ] **Create `.env.staging` File:**
     -   [ ] On the staging server, inside your deployment directory (e.g., `/var/www/deepsoil-staging/.env.staging`), create the environment file.
     -   [ ] Populate it with all necessary environment variables for the staging frontend and backend, using the credentials from your staging Supabase project and Stripe test account:
@@ -52,20 +52,19 @@ This document outlines the steps required to set up and configure the staging en
 
 ## III. GitHub Actions Setup for Automated Staging Deployment
 
--   [ ] **Add GitHub Secrets:**
+-   [ ] **Add GitHub Secrets (Parent repo: DeepSoilAi):**
     -   In your `DeepSoilAi` GitHub repository settings (Settings > Secrets and variables > Actions > New repository secret):
-        -   [ ] `STAGING_HOST`: The IP address or hostname of your staging droplet.
-        -   [ ] `STAGING_USER`: The username for SSHing into your staging droplet (e.g., `root` or a dedicated `deploy` user).
-        -   [ ] `STAGING_SSH_KEY`: The private SSH key that has access to your staging droplet.
-        -   [ ] `STAGING_DEPLOY_PATH`: The absolute path on your staging droplet where the code will be deployed (e.g., `/var/www/deepsoil-staging`).
--   [ ] **Create Staging Deployment Workflow File:**
-    -   [ ] Create `.github/workflows/deploy-staging.yml`.
-    -   [ ] Define the workflow to trigger on pushes to your chosen staging branch.
-    -   [ ] Configure the `deploy` job to:
-        -   Checkout code.
-        -   Use an action like `appleboy/ssh-action` to connect to the staging server.
-        -   Execute deployment commands: `cd` to deploy path, `git pull`, `docker-compose -f docker-compose.staging.yml pull`, `docker-compose -f docker-compose.staging.yml up -d --remove-orphans`, optional `docker image prune -af`.
-    -   *(The assistant will help generate this file content once the trigger branch is decided).*
+        -   [ ] `STAGING_SSH_HOST`: The IP address or hostname of your staging server.
+        -   [ ] `STAGING_SSH_USERNAME`: The SSH username (e.g., `root` or a dedicated `deploy` user).
+        -   [ ] `STAGING_SSH_PRIVATE_KEY`: The private SSH key that has access to the staging server.
+-   [ ] **Confirm the deploy workflow matches the intended flow:**
+    -   [ ] Workflow file: `.github/workflows/deploy-staging.yml`.
+    -   [ ] Trigger branches: `staging` and `dev`.
+    -   [ ] Deployment model: GitHub Actions SCPs only `docker-compose.staging.yml` to `/var/www/deepsoil-staging/`, then SSH runs `docker compose pull` + `docker compose up -d --remove-orphans`.
+    -   [ ] IMPORTANT: This deploy does not `git pull` or clone code onto the server; the server must already have `/var/www/deepsoil-staging/.env.staging` present.
+-   [ ] **Verify GHCR package access for staging deploy:**
+    -   [ ] The `DeepSoilAi` repo must have Actions access to pull the private GHCR images used by `docker-compose.staging.yml`.
+    -   [ ] If you ever see "login succeeded" but `docker compose pull` is denied, re-check GHCR package settings (Actions/repository access).
 
 ## IV. Nginx Configuration for Staging (Optional but Recommended)
 

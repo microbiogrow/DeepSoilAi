@@ -2,6 +2,12 @@
 
 This guide helps configure the parent repository to trigger child backend/frontend builds via `repository_dispatch`.
 
+Status: This is **not used in the current CI/CD model**. The current setup is:
+- Service repos build/push images.
+- Parent repo deploys Docker Compose changes via SSH.
+
+Only use this document if you intentionally re-introduce parent → child `repository_dispatch` workflows.
+
 ## Create the Personal Access Token (PAT)
 - Scope: `repo`, `workflow`
 - Organization SSO: Enabled
