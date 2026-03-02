@@ -44,7 +44,8 @@ jobs:
 
             echo "Logging into GHCR..."
             docker logout ghcr.io || true
-            echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u microbiogrow --password-stdin
+            source .env
+            echo "$GHCR_PAT" | docker login ghcr.io -u microbiogrow --password-stdin
 
             echo "Pulling latest images..."
             docker compose -f docker-compose.prod.yml pull
