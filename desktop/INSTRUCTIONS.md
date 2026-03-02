@@ -6,16 +6,17 @@ This comprehensive guide provides instructions for installing, configuring, and 
 
 1. [Introduction](#introduction)
 2. [System Requirements](#system-requirements)
-3. [Installation](#installation)
-4. [Getting Started](#getting-started)
-5. [Camera Setup and Calibration](#camera-setup-and-calibration)
-6. [Sample Management](#sample-management)
-7. [Capturing Images and Videos](#capturing-images-and-videos)
-8. [Working with Slides and Frames](#working-with-slides-and-frames)
-9. [Data Management](#data-management)
-10. [Troubleshooting](#troubleshooting)
-11. [Development Guide](#development-guide)
-12. [Frequently Asked Questions](#frequently-asked-questions)
+3. [Microscope Recommendations and Requirements](#microscope-recommendations-and-requirements)
+4. [Installation](#installation)
+5. [Getting Started](#getting-started)
+6. [Camera Setup and Calibration](#camera-setup-and-calibration)
+7. [Sample Management](#sample-management)
+8. [Capturing Images and Videos](#capturing-images-and-videos)
+9. [Working with Slides and Frames](#working-with-slides-and-frames)
+10. [Data Management](#data-management)
+11. [Troubleshooting](#troubleshooting)
+12. [Development Guide](#development-guide)
+13. [Frequently Asked Questions](#frequently-asked-questions)
 
 ## Introduction
 
@@ -47,6 +48,41 @@ DeepSoilAI-Desktop is a specialized desktop application designed for soil scient
   - Or any ToupCam SDK Compatible Device
 - **Connectivity**:
   - Internet connection for cloud sync features
+
+## Microscope Recommendations and Requirements
+
+### 1.1.1 Compound Microscope Specifications
+
+- **Total magnification**: 40X, 100X, 250X, 400X (higher magnification is not needed)
+- **Eyepieces**: Wide field WF10X (higher magnification eyepieces generally decrease resolution)
+- **Objective lenses**: Achromatic DIN 4X, 10X, 40X(S)
+- **Viewing head**: 45° inclined, 360° swiveling trinocular
+  - Sliding adjustable interpupillary distance: 2-3/16 inch to 2-15/16 inch (55 mm to 75 mm)
+  - Ocular diopter adjustable on one eye tube; dual adjustable diopters are acceptable but not required
+- **Nosepiece**: Revolving quadruple (space for 4 objective lenses)
+- **Focus adjustment**: Coaxial coarse and fine knobs on both sides
+- **Stage**: Mechanical double layer, 4-1/2 inch × 4-15/16 inch (115 mm × 125 mm)
+  - Stage X-Y stroke (travel range): 2-13/16 inch × 1-3/16 inch (70 mm × 30 mm)
+- **Condenser and diaphragm**: NA 1.25 Abbe condenser with iris diaphragm
+- **Transmitted (lower) illuminator**: LED, intensity adjustable
+- **Power supply**: AC/DC adapter, 100V-240V (UL approved)
+- **Warranty**: 5-year warranty against manufacturing defects is recommended
+
+### 1.1.2 Additional Equipment for Biological Assessment
+
+1. **Slides**
+  - Size: 3.6 x 3.1 x 1.2 inches
+2. **Coverslips**
+  - Square cover glass, 18 mm × 18 mm, No. #1.5 thickness (0.17 mm / 170 µm)
+  - Use #1.5 thick coverslips for biological assessments
+3. **Test tubes**
+  - Size: 15 ml, conical bottom, plastic, screw-top lid
+  - Must include a 1 ml mark (assessment uses 1 ml of compost/material)
+4. **Transfer pipettes**
+  - Karter Scientific 206H2
+  - 3 ml graduated transfer pipettes, Vol 7 ml, 1/2 ml graduations, 155 mm
+5. **Phone imaging mount**
+  - Gosky Universal Mount for holding a cell phone for microscope imaging (or better alternative)
 
 ## Installation
 
