@@ -52,6 +52,9 @@ jobs:
             docker compose -f docker-compose.staging.yml pull
 
             echo "Applying compose updates..."
+            echo "Removing any stale named containers..."
+            docker rm -f deepsoil_backend_staging 2>/dev/null || true
+            docker rm -f deepsoil_frontend_staging 2>/dev/null || true
             docker compose -f docker-compose.staging.yml up -d --remove-orphans
 
             echo "Waiting for services to stabilize..."
