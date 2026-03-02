@@ -1,5 +1,5 @@
--- Disable the pricing history trigger temporarily structure to prevent failing on no user ID
-ALTER TABLE ai_model_pricing DISABLE TRIGGER log_pricing_changes_trigger;
+-- Disable triggers for this transaction to prevent pricing history constraint violations
+SET session_replication_role = replica;
 
 INSERT INTO ai_model_pricing (
   model_id,
@@ -33,4 +33,5 @@ ON CONFLICT (model_id) DO UPDATE SET
   is_active = EXCLUDED.is_active,
   updated_at = CURRENT_TIMESTAMP;
 
-ALTER TABLE ai_model_pricing ENABLE TRIGGER log_pricing_changes_trigger;
+-- Re-enable triggers
+SET session_replication_role = DEFAULT;
