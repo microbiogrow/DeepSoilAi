@@ -84,7 +84,7 @@ CREATE POLICY content_media_admin_manage ON public.content_media
             SELECT 1
             FROM public.profiles
             WHERE profiles.id = auth.uid()
-              AND profiles.user_role IN ('admin', 'super_admin')
+                            AND profiles.user_role::text IN ('admin', 'super_admin')
         )
     )
     WITH CHECK (
@@ -92,7 +92,7 @@ CREATE POLICY content_media_admin_manage ON public.content_media
             SELECT 1
             FROM public.profiles
             WHERE profiles.id = auth.uid()
-              AND profiles.user_role IN ('admin', 'super_admin')
+                            AND profiles.user_role::text IN ('admin', 'super_admin')
         )
     );
 
@@ -118,7 +118,7 @@ CREATE POLICY content_media_placements_admin_manage ON public.content_media_plac
             SELECT 1
             FROM public.profiles
             WHERE profiles.id = auth.uid()
-              AND profiles.user_role IN ('admin', 'super_admin')
+                            AND profiles.user_role::text IN ('admin', 'super_admin')
         )
     )
     WITH CHECK (
@@ -126,7 +126,7 @@ CREATE POLICY content_media_placements_admin_manage ON public.content_media_plac
             SELECT 1
             FROM public.profiles
             WHERE profiles.id = auth.uid()
-              AND profiles.user_role IN ('admin', 'super_admin')
+                            AND profiles.user_role::text IN ('admin', 'super_admin')
         )
     );
 
