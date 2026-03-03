@@ -1,0 +1,13 @@
+# CODEOWNERS — Require review for deploy-critical files.
+# See documentation/DEPLOYMENT_CICD.md for architecture rules.
+
+# Production compose file — single source of truth for container orchestration.
+# Changes trigger deploy-compose.yml which restarts ALL production services.
+docker-compose.prod.yml @microbiogrow
+
+# Staging compose
+docker-compose.staging.yml @microbiogrow
+
+# Parent deploy workflows
+.github/workflows/deploy-compose.yml @microbiogrow
+.github/workflows/deploy-staging.yml @microbiogrow

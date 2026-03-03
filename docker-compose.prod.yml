@@ -1,4 +1,17 @@
-# /var/www/deepsoil-current/docker-compose.yml
+# ============================================================================
+# PRODUCTION COMPOSE FILE — Single source of truth for container orchestration.
+# Owned by the parent repo (DeepSoilAi). See documentation/DEPLOYMENT_CICD.md.
+#
+# RULES:
+#   1. This file is the ONLY compose definition for production.
+#      Do NOT create copies in sub-repos (deepsoilbackendv4, frontendv4).
+#   2. Frontend = port 3000, Backend = port ${BACKEND_PORT:-8000}.
+#      The backend environment block MUST override PORT to BACKEND_PORT
+#      because .env has PORT=3000 (for frontend).
+#   3. Both services share .env via env_file — be careful with variable names.
+#   4. Changes to this file trigger deploy-compose.yml automatically.
+# ============================================================================
+# Deployed to: /var/www/deepsoil-current/docker-compose.prod.yml
 
 services:
 

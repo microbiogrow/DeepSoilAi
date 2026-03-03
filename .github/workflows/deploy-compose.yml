@@ -1,3 +1,15 @@
+# ============================================================================
+# PARENT REPO WORKFLOW — Owns the compose file and orchestrates ALL services.
+#
+# RULES (see documentation/DEPLOYMENT_CICD.md):
+#   1. This is the ONLY repo that SCPs docker-compose.prod.yml to the server.
+#   2. Sub-repos (backend, frontend) reference the server's copy — they never
+#      create or sync their own compose files.
+#   3. This workflow restarts ALL services. Sub-repo workflows restart only
+#      their own service with --no-deps.
+#   4. Never replace 'docker compose' with raw 'docker run' commands.
+#   5. Always run 'docker compose config -q' before 'docker compose up'.
+# ============================================================================
 name: Deploy Compose to Production
 
 on:
