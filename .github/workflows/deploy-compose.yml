@@ -49,6 +49,9 @@ jobs:
              
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u microbiogrow --password-stdin
 
+            echo "Validating docker-compose.prod.yml before deployment..."
+            docker compose -f docker-compose.prod.yml config -q
+
             echo "Pulling latest images..."
             docker compose -f docker-compose.prod.yml pull
 

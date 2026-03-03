@@ -11,9 +11,9 @@ services:
       - NODE_ENV=production # Staging should mimic production
       - NEXT_TELEMETRY_DISABLED=1
       - PORT=3000
-      - BACKEND_PORT=${PORT:-8000}
-      - INTERNAL_BACKEND_API_URL=http://backend-staging:${PORT:-8000}
-      - XYLO_API_URL=http://backend-staging:${PORT:-8000}
+      - BACKEND_PORT=${BACKEND_PORT:-8000}
+      - INTERNAL_BACKEND_API_URL=http://backend-staging:${BACKEND_PORT:-8000}
+      - XYLO_API_URL=http://backend-staging:${BACKEND_PORT:-8000}
     ports:
       - "3000:3000"
     networks:
@@ -36,7 +36,7 @@ services:
       # Enable per-tenant media dedupe gate when set (comma-separated tenant names)
       - MEDIA_DEDUPE_TENANTS=${MEDIA_DEDUPE_TENANTS}
     ports:
-      - "${PORT:-8000}:${PORT:-8000}" # Ensure PORT is defined in .env.staging
+      - "${BACKEND_PORT:-8000}:${BACKEND_PORT:-8000}"
     networks:
       - sharednet
 
