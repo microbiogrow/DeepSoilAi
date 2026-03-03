@@ -75,6 +75,35 @@ jobs:
               exit 1
             fi
 
+            echo "Running post-deploy smoke checks..."
+            if ! docker ps --format '{{.Names}}' | grep -q '^deepsoil_backend_prod$'; then
+              echo "Backend container is not running"
+              docker ps -a --filter 'name=deepsoil_backend_prod' || true
+              exit 1
+            fi
+
+            if ! docker ps --format '{{.Names}}' | grep -q '^deepsoil_frontend_prod$'; then
+              echo "Frontend container is not running"
+              docker ps -a --filter 'name=deepsoil_frontend_prod' || true
+              exit 1
+            fi
+
+            if curl -sf "http://127.0.0.1:${BACKEND_PORT}/api/health" | grep -qi "healthy"; then
+              echo "Backend host-port health check passed"
+            else
+              echo "Backend host-port health check failed. Showing last 100 backend log lines:"
+              docker logs deepsoil_backend_prod --tail 100 2>&1 || true
+              exit 1
+            fi
+
+            if curl -sf "http://127.0.0.1:3000/" >/dev/null 2>&1; then
+              echo "Frontend host-port check passed"
+            else
+              echo "Frontend host-port check failed. Showing last 100 frontend log lines:"
+              docker logs deepsoil_frontend_prod --tail 100 2>&1 || true
+              exit 1
+            fi
+
             echo "Pruning dangling images..."
             docker image prune -f
 
