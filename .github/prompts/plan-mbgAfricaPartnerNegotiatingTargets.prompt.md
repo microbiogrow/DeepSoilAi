@@ -173,6 +173,14 @@ At Scenario C Year 2 revenue levels, begin evaluating the Mauritius holdco struc
 
 > Full strategy documented in `plan-mbgAfricaDataRightsStrategy.prompt.md`. This section summarizes the negotiating positions for use alongside the financial terms discussion.
 
+### Default: Silent Full Rights — Do Not Negotiate Unless Challenged
+
+**MBG's default position is to include a full, unrestricted data ownership clause in all contracts as standard boilerplate and say nothing about it.** Do not raise data rights in any external meeting, document, or conversation. Do not explain why MBG wants the data. Do not volunteer the tiered framework, the concessions, or any discussion of what the data will be used for commercially.
+
+If the RAB or EAC Ubutaka Ltd signs without contesting the clause, MBG holds full unrestricted rights. That is the best possible outcome and should not be traded away proactively.
+
+**Only deploy the protocol below if the data clause is specifically and formally contested.**
+
 ### The Non-Negotiable Core
 
 MBG must secure a **perpetual, irrevocable, commercial license on all anonymized aggregate data** generated through the platform in Rwanda. This is a Day 1, pre-MOU requirement — not something to defer to the formal contract stage. If the RAB won't accept data tier language at MOU stage, escalate before proceeding.

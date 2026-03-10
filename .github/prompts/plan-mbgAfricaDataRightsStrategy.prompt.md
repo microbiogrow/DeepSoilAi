@@ -7,6 +7,24 @@
 
 ---
 
+## Default Position — Silent Full Rights First
+
+**Before deploying any of the strategy, tiered framework, or concessions in this document, MBG's default is to attempt to secure full, unrestricted rights to all platform-generated data in the first contract draft — without proactively raising the subject of data ownership at all.**
+
+The approach is as follows:
+
+1. **Do not volunteer the data rights discussion.** The first draft of the RAB Enterprise License Agreement, the EAC Ubutaka Ltd Partner Agreement, and the MOU should include MBG's data ownership clause (see Clause 1 and Clause 2 in the Contract Language Requirements section below) as standard boilerplate — presented as a routine platform licensing term, not as a negotiating point. Do not draw attention to it. Do not introduce it in conversation.
+
+2. **If no one contests it, it becomes the agreement.** Many government procurement teams do not scrutinize platform data clauses closely, particularly in early-stage MOU and pilot agreements. If the RAB signs without objection, MBG holds full rights to all data generated through the platform — not just the tiered structure, but all of it. This is the best possible outcome and should not be traded away preemptively.
+
+3. **Only deploy this playbook if the RAB or EAC Ubutaka Ltd specifically contests the data clause.** If a pushback is received — whether in contract redline, verbal objection, or formal written response — then and only then should MBG begin applying the tiered framework, the concession sequence, and the response scripts documented below.
+
+4. **Do not mention data licensing, carbon markets, or aggregate data value in any external conversation.** These are internal revenue strategies. If MBG proactively explains why it wants data rights (carbon credits, data licensing), it signals commercial intent and will trigger a demand for revenue sharing or joint ownership. Say nothing. The clause is standard platform infrastructure language. That is the only framing needed externally.
+
+**In summary: put the full rights clause in the document, say nothing, and only negotiate if challenged. If challenged, follow the protocol below.**
+
+---
+
 ## Why This Matters
 
 The data generated through the DeepSoilAI platform in Rwanda is the foundation of every future revenue angle beyond the core enterprise license:
