@@ -31,7 +31,7 @@ The data generated through the DeepSoilAI platform in Rwanda is the foundation o
 
 - **Verra VCS Carbon Credits** — requires a historical dataset of verified soil carbon baselines and biological practice records (VM0042 / VM0021 methodology). Without the data rights clause, MBG cannot register a project with Verra.
 - **Regional Data Licensing** — aggregate Rwandan soil intelligence is commercially valuable to agri-chemical companies, crop insurance providers, climate research institutions, and development banks. None of this is possible without MBG holding the commercial license on the aggregate data.
-- **AI Model Training** — the DeepSoilAI analysis engine improves with real field data. Rwandan soil biology profiles expand and sharpen the model for the entire EAC market. Losing this data reduces the value of the product everywhere.
+- **AI Model Training and LLM Development** — DeepSoilAI's image analysis engine, organism detection models, compliance scoring algorithms, and any future custom LLMs or foundation models require real-world field data to train, fine-tune, and validate. Rwandan soil biology profiles, compost production records, temperature logs, process-step data, and microscope imagery expand and sharpen MBG's AI capabilities for the entire EAC market and every future deployment. Losing training rights on this data reduces the value of the product everywhere. MBG must retain the unrestricted right to use all platform data — including imagery, analysis results, operational records, and derivative datasets — for training, developing, and improving any AI/ML system, including large language models, computer vision models, and domain-specific analytical tools.
 - **Platform Valuation** — a proprietary geo-anchored soil biology dataset covering a full national deployment is a significant enterprise asset. It raises the platform's value in any future investment, partnership, or acquisition conversation.
 
 **The data rights clause is not a negotiating chip. It is a business-critical Day 1 requirement.**
@@ -42,7 +42,7 @@ The data generated through the DeepSoilAI platform in Rwanda is the foundation o
 
 MBG's position in every contract (RAB, EAC Ubutaka Ltd, or any future client) must establish the following clearly:
 
-> *All anonymized, aggregated, and de-identified data generated through the DeepSoilAI platform — including regional averages, seasonal trends, biological baselines, crop-type correlations, and model training derivatives — is owned by and licensed exclusively to Micro Bio Grow LLC for all commercial purposes. Identifiable farm-level records remain private to the relevant farmer and the RAB in accordance with Rwandan data protection law.*
+> *All anonymized, aggregated, and de-identified data generated through the DeepSoilAI platform — including regional averages, seasonal trends, biological baselines, crop-type correlations, imagery, operational records, and model training derivatives — is owned by and licensed exclusively to Micro Bio Grow LLC for all commercial purposes, including but not limited to the training, development, and improvement of artificial intelligence models, machine learning systems, large language models, and computer vision systems. Identifiable farm-level records remain private to the relevant farmer and the RAB in accordance with Rwandan data protection law.*
 
 This framing must:
 1. Differentiate **identifiable data** (farmer-owned / RAB-controlled) from **aggregate/anonymized data** (MBG-owned commercial asset)
@@ -71,7 +71,7 @@ Break all platform data into four tiers in every contract. This is the framework
 
 **Who controls:** MBG LLC holds an exclusive, irrevocable, perpetual commercial license.
 
-**MBG's right:** Publish, license, train AI models, sell to third parties, use in carbon market project registration, and use in any other commercial application.
+**MBG's right:** Publish, license, train AI models (including LLMs, computer vision models, and any domain-specific analytical tools), sell to third parties, use in carbon market project registration, and use in any other commercial application.
 
 **Why MBG must hold this:** This is the entire downstream revenue portfolio — carbon markets, data licensing, model training, product valuation. Non-negotiable.
 
@@ -84,7 +84,7 @@ Break all platform data into four tiers in every contract. This is the framework
 
 **Who controls:** MBG LLC — no dispute expected.
 
-**MBG's right:** Full ownership and commercial use. Used for platform improvement, reliability, and product development.
+**MBG's right:** Full ownership and commercial use. Used for platform improvement, reliability, product development, and AI/ML model training and optimization.
 
 ---
 
@@ -184,10 +184,10 @@ If data residency becomes a requirement (from the RAB or from Rwandan law), the 
 The following clauses must appear in the RAB Enterprise License Agreement. These are non-negotiable from MBG's perspective and must be confirmed with Rwandan counsel before agreement drafting begins.
 
 ### Clause 1 — Data Ownership Definition
-> *"All data generated through use of the DeepSoilAI platform is classified as follows: (a) Identifiable Farm Records — data linked to individual named operators or farm locations — are controlled by the Rwanda Agricultural Board and the relevant data subjects in accordance with Rwandan data protection law; (b) Anonymized Aggregate Data — data aggregated, anonymized, and de-identified so that no individual operator or farm can be identified — is owned exclusively by Micro Bio Grow LLC and may be used by MBG for any lawful commercial purpose, including but not limited to model training, regional publishing, licensing to third parties, and carbon market project registration."*
+> *"All data generated through use of the DeepSoilAI platform is classified as follows: (a) Identifiable Farm Records — data linked to individual named operators or farm locations — are controlled by the Rwanda Agricultural Board and the relevant data subjects in accordance with Rwandan data protection law; (b) Anonymized Aggregate Data — data aggregated, anonymized, and de-identified so that no individual operator or farm can be identified — is owned exclusively by Micro Bio Grow LLC and may be used by MBG for any lawful commercial purpose, including but not limited to AI and machine learning model training (including large language models and computer vision systems), regional publishing, licensing to third parties, development of new products and analytical tools, and carbon market project registration."*
 
 ### Clause 2 — MBG's Perpetual License on Aggregate Data
-> *"The Rwanda Agricultural Board grants to Micro Bio Grow LLC a perpetual, irrevocable, royalty-free, worldwide license to use, reproduce, modify, and commercialize all Anonymized Aggregate Data generated during the term of this Agreement, which license shall survive termination of this Agreement."*
+> *"The Rwanda Agricultural Board grants to Micro Bio Grow LLC a perpetual, irrevocable, royalty-free, worldwide license to use, reproduce, modify, create derivative works from, and commercialize all Anonymized Aggregate Data generated during the term of this Agreement — including for the training, development, and improvement of artificial intelligence and machine learning systems — which license shall survive termination of this Agreement."*
 
 ### Clause 3 — Data Residency Commitment (if required)
 > *"Micro Bio Grow LLC will maintain the primary operational data store for all data generated under this Agreement on infrastructure physically located within the African continent (specifically within the East African region where technically feasible), subject to reasonable operational and security requirements."*
