@@ -423,7 +423,7 @@ The T1 BYOH tier serves multiple strategic purposes beyond direct revenue:
 
 3. **Mechanical mounting in BYOH**: Should MBG provide a recommended 3D-printable clamp STL for free (to reduce BYOH friction), or keep all mechanical designs behind the T2 paywall?
 
-4. **Camera requirement**: ToupCam SDK requires a ToupTek camera ($150–$400). Should BYOH support generic USB webcam/HDMI capture as a lower-cost alternative? This would require a separate camera driver implementation.
+4. **Camera requirement**: The DSAI Desktop already registers both `ToupCamDriver` (ToupTek/OMAX SDK) and `GenericCameraDriver` (generic USB camera native addon) via the `ICameraDriver` abstraction, with a three-engine fallback in `Camera.tsx`: `sdk` → `native` → `webapi`. BYOH users with any UVC-class USB camera (including cheap $20–$50 webcams) can use the `GenericCameraDriver` path without any additional driver development. **Remaining task**: test and document which USB cameras work with the generic driver; determine minimum viable camera spec for acceptable image quality at 10x–40x with an eyepiece adapter.
 
 5. **Raspberry Pi OS image**: Should MBG distribute a pre-configured Raspberry Pi OS image with all dependencies pre-installed (firmware, DSAI Desktop, camera drivers) for one-flash setup?
 

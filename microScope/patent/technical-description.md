@@ -94,7 +94,7 @@ The Automated Microscope Stage Controller System (hereinafter "the System") addr
 
 ### 5.1 Overview of System Architecture
 
-The System operates as follows (see FIG. 1): The **Controller Device** (100) is physically mounted onto the mechanical stage (200) of a standard trinocular compound microscope (210). The Device's XY motor assembly (110, 120) controls lateral slide position. The Device's Z-motor assembly (130) controls focus depth via the fine focus mechanism (220). The **Control Board** (140), integrated into or attached to the Controller Device chassis, communicates with a **host computer** (300) via a USB cable (305). The host computer runs the **DeepSoilAI Desktop Application** (310), which includes the **Orchestration Software Module** (320) that commands the Control Board. The Desktop Application also interfaces with the connected **digital microscope camera** (400) via USB 3.0 or USB 2.0 (405), receiving live preview frames and triggering still image and video captures. Captured images are stored locally in the Desktop Application's **media database** (330) and may be synchronized to a **cloud platform** (500) for AI analysis, data management, and reporting.
+The System operates as follows (see FIG. 1): The **Controller Device** (100) is physically mounted onto the mechanical stage (200) of a standard trinocular compound microscope (210). The Device's XY motor assembly (110, 120) controls lateral slide position. The Device's Z-motor assembly (130) controls focus depth via the fine focus mechanism (220). The **Control Board** (140), integrated into or attached to the Controller Device chassis, communicates with a **host computer** (300) via a USB cable (305). The host computer runs the **DeepSoilAI Desktop Application** (310), which includes the **Orchestration Software Module** (320) that commands the Control Board. The Desktop Application also interfaces with the connected **digital microscope camera** (400) via USB 3.0 or USB 2.0 (405), receiving live preview frames and triggering still image and video captures. Camera communication is handled through a **pluggable camera driver abstraction layer** (`ICameraDriver` interface, Section 5.5.6) that is not bound to any single camera manufacturer's SDK — enabling the System to operate with manufacturer-specific high-resolution science cameras (e.g., ToupTek/OMAX class) as the preferred embodiment, or with any UVC-class generic USB camera as an alternative embodiment, without changes to the Orchestration Software. Captured images are stored locally in the Desktop Application's **media database** (330) and may be synchronized to a **cloud platform** (500) for AI analysis, data management, and reporting.
 
 ### 5.2 Controller Device — Mechanical Design
 
@@ -416,6 +416,36 @@ During scan execution, a live progress indicator shows:
 - Live camera preview of current field
 
 An **Emergency Stop** button is always accessible and immediately halts all motion.
+
+#### 5.5.6 Camera Driver Abstraction Layer — Pluggable Multi-Manufacturer Camera Support
+
+The Desktop Application implements a **pluggable camera driver architecture** via a shared `ICameraDriver` interface. This abstraction layer decouples the Orchestration Software and scan logic from any specific camera hardware or manufacturer SDK, enabling camera-agnostic system operation.
+
+The interface defines a uniform contract for all camera drivers:
+
+```typescript
+interface ICameraDriver {
+  detect(): Promise<boolean>;          // detect whether a compatible camera is present
+  connect(): Promise<void>;            // open the camera device
+  disconnect(): Promise<void>;
+  startPreview(callback: FrameCallback): Promise<void>;  // begin live frame streaming
+  stopPreview(): Promise<void>;
+  capture(options?: CaptureOptions): Promise<ImageBuffer>; // acquire a still frame
+  getSupportLevel(): 'advanced' | 'basic';
+  getManufacturer(): string;
+}
+```
+
+Two drivers are implemented in the current codebase and registered at application startup:
+
+| Driver | Manufacturer | SDK | Support Level | Supported Devices |
+|--------|-------------|-----|---------------|------------------|
+| `ToupCamDriver` | ToupTek / OMAX | Proprietary ToupCam native SDK | `advanced` | OMAX 8.5MP and other ToupTek OEM scientific cameras ($150–$400 range) |
+| `GenericCameraDriver` | Generic / UVC | `generic-camera-addon` (V4L2 / DirectShow / AVFoundation) | `basic` | Any UVC-class USB camera, including consumer webcams ($20–$100 range) |
+
+The `CameraDriverManager` registry probes registered drivers in priority order at connection time, selecting the highest-capability driver that successfully detects a connected camera. If the advanced ToupCam driver detects no camera, the system falls back to the generic driver rather than failing. A third fallback — Web API capture via the browser's `getUserMedia` API — is available for environments where native camera addons cannot be loaded.
+
+**Significance for Patent Scope**: The `ICameraDriver` abstraction means the claimed System is not limited to operation with any particular camera model or manufacturer. Any camera hardware that implements the driver interface (or is wrapped by a compatible driver) is a valid camera component for the System. New camera drivers — for HDMI capture boards, industrial GigE cameras, or future camera standards — can be added by implementing the interface, without modifications to the Orchestration Software, stage controller firmware, or AI analysis pipeline. This design substantively broadens the claim that the invention operates with "a digital camera" rather than requiring a specific camera make or SDK.
 
 ### 5.6 AI Analysis Pipeline Integration
 
