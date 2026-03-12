@@ -182,3 +182,19 @@ The specific design optimizations, calibration parameters, and firmware tuning c
 | Draft StagePilot Plans EULA and attach to checkout flow | James Schmidt + attorney | High — before launch | See digital-plans-license-agreement.md |
 | Evaluate trademark applications for STAGEPILOT and DEEPSOIL.AI | James Schmidt + attorney | Medium | Class 9 + 42 |
 | Register firmware code separately (if not covered by group reg) | James Schmidt or attorney | Medium | TBD based on attorney guidance |
+
+---
+
+## 8. Companion Copyright Registrations
+
+The following companion copyright registration packages have been prepared for MBG's other product lines. These are separate registrations but share the same claimant (Micro Bio Grow LLC) and should follow the same authorship/work-for-hire resolution:
+
+| Product | Registration Package Location | Estimated Fee |
+|---------|------------------------------|---------------|
+| **Xylo Compostobot** | `DeepSoilAI/Compostobot/legal/copyright-registration-package.md` | $65 (group of unpublished works) |
+| **XyloDrone** | `DeepSoilAI/XyloDrone/legal/copyright-registration-package.md` | $65 (group of unpublished works) |
+
+**Cross-registration notes:**
+- The Compostobot's BioBalanced Compliance Rule Engine (`compostTurnLogic.ts`) is already deployed in the production DeepSoilAI platform — this code should be registered promptly to preserve statutory damages eligibility.
+- The XyloDrone's GPS zone management module shares cloud platform infrastructure with the StagePilot system but is independently authored software.
+- All three copyright registrations (StagePilot + Compostobot + XyloDrone) should use the same authorship designation — resolve the work-for-hire question once and apply uniformly.

@@ -159,6 +159,39 @@ We would like to discuss trademark registration for the product name **STAGEPILO
 
 Please advise on whether to file now or at product launch, and whether a clearance search is recommended first.
 
+### 4.9 Companion Product Provisional Patent Filings — Compostobot and XyloDrone
+
+In addition to this StagePilot provisional, MBG has prepared standalone provisional patent applications for two companion products that are also described as alternative embodiments within this StagePilot filing (§7.10 XyloDrone, §7.12 Compostobot):
+
+1. **Xylo Compostobot™** — AI-directed autonomous compost production system with BioBalanced Compliance rule engine, sensor-driven process management, third-party robot integration, and closed-loop microbial quality verification via the StagePilot imaging pipeline. Complete patent package prepared: `DeepSoilAI/Compostobot/patent/` (technical-description.md, invention-disclosure-statement.md, figures-descriptions.md, prior-art-summary.md).
+
+2. **XyloDrone™** — Autonomous UAV soil sample collection system with GPS-referenced zone management replacing physical field markers, multi-depth subsurface biological mapping, and integrated StagePilot microscopy analysis pipeline. Complete patent package prepared: `DeepSoilAI/XyloDrone/patent/` (technical-description.md, invention-disclosure-statement.md, figures-descriptions.md, prior-art-summary.md).
+
+**Filing strategy:** Both standalone provisionals provide independent patent priority for their respective innovations. The StagePilot provisional's §7.10 and §7.12 embodiments provide additional priority date coverage under the StagePilot filing date. Please advise on whether to file all three provisionals simultaneously or stagger filings.
+
+**Entity status:** Both companion filings are also micro-entity ($160 each). Combined additional filing fees: $320.
+
+### 4.10 Trademark Filings — Full Product Portfolio
+
+We have prepared TEAS Plus trademark application worksheets for four marks. Self-filing is being considered given budget constraints (~$1,500 total IP budget). Application preparation documents are located in `DeepSoilAI/trademarks/`:
+
+| Mark | Classes | TEAS Plus Fee | Priority |
+|------|---------|---------------|----------|
+| **XYLO** | Class 9 + Class 42 | $500 | Highest — umbrella AI agent brand |
+| **COMPOSTOBOT** | Class 9 | $250 | High — distinctive coined product name |
+| **STAGEPILOT** | Class 9 | $250 | High — founding product name |
+| **XYLODRONE** | Class 9 | $250 | Lower — weakest mark (generic "drone" component) |
+
+Please advise on: (a) whether self-filing is advisable or whether attorney filing is recommended for any of these marks; (b) descriptiveness risk for COMPOSTOBOT and XYLODRONE; (c) whether to defer XYLODRONE if budget is constrained.
+
+### 4.11 Copyright Registrations — Compostobot and XyloDrone
+
+Copyright registration packages have been prepared for both companion products:
+- `DeepSoilAI/Compostobot/legal/copyright-registration-package.md`
+- `DeepSoilAI/XyloDrone/legal/copyright-registration-package.md`
+
+Each covers software source code, firmware, and written documentation. Group registration strategy targets $65 per product. Please advise on timing relative to provisional patent filings.
+
 ### 4.8 Supplementary Legal Documents — EULA and Copyright Registration
 In parallel with this patent application, we have prepared two additional IP protection documents that we would appreciate your review and guidance on:
 
