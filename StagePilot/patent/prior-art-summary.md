@@ -206,6 +206,7 @@ Whole-slide scanners occupy the extreme high end of automated slide imaging. Con
 | **Universal clamp (brand-agnostic)** | ✅ Yes | ✗ No | ✗ Brand-specific | N/A | N/A |
 | **Retail price < $1,000** | ✅ $200–800 | ✗ $2K–15K | ✅ $150–800 (no Z-axis) | ✅ ~$100 | ✗ $100K–500K |
 | **Z-axis focus motor included** | ✅ Yes | ✅ Yes | ✗ No | ✅ Yes | ✅ Yes |
+| **Multi-depth z-stack per position** | ✅ Yes (3–5 depths, user-configured, metadata-tagged) | Partial (z-stack available but not grid-linked or methodology-driven) | ✗ No Z-axis | Partial (manual in µManager) | Partial (automated but clinical-only, proprietary) |
 | **Predefined scan grid methodology** | ✅ A1–E5 5×5 | ✗ User-defined | ✗ None | ✗ None | Partial |
 | **Integrated sample mgmt software** | ✅ Yes | ✗ No | ✗ No | Partial | Proprietary only |
 | **AI organism analysis pipeline** | ✅ Yes | ✗ No | ✗ No | ✗ No | Clinical only |
@@ -226,6 +227,7 @@ Based on the known prior art, the invention presents the following characteristi
 No single prior art reference is believed to disclose the combination of:
 - Universal retrofit clamp for standard compound microscopes
 - Integrated Z-axis focus automation
+- **Programmatic multi-depth z-stack capture at each grid position** — sequential acquisition of images at multiple predetermined focal depths per position, specifically designed to ensure complete detection of three-dimensional organisms distributed throughout specimen depth (as distinct from: autofocus, which targets a single best-focus plane and discards depth information; and continuous Z scanning, which does not align captures to discrete calibrated depth values with metadata)
 - A predefined alphanumeric grid scanning protocol
 - Integration with a biological sample management application
 - Cloud-based AI analysis pipeline for soil organism detection

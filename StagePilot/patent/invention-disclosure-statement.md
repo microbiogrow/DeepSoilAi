@@ -41,7 +41,7 @@
 
 The invention was conceived by James Alfred Schmidt in the context of building the DeepSoilAI platform — a proprietary soil microbiology analysis system developed by MBG LLC. The specific need identified was eliminating manual, operator-dependent microscope stage movement and focus adjustment during soil sample captures, which represent the primary bottleneck in standardizing and scaling the sample processing workflow.
 
-The software architecture supporting the invention's grid-based data model, image capture pipeline, database schema, and cloud synchronization system has been in active development and commercial use since at least August 2025, establishing dates of conception and partial reduction to practice.
+The software architecture supporting the invention's grid-based data model, image capture pipeline, database schema, and cloud synchronization system has been in active development and commercial use since at least August 2025, establishing dates of conception and partial reduction to practice. Specifically, the **multi-depth capture workflow** — in which the operator captures images at multiple discrete focal depths at each grid position, with each image stored against a `depth_level` metadata field in the production DeepSoilAI database — is already implemented and commercially operational in the manual version of the DSAI Desktop Application. This deployed, production-use multi-depth workflow constitutes direct partial reduction to practice of the z-stack capture methodology claimed in this disclosure; the StagePilot hardware automates what operators currently perform manually at each grid position.
 
 ---
 
@@ -62,6 +62,7 @@ Compound light microscopy of biological samples (particularly soil microbiome sa
 - **Operator skill requirement:** The system requires trained microscopists; non-expert users cannot operate reliably.
 - **Time cost:** A manual 25-position, multi-depth scan of a single slide requires 30–60 minutes of focused operator attention.
 - **Data quality variance:** Manual focus decisions lead to inconsistent image sharpness within and across samples.
+- **Incomplete organism population sampling:** Soil microbiome specimens prepared as wet mounts are three-dimensional; living organisms (ciliates, flagellates, amoebae, nematodes) are distributed at varying focal depths within the specimen thickness. At any single manually selected focal plane, organisms located above or below that plane are blurred below the detection threshold of the camera. A standard protocol requiring captures at 3–5 focal depths per position is therefore scientifically required — not merely preferable — to observe the complete organism population present at each field of view. Manual execution of this multi-depth requirement is error-prone and time-consuming; operators under time pressure routinely reduce depth captures or skip them entirely, systematically underestimating organism counts.
 - **Scalability barrier:** High-throughput soil analysis (e.g., monitoring 100+ farm plots) becomes operationally impractical.
 
 ### 4.3 The Cost Barrier of Existing Motorized Solutions

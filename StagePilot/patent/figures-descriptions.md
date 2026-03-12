@@ -333,7 +333,7 @@ A note below the figure reads: "Grid cell dimensions are calibrated to objective
 
 ### Written Description
 
-FIG. 5 is a timing diagram showing the sequence of events at a single grid position during an automated multi-depth (z-stack) capture procedure.
+FIG. 5 is a timing diagram showing the sequence of events at a single grid position during an automated multi-depth (z-stack) capture procedure. Multi-depth capture is a scientifically required element of the method, not an optional enhancement: soil and biological specimens prepared as wet mounts are three-dimensional, and live organisms (ciliates, flagellates, amoebae, nematodes) are distributed at varying focal depths within the specimen thickness. At any single focal plane, organisms above or below that plane are blurred below the camera's detection threshold. The depicted multi-depth capture sequence ensures that all organisms present at a grid position are captured at adequate sharpness in at least one image of the z-stack, enabling accurate organism detection, counting, and morphological classification across the full depth extent of the specimen.
 
 The **horizontal axis** represents time flowing left to right. Five **horizontal swim lanes** (stacked vertically) show simultaneous events:
 
