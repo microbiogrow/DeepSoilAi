@@ -29,7 +29,11 @@ Standard laboratory compound microscopes operating at magnifications from 40× t
 5. **Documentation**: record position, depth, and settings metadata
 6. **Repeat**: step 2–5 for each observation position across the slide
 
-A typical protocol calls for 25–50 distinct observation positions per slide and 1–5 focal depth captures per position. At approximately 1–3 minutes per position for a trained operator, a complete slide scan requires 30–150 minutes of concentrated manual effort per slide.
+A typical protocol calls for 25–50 distinct observation positions per slide and **1–5 focal depth captures per position**. At approximately 1–3 minutes per position for a trained operator, a complete slide scan requires 30–150 minutes of concentrated manual effort per slide.
+
+**Multi-depth capture is methodologically required, not optional**: soil organisms inhabiting a prepared wet-mount specimen are three-dimensional and distributed at varying depths within the specimen thickness. A single focal plane captures only the organisms whose bodies intersect that plane at a resolvable contrast level. Ciliates, flagellates, and amoebae that are slightly above or below the focal plane are blurred below detection threshold. A z-stack of 3–5 images spanning ±25–50µm from the base focus plane ensures that organisms at different depth positions within the specimen are captured in at least one sharp image, enabling accurate counting and morphological classification across the full organism population present at each field of view.
+
+The existing **DeepSoilAI Desktop Application already implements multi-depth capture** in its production manual workflow: the operator navigates to each grid position, manually adjusts the fine focus knob, and triggers a capture at each depth; the application records each image with its associated `depth_level` metadata field in the relational database. This pre-existing, deployed, manually-guided multi-depth capture system constitutes **partial reduction to practice** of the multi-depth capture methodology. The StagePilot automated stage controller automates the two manual operations — stage navigation and focus adjustment — that the operator currently performs by hand between captures.
 
 ### 2.2 Deficiencies of Manual Methods
 
@@ -307,6 +311,8 @@ At 40× objective with the OMAX 8.5MP camera (3328×2548 pixels, ~2.4µm/pixel a
 **Step size calibration**: The software prompts the user to capture two reference images at known positions (e.g., A1 and A5) and uses the measured distance traveled to calibrate pixels-per-step and mm-per-step scaling factors for the current microscope+camera+objective combination.
 
 #### 5.5.3 Automated Scan Orchestration
+
+The scan orchestration module automates and formalizes a multi-depth capture workflow that the DSAI Desktop Application already executes in production in its manual mode. In the existing manual workflow, the operator: (a) manually positions the stage at each grid position using the microscope's mechanical knobs; (b) manually adjusts the fine focus to each desired depth level; and (c) triggers image capture at each combination. The automated scan replaces all three manual operations with programmatic motor commands, while leaving the underlying capture logic, database schema, and grid coordinate system unchanged. This continuity of methodology across manual and automated modes is deliberate: every image produced by the automated scan is ingestible by the existing analysis pipeline without schema changes, and calibration data gathered in manual mode transfers directly to automated mode.
 
 The scan orchestration module executes the following algorithm:
 
@@ -842,6 +848,21 @@ The following is a structured outline of claim categories and concepts for the a
 **Method Claim 2**: The method of claim 1, wherein the automated scanning sequence traverses the grid positions in a serpentine path that minimizes total stage travel distance.
 
 **Method Claim 3**: The method of claim 1, further comprising transmitting the captured images and associated metadata to a cloud-based analysis platform and receiving organism detection results identifying and quantifying biological organisms present in the sample.
+
+**Method Claim 4 — Multi-Depth Z-Stack Capture for Complete Organism Detection**: A method of comprehensively imaging organisms distributed at varying focal depths within a biological specimen on a microscope slide, comprising:
+- mounting a motorized stage controller device onto a compound microscope;
+- placing a microscope slide containing a biological sample on the motorized stage;
+- for each of a plurality of predetermined lateral grid positions on the slide:
+  - (a) driving the motorized stage to the grid position;
+  - (b) establishing a base focus position at which organisms are detectably resolved;
+  - (c) programmatically driving the motorized Z-axis focus assembly to each of a plurality of predetermined focal depth offsets from the base focus position, spanning a total depth range sufficient to capture organisms distributed throughout the full optical depth of the specimen;
+  - (d) capturing a digital image at each focal depth offset;
+  - (e) storing each captured image in a relational database record associating the image with the grid position coordinate, the focal depth offset value, and a specimen identifier;
+- wherein the plurality of focal depth offsets is selected such that organisms present at any depth within the specimen are captured at high contrast in at least one image of the z-stack at each grid position.
+
+**Method Claim 5**: The method of claim 4, further comprising applying a sharpness scoring algorithm to the images of each z-stack and automatically selecting the highest-sharpness image at each grid position as the primary representative image for organism detection.
+
+**Method Claim 6**: The method of claim 4, further comprising computationally fusing the images of each z-stack into an extended-depth-of-field composite image using focus stacking, producing a single all-in-focus image per grid position representing the complete organism population visible across all focal planes.
 
 ### 8.4 Dependent Claim Concepts (Illustrative)
 
