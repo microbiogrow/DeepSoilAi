@@ -44,53 +44,6 @@ T1 ships in two deployment modes. **Mode A (Direct Workstation) is the flagship*
 The user's existing desktop or laptop runs DSAI Desktop and performs **all computation**. A commodity microcontroller (Arduino Nano, Pi Pico, or equivalent) acts only as a thin USB-connected pulse generator, translating step commands from the PC into GPIO pulses that drive the motors. This is the primary mode: fastest to set up, easiest to test, and requires the least new hardware.
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│              Raspberry Pi 4/5/Zero 2W                   │
-│                                                         │
-│  ┌──────────────┐    ┌──────────────────────────────┐   │
-│  │  StagePilot   │    │  DSAI Desktop Application    │   │
-│  │  Firmware     │◄──►│  (Electron / Web UI)         │   │
-│  │  (Python/C)   │    │                              │   │
-│  └──────┬───────┘    └──────────┬───────────────────┘   │
-│         │                       │                       │
-│    GPIO Pins              USB Port                      │
-│         │                       │                       │
-└─────────┼───────────────────────┼───────────────────────┘
-          │                       │
-    ┌─────▼─────┐          ┌──────▼──────┐
-    │ ULN2003   │          │  ToupCam /  │
-    │ Driver ×3 │          │  USB Camera │
-    │           │          └─────────────┘
-    └─────┬─────┘
-          │
-    ┌─────▼─────┐
-    │ 28BYJ-48  │
-    │ Motors ×3 │
-    │ (X, Y, Z) │
-    └───────────┘
-```
-
-**Compatible Pi Models:**
-- Raspberry Pi 4 Model B (2GB+ RAM) — recommended
-- Raspberry Pi 5 (4GB+ RAM) — best performance
-- Raspberry Pi Zero 2W — minimum viable (headless/VNC operation recommended)
-
-**GPIO Pin Allocation (Mode B):
-
-| Function | GPIO Pins | Notes |
-|----------|-----------|-------|
-| X motor (IN1–IN4) | GPIO 17, 18, 27, 22 | Via ULN2003 board 1 |
-| Y motor (IN1–IN4) | GPIO 5, 6, 13, 19 | Via ULN2003 board 2 |
-| Z motor (IN1–IN4) | GPIO 12, 16, 20, 21 | Via ULN2003 board 3 |
-| X limit switch | GPIO 23 | Normally open, pulled high |
-| Y limit switch | GPIO 24 | Normally open, pulled high |
-| Z limit switch | GPIO 25 | Normally open, pulled high |
-| 5V power | Pin 2, 4 | Powers ULN2003 boards |
-| Ground | Pin 6, 9, 14 | Common ground |
-
-### 3.6 User BOM — Mode B (Raspberry Pi Standalone)
-
-```
 ┌────────────────────────────────────┐
 │     User's Desktop / Laptop        │
 │                                    │
@@ -135,7 +88,7 @@ The user's existing desktop or laptop runs DSAI Desktop and performs **all compu
 - Arduino Nano Every (ATmega4809) — $5–$8, pin-compatible Nano upgrade
 - Seeed XIAO RP2040 — $5, ultra-compact form factor
 
-### 3.4 User BOM — Mode A (Direct Workstation) ⭐ Flagship
+### 3.3 User BOM — Mode A (Direct Workstation) ⭐ Flagship
 
 | Component | Qty | Est. Cost | Source |
 |-----------|-----|-----------|--------|
@@ -148,7 +101,7 @@ The user's existing desktop or laptop runs DSAI Desktop and performs **all compu
 
 *Note: Mode A has the absolute lowest hardware cost. Users with an Arduino in a parts drawer can be operational for under $10 in new parts. This is also the fastest mode for James to test internally — no Pi setup required.*
 
-### 3.5 Deployment Mode B — Raspberry Pi Standalone Field Workstation (Secondary)
+### 3.4 Deployment Mode B — Raspberry Pi Standalone Field Workstation (Secondary)
 
 The Raspberry Pi runs both the StagePilot firmware (motor control service) and the DSAI Desktop Application simultaneously, creating a self-contained workstation — useful for field use where no laptop is present at the microscope.
 
@@ -184,6 +137,21 @@ The Raspberry Pi runs both the StagePilot firmware (motor control service) and t
 - Raspberry Pi 5 (4GB+ RAM) — best performance
 - Raspberry Pi Zero 2W — minimum viable (headless/VNC operation recommended)
 
+**GPIO Pin Allocation (Mode B):**
+
+| Function | GPIO Pins | Notes |
+|----------|-----------|-------|
+| X motor (IN1–IN4) | GPIO 17, 18, 27, 22 | Via ULN2003 board 1 |
+| Y motor (IN1–IN4) | GPIO 5, 6, 13, 19 | Via ULN2003 board 2 |
+| Z motor (IN1–IN4) | GPIO 12, 16, 20, 21 | Via ULN2003 board 3 |
+| X limit switch | GPIO 23 | Normally open, pulled high |
+| Y limit switch | GPIO 24 | Normally open, pulled high |
+| Z limit switch | GPIO 25 | Normally open, pulled high |
+| 5V power | Pin 2, 4 | Powers ULN2003 boards |
+| Ground | Pin 6, 9, 14 | Common ground |
+
+### 3.5 User BOM — Mode B (Raspberry Pi Standalone)
+
 | Component | Qty | Est. Cost | Source |
 |-----------|-----|-----------|--------|
 | Raspberry Pi 4 Model B 2GB | 1 | $35–$45 | Adafruit, SparkFun, PiShop |
@@ -197,7 +165,7 @@ The Raspberry Pi runs both the StagePilot firmware (motor control service) and t
 
 *Note: Many users will already own a Raspberry Pi and SD card, reducing effective cost to $10–$20.*
 
-### 3.7 Bus Power Analysis
+### 3.6 Bus Power Analysis
 
 | Component | Current @ 5V | Power |
 |-----------|-------------|-------|

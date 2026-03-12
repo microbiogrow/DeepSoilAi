@@ -1,7 +1,7 @@
-# Communication Protocol Specification — microScope Controller
+# Communication Protocol Specification — StagePilot Controller
 
 **Document Type:** Serial Communication Protocol Specification (Rev 0.1)
-**Product**: DeepSoilAI microScope Controller
+**Product**: StagePilot by DeepSoil.AI
 **Assignee:** Micro Bio Grow LLC
 **Author:** James Alfred Schmidt
 **Date:** March 12, 2026
@@ -11,7 +11,7 @@
 
 ## 1. Overview
 
-This document specifies the bidirectional communication protocol between the **DeepSoilAI Desktop Application** (host, hereafter "Host") and the **microScope Controller Control Board** (device, hereafter "Device").
+This document specifies the bidirectional communication protocol between the **DeepSoilAI Desktop Application** (host, hereafter "Host") and the **StagePilot Control Board** (device, hereafter "Device").
 
 Communication occurs over a **USB CDC ACM (Virtual Serial Port)** link. The protocol is a text-based, line-oriented, ASCII command/response protocol inspired by the G-code standard used in CNC machining and 3D printing firmware (e.g., Marlin, Grbl). This design choice enables:
 - Easy debugging with a serial terminal (PuTTY, screen, minicom)

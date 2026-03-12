@@ -1,7 +1,7 @@
-# Hardware Design Specification — microScope Controller Device
+# Hardware Design Specification — StagePilot Controller Device
 
 **Document Type:** Engineering Requirements Specification (Rev 0.1)
-**Product**: DeepSoilAI microScope Controller
+**Product**: StagePilot by DeepSoil.AI
 **Assignee:** Micro Bio Grow LLC
 **Author:** James Alfred Schmidt
 **Date:** March 12, 2026
@@ -16,7 +16,7 @@
 
 ### 1.1 Description
 
-The **microScope Controller** is a retrofit motorized stage adapter system for standard trinocular compound microscopes. It provides automated XY lateral translation of the specimen slide and automated Z-axial control of the microscope's fine focus mechanism, enabling systematic grid-based image capture sequences commanded by the DeepSoilAI Desktop Application over a USB connection.
+The **StagePilot Controller Device** is a retrofit motorized stage adapter system for standard trinocular compound microscopes. It provides automated XY lateral translation of the specimen slide and automated Z-axial control of the microscope's fine focus mechanism, enabling systematic grid-based image capture sequences commanded by the DeepSoilAI Desktop Application over a USB connection.
 
 ### 1.2 Design Philosophy
 
@@ -27,7 +27,9 @@ The **microScope Controller** is a retrofit motorized stage adapter system for s
 - **Manufacturable**: Design for low-volume CNC + 3D printing manufacture (first 50–100 units); design for injection molding at volume
 - **User-Installable**: Installation achievable by a non-engineer in under 30 minutes with standard tools
 
----
+### 1.3 Tier Scope
+
+This specification governs the **T3 Budget Kit** and **T4 Mid-Range Pro** manufactured units only. MBG supplies complete, tested hardware for both of these tiers. T1 BYOH and T2 DIY Plans + Board tier specifications (user-sourced hardware, 3D-print files, and MBG Control Board only) are defined in `design/product-tiers.md`.
 
 ## 2. Target Microscope Compatibility
 
@@ -216,7 +218,7 @@ The Control Board firmware shall implement the serial command protocol as specif
 
 ### 6.4 Labeling
 
-- Product label on device underside: "microScope Controller by DeepSoilAI"
+- Product label on device underside: "StagePilot by DeepSoil.AI"
 - Regulatory marks (CE, FCC) on label
 - Serial number and MAC/hardware ID (for software device identification)
 - QR code linking to online setup guide
@@ -254,6 +256,7 @@ The Control Board firmware shall implement the serial command protocol as specif
 - Maximize 3D-printable components at prototype stage; transition to injection molded at 500+ units
 - Custom PCB designed for automated PCB assembly (PCBA) with standard SMT components
 - All firmware updates delivered via USB DFU (Device Firmware Update) through the desktop application; no hardware programmer required after initial flash
+- **T2 DIY Plans constraint**: All 3D-printable chassis files released to T2 customers must be consumable by a standard consumer FDM printer (bed size ≥220×220mm, no supports required for structural parts where avoidable); STEP source files and dimensioned drawings must be included in the T2 plans package
 
 ### 8.3 Intellectual Property
 
@@ -285,6 +288,7 @@ The following items require the ME team's expert input and are presented as disc
 6. **Limit switch placement**: Optical endstop vs. mechanical microswitch — which is more production-friendly at our volumes?
 7. **Cable routing**: How do we route motor cables as the XY stage moves through its full range without binding? (Flex loom, cable chain, or spiral wrap?)
 8. **Microscope stage hole spacing**: Many microscope stages have standardized mounting holes (VICI standard). Should we optionally support bolt-through mounting instead of only clamping?
+9. **Cross-tier Control Board interoperability**: The MBG Control Board (ESP32-S3 module) is sold standalone in T2 and pre-installed in T3/T4. Should the T3/T4 chassis designs include a standardized board mounting interface (connector footprint, screw pattern) so that a T2 board can be installed in a T3/T4 chassis for repair/upgrade without new tooling?
 
 ---
 

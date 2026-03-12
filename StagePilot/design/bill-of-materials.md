@@ -1,13 +1,15 @@
-# Bill of Materials — microScope Controller (Dual Tier)
+# Bill of Materials — StagePilot (T3 Budget, T4 Mid-Range)
 
 **Document Type:** Bill of Materials (BOM) — Rev 0.1
-**Product**: DeepSoilAI microScope Controller
+**Product**: StagePilot by DeepSoil.AI
 **Assignee:** Micro Bio Grow LLC
 **Author:** James Alfred Schmidt
 **Date:** March 12, 2026
 **Classification:** Proprietary and Confidential — Do Not Distribute
 
 > **Note:** All prices are approximate USD, sourced from US distributor or Alibaba/AliExpress pricing as of Q1 2026. Prices subject to change. Production quantities of 50+ units will achieve lower per-unit pricing through volume discounts. Target retail pricing: Budget tier ~$250–350; Mid-range tier ~$450–650.
+>
+> **Scope:** This BOM covers T3 (Budget Kit) and T4 (Mid-Range Pro) — MBG-manufactured complete units. For T1 BYOH and T2 DIY Plans + Board user hardware lists, see `design/product-tiers.md`.
 
 ---
 
