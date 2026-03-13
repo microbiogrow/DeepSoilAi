@@ -106,8 +106,10 @@ The following features, individually and in combination, are believed to be nove
 |--------|-------------|
 | **StagePilot Provisional Patent** | The Compostobot is also described as §7.12 alternative embodiment in the StagePilot filing. This standalone filing provides independent patent priority. |
 | **XyloDrone Provisional Patent** | XyloDrone is one of the sample collection mechanisms the Compostobot triggers. The XyloDrone has its own standalone filing. |
+| **DeepSoilAI Platform Provisional Patent** | A fourth provisional covers the DeepSoilAI platform as an integrated system. The platform provisional captures liquid amendment production (tea brewing, extract production), equipment sanitation gate, B:F ratio plant successional qualification, and enterprise compliance certification — capabilities that extend beyond this Compostobot standalone filing and that require platform-level priority. The liquid amendment sections in this Compostobot filing (§5.10) and in the platform filing are complementary: this filing establishes the Compostobot's individual priority for liquid amendment production; the platform filing establishes the integration-level priority for the full pipeline. |
 | **StagePilot Copyright Registration** | The StagePilot firmware and software (the microscopy pipeline the sample would flow through) is covered by copyright registration. |
 | **Compostobot Copyright Registration** | The Xylo Compostobot agent software, BioBalanced rule engine code, and robot integration code will be registered separately. |
+| **Platform Copyright Registration** | The platform-level backend, frontend, mobile, and database works are covered by a separate platform copyright registration package. |
 | **XYLO Trademark** | "XYLO" is the umbrella AI agent brand under which the Compostobot agent operates. |
 | **COMPOSTOBOT Trademark** | "COMPOSTOBOT" is the product name trademark for this specific product. |
 
@@ -133,7 +135,7 @@ See companion document: `prior-art-summary.md`
 | **Filing Entity** | Self-filed by inventor via USPTO Patent Center (patentcenter.uspto.gov) |
 | **Entity Status** | Micro entity ($160 filing fee) |
 | **Non-Provisional Deadline** | 12 months from provisional filing date |
-| **Companion Filings** | StagePilot provisional (separate), XyloDrone provisional (separate) |
+| **Companion Filings** | StagePilot provisional (separate), XyloDrone provisional (separate), DeepSoilAI Platform provisional (separate) |
 
 ---
 

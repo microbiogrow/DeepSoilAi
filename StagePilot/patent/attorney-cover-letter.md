@@ -192,6 +192,51 @@ Copyright registration packages have been prepared for both companion products:
 
 Each covers software source code, firmware, and written documentation. Group registration strategy targets $65 per product. Please advise on timing relative to provisional patent filings.
 
+### 4.12 Platform-Level Provisional Patent — DeepSoilAI Integrated Platform
+
+In addition to the three component-level provisionals (StagePilot, Compostobot, XyloDrone), MBG has prepared a **fourth provisional application** covering the DeepSoilAI platform itself as an integrated system. This platform filing captures novel innovations that are not present in any single component filing and that merit independent patent priority:
+
+**Novel Platform-Level Inventions Covered:**
+
+1. **Automated liquid amendment production** — The Xylo Compostobot Agent directing the same robotic platform that manages solid compost piles to also brew aerated compost tea and cold-press compost extract, with dissolved oxygen monitoring, food source metering, timing control, and temperature monitoring throughout each batch cycle.
+
+2. **Equipment sanitation gate** — A software-enforced constraint requiring a cleaning completion record for the preceding liquid amendment production batch before any new batch is authorized. No existing agricultural platform enforces this constraint.
+
+3. **B:F ratio-driven plant successional qualification** — Automatic computation of the bacterial-to-fungal biomass ratio from AI organism detection output, followed by mapping of the ratio against a multi-level plant successional application scale (pioneer → early successional → mid-successional → late successional → climax forest) to generate a QUALIFIED / OVERQUALIFIED / UNDERQUALIFIED / INCOMPATIBLE determination for the specific agricultural use context.
+
+4. **End-to-end compliance certification** — A digital certification pipeline aggregating production recipe, sensor telemetry, compliance state machine history, robotic action log, biological analysis results, and B:F qualification into a multi-standard compliance certificate.
+
+5. **Enterprise multi-producer compliance oversight** — Real-time monitoring of amendment producers across a managed network, with configurable non-compliance alerts (push/email/SMS) and regulatory export capability.
+
+6. **Recipe-to-biology ML feedback loop** — Accumulating (recipe_inputs → B:F_outcome) data across production batches to train prediction models that optimize future input recipes for target B:F ratios.
+
+**Complete package prepared:** `DeepSoilAI/platform/patent/` (technical-description.md, invention-disclosure-statement.md, figures-descriptions.md, prior-art-summary.md)
+
+**Entity status:** $160 micro-entity filing fee
+
+**Compostobot Filing Amendment:** The companion Compostobot standalone provisional (`DeepSoilAI/Compostobot/patent/technical-description.md`) has been updated to include §5.10 (Liquid Amendment Production — Compost Tea Brewing, Extract Production, and Equipment Cleaning) with two new claims (System Claim 4 and Method Claim 3). Please ensure both the platform provisional and the Compostobot provisional are filed before any public disclosure of these liquid amendment capabilities.
+
+**Platform Copyright Registration Package:** A copyright registration package covering the platform-level backend, frontend, mobile, and database works has also been prepared at `DeepSoilAI/platform/legal/copyright-registration-package.md`. This covers 23 works across three proposed registration groups at $65/group ($195 total for all three groups; $130 for Groups A and B alone if budget constrains).
+
+**Revised Total Filing Fees (all four provisionals + copyrights):**
+
+| Item | Fee |
+|------|-----|
+| StagePilot provisional | $160 |
+| Compostobot provisional | $160 |
+| XyloDrone provisional | $160 |
+| DeepSoilAI Platform provisional (new) | $160 |
+| XYLO trademark (Class 9 + 42) | $500 |
+| COMPOSTOBOT trademark | $250 |
+| STAGEPILOT trademark | $250 |
+| XYLODRONE trademark (optional — file last) | $250 |
+| Copyright: StagePilot group | $65 |
+| Copyright: Compostobot group | $65 |
+| Copyright: XyloDrone group | $65 |
+| Copyright: Platform group A + B | $130 |
+| **Total (all marks, all copyrights)** | **$2,215** |
+| **Without XYLODRONE mark, Groups A+B only** | **$1,805** |
+
 ### 4.8 Supplementary Legal Documents — EULA and Copyright Registration
 In parallel with this patent application, we have prepared two additional IP protection documents that we would appreciate your review and guidance on:
 
@@ -258,6 +303,7 @@ code@mbgai.io
 
 ## Enclosures
 
+**StagePilot Provisional Package:**
 1. `patent/invention-disclosure-statement.md`
 2. `patent/technical-description.md`
 3. `patent/prior-art-summary.md`
@@ -265,6 +311,36 @@ code@mbgai.io
 5. `design/hardware-specification.md`
 6. `design/bill-of-materials.md`
 7. `design/communication-protocol.md`
+
+**Companion: Compostobot Provisional Package** (`DeepSoilAI/Compostobot/patent/`):
+8. `technical-description.md` *(amended — §5.10 liquid amendments, System Claim 4, Method Claim 3)*
+9. `invention-disclosure-statement.md`
+10. `figures-descriptions.md`
+11. `prior-art-summary.md`
+
+**Companion: XyloDrone Provisional Package** (`DeepSoilAI/XyloDrone/patent/`):
+12. `technical-description.md`
+13. `invention-disclosure-statement.md`
+14. `figures-descriptions.md`
+15. `prior-art-summary.md`
+
+**NEW: DeepSoilAI Platform Provisional Package** (`DeepSoilAI/platform/patent/`):
+16. `technical-description.md`
+17. `invention-disclosure-statement.md`
+18. `figures-descriptions.md`
+19. `prior-art-summary.md`
+
+**Trademark Application Prep Docs** (`DeepSoilAI/trademarks/`):
+20. `xylo-trademark-application.md`
+21. `compostobot-trademark-application.md`
+22. `stagepilot-trademark-application.md`
+23. `xylodrone-trademark-application.md`
+
+**Copyright Registration Packages:**
+24. `DeepSoilAI/StagePilot/legal/copyright-registration-package.md`
+25. `DeepSoilAI/Compostobot/legal/copyright-registration-package.md`
+26. `DeepSoilAI/XyloDrone/legal/copyright-registration-package.md`
+27. `DeepSoilAI/platform/legal/copyright-registration-package.md`
 
 ---
 

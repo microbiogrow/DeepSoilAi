@@ -346,6 +346,80 @@ The ML optimization engine:
 - **Adapts compliance thresholds** to regional conditions (e.g., tropical climates in Rwanda produce different thermophilic profiles than temperate climates in New Jersey, and the AI learns region-specific optima);
 - **Generates predictive alerts** — forecasting that a pile is trending toward conditions likely to produce suboptimal biology, enabling proactive intervention before the problem materializes.
 
+### 5.10 Liquid Amendment Production — Compost Tea Brewing, Extract Production, and Equipment Cleaning
+
+#### 5.10.1 Overview
+
+In an alternative embodiment, the Xylo Compostobot Agent directs the same robotic platform that manages solid compost piles to also produce liquid biological amendments: aerated compost tea brews and cold-press compost extract concentrates. This liquid amendment production capability extends the Compostobot system's scope from solid aerobic composting into the full spectrum of biological amendment production methods recognized in the Soil Food Web methodology.
+
+The platform's database schema reflects this extended capability: sample types include `'compost_tea_brew'` and `'compost_extract'` alongside `'soil'`, `'compost'`, and `'vermicast'`, and all five sample types receive equivalent biological analysis treatment through the StagePilot microscopy pipeline. The equipment catalog captures "Compost Tea & Extracts" as a primary equipment category with "Brewers & Pumps" as a defined subcategory.
+
+#### 5.10.2 Compost Tea Brewing
+
+Aerated compost tea brewing is an oxygen-rich biological amplification process in which a small quantity of well-finished compost (inoculant) is steeped in unchlorinated water with microbial food sources while continuous aeration maintains dissolved oxygen (DO) levels throughout the brew cycle, amplifying the aerobic microbial populations from the inoculant into a liquid suspension of high biological density.
+
+The Xylo agent directs the robotic platform to perform compost tea brewing through the following commanded operation sequence:
+
+**Brew Setup Phase:**
+1. The robot verifies the equipment sanitation record (Section 5.10.4) for the brewing vessel and associated equipment;
+2. The robot meters the specified inoculant material from the nearest qualified source pile — a recently certified compost pile, vermicast, or targeted microbial concentrate;
+3. The robot fills the brewing vessel with unchlorinated water at the target temperature (60–75°F preferred; 50–80°F acceptable range);
+4. The robot activates the aeration system (pump, airstone, diffuser) and the agent confirms dissolved oxygen sensor reading at a minimum threshold of 6 mg/L (ppm) before proceeding;
+5. The robot meters food sources according to the batch recipe: molasses (simple carbon for bacterial amplification), kelp meal (complex carbon and micronutrients), fish hydrolysate (nitrogen peptides), humic acid (chelation agent), rock dust (mineral amendment). Recipe ingredient selection is calibrated for the target bacterial-to-fungal (B:F) ratio, as described in Section 5.10.5.
+
+**Active Brew Phase:**
+1. The Xylo agent monitors DO levels at configurable intervals (default: every 30 minutes);
+2. A DO reading below the minimum threshold triggers increased aeration intensity adjustment;
+3. The agent optionally directs brief, defined-duration aeration pauses at configurable intervals to allow passive pathogen suppression conditions within the brew — then resumes aeration before DO drops below threshold;
+4. Brew temperature is continuously monitored; an alert is dispatched and the agent evaluates intervention options if temperature rises above 80°F (risk of anaerobic conditions or thermophilic activity that destroys target organisms).
+
+**Brew Completion:**
+1. Upon expiration of the specified brew duration (typically 24–36 hours), the Xylo agent transitions the batch to completion state;
+2. A biological quality verification sample is collected — a subsample is processed through the standard microscopy pipeline (StagePilot scan + AI organism detection);
+3. Biological analysis results are evaluated against BioBalanced liquid amendment thresholds;
+4. A passing evaluation generates a BioBalanced Compost Tea Brew certification record; a failing evaluation triggers Xylo diagnostic analysis (insufficient inoculant quality, temperature spike, DO failure, food imbalance) and remediation recommendation;
+5. The robot routes the finished brew to the designated delivery location — soil drench staging area, foliar application reservoir, or holding containers for transport.
+
+#### 5.10.3 Compost Extract Production
+
+Compost extract is a cold-process liquid amendment produced by mechanical extraction without aeration. Unlike compost tea brewing, extract production does not amplify microorganism populations — it suspends and concentrates organisms, their metabolites, and mineral compounds from the source material into a liquid form for immediate application.
+
+The robot performs extract production through the following commanded sequence:
+1. Load specified quantity of mature compost or worm castings into the extraction vessel (sanitation check as in Section 5.10.4);
+2. Add unchlorinated water at the target ratio (1:5 to 1:10 material:water depending on recipe);
+3. Apply optional mechanical agitation (mixing or stirring attachment) to improve extraction efficiency;
+4. Allow the mixture to steep without aeration for the specified duration (30 minutes to 12 hours depending on recipe);
+5. Activate the extraction pump to draw liquid through a filtration stage (50–250 micron filter capacity depending on application) into the collection vessel;
+6. Collect a biological verification sample; route through StagePilot analysis pipeline.
+
+Because extracted organisms are not amplified and begin cellular decline immediately upon extraction, the Xylo agent applies a `use_by` timestamp to all extract batch records at a client-configurable interval from extraction completion (default: 4 hours).
+
+#### 5.10.4 Equipment Cleaning Protocol (Sanitation Gate)
+
+Between any liquid amendment production batch — whether tea brewing or extract production — the Xylo agent enforces a **sanitation gate**: no new liquid amendment batch may be authorized until a cleaning completion record is present in the equipment log for the preceding batch.
+
+The cleaning protocol directed by the Xylo agent through a `CLEAN_EQUIPMENT` command comprises:
+
+1. **Physical Rinse:** High-flow water rinse of all wetted surfaces (brewing vessel interior, aeration tubing, pump, airlstones, filter housings, delivery tubing) at defined temperature and pressure;
+2. **Sanitization:** Application of food-safe sanitizer (food-grade hydrogen peroxide solution or food-grade organic acid solution) at specified concentration with dwell time per the protocol;
+3. **Clear Rinse:** Final clear-water rinse to remove sanitizer residue;
+4. **Log Completion:** Recording of cleaning completion event with timestamp, sanitizer type and concentration, dwell time, and operator/robot ID to the equipment cleaning log.
+
+The `authorizeLiquidBatch` function in the Xylo agent's MCP tool set checks the equipment cleaning log before issuing any `BREW_TEA` or `PRESS_EXTRACT` command. If no cleaning record exists for the current vessel from after the previous batch's completion timestamp, the agent issues a `CLEAN_EQUIPMENT` command and re-checks before authorizing the new batch. This software-enforced sanitation gate is a novel constraint in the context of biological amendment production systems.
+
+#### 5.10.5 Recipe Formulation for Target B:F Ratio
+
+The recipe for a compost tea or extract determines the bacterial-to-fungal biomass ratio of the finished product. The Xylo agent formulates recipes based on the target B:F ratio for the receiving plant community, as specified by the `successional_stage` attribute of the target planting records:
+
+| Target Application | B:F Objective | Recipe Emphasis |
+|-------------------|---------------|-----------------|
+| Annual vegetables, row crops | Bacterial dominant | Molasses, fish hydrolysate, kelp extract — high simple carbon |
+| Perennial vegetables, herbs | Balanced | Moderate molasses + kelp + small quantity humic acid |
+| Shrubs, woody perennials | Fungal shift | Kelp, humic acid, rock dust — minimal molasses; extended brew |
+| Trees, conifers, climax forest | Fungal dominant | Humic acid, oat bran, sawdust tea, rock dust — minimal to no molasses; cold brew variant |
+
+The bacterial-to-fungal ratio outcome of each completed batch — measured from the biological verification sample — feeds back into the recipe recommendation system: over successive batches, the ML optimization engine builds a region-specific, material-specific dataset linking recipe parameters to measured B:F outcomes, enabling increasingly accurate recipe targeting.
+
 ---
 
 ## SECTION 6: CLAIMS OUTLINE
@@ -394,7 +468,13 @@ The ML optimization engine:
 - track the compost pile's production state through a finite state machine from construction to certification;
 - upon detecting ambient temperature return, automatically initiate a biological quality verification workflow.
 
-### 6.4 Dependent Claim Concepts
+### 6.4 Independent Claims — Liquid Amendment Production
+
+**System Claim 4 — Liquid Amendment Production with Sanitation Gate**: The system of claim 1, further wherein the AI agent is configured to direct the robotic actuator system to perform aerated compost tea brewing comprising: metering an inoculant material from a qualified biological source; filling a brewing vessel with unchlorinated water; activating aeration to maintain dissolved oxygen concentration at a minimum threshold throughout the brew cycle; metering microbial food sources according to a formulated recipe; and enforcing an equipment sanitation gate that conditions authorization of a new production batch on the presence of a cleaning completion record in the equipment log for the preceding batch.
+
+**Method Claim 3 — Sanitation-Gated Compost Tea Brewing**: A method of automated compost tea production comprising: querying an equipment sanitation log to verify the presence of a cleaning completion record for the preceding batch before authorizing a new brew; directing a robotic platform to meter inoculant, fill a brewing vessel with unchlorinated water, activate aeration, and meter microbial food sources; monitoring dissolved oxygen concentration and brew temperature throughout the brew cycle; upon brew completion, collecting a biological sample and analyzing it through an automated microscopy and organism detection pipeline; and upon completion of the production batch, directing the robotic platform to execute an equipment cleaning protocol and recording the cleaning completion to the equipment sanitation log.
+
+### 6.5 Dependent Claim Concepts
 
 - The system wherein the compliance rule engine supports simultaneous evaluation against multiple certification standards (BioBalanced, NOP Organic, RAB National, EU Organic) with the most stringent requirement governing.
 - The system wherein the communication interface comprises at least one of: ROS 2 message publication, REST API calls, MQTT publish-subscribe messaging, or a custom SDK driver.
@@ -403,12 +483,15 @@ The ML optimization engine:
 - The system further comprising a gas sensor (O₂ and/or CO₂) for aerobic condition monitoring.
 - The system wherein the ML optimization engine generates predictive alerts forecasting suboptimal biological outcomes from current process trajectory.
 - The system wherein operator-configurable recipe profiles are stored in a cloud platform and loaded per pile at creation.
+- The system of claim 4, wherein the robotic platform additionally performs compost extract production comprising: loading source compost material into an extraction vessel; adding unchlorinated water at a specified ratio; applying optional mechanical agitation; and pumping liquid extract through a filtration stage into a collection vessel; the Xylo agent applying a use_by timestamp to the extract batch record at a configurable interval from extraction completion.
+- The system of claim 4, wherein the recipe for the liquid amendment is formulated by the AI agent based on the target bacterial-to-fungal biomass ratio for the intended receiving plant community, with food source ingredient ratios adjusted to shift the expected B:F ratio toward bacterial dominance or fungal dominance.
+- The method of claim 3, wherein the equipment cleaning protocol comprises a physical rinse step, a food-safe sanitizer application step with a defined dwell time, and a clear-water rinse step, and wherein the cleaning completion is recorded with sanitizer type, concentration, dwell time, and timestamp.
 
 ---
 
 ## SECTION 7: ABSTRACT
 
-An AI-directed compost production system comprising an AI agent (Xylo Compostobot Agent) operating a configurable BioBalanced Compliance rule engine that evaluates continuous sensor telemetry from a monitored compost pile and directs a third-party robotic actuator system to autonomously construct, turn, water, cover, and manage the pile through its full production lifecycle. The compliance rule engine enforces codified biological production standards including minimum sustained pathogen-kill temperature thresholds, qualifying turn counts, moisture maintenance ranges, temperature ceiling limits, and configurable certification profiles (BioBalanced, NOP Organic, RAB National, EU Organic, or custom). A finite state machine tracks each pile from construction through thermophilic cycling, cooling, and ambient temperature return. Upon detecting process completion, the system automatically triggers compost sample collection — via autonomous drone, robot self-collection, or operator notification — and routes the sample through an integrated automated microscopy and AI organism detection pipeline for biological quality verification. Analysis results are evaluated against compliance thresholds to certify or remediate the compost product. Over successive cycles, machine learning models trained on accumulated recipe-to-biology data optimize future recipes, turn timing, and process parameters for continuously improving biological outcomes. The system communicates with robot platforms through a platform-agnostic integration layer (ROS 2, REST API, MQTT, custom SDK), ensuring independence from any specific robot manufacturer.
+An AI-directed compost production system comprising an AI agent (Xylo Compostobot Agent) operating a configurable BioBalanced Compliance rule engine that evaluates continuous sensor telemetry from a monitored compost pile and directs a third-party robotic actuator system to autonomously construct, turn, water, cover, and manage the pile through its full production lifecycle. The compliance rule engine enforces codified biological production standards including minimum sustained pathogen-kill temperature thresholds, qualifying turn counts, moisture maintenance ranges, temperature ceiling limits, and configurable certification profiles (BioBalanced, NOP Organic, RAB National, EU Organic, or custom). A finite state machine tracks each pile from construction through thermophilic cycling, cooling, and ambient temperature return. Upon detecting process completion, the system automatically triggers compost sample collection — via autonomous drone, robot self-collection, or operator notification — and routes the sample through an integrated automated microscopy and AI organism detection pipeline for biological quality verification. Analysis results are evaluated against compliance thresholds to certify or remediate the compost product. In an alternative embodiment, the same AI agent and robotic platform are extended to produce liquid biological amendments: the robot brews aerated compost tea (with dissolved oxygen monitoring, food source metering, and timing control) and produces cold-press compost extract, with biological quality verification applied to all amendment types, and a software-enforced equipment sanitation gate requiring cleaning completion records before each new production batch is authorized. Over successive cycles, machine learning models trained on accumulated recipe-to-biology data optimize future recipes, turn timing, and process parameters for continuously improving biological outcomes. The system communicates with robot platforms through a platform-agnostic integration layer (ROS 2, REST API, MQTT, custom SDK), ensuring independence from any specific robot manufacturer.
 
 ---
 

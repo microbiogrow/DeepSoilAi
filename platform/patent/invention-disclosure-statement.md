@@ -1,0 +1,187 @@
+# Invention Disclosure Statement — DeepSoilAI Integrated Regenerative Agriculture Platform
+
+**Document Type:** Provisional Patent — Invention Disclosure Statement
+**Title of Invention:** Integrated AI-Directed Regenerative Agriculture Platform with Autonomous Compost Production, Biological Quality Verification, Plant Successional Qualification, Liquid Amendment Production, and Multi-Standard Compliance Certification
+**Inventor:** James Alfred Schmidt
+**Assignee:** Micro Bio Grow LLC
+**Date:** March 12, 2026
+**Confidential — Attorney-Client Privileged — Work Product**
+
+> **Filing Context:** This invention disclosure supports a platform-level provisional patent application. Three companion component-level provisionals have been prepared for the same filing date: (1) StagePilot Automated Microscope Stage Controller, (2) Xylo Compostobot AI-Directed Compost Production System, and (3) XyloDrone Autonomous Soil Sample Collection System. This platform provisional captures the novel inventions that arise from the integration of these components into a unified system, including capabilities not present in any component filing individually.
+
+---
+
+## Section 1 — Inventor Information
+
+**James Alfred Schmidt**
+5 Timber Drive
+Caldwell, NJ 07006
+USA
+code@mbgai.io
+973-865-6433
+
+**Citizenship:** United States
+
+**Employer / Assignee:**
+Micro Bio Grow LLC
+5 Timber Drive, Caldwell, NJ 07006
+New Jersey Limited Liability Company
+
+---
+
+## Section 2 — Conception Date and First Reduction to Practice
+
+**Date of Conception:** The concept of an integrated end-to-end agricultural intelligence platform connecting robotic amendment production, automated microscopy, AI organism detection, and compliance certification was first conceived in approximately Q4 2024, when the founder recognized that StagePilot (microscopy), Compostobot (production), and XyloDrone (sample collection) were three components of a single unified system requiring a platform-level orchestration layer.
+
+**Partial Reduction to Practice — Platform Architecture (COMPLETED):**
+The DeepSoilAI platform has been substantially reduced to practice. The following platform-level capabilities are deployed in production or active development:
+
+- ✅ Cloud backend API (Node.js/Express/Supabase) serving all platform entity types: compost piles, gardens, samples, analysis results, compliance events;
+- ✅ Web frontend (Next.js) delivering full platform UI to all subscription tiers;
+- ✅ Desktop application (Electron, ToupCam integration) deployed as on-farm lab interface;
+- ✅ Mobile application (React Native, 95% complete) for field access;
+- ✅ Stripe billing integration supporting Free, Beginner, GroPro, and Enterprise tiers;
+- ✅ Token-based AI credit system with per-tier allocation and auto-recharge;
+- ✅ Database schema for sample types including `compost_tea_brew` and `compost_extract`;
+- ✅ BioBalanced compliance state machine (`compostTurnLogic.ts`) with codified temperature and turn thresholds;
+- ✅ Enterprise compliance event system with four database tables and REST API;
+- ✅ Xylo AI agent with MCP server, evolution system, and organism analysis interpretation;
+- ✅ `successional_stage` column on plantings table;
+- ✅ `fungi_bacteria_ratio` field on plantings/gardenBedSchema;
+- ✅ Equipment catalog with "Compost Tea & Extracts" category and "Brewers & Pumps" subcategory;
+- ✅ B:F ratio classification logic (`bacterial_dominant | balanced | fungal_dominant`);
+- ✅ CompostProductionGuidelines.md documenting Bacterial Food vs. Fungal Food categorization.
+
+**Reduction to Practice — Liquid Amendment Production Workflow (IN DEVELOPMENT):**
+The liquid amendment production workflows (tea brewing automation, extract production automation, equipment cleaning sequencing) have been architecturally designed and database-schema supported but are not yet fully implemented in robotic command integration. The concept is documented in this disclosure.
+
+---
+
+## Section 3 — Problem Statement
+
+No existing agricultural technology platform integrates all of the following capabilities into a unified, AI-orchestrated system:
+
+1. **Autonomous solid amendment production** — directing robotic platforms to build, turn, monitor, and close-loop compost piles against codified biological quality standards;
+2. **Autonomous liquid amendment production** — directing the same robotic platform to brew compost tea and press compost extracts, including aeration management, ingredient metering, timing control, and post-batch equipment cleaning;
+3. **Biological quality verification** — automated microscopy scanning and AI organism detection applied to any of the five sample types (soil, compost, vermicast, compost tea brew, compost extract);
+4. **Plant successional qualification** — computing the bacterial-to-fungal biomass ratio from organism detection data and mapping it against a plant successional application scale to determine which agricultural applications the amendment is appropriate for;
+5. **Enterprise compliance certification** — generating verifiable compliance certificates that aggregate production process history, sensor telemetry, biological analysis results, and B:F qualification determination;
+6. **Unified AI orchestration** — connecting all of the above through a single AI agent operating via a Model Context Protocol server that provides the agent with structured access to all platform entities and actions.
+
+---
+
+## Section 4 — Summary of the Invention
+
+The DeepSoilAI Integrated Platform is a cloud-based agricultural intelligence system that closes the complete loop from biological amendment production inputs to compliance-verified outputs suitable for plant successional application.
+
+The Platform's primary architectural innovation is the **Xylo AI orchestration agent**, which connects to all physical systems and analytical pipelines through a Model Context Protocol (MCP) server providing structured access to platform entity data and action tools. Xylo manages the complete amendment lifecycle without requiring the operator to transfer information between systems manually.
+
+The Platform's key novel contributions include:
+
+1. **Integrated liquid amendment production**: The same robot that manages solid compost production also brews compost tea and presses compost extract under Xylo direction, with aeration management, timing, temperature monitoring, food metering, and sanitation-gated equipment cleaning between batches.
+
+2. **B:F ratio-driven plant successional qualification**: Microscopy organism counts drive an automated computation of the bacterial-to-fungal biomass ratio, which is mapped against a five-level plant successional scale (pioneer → early successional → mid successional → late successional → climax forest) to determine the specific agricultural application contexts for which each amendment batch is qualified.
+
+3. **Recipe-to-biology feedback loop**: Measured B:F outcomes are used to train recommendation models that predict optimal input recipes for target B:F ratios, creating a continuously improving production knowledge base.
+
+4. **Sanitation-gated liquid production**: The Platform enforces that no new liquid amendment production batch can be authorized until an equipment cleaning completion record is present in the system for the preceding batch — a novel production safety gate not present in any existing system.
+
+5. **Multi-standard parallel compliance evaluation**: A single amendment production record is evaluated simultaneously against all applicable standards (BioBalanced, NOP Organic, RAB National, EU Organic, custom), with certificates generated per-standard and the most stringent requirement governing.
+
+6. **Enterprise compliance oversight**: Enterprise subscribers receive a compliance management dashboard providing real-time status of all managed producers, automated non-compliance alerts, and exportable certificates for regulatory submission.
+
+---
+
+## Section 5 — Novelty Points
+
+The following features of the Platform are believed to be novel and not disclosed in any prior art:
+
+**5.1** An integrated platform that directs the same robotic system to produce both solid aerobic compost and liquid biological amendments (compost tea, compost extract) under AI orchestration, applying the same biological quality verification pipeline to all amendment types.
+
+**5.2** An equipment sanitation gate enforced by software — requiring a cleaning completion record for the preceding production batch before authorizing a new liquid amendment production batch — as a structural workflow constraint integrated into an AI amendment production system.
+
+**5.3** Computing a bacterial-to-fungal biomass ratio from AI-generated organism count data and automatically mapping that ratio against a plant successional application scale to generate a qualification determination specifying appropriate agricultural use contexts for a biological amendment.
+
+**5.4** Using the measured bacterial-to-fungal biomass ratio of a finished preparation to inform the input recipe recommendations for subsequent preparations, creating a closed-loop quality optimization feedback system specific to biological amendment production.
+
+**5.5** Generating end-to-end amendment compliance certificates that integrate, in a single document: production recipe, sensor telemetry history, robotic action log (turns, water additions), biological analysis results (organism counts by taxonomic group), B:F ratio classification, and plant successional qualification determination.
+
+**5.6** Simultaneous evaluation of a single amendment production record against multiple compliance standards (BioBalanced, NOP Organic, RAB National, EU Organic, custom client profiles) with parallel certificate generation per standard passed.
+
+**5.7** A token-based AI credit consumption model applied to agricultural compliance analysis and recommendation services, where the maximum inference tokens per AI request are bounded per subscription tier to manage resource allocation.
+
+**5.8** An enterprise compliance oversight layer providing real-time monitoring across a network of amendment producers, with configurable non-compliance alerts delivered via push notification, email, and SMS, and compliance certificate delivery integrated into a multi-producer dashboard.
+
+---
+
+## Section 6 — Commercial Applications
+
+1. **Compost producers and agricultural service businesses** — subscription platform for managing amendment production compliance and delivering certified products to clients;
+
+2. **Enterprise organic certification bodies** — compliance oversight dashboard for monitoring producer networks, collecting audit evidence, and issuing or withholding certifications;
+
+3. **Government agricultural programs** — Rwanda Agriculture Board and similar national bodies managing compost quality standards across producer networks (DSAI Africa Ltd subsidiary serves East African market);
+
+4. **Sustainable agriculture programs** — corporate sustainability buyers requiring documented, verified, compliance-certified biological amendments with clear successional application specifications;
+
+5. **Educational and research institutions** — teaching soil biology through the integrated pipeline of production, microscopy, analysis, and qualification;
+
+6. **Agricultural consulting firms** — white-label platform access for firms managing multiple farm clients, operating personal labs on the GroPro tier.
+
+---
+
+## Section 7 — Known Prior Art
+
+The inventor is aware of the following categories of prior products and publications, none of which disclose the claimed combination:
+
+**Agricultural Platforms:**
+- Granular, Trimble Agriculture, Farmers Business Network, Climate FieldView — Farm management software tracking planting, inputs, and yields; none include biological amendment production, automated microscopy, or B:F ratio qualification.
+
+**Compost Quality Platforms:**
+- Soil Food Web Inc. laboratory testing — Manual lab service; no production automation, no robotic integration, no real-time compliance monitoring.
+- Solvita Compost Analysis — Test kit for CO₂ respiration and ammonia; no microbial community quantification, no B:F ratio, no qualification system.
+
+**Compost Tea Systems:**
+- Keep It Simple, Inc. (KIS Organics) — Tea brewing equipment; no automated brewing, no AI control, no quality verification.
+- No commercially available tea brewing system includes automated aeration management, ingredient metering, B:F ratio verification, or equipment sanitation gate software.
+
+**AI Agricultural Platforms:**
+- Blue River Technology (John Deere) — Computer vision for in-row crop identification; no soil biology, no amendment production, no compliance certification.
+- Prospera Technologies — Crop analytics AI; no amendment production or biological soil quality features.
+
+See `prior-art-summary.md` for detailed prior art analysis with differentiation table.
+
+---
+
+## Section 8 — Relationship to Companion Patent Filings
+
+This platform provisional is one of four simultaneously filed provisional patent applications for the DeepSoilAI ecosystem:
+
+| Filing | Component Covered | Novel Platform Contribution |
+|--------|------------------|--------------------------|
+| StagePilot provisional | Microscope stage controller hardware + scanning method | B:F analysis pipeline input |
+| Compostobot provisional | AI-directed solid compost production | Robot integration layer; solid amendment half of platform |
+| XyloDrone provisional | GPS-referenced drone soil sample collection | Field sample collection for platform input |
+| **This platform provisional** | Integrated system, liquid amendments, B:F qualification, compliance certification | Net-novel platform capabilities not in component filings |
+
+The platform provisional protects the **integration architecture** and **net-novel capabilities** that arise from the combination of components — specifically liquid amendment production, B:F qualification, and enterprise compliance certification — which are not present in any single component filing.
+
+---
+
+## Section 9 — Inventor Declaration
+
+I, James Alfred Schmidt, hereby declare that:
+
+1. I am the sole inventor of the subject matter described herein.
+2. I have reviewed this invention disclosure statement and believe the information to be accurate and complete to the best of my knowledge.
+3. I understand the duty to disclose all information known to me that is material to the patentability of this invention.
+4. I acknowledge that any intentional false statements made in this declaration are punishable by fine or imprisonment, or both, under 18 U.S.C. § 1001.
+
+**James Alfred Schmidt**
+*Signature:* _______________________
+*Date:* March 12, 2026
+
+---
+
+*This document is confidential and protected by attorney-client privilege and work product doctrine.*
+*Micro Bio Grow LLC — March 12, 2026*
