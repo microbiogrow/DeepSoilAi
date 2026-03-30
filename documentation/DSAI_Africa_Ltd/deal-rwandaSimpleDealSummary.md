@@ -14,7 +14,7 @@ MBG owns everything. Paul and Weir run the ground operation in Rwanda through th
 | Company | Who Owns It | What It Does |
 |---|---|---|
 | **DeepSoilAI Africa Ltd** | MBG (100%) | Holds the Rwanda license, signs all client contracts, pays Paul and Weir's company |
-| **EAC Ubutaka Ltd** | Paul + Weir | Delivers the ground work — government relationships, implementation, client support |
+| **Aqua-Matrix Ltd** | Paul + Weir | Delivers the ground work — government relationships, implementation, client support |
 
 Paul also personally holds the **Country Director** title inside DeepSoilAI Africa Ltd. That's how his personal monthly fee flows.
 
@@ -34,12 +34,12 @@ Current draft: **$200/month flat** (still a decision point — could stay flat o
 ---
 
 ### 2. Partner Agreement
-**Who:** DeepSoilAI Africa Ltd ↔ EAC Ubutaka Ltd (Paul + Weir's company)
+**Who:** DeepSoilAI Africa Ltd ↔ Aqua-Matrix Ltd (Paul + Weir's company, already registered RDB 121341553)
 **What it is:** The commercial contract for how EAC earns money as the implementation partner
 
 ---
 
-## How EAC Ubutaka Makes Money (3 Streams)
+## How Aqua-Matrix Makes Money (3 Streams)
 
 ### Stream 1 — Success Fee
 - **When:** Every time a client signs an Enterprise License
@@ -94,9 +94,9 @@ A typical RAB national implementation: **$30,000–$50,000 in services** billed 
 
 | Income Item | Who Gets It | Amount |
 |---|---|---|
-| Success Fee (10% of $200K) | EAC Ubutaka | $20,000 |
-| Implementation Services (estimated) | EAC Ubutaka | $35,000 |
-| Annual Retainer (starts Month 7, paid in H2) | EAC Ubutaka | ~$10,000 (half-year) |
+| Success Fee (10% of $200K) | Aqua-Matrix | $20,000 |
+| Implementation Services (estimated) | Aqua-Matrix | $35,000 |
+| Annual Retainer (starts Month 7, paid in H2) | Aqua-Matrix | ~$10,000 (half-year) |
 | Director's Fee (Paul personally, 12 months) | Paul | $2,400 |
 | **Total to EAC + Paul** | | **~$67,400** |
 
@@ -120,7 +120,7 @@ MBG receives: $200,000 in license revenue. MBG pays out: $20,000 Success Fee + $
 |---|---|
 | All client contracts signed by MBG/Company | EAC builds the relationships, MBG signs the paper |
 | EAC cannot quote prices to clients | All license pricing comes through MBG |
-| EAC cannot use our name in their company name | "EAC Ubutaka" — no "DeepSoilAI" or "DSAI" in the name |
+| Partner cannot use our name in their company name | "Aqua-Matrix" — no "DeepSoilAI" or "DSAI" in the name ✓ already satisfied |
 | Non-compete: 24 months after the deal ends | Paul and Weir can't go work for a competing soil AI company |
 | Data is 100% MBG's | All platform data — aggregated soil data, AI training data — belongs to MBG |
 | One client registered at a time = 18-month protection window | Once EAC registers a client, they're protected for 18 months |

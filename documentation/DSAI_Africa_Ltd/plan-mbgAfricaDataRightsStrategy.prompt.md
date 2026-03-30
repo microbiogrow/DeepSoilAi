@@ -13,11 +13,11 @@
 
 The approach is as follows:
 
-1. **Do not volunteer the data rights discussion.** The first draft of the RAB Enterprise License Agreement, the EAC Ubutaka Ltd Partner Agreement, and the MOU should include MBG's data ownership clause (see Clause 1 and Clause 2 in the Contract Language Requirements section below) as standard boilerplate — presented as a routine platform licensing term, not as a negotiating point. Do not draw attention to it. Do not introduce it in conversation.
+1. **Do not volunteer the data rights discussion.** The first draft of the RAB Enterprise License Agreement, the Aqua-Matrix Ltd Partner Agreement, and the MOU should include MBG's data ownership clause (see Clause 1 and Clause 2 in the Contract Language Requirements section below) as standard boilerplate — presented as a routine platform licensing term, not as a negotiating point. Do not draw attention to it. Do not introduce it in conversation.
 
 2. **If no one contests it, it becomes the agreement.** Many government procurement teams do not scrutinize platform data clauses closely, particularly in early-stage MOU and pilot agreements. If the RAB signs without objection, MBG holds full rights to all data generated through the platform — not just the tiered structure, but all of it. This is the best possible outcome and should not be traded away preemptively.
 
-3. **Only deploy this playbook if the RAB or EAC Ubutaka Ltd specifically contests the data clause.** If a pushback is received — whether in contract redline, verbal objection, or formal written response — then and only then should MBG begin applying the tiered framework, the concession sequence, and the response scripts documented below.
+3. **Only deploy this playbook if the RAB or Aqua-Matrix Ltd specifically contests the data clause.** If a pushback is received — whether in contract redline, verbal objection, or formal written response — then and only then should MBG begin applying the tiered framework, the concession sequence, and the response scripts documented below.
 
 4. **Do not mention data licensing, carbon markets, or aggregate data value in any external conversation.** These are internal revenue strategies. If MBG proactively explains why it wants data rights (carbon credits, data licensing), it signals commercial intent and will trigger a demand for revenue sharing or joint ownership. Say nothing. The clause is standard platform infrastructure language. That is the only framing needed externally.
 
@@ -40,7 +40,7 @@ The data generated through the DeepSoilAI platform in Rwanda is the foundation o
 
 ## The Core Legal Position
 
-MBG's position in every contract (RAB, EAC Ubutaka Ltd, or any future client) must establish the following clearly:
+MBG's position in every contract (RAB, Aqua-Matrix Ltd, or any future client) must establish the following clearly:
 
 > *All anonymized, aggregated, and de-identified data generated through the DeepSoilAI platform — including regional averages, seasonal trends, biological baselines, crop-type correlations, imagery, operational records, and model training derivatives — is owned by and licensed exclusively to Micro Bio Grow LLC for all commercial purposes, including but not limited to the training, development, and improvement of artificial intelligence models, machine learning systems, large language models, and computer vision systems. Identifiable farm-level records remain private to the relevant farmer and the RAB in accordance with Rwandan data protection law.*
 
@@ -109,7 +109,7 @@ Break all platform data into four tiers in every contract. This is the framework
 > *"We agree entirely. Individual farmer data and plot-level records belong to Rwandan farmers and are controlled by the RAB in accordance with Rwandan law. Our platform enforces this by design — that data never leaves Rwanda's regulatory control. What we hold a commercial license on is the anonymized aggregate — the compiled national picture that has no individual farmer behind it. No country that has deployed a national agriculture platform has found this arrangement to conflict with data sovereignty."*
 
 **If pushed further → Offer data residency commitment:**
-> *"In addition, we are prepared to commit that all raw data resides on infrastructure physically located within Rwanda or the East African region. The data never leaves the region. A Rwandan entity [EAC Ubutaka Ltd] handles all local data processing under Rwandan data protection law."*
+> *"In addition, we are prepared to commit that all raw data resides on infrastructure physically located within Rwanda or the East African region. The data never leaves the region. A Rwandan entity [Aqua-Matrix Ltd] handles all local data processing under Rwandan data protection law."*
 
 **Walk-away:** MBG must retain the Tier 2 commercial license. Do not agree to RAB ownership of aggregate data under any framing.
 
@@ -128,40 +128,40 @@ Break all platform data into four tiers in every contract. This is the framework
 
 ---
 
-### Scenario C — EAC Ubutaka Ltd asks whether they can independently collect or hold data
+### Scenario C — Aqua-Matrix Ltd asks whether they can independently collect or hold data
 
 **Root cause:** They may wonder if controlling data gives them leverage or income.
 
 **Response:**
-> *"EAC Ubutaka Ltd's role is to operate and support the platform — all data flows through DeepSoilAI's infrastructure, which MBG operates. EAC Ubutaka Ltd does not independently collect, store, or commercialize data. However, EAC Ubutaka Ltd can be formally designated as MBG's local Data Processing Agent under Rwandan data protection law — which gives them a meaningful, formal statutory role in the data governance structure without creating a separate data owner."*
+> *"Aqua-Matrix Ltd's role is to operate and support the platform — all data flows through DeepSoilAI's infrastructure, which MBG operates. Aqua-Matrix Ltd does not independently collect, store, or commercialize data. However, Aqua-Matrix Ltd can be formally designated as MBG's local Data Processing Agent under Rwandan data protection law — which gives them a meaningful, formal statutory role in the data governance structure without creating a separate data owner."*
 
-**Why this works for them:** It elevates EAC Ubutaka Ltd's formal role (Data Processing Agent is a defined legal designation under Rwanda's 2021 data protection law), satisfies any local processing requirement, and gives them something credible to point to — without giving them data ownership or any independent commercial rights over the data.
+**Why this works for them:** It elevates Aqua-Matrix Ltd's formal role (Data Processing Agent is a defined legal designation under Rwanda's 2021 data protection law), satisfies any local processing requirement, and gives them something credible to point to — without giving them data ownership or any independent commercial rights over the data.
 
-**Do NOT allow:** EAC Ubutaka Ltd to collect data through independent channels (e.g., their own mobile forms, parallel spreadsheets, or third-party apps) that sit outside the DeepSoilAI platform. This creates a competing dataset and fragments the asset. If this is raised, shut it down gently but clearly.
+**Do NOT allow:** Aqua-Matrix Ltd to collect data through independent channels (e.g., their own mobile forms, parallel spreadsheets, or third-party apps) that sit outside the DeepSoilAI platform. This creates a competing dataset and fragments the asset. If this is raised, shut it down gently but clearly.
 
 ---
 
-## EAC Ubutaka Ltd as Local Data Processing Agent
+## Aqua-Matrix Ltd as Local Data Processing Agent
 
 This is the recommended model for satisfying Rwandan data protection law while keeping all commercial rights with MBG.
 
 **Under Rwanda's Law No. 058/2021 on the Protection of Personal Data and Privacy:**
 - A **Data Controller** determines the purposes and means of processing personal data (this is MBG for platform-generated data)
-- A **Data Processor** processes personal data on behalf of the controller (this is EAC Ubutaka Ltd for data handled locally)
+- A **Data Processor** processes personal data on behalf of the controller (this is Aqua-Matrix Ltd for data handled locally)
 
 **Practical effect:**
-- EAC Ubutaka Ltd is formally named as MBG's Data Processor in Rwanda in the Authorized Implementation Partner Agreement
-- EAC Ubutaka Ltd must process data in accordance with MBG's data processing instructions (documented in a Data Processing Addendum)
-- EAC Ubutaka Ltd cannot use the data for any other purpose and cannot sub-process to another party without MBG's consent
+- Aqua-Matrix Ltd is formally named as MBG's Data Processor in Rwanda in the Authorized Implementation Partner Agreement
+- Aqua-Matrix Ltd must process data in accordance with MBG's data processing instructions (documented in a Data Processing Addendum)
+- Aqua-Matrix Ltd cannot use the data for any other purpose and cannot sub-process to another party without MBG's consent
 - This satisfies the RAB's likely requirement that a Rwandan entity be involved in local data processing
-- This does NOT give EAC Ubutaka Ltd any data ownership, commercial rights, or independent access to the aggregate dataset
+- This does NOT give Aqua-Matrix Ltd any data ownership, commercial rights, or independent access to the aggregate dataset
 
-**Add to MBG-EAC Ubutaka Ltd agreement:** A Data Processing Addendum (DPA) defining:
-- Categories of personal data EAC Ubutaka Ltd may access (Tier 1 operational data only, for support purposes)
+**Add to MBG-Aqua-Matrix Ltd agreement:** A Data Processing Addendum (DPA) defining:
+- Categories of personal data Aqua-Matrix Ltd may access (Tier 1 operational data only, for support purposes)
 - Prohibition on processing data for any purpose other than platform support
 - Security requirements
 - Data return/deletion obligations on contract termination
-- Audit rights (MBG can audit EAC Ubutaka Ltd's data handling)
+- Audit rights (MBG can audit Aqua-Matrix Ltd's data handling)
 
 ---
 
@@ -206,7 +206,7 @@ The following clauses must appear in the RAB Enterprise License Agreement. These
 |---|---|---|
 | Confirm Rwandan data protection law requirements with Rwandan counsel | Within 2 weeks of engagement | MBG legal |
 | Draft Tier 1–4 data classification framework for RAB contract | Month 1 | MBG legal |
-| Draft Data Processing Addendum for EAC Ubutaka Ltd agreement | Month 1 | MBG legal |
+| Draft Data Processing Addendum for Aqua-Matrix Ltd agreement | Month 1 | MBG legal |
 | Confirm Verra VCS project eligibility and pre-registration requirements | Month 6 post-pilot launch | MBG / external carbon consultant |
 | Evaluate aggregate data commercial licensing potential | Month 12–18 post-national deployment | MBG |
 | Revisit Data Revenue Participation Right with RAB (if applicable) | Year 3 | MBG |

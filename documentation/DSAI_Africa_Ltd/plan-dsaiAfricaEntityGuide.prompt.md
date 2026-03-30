@@ -9,9 +9,9 @@ The DeepSoilAI Africa structure involves two separate companies operating in par
 
 This document covers:
 - The two-company structure and why it is set up this way
-- What you need to know about your company (EAC Ubutaka Ltd)
+- What you need to know about your company (Aqua-Matrix Ltd)
 - What you need to know about the director role (Mr Paul)
-- How and when to register both companies
+- How and when to complete any remaining company formalities
 - Key next steps
 
 ---
@@ -30,70 +30,57 @@ This company exists because Rwanda's government procurement process and business
 
 ---
 
-### Company 2 — EAC Ubutaka Ltd
+### Company 2 — Aqua-Matrix Ltd
 
-**Owner:** Mr Paul and Mr Weir (in whatever internal ownership split you decide together)
-**Type:** Private Limited Company, to be registered in Rwanda with the RDB
+**Owner:** Mr Paul and Mr Weir (in whatever internal ownership split you have or will agree together)
+**Type:** Private Limited Company, registered in Rwanda with the Rwanda Development Board (RDB). **Registration No. 121341553 — registered 29 March 2023.**
 **Purpose:** This is your company. It is the Authorized Implementation Partner for DeepSoilAI in Rwanda — the entity that earns income from business development, implementation, training, field support, and the annual support retainer.
 
-This is the company through which all your income flows. It operates under a formal Authorized Implementation Partner Agreement with DeepSoilAI Africa Ltd. MBG has no ownership stake in EAC Ubutaka Ltd — it is entirely yours to structure, manage, and grow.
+This is the company through which all your income flows. It operates under a formal Authorized Implementation Partner Agreement with DeepSoilAI Africa Ltd. MBG has no ownership stake in Aqua-Matrix Ltd — it is entirely yours to structure, manage, and grow.
 
-**Key point:** The income model, success fees, services revenue, and retainer payments are all paid to this company. The stronger EAC Ubutaka Ltd performs, the more both companies benefit together.
+**Key point:** The income model, success fees, services revenue, and retainer payments are all paid to this company. The stronger Aqua-Matrix Ltd performs, the more both companies benefit together.
 
 ---
 
 ## The Naming Rule — Why This Matters
 
-When registering EAC Ubutaka Ltd, the company name must **not** contain any of the following:
+The company name used as the Authorized Implementation Partner must **not** contain any of the following:
 
 - "DeepSoilAI"
 - "DSAI"
 - "Micro Bio Grow"
 - "MBG"
 
-This is not a negotiating point — it is a legal and brand protection requirement. DeepSoilAI is MBG's intellectual property and registered platform brand. If your company shares that name, it creates ambiguity about who owns the product, who holds the contracts, and who is legally responsible. It also creates problems for future markets: if EAC Ubutaka Ltd expands into Kenya or Uganda under a "DeepSoilAI" name, it implies a product ownership relationship that does not exist.
+This is not a negotiating point — it is a legal and brand protection requirement. DeepSoilAI is MBG's intellectual property and registered platform brand. If the partner company shares that name, it creates ambiguity about who owns the product, who holds the contracts, and who is legally responsible.
 
-Your company should carry its own identity — and **EAC Ubutaka Ltd is a strong choice.**
-
----
-
-## EAC Ubutaka Ltd — The Name
-
-**"Ubutaka"** is the Kinyarwanda word for **soil** or **land** — the foundation of what this business is built on. The name is:
-
-- Rooted in Rwandan culture and language — meaningful to local government and agricultural institutions
-- Professional and appropriate for government-facing business development
-- Portable across the EAC: the name works in Kenya, Uganda, and Tanzania without needing modification
-- Clearly yours: it carries no reference to MBG or DeepSoilAI, which keeps the legal structure clean
-
-The EAC prefix signals regional ambition, which is appropriate given that the goal of this partnership extends beyond Rwanda to the broader East African market.
+**Aqua-Matrix Ltd satisfies this requirement.** The name contains no reference to DeepSoilAI, DSAI, Micro Bio Grow, or MBG. This means we can proceed directly with Aqua-Matrix Ltd as the partner entity without any name change. This rule also applies to any future name change or trading name / DBA.
 
 ---
 
-## Registering EAC Ubutaka Ltd — What You Need to Know
+## Aqua-Matrix Ltd — What Needs to Be Confirmed Before Execution
 
-Rwanda's business registration process is handled by the **Rwanda Development Board (RDB)** through its One-Stop Center (also available online at [rdb.rw](https://www.rdb.rw)).
+Aqua-Matrix Ltd is already registered with the RDB (Registration No. 121341553, registered 29 March 2023). This means there is no new company registration required. However, there is one important formality that must be completed before the Authorized Implementation Partner Agreement can be executed:
 
-Rwanda is one of the easiest countries in Africa to register a business. Digital registration typically takes **24–72 hours** once all documents are submitted.
+**Mr Weir must be formally named as a director or equivalent officer of Aqua-Matrix Ltd.**
 
-**What you will need to register EAC Ubutaka Ltd:**
+The Partner Agreement contains a Named Principals clause: both Mr Paul and Mr Weir must be active principals of the partner entity at all times. Before the agreement is signed, Rwandan counsel should confirm Mr Weir's current status in Aqua-Matrix Ltd and, if he is not already a named director or equivalent officer, the company register should be updated to reflect his formal role.
+
+**What this involves:**
 
 | Requirement | Notes |
 |---|---|
-| Company name | EAC Ubutaka Ltd — confirm availability on RDB portal before applying |
-| Articles of Association / Memorandum | Standard template available through RDB; a Rwandan lawyer can prepare this |
-| Names and ID documents of all directors and shareholders | Mr Paul and Mr Weir — valid passport copies |
-| Registered office address in Rwanda | A physical address in Rwanda is required; a commercial registered address service can be used initially |
-| Statement of share capital | The initial share capital amount (to be agreed between Mr Paul and Mr Weir) |
-| Shareholder agreement (optional but recommended) | Governs the internal relationship between Mr Paul and Mr Weir — who owns what percentage, how decisions are made, what happens if one party exits |
+| Confirm Weir's current directorship status in Aqua-Matrix Ltd | Check RDB register; review Aqua-Matrix Ltd's existing constitutional documents |
+| If not already a director: file a director appointment with RDB | Standard process; can be done through Rwandan corporate counsel |
+| Update Aqua-Matrix Ltd's Articles of Association if needed | Only if the existing Articles require amendment to accommodate a second director |
+| Prepare or update a Shareholders' Agreement between Paul and Weir | Governs the internal relationship within Aqua-Matrix Ltd; strongly recommended before signing the Partner Agreement |
 
-**Recommended:** Engage a Rwandan corporate lawyer to handle the registration. Costs are modest and the process is straightforward. MBG's Rwandan counsel (to be engaged) can advise on firm recommendations if helpful.
+**Recommended:** Engage a Rwandan corporate lawyer to review Aqua-Matrix Ltd's current constitution and confirm what changes, if any, are needed. MBG's Rwandan counsel (to be engaged) can assist with this review.
 
 ---
 
 ## Internal Structure — Your Decision to Make
 
-How you divide ownership and responsibilities inside EAC Ubutaka Ltd is entirely your decision. MBG does not have a view on this — it is your company.
+How you divide ownership and responsibilities inside Aqua-Matrix Ltd is entirely your decision. MBG does not have a view on this — it is your company.
 
 Some things to think through and agree on between yourselves before signing:
 
@@ -108,9 +95,9 @@ A **Shareholders' Agreement** between the two of you is strongly recommended. It
 
 ## Mr Paul's Director Appointment — DeepSoilAI Africa Ltd
 
-In addition to your role as a founder and principal in EAC Ubutaka Ltd, Mr Paul will be formally appointed as the **In-Country Representative** (Country Director) of DeepSoilAI Africa Ltd, the MBG-owned entity.
+In addition to your role as a founder and principal in Aqua-Matrix Ltd, Mr Paul will be formally appointed as the **In-Country Representative** (Country Director) of DeepSoilAI Africa Ltd, the MBG-owned entity.
 
-This appointment is a **separate role** from your ownership of EAC Ubutaka Ltd.
+This appointment is a **separate role** from your ownership of Aqua-Matrix Ltd.
 
 ### Why This Role Exists
 
@@ -143,7 +130,7 @@ This appointment will be formalized in a **Director Appointment Agreement** — 
 - The duration of the appointment and how it ends
 - Confidentiality obligations (protecting MBG's business information, contracts, and pricing from disclosure)
 - Non-compete provisions (Mr Paul cannot simultaneously serve in a similar role for a competing platform)
-- What happens to the role if the Authorized Implementation Partner Agreement with EAC Ubutaka Ltd ends
+- What happens to the role if the Authorized Implementation Partner Agreement with Aqua-Matrix Ltd ends
 
 MBG's goal in this document is clarity and protection for both sides — you should understand exactly what you are agreeing to before signing, and MBG needs to know the boundaries of the role are clear.
 
@@ -155,11 +142,10 @@ MBG's goal in this document is clarity and protection for both sides — you sho
 
 | Action | Who | When |
 |---|---|---|
-| Mr Paul and Mr Weir agree on internal EAC Ubutaka Ltd ownership and structure | Mr Paul + Mr Weir | Within 2 weeks |
-| Confirm company name availability on RDB portal | Mr Weir | Within 2 weeks |
-| Engage a Rwandan corporate lawyer (MBG can advise) | Mr Paul / Mr Weir | Week 2 |
-| Register EAC Ubutaka Ltd with RDB | Mr Paul + Mr Weir + Rwandan counsel | Month 1 |
-| Execute a Shareholders' Agreement for EAC Ubutaka Ltd | Mr Paul + Mr Weir | Month 1 |
+| Mr Paul and Mr Weir confirm internal Aqua-Matrix Ltd ownership and structure | Mr Paul + Mr Weir | Within 2 weeks |
+| Confirm Weir's current director/officer status in Aqua-Matrix Ltd | Rwandan counsel | Within 2 weeks |
+| Formally add Mr Weir as director/officer of Aqua-Matrix Ltd (if not already) | Mr Paul + Mr Weir + Rwandan counsel | Month 1 |
+| Execute or update a Shareholders' Agreement for Aqua-Matrix Ltd | Mr Paul + Mr Weir | Month 1 |
 | MBG registers DeepSoilAI Africa Ltd with RDB | MBG + Rwandan counsel | Month 1 |
 | Director Appointment Agreement prepared and shared with Mr Paul | MBG | Month 1 |
 | Director Appointment Agreement signed | Mr Paul + MBG | Month 1–2 |
@@ -170,14 +156,14 @@ MBG's goal in this document is clarity and protection for both sides — you sho
 
 ## Summary — What Each Company Is
 
-| | DeepSoilAI Africa Ltd | EAC Ubutaka Ltd |
+| | DeepSoilAI Africa Ltd | Aqua-Matrix Ltd |
 |---|---|---|
 | **Who owns it** | Micro Bio Grow LLC (100%) | Mr Paul + Mr Weir |
 | **Who controls it** | MBG | Mr Paul + Mr Weir |
 | **What it does** | Holds government contracts; licenses the DeepSoilAI platform to the RAB and institutional clients | Business development; implementation; training; field support |
 | **Where income comes from** | License fees from RAB and institutional clients | Success fees; services revenue; annual support retainer (paid by DeepSoilAI Africa Ltd) |
 | **Mr Paul's role in it** | Country Director / In-Country Representative | Founder and shareholder |
-| **Mr Weir's role in it** | None | Founder and shareholder |
+| **Mr Weir's role in it** | None | Founder/shareholder (plus director/officer — required before agreement execution) |
 
 ---
 
@@ -191,7 +177,7 @@ Everything in this structure is documented and formalized before the first contr
 
 ## Questions and Next Steps
 
-If you have questions about any of the above — including the Director Appointment Agreement, the internal structure of EAC Ubutaka Ltd, or what the registration process looks like — please raise them now. MBG is happy to work through any of this with you before any formal agreements are signed.
+If you have questions about any of the above — including the Director Appointment Agreement, the internal structure of Aqua-Matrix Ltd, or what remaining formalities need to be completed — please raise them now. MBG is happy to work through any of this with you before any formal agreements are signed.
 
 The next practical step is for both of you to review this document and come back with any questions or points you want to discuss, so we can move to formal agreement drafting.
 

@@ -27,7 +27,7 @@ Current internal design assumptions under discussion:
 - Accelerator A: 12% on deals with first-year value greater than USD $150,000
 - Accelerator B: 11% on new deals while 3+ active licenses are live
 - Director compensation (Mr Paul): escalating monthly fee + milestone bonuses
-- Services revenue: 100% retained by EAC Ubutaka Ltd
+- Services revenue: 100% retained by Aqua-Matrix Ltd
 - Retainer: greater of 10% of annual license or USD $12,000 floor
 - Zero-pre-revenue and revenue-collected payment sequencing: retained as fixed policy
 

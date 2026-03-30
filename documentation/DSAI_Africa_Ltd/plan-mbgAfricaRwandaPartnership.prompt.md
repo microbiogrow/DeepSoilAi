@@ -22,10 +22,10 @@ Micro Bio Grow LLC (NJ, USA)
   └── 100% owns
        └── DeepSoilAI Africa Ltd (Rwanda — registered with RDB)
               ├── Signs Enterprise License Agreement with: Rwanda Agricultural Board (RAB)
-              └── Subcontracts implementation/support to: EAC Ubutaka Ltd
+              └── Subcontracts implementation/support to: Aqua-Matrix Ltd
 ```
 
-**EAC Ubutaka Ltd** (separate — owned by Person A + Person B together, MBG LLC has no ownership in it):
+**Aqua-Matrix Ltd** (separate — owned by Person A + Person B together, MBG LLC has no ownership in it):
 - This is THEIR company, not yours
 - They provide: field support, government liaison, training, onboarding, Kinyarwanda localization
 - They are NOT co-owners of DeepSoilAI Africa Ltd and hold NO product IP
@@ -49,8 +49,8 @@ Micro Bio Grow LLC (NJ, USA)
 1. **Verify Rwanda ownership rules** — Engage a Rwandan corporate lawyer (RDB has a one-stop center; Rwanda typically allows 100% foreign ownership, but confirm for government agriculture contracts specifically). *Blocks everything downstream.*
 2. **Register DeepSoilAI Africa Ltd with RDB** — Rwanda's business registration is fast (24–72 hours via RDB One-Stop Center). Appoint Person A as local director/representative to satisfy local residency / signatory requirements.
 3. **Draft Intercompany IP License Agreement** — MBG LLC (licensor) → DeepSoilAI Africa Ltd (licensee). License is exclusive within Rwanda territory, non-transferable, terminable if MBG LLC loses ownership of the subsidiary. All IP stays with MBG LLC under US law. *Parallel with step 2.*
-4. **Person A + B form EAC Ubutaka Ltd** — Their own separately-owned entity (can be a Rwandan Ltd). This is their "skin in the game" — they invest in forming it. *Parallel with steps 2–3.*
-5. **Draft Authorized Implementation Partner Agreement** — DeepSoilAI Africa Ltd → EAC Ubutaka Ltd. Defines scope of services, exclusivity within Rwanda, revenue share, non-compete, and performance requirements. *Depends on steps 2–4.*
+4. **Person A + B formalize Aqua-Matrix Ltd** — Ensure both are on record as principals in the existing registered entity (RDB No. 121341553). This is their “skin in the game.” *Parallel with steps 2–3.*
+5. **Draft Authorized Implementation Partner Agreement** — DeepSoilAI Africa Ltd → Aqua-Matrix Ltd. Defines scope of services, exclusivity within Rwanda, revenue share, non-compete, and performance requirements. *Depends on steps 2–4.*
 
 ---
 
@@ -67,7 +67,7 @@ Micro Bio Grow LLC (NJ, USA)
 
 ## Phase 3 — Partner Revenue Structure (Months 1–2, runs in parallel)
 
-9. **Define EAC Ubutaka Ltd compensation model** — Do NOT give them equity in DeepSoilAI Africa Ltd. Instead, structure compensation as:
+9. **Define Aqua-Matrix Ltd compensation model** — Do NOT give them equity in DeepSoilAI Africa Ltd. Instead, structure compensation as:
    - **Success fee**: 10–15% of total government contract value they directly close
    - **Services revenue**: 100% of implementation, training, and field support fees they bill (their own revenue line)
    - **Annual support retainer**: 20–25% of annual license fee flows to them as a subcontractor for ongoing in-country support
@@ -113,7 +113,7 @@ If the deal reaches $500K+/year, consider adding a Mauritius holding company bet
 
 **Rwandan Team Split — Handle This First**
 Have a frank conversation with both Person A and Person B before signing anything. Suggested approach:
-- Both must be co-owners of the EAC Ubutaka Ltd (even if unequal split)
+- Both must be confirmed principals inside Aqua-Matrix Ltd (RDB No. 121341553) — either as co-owners or with Weir formally added as director
 - Both must be named in the Authorized Implementation Partner Agreement
 - If one leaves, their share in the services company cannot transfer in a way that lets them take the MBG/RAB relationship with them
 - Get a Rwandan lawyer involved for this piece before you discuss dollar amounts
@@ -140,7 +140,7 @@ Since the product is not fully built, structure milestone 1 payment (MOU or paid
 ## Required Legal Documents
 
 1. **Intercompany IP License Agreement** — MBG LLC → DeepSoilAI Africa Ltd (base: adapt from existing MSA template)
-2. **Authorized Implementation Partner Agreement** — DeepSoilAI Africa Ltd → EAC Ubutaka Ltd
+2. **Authorized Implementation Partner Agreement** — DeepSoilAI Africa Ltd → Aqua-Matrix Ltd
 3. **Government Enterprise License Agreement** — DeepSoilAI Africa Ltd → Rwanda Agricultural Board
 4. **Milestone-Gated SOW** — Pilot scope, deliverables, acceptance criteria, payment schedule
 5. **Data Rights Addendum** — Covers anonymized soil data ownership and MBG LLC retained rights

@@ -1,5 +1,5 @@
 # Mutual Non-Disclosure Agreement — Rwanda Partnership
-## Micro Bio Grow LLC / DeepSoilAI Africa Ltd — EAC Ubutaka Ltd / Mr. Paul & Mr. Weir
+## Micro Bio Grow LLC / DeepSoilAI Africa Ltd — Aqua-Matrix Ltd / Mr. Paul & Mr. Weir
 
 **Document Type:** Mutual Non-Disclosure and Confidentiality Agreement  
 **Date:** [DATE OF SIGNING]  
@@ -10,7 +10,7 @@
 >  
 > **On governing law:** This Agreement nominates New Jersey law as the governing law because it is the seat of Micro Bio Grow LLC. However, Rwandan mandatory law protections apply to activities within Rwanda regardless. Rwandan counsel should confirm there is no conflict with mandatory Rwandan commercial or data protection provisions before the Agreement is signed.  
 >  
-> **On the parties:** Mr. Paul is the prospective In-Country Representative and Director of DeepSoilAI Africa Ltd (see separate Director Appointment Agreement template). Mr. Weir is his co-principal in EAC Ubutaka Ltd. Both are named as parties to this Agreement so that the confidentiality obligations apply to them individually and to their company. The entity EAC Ubutaka Ltd is named as a covered affiliate. If EAC Ubutaka Ltd is not yet formally registered at the date of signing, Mr. Paul and Mr. Weir sign in their individual capacity and on behalf of the entity to be formed.  
+> **On the parties:** Mr. Paul is the prospective In-Country Representative and Director of DeepSoilAI Africa Ltd (see separate Director Appointment Agreement template). Mr. Weir is his co-principal in Aqua-Matrix Ltd. Both are named as parties to this Agreement so that the confidentiality obligations apply to them individually and to their company. The entity Aqua-Matrix Ltd is a registered Rwandan company (RDB No. 121341553, registered 29 March 2023). Note: Weir must be formally named as a director or officer of Aqua-Matrix Ltd before the Partner Agreement is executed to satisfy the Named Principals requirement.
 >  
 > **This is a non-binding draft.** MBG should have Lawrence G. Fridman Esq. or other qualified counsel review before execution. Rwandan counsel review is also recommended before execution in Rwanda.
 
@@ -28,7 +28,7 @@
 
 **[MR. WEIR FULL LEGAL NAME]**, a [Rwandan / [nationality]] national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Mr. Weir's Address]**, Kigali, Republic of Rwanda (**"Mr. Weir"**); and
 
-**EAC Ubutaka Ltd**, a private limited company registered (or in the process of registration) in the Republic of Rwanda, registration number **[RDB Registration Number]**, with its principal place of business at **[Address]**, Kigali, Republic of Rwanda (**"EAC Ubutaka"**) (Mr. Paul, Mr. Weir, and EAC Ubutaka are collectively referred to herein as the **"Rwanda Parties"**)
+**Aqua-Matrix Ltd**, a private limited company registered in the Republic of Rwanda, registration number **121341553** (registered 29 March 2023), with its principal place of business at **[Address]**, Kigali, Republic of Rwanda (**"Aqua-Matrix"**) (Mr. Paul, Mr. Weir, and Aqua-Matrix are collectively referred to herein as the **"Rwanda Parties"**)
 
 The MBG Parties and the Rwanda Parties are each referred to herein individually as a **"Party"** and collectively as the **"Parties."**
 
@@ -42,7 +42,7 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 
 **WHEREAS,** Mr. Paul is the prospective In-Country Representative and Director of DeepSoilAI Africa Ltd, a role which is the subject of a separate Director Appointment Agreement between the Parties to be executed concurrently or following this Agreement;
 
-**WHEREAS,** Mr. Paul and Mr. Weir are the principals of EAC Ubutaka Ltd, which the Parties contemplate may serve as the authorized implementation partner for DeepSoilAI Africa Ltd's operations in Rwanda and the East African Community region, under a separate Authorized Implementation Partner Agreement to be negotiated between the Parties;
+**WHEREAS,** Mr. Paul and Mr. Weir are the principals of Aqua-Matrix Ltd, which the Parties contemplate may serve as the authorized implementation partner for DeepSoilAI Africa Ltd's operations in Rwanda and the East African Community region, under a separate Authorized Implementation Partner Agreement to be negotiated between the Parties;
 
 **WHEREAS,** in order to evaluate this potential partnership structure and negotiate the terms of any resulting agreements, the Parties must disclose to each other certain Confidential Information — including MBG's technology, business strategy, and financial projections, and the Rwanda Parties' government relationships, RAB contacts, local market intelligence, and operational network;
 
@@ -69,11 +69,11 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 *Rwanda Parties' Confidential Information includes, without limitation:*
 - The identity of, and all non-public information relating to, the Rwanda Parties' government contacts, relationships with RAB officials, and connections with other Rwandan and East African institutional stakeholders
 - The Rwanda Parties' commercial relationships, partner network, referral pipeline, and business contacts within Rwanda and the EAC region
-- EAC Ubutaka Ltd's business methods, service pricing, client relationships, and operational know-how
+- Aqua-Matrix Ltd's business methods, service pricing, client relationships, and operational know-how
 - Any regulatory intelligence, government procurement intelligence, or competitive market information shared by the Rwanda Parties
 - Personal identification information, financial information, and other personal data of Mr. Paul or Mr. Weir
 
-**1.2 "Purpose"** means: (a) evaluating whether and on what terms to enter into a partnership structure under which EAC Ubutaka Ltd will serve as the authorized implementation partner for DeepSoilAI Africa Ltd; (b) negotiating the terms of any Director Appointment Agreement, Authorized Implementation Partner Agreement, and related agreements between the Parties; and (c) if and when such agreements are entered into, conducting activities in furtherance of those agreements.
+**1.2 "Purpose"** means: (a) evaluating whether and on what terms to enter into a partnership structure under which Aqua-Matrix Ltd will serve as the authorized implementation partner for DeepSoilAI Africa Ltd; (b) negotiating the terms of any Director Appointment Agreement, Authorized Implementation Partner Agreement, and related agreements between the Parties; and (c) if and when such agreements are entered into, conducting activities in furtherance of those agreements.
 
 **1.3 "Representatives"** means, with respect to a Party, that Party's employees, contractors, agents, legal counsel, and financial advisors who have a genuine need to know the Confidential Information for the Purpose and who are bound by confidentiality obligations no less protective than those in this Agreement.
 
@@ -120,12 +120,12 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 
 ## 5. Non-Compete
 
-**5.1 Rwanda Parties Restriction.** During the term of this Agreement and for a period of **twenty-four (24) months** after the termination or expiration of this Agreement or any resulting partnership agreement between the Parties (whichever is later) (the **"Restricted Period"**), the Rwanda Parties (including Mr. Paul, Mr. Weir, and EAC Ubutaka Ltd, individually and collectively) shall not, directly or indirectly:
+**5.1 Rwanda Parties Restriction.** During the term of this Agreement and for a period of **twenty-four (24) months** after the termination or expiration of this Agreement or any resulting partnership agreement between the Parties (whichever is later) (the **"Restricted Period"**), the Rwanda Parties (including Mr. Paul, Mr. Weir, and Aqua-Matrix Ltd, individually and collectively) shall not, directly or indirectly:
 - (a) Represent, promote, implement, distribute, or provide implementation or support services for any third-party AI-powered soil microbiology analysis, soil health monitoring, or biological sample analysis platform that is substantially similar in function or market positioning to the DeepSoilAI Platform (**"Competing Platform"**) within Rwanda or the East African Community region;
 - (b) Introduce, facilitate, or assist any third party in establishing a commercial relationship with the Rwanda Agricultural Board, any Rwandan or EAC government body, or any institutional agricultural client that the Rwanda Parties have introduced to MBG or engaged with in connection with the Purpose, for the deployment of a Competing Platform;
 - (c) Use any Confidential Information received from MBG to assist any competitor of MBG in developing, positioning, or deploying a Competing Platform in Rwanda or the EAC region.
 
-**5.2 MBG Reciprocal Restriction.** During the Restricted Period, MBG shall not independently engage a separate in-country representative or implementation partner in Rwanda for the DeepSoilAI Platform who would perform the same core implementation and government liaison functions that EAC Ubutaka Ltd is engaged to perform, without first offering EAC Ubutaka Ltd the opportunity to continue in that role or reaching a written agreement with Mr. Paul and Mr. Weir on a transition.
+**5.2 MBG Reciprocal Restriction.** During the Restricted Period, MBG shall not independently engage a separate in-country representative or implementation partner in Rwanda for the DeepSoilAI Platform who would perform the same core implementation and government liaison functions that Aqua-Matrix Ltd is engaged to perform, without first offering Aqua-Matrix Ltd the opportunity to continue in that role or reaching a written agreement with Mr. Paul and Mr. Weir on a transition.
 
 **5.3 Scope and Carve-Outs.** The restrictions in Section 5.1 do not prevent the Rwanda Parties from:
 - (a) Performing general agricultural consulting, agronomy, or training services that do not involve a Competing Platform;
@@ -225,7 +225,7 @@ Email: ___________________________
 
 ---
 
-**[MR. PAUL FULL LEGAL NAME]** — individually and on behalf of EAC Ubutaka Ltd
+**[MR. PAUL FULL LEGAL NAME — Wasswa Larry Ssebagala]** — individually and on behalf of Aqua-Matrix Ltd
 
 Signature: _____________________________ Date: ________________  
 Printed Name: ___________________________  
@@ -236,7 +236,7 @@ Phone: ___________________________
 
 ---
 
-**[MR. WEIR FULL LEGAL NAME]** — individually and on behalf of EAC Ubutaka Ltd
+**[MR. WEIR FULL LEGAL NAME]** — individually and on behalf of Aqua-Matrix Ltd
 
 Signature: _____________________________ Date: ________________  
 Printed Name: ___________________________  
@@ -247,7 +247,8 @@ Phone: ___________________________
 
 ---
 
-**EAC UBUTAKA LTD**  
+**AQUA-MATRIX LTD**  
+*(RDB Registration No. 121341553)*
 *(Sign below if entity is registered at time of execution; if not yet registered, Mr. Paul and Mr. Weir's individual signatures above cover the entity to be formed)*
 
 Signature: _____________________________ Date: ________________  

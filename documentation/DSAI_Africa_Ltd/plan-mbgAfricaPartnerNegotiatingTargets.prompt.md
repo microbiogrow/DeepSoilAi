@@ -41,7 +41,7 @@ EAC expansion is our highest-value future scenario. We must not pre-commit exclu
 See `plan-mbgAfricaEntityStructure.prompt.md` — the government contract must preserve MBG's ownership of aggregate/anonymized soil data. This is the prerequisite for the Verra VCS carbon play and regional data licensing. Do not trade this away in a concession to RAB.
 
 **e) MBG controls all pricing to clients.**
-EAC Ubutaka Ltd cannot quote, discount, or commit to any pricing with clients. Pricing authority rests entirely with MBG. This is non-negotiable — a partner quoting the wrong number creates contractual issues and destroys our pricing consistency.
+Aqua-Matrix Ltd cannot quote, discount, or commit to any pricing with clients. Pricing authority rests entirely with MBG. This is non-negotiable — a partner quoting the wrong number creates contractual issues and destroys our pricing consistency.
 
 ---
 
@@ -95,13 +95,13 @@ If they push for a longer protection window, we can flex to 120 days. Do not agr
 
 ### "Who pays Rwandan tax on our income?"
 
-**Context:** Payments from a Rwandan entity (DeepSoilAI Africa Ltd) to a Rwandan company (their EAC Ubutaka Ltd) may attract Rwandan withholding tax on certain payment types.
+**Context:** Payments from a Rwandan entity (DeepSoilAI Africa Ltd) to a Rwandan company (Aqua-Matrix Ltd) may attract Rwandan withholding tax on certain payment types.
 
 **Our structure:** Payments should flow as follows:
 - RAB pays DeepSoilAI Africa Ltd (Rwandan entity)
-- DeepSoilAI Africa Ltd pays EAC Ubutaka Ltd as subcontractor fees
+- DeepSoilAI Africa Ltd pays Aqua-Matrix Ltd as subcontractor fees
 - Both entities are Rwandan, so this is a domestic Rwanda-to-Rwanda subcontractor payment
-- Subcontractor fees in Rwanda are generally subject to withholding tax at 15% unless an exemption applies — the EAC Ubutaka Ltd's corporate tax situation will affect this
+- Subcontractor fees in Rwanda are generally subject to withholding tax at 15% unless an exemption applies — Aqua-Matrix Ltd's corporate tax situation will affect this
 - This is their tax problem, not ours — each party is responsible for its own tax compliance
 - Worth flagging to our Rwandan corporate counsel to confirm the cleanest structure
 
@@ -177,7 +177,7 @@ At Scenario C Year 2 revenue levels, begin evaluating the Mauritius holdco struc
 
 **MBG's default position is to include a full, unrestricted data ownership clause in all contracts as standard boilerplate and say nothing about it.** Do not raise data rights in any external meeting, document, or conversation. Do not explain why MBG wants the data. Do not volunteer the tiered framework, the concessions, or any discussion of what the data will be used for commercially.
 
-If the RAB or EAC Ubutaka Ltd signs without contesting the clause, MBG holds full unrestricted rights. That is the best possible outcome and should not be traded away proactively.
+If the RAB or Aqua-Matrix Ltd signs without contesting the clause, MBG holds full unrestricted rights. That is the best possible outcome and should not be traded away proactively.
 
 **Only deploy the protocol below if the data clause is specifically and formally contested.**
 
@@ -206,11 +206,11 @@ MBG must secure a **perpetual, irrevocable, commercial license on all anonymized
 
 **Walk-away:** RAB joint ownership of Tier 2 aggregate data is a hard no. It allows them to license the data to competitors.
 
-### EAC Ubutaka Ltd and Data
+### Aqua-Matrix Ltd and Data
 
 **Their angle:** They may suggest capturing data independently or ask if data control gives them leverage or income.
 
-**Our position:** EAC Ubutaka Ltd is MBG's **Local Data Processing Agent** under Rwanda's Law No. 058/2021. This is a formal, named statutory role — which is meaningful for them — but carries no data ownership or commercial rights. They process data on MBG's instructions only. All data flows through MBG's infrastructure.
+**Our position:** Aqua-Matrix Ltd is MBG's **Local Data Processing Agent** under Rwanda's Law No. 058/2021. This is a formal, named statutory role — which is meaningful for them — but carries no data ownership or commercial rights. They process data on MBG's instructions only. All data flows through MBG's infrastructure.
 
 **Shut down cleanly:** Any suggestion of parallel data collection (separate forms, apps, spreadsheets outside DeepSoilAI) creates a competing dataset and fragments the asset. Not permitted under the Authorized Implementation Partner Agreement.
 
@@ -222,9 +222,9 @@ This clause must appear in the **first contract signed with the RAB** — even t
 
 ### Add to Rwandan Counsel Checklist
 - [ ] Confirm that MBG's Tier 2 commercial license structure is enforceable under Rwandan IP and data law
-- [ ] Confirm EAC Ubutaka Ltd can be formally designated as Data Processor (not Controller) under Law No. 058/2021
+- [ ] Confirm Aqua-Matrix Ltd can be formally designated as Data Processor (not Controller) under Law No. 058/2021
 - [ ] Confirm that the carbon market clause (MBG registration rights) does not conflict with any Rwandan environmental or agricultural regulation
-- [ ] Confirm whether a Data Processing Addendum between DeepSoilAI Africa Ltd and EAC Ubutaka Ltd is required by law or is simply best practice
+- [ ] Confirm whether a Data Processing Addendum between DeepSoilAI Africa Ltd and Aqua-Matrix Ltd is required by law or is simply best practice
 
 ---
 
@@ -233,7 +233,7 @@ This clause must appear in the **first contract signed with the RAB** — even t
 - [ ] Withholding tax rate on subcontractor service fees between two Rwandan companies
 - [ ] Whether "Director Appointment Agreement" or "In-Country Representative Agreement" is the correct instrument under Rwandan company law for Mr Paul's role
 - [ ] RDB registration requirements — minimum number of directors, residency requirements for a 100% foreign-owned entity
-- [ ] Whether the EAC Ubutaka Ltd requires any governmental registration or licensing to act as an implementation partner for a licensed enterprise software platform
+- [ ] Whether Aqua-Matrix Ltd requires any governmental registration or licensing to act as an implementation partner for a licensed enterprise software platform
 - [ ] Restrictions (if any) on success fee / referral fee arrangements between Rwandan companies under Rwandan commercial law
 - [ ] Capital gains or withholding on intercompany license royalty payments from DeepSoilAI Africa Ltd to MBG USA
 

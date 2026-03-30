@@ -11,7 +11,7 @@ DeepSoilAI is a professional-grade AI-powered soil microbiology platform that gi
 
 DeepSoilAI Africa Ltd is established to serve as the formal local entity through which the DeepSoilAI platform is licensed, deployed, and supported across the African continent. Its initial focus is on Rwanda, through a proposed partnership with the Rwanda Agricultural Board (RAB), with a strategic expansion pathway into the broader East African Community (EAC) market.
 
-The company operates in partnership with EAC Ubutaka Ltd — a Rwandan-owned Authorized Implementation Partner responsible for in-country business development, government relations, onboarding, training, and ongoing client support.
+The company operates in partnership with Aqua-Matrix Ltd — a Rwandan-owned Authorized Implementation Partner responsible for in-country business development, government relations, onboarding, training, and ongoing client support.
 
 ---
 
@@ -103,7 +103,7 @@ License pricing is tailored to deployment scope (number of users, sites, and vol
 
 ### Implementation and Training Services
 
-All platform onboarding, site setup, user training, field support, and client success management services are delivered in-country by EAC Ubutaka Ltd as the Authorized Implementation Partner. These services are billed directly by EAC Ubutaka Ltd to the client at published rates.
+All platform onboarding, site setup, user training, field support, and client success management services are delivered in-country by Aqua-Matrix Ltd as the Authorized Implementation Partner. These services are billed directly by Aqua-Matrix Ltd to the client at published rates.
 
 ---
 
@@ -111,7 +111,7 @@ All platform onboarding, site setup, user training, field support, and client su
 
 ### Phase 0 — Formalize the Relationship (Immediate)
 
-Secure a Memorandum of Understanding (MOU) or Letter of Intent with the Rwanda Agricultural Board. This is a non-binding formal expression of interest that enables MBG to accelerate the AI analysis development pipeline, complete the DeepSoilAI Africa Ltd registration, and finalize the formal partner agreements with EAC Ubutaka Ltd. The MOU costs nothing and obligates no party to a financial commitment.
+Secure a Memorandum of Understanding (MOU) or Letter of Intent with the Rwanda Agricultural Board. This is a non-binding formal expression of interest that enables MBG to accelerate the AI analysis development pipeline, complete the DeepSoilAI Africa Ltd registration, and finalize the formal partner agreements with Aqua-Matrix Ltd. The MOU costs nothing and obligates no party to a financial commitment.
 
 **Target:** MOU signed within 60 days.
 
@@ -152,15 +152,15 @@ DeepSoilAI Africa Ltd operates in a defined partnership with two entities:
 ### Micro Bio Grow LLC (USA) — Platform Developer and Owner
 MBG is the developer, IP owner, and licensor of the DeepSoilAI platform. MBG is the 100% owner of DeepSoilAI Africa Ltd. MBG carries all technology development, infrastructure, and product costs. All enterprise license revenue flows through DeepSoilAI Africa Ltd.
 
-### EAC Ubutaka Ltd (Rwanda) — Authorized Implementation Partner
-EAC Ubutaka Ltd is a separately owned Rwandan company formed and operated by Mr Larry Paul and Mr Marlon Weir. It is the exclusive Authorized Implementation Partner for DeepSoilAI in Rwanda. EAC Ubutaka Ltd is responsible for:
+### Aqua-Matrix Ltd (Rwanda) — Authorized Implementation Partner
+Aqua-Matrix Ltd is a separately owned Rwandan company (RDB No. 121341553, registered 29 March 2023) operated by Mr Wasswa Larry Ssebagala (working name: Larry Paul) and Mr Marlon Weir. It is the exclusive Authorized Implementation Partner for DeepSoilAI in Rwanda. Aqua-Matrix Ltd is responsible for:
 - Government relations and RAB relationship management
 - Sales and business development for new institutional clients
 - Platform onboarding, training, and field support
 - Local language support and regional adaptation
 - Ongoing in-country client success management
 
-EAC Ubutaka Ltd earns through a combination of success fees on new contracts, direct services revenue from implementation and training work, and an annual support retainer from active license clients. The full financial terms are documented in the Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd and EAC Ubutaka Ltd.
+Aqua-Matrix Ltd earns through a combination of success fees on new contracts, direct services revenue from implementation and training work, and an annual support retainer from active license clients. The full financial terms are documented in the Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd and Aqua-Matrix Ltd.
 
 ---
 
@@ -172,7 +172,7 @@ EAC Ubutaka Ltd earns through a combination of success fees on new contracts, di
 Annual recurring license fees from institutional clients. All license revenue flows to DeepSoilAI Africa Ltd and is remitted to MBG LLC under an intercompany licensing arrangement.
 
 **2. Services Revenue**
-Implementation, training, onboarding, and field support services billed by EAC Ubutaka Ltd directly to clients. This revenue belongs entirely to EAC Ubutaka Ltd.
+Implementation, training, onboarding, and field support services billed by Aqua-Matrix Ltd directly to clients. This revenue belongs entirely to Aqua-Matrix Ltd.
 
 ### Illustrative Revenue Scenarios
 
@@ -183,7 +183,7 @@ The following scenarios are illustrative only and do not represent guaranteed ou
 | Item | Estimated Value |
 |---|---|
 | RAB Pilot License Fee | $20,000–$30,000 |
-| Implementation & Training Services (EAC Ubutaka Ltd) | $15,000–$20,000 |
+| Implementation & Training Services (Aqua-Matrix Ltd) | $15,000–$20,000 |
 | **Estimated Gross Activity** | **$35,000–$50,000** |
 
 **Scenario B — Year 1 Including National License Close**
@@ -192,7 +192,7 @@ The following scenarios are illustrative only and do not represent guaranteed ou
 |---|---|
 | RAB Pilot License Fee | $25,000 |
 | RAB National License (Year 1) | $175,000–$250,000 |
-| Implementation & Training Services (EAC Ubutaka Ltd) | $26,000–$39,000 |
+| Implementation & Training Services (Aqua-Matrix Ltd) | $26,000–$39,000 |
 | **Estimated Gross Activity** | **$226,000–$314,000** |
 
 **Scenario C — Year 2, National Active + 1 Additional Client**
@@ -207,7 +207,7 @@ The following scenarios are illustrative only and do not represent guaranteed ou
 ### Cost Structure
 
 MBG carries all platform development, infrastructure, hosting, and product support costs. DeepSoilAI Africa Ltd's primary cost obligations are:
-- EAC Ubutaka Ltd subcontractor payments (success fees and annual retainer)
+- Aqua-Matrix Ltd subcontractor payments (success fees and annual retainer)
 - Rwandan entity registration, compliance, and legal costs
 - In-country management costs as the business scales
 
@@ -219,9 +219,9 @@ MBG carries all platform development, infrastructure, hosting, and product suppo
 
 **In-Country Representative:** Mr Larry Paul serves as the named In-Country Representative (Country Director) of DeepSoilAI Africa Ltd for purposes of Rwandan registration and local representation. This role is defined under a formal Director Appointment Agreement with MBG.
 
-**Authorized Implementation Partner:** EAC Ubutaka Ltd (owned by Mr Larry Paul and Mr Marlon Weir) holds the exclusive Authorized Implementation Partner designation for Rwanda under a formal subcontractor and partner agreement with DeepSoilAI Africa Ltd.
+**Authorized Implementation Partner:** Aqua-Matrix Ltd (RDB No. 121341553; operated by Mr Wasswa Larry Ssebagala and Mr Marlon Weir) holds the exclusive Authorized Implementation Partner designation for Rwanda under a formal subcontractor and partner agreement with DeepSoilAI Africa Ltd.
 
-All client contracts are executed by DeepSoilAI Africa Ltd. EAC Ubutaka Ltd operates under its own commercial arrangements for the services it provides.
+All client contracts are executed by DeepSoilAI Africa Ltd. Aqua-Matrix Ltd operates under its own commercial arrangements for the services it provides.
 
 ---
 
@@ -229,7 +229,7 @@ All client contracts are executed by DeepSoilAI Africa Ltd. EAC Ubutaka Ltd oper
 
 DeepSoilAI Africa Ltd operates in accordance with Rwanda's Law No. 058/2021 on the Protection of Personal Data and Privacy. The platform is designed to protect individual farmer data, and all client deployments are governed by contractual data handling requirements.
 
-EAC Ubutaka Ltd is designated as the local Data Processing Agent for platform operations in Rwanda, handling data in accordance with MBG's data processing instructions and Rwandan law.
+Aqua-Matrix Ltd is designated as the local Data Processing Agent for platform operations in Rwanda, handling data in accordance with MBG's data processing instructions and Rwandan law.
 
 All data generated through the platform is managed in accordance with the terms of the enterprise license agreement between DeepSoilAI Africa Ltd and each client. The platform's data governance framework and storage infrastructure are maintained by MBG.
 
@@ -243,8 +243,8 @@ The MBG core team provides platform development, AI analysis engineering, cloud 
 **Mr Larry Paul — In-Country Representative / Country Director**
 Mr Paul serves as the formal in-country representative of DeepSoilAI Africa Ltd and leads government relations and institutional engagement with the RAB and other Rwandan bodies.
 
-**Mr Marlon Weir — Business Development, EAC Ubutaka Ltd**
-Mr Weir leads business development and market expansion activities through EAC Ubutaka Ltd, focusing on identifying and qualifying new institutional clients across Rwanda and the broader EAC.
+**Mr Marlon Weir — Business Development, Aqua-Matrix Ltd**
+Mr Weir leads business development and market expansion activities through Aqua-Matrix Ltd, focusing on identifying and qualifying new institutional clients across Rwanda and the broader EAC.
 
 ---
 
@@ -253,7 +253,7 @@ Mr Weir leads business development and market expansion activities through EAC U
 | Milestone | Target Date |
 |---|---|
 | DeepSoilAI Africa Ltd registered with RDB | Month 1 |
-| EAC Ubutaka Ltd registered | Month 1 |
+| Aqua-Matrix Ltd — Weir formally added as director | Month 1 |
 | Formal agreements executed (Partner + Director) | Month 1 |
 | MOU with RAB signed | Month 2 |
 | RAB Pilot agreement finalized | Month 2–3 |
@@ -276,4 +276,4 @@ This is a long-term business, not a one-time contract. Every farm, lab, and exte
 
 ---
 
-*This document is confidential and prepared for the use of DeepSoilAI Africa Ltd, Micro Bio Grow LLC, EAC Ubutaka Ltd, and their authorized representatives. Not for public distribution.*
+*This document is confidential and prepared for the use of DeepSoilAI Africa Ltd, Micro Bio Grow LLC, Aqua-Matrix Ltd, and their authorized representatives. Not for public distribution.*

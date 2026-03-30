@@ -1,6 +1,6 @@
 # AUTHORIZED IMPLEMENTATION PARTNER AGREEMENT
 
-**Between:** DeepSoilAI Africa Ltd and EAC Ubutaka Ltd
+**Between:** DeepSoilAI Africa Ltd and Aqua-Matrix Ltd
 
 **Effective Date:** [DATE]
 
@@ -16,7 +16,7 @@ This Authorized Implementation Partner Agreement (this "Agreement") is entered i
 
 and
 
-**EAC Ubutaka Ltd**, a company duly incorporated under the laws of Rwanda with registration number [RDB NUMBER] ("Partner"), whose named principals are Mr Larry Paul and Mr Marlon Weir (each a "Named Principal," collectively the "Named Principals").
+**Aqua-Matrix Ltd**, a company duly incorporated under the laws of Rwanda with registration number **121341553** ("Partner"), whose named principals are Mr Larry Paul and Mr Marlon Weir (each a "Named Principal," collectively the "Named Principals").
 
 The Company and the Partner are each referred to herein as a "Party" and collectively as the "Parties."
 
@@ -70,7 +70,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **"Minimum Rate Card"** means the schedule of minimum service rates below which the Partner may not price implementation or support services to Clients, as set out in Schedule A.
 
-**"Named Principals"** means Mr Larry Paul and Mr Marlon Weir, each of whom must remain an active principal, director, or equivalent officer of EAC Ubutaka Ltd throughout the term of this Agreement.
+**"Named Principals"** means Mr Larry Paul and Mr Marlon Weir, each of whom must remain an active principal, director, or equivalent officer of Aqua-Matrix Ltd throughout the term of this Agreement.
 
 **"Non-Compete Period"** means the period commencing on the Effective Date and ending twenty-four (24) months following the termination or expiry of this Agreement.
 
@@ -108,16 +108,16 @@ In this Agreement, the following terms have the meanings set out below:
 
 ## ARTICLE 3 — NAMED PRINCIPALS
 
-**3.1 Requirement.** The Company's appointment of the Partner under this Agreement is personal to the Named Principals. Both Mr Larry Paul and Mr Marlon Weir must remain active Named Principals of EAC Ubutaka Ltd — as directors, shareholders, or equivalent active officers — at all times during the term of this Agreement.
+**3.1 Requirement.** The Company's appointment of the Partner under this Agreement is personal to the Named Principals. Both Mr Larry Paul and Mr Marlon Weir must remain active Named Principals of Aqua-Matrix Ltd — as directors, shareholders, or equivalent active officers — at all times during the term of this Agreement.
 
-**3.2 Exit Event.** If either Named Principal ceases to be an active principal of EAC Ubutaka Ltd for any reason — including resignation, removal, incapacity, or death — the Company shall have the right, at its sole election, to:
+**3.2 Exit Event.** If either Named Principal ceases to be an active principal of Aqua-Matrix Ltd for any reason — including resignation, removal, incapacity, or death — the Company shall have the right, at its sole election, to:
 
 (a) renegotiate the terms of this Agreement with the remaining principals; or
 (b) terminate this Agreement on thirty (30) days' written notice.
 
-**3.3 Notification Obligation.** The Partner must notify the Company in writing within five (5) business days of any change in the ownership, directorship, shareholder register, or principal status of EAC Ubutaka Ltd.
+**3.3 Notification Obligation.** The Partner must notify the Company in writing within five (5) business days of any change in the ownership, directorship, shareholder register, or principal status of Aqua-Matrix Ltd.
 
-**3.4 Change of Control.** Any sale, transfer, or assignment of a majority interest in EAC Ubutaka Ltd — or any change in its effective control — shall be treated as a Named Principal exit event under Article 3.2.
+**3.4 Change of Control.** Any sale, transfer, or assignment of a majority interest in Aqua-Matrix Ltd — or any change in its effective control — shall be treated as a Named Principal exit event under Article 3.2.
 
 ---
 
@@ -288,7 +288,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **12.5 Carbon and Sustainability Rights.** MBG retains the sole and exclusive right to register, submit, and receive all credits, proceeds, payments, and benefits from any voluntary or regulated sustainability, carbon, biodiversity, nature-based solutions, or environmental market project based on soil biology, soil health, or agricultural practice data collected through the Platform. This includes without limitation the Verra Verified Carbon Standard (VCS), Verra VM0042, Gold Standard, REDD+, any Nationally Determined Contribution (NDC) reporting framework, Article 6 Paris Agreement mechanisms, biodiversity and ecosystem service credits, and any other applicable voluntary or compliance environmental credit standard, whether existing or arising in the future.
 
-(a) **No Partner Participation.** EAC Ubutaka Ltd shall have no right to any revenue, credits, proceeds, or participation — of any kind — in any carbon market or sustainability project or registration, regardless of the extent to which Platform deployments in Rwanda contributed to the underlying data.
+(a) **No Partner Participation.** Aqua-Matrix Ltd shall have no right to any revenue, credits, proceeds, or participation — of any kind — in any carbon market or sustainability project or registration, regardless of the extent to which Platform deployments in Rwanda contributed to the underlying data.
 
 (b) **Partner Cooperation.** The Partner agrees to provide reasonable cooperation to MBG at no additional cost in connection with any such registration or project, including confirming deployment scope, timelines, and operational data summaries, and executing any documentation reasonably requested by MBG.
 
@@ -341,7 +341,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 ## ARTICLE 15 — BRAND & NAMING RESTRICTIONS
 
-**15.1 Prohibited Name Elements.** EAC Ubutaka Ltd's registered company name must not contain — in whole or in part — any of the following: "DeepSoilAI," "DSAI," "Micro Bio Grow," or "MBG." This requirement applies to the current registered name, any future name change, and any trading name or DBA. This is a non-negotiable legal and brand protection requirement.
+**15.1 Prohibited Name Elements.** Aqua-Matrix Ltd's registered company name must not contain — in whole or in part — any of the following: "DeepSoilAI," "DSAI," "Micro Bio Grow," or "MBG." This requirement applies to the current registered name, any future name change, and any trading name or DBA. This is a non-negotiable legal and brand protection requirement. *Note: Aqua-Matrix Ltd satisfies this requirement as of the Effective Date.*
 
 **15.2 Permitted Use of DeepSoilAI Brand.** The Partner may reference the DeepSoilAI name and brand in marketing materials, proposals, and presentations directed at Clients, subject to MBG's prior written approval of each specific material. Approved use does not grant any trademark license beyond the specific approved use.
 
@@ -372,7 +372,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 (a) keep all Confidential Information of the Company, MBG, and their respective Clients strictly confidential;
 (b) use Confidential Information solely for the purpose of performing its obligations under this Agreement;
-(c) not disclose any Confidential Information to any third party — including any personnel of EAC Ubutaka Ltd not directly involved in the delivery of services under this Agreement — without prior written consent from MBG; and
+(c) not disclose any Confidential Information to any third party — including any personnel of Aqua-Matrix Ltd not directly involved in the delivery of services under this Agreement — without prior written consent from MBG; and
 (d) apply no less than a reasonable standard of care to protect Confidential Information.
 
 **17.2 Company Obligations.** The Company shall keep Confidential Information of the Partner strictly confidential and use it solely for the purposes of this Agreement.
@@ -387,7 +387,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 ## ARTICLE 18 — NON-COMPETE
 
-**18.1 Restricted Activities.** During the Non-Compete Period, neither EAC Ubutaka Ltd nor any Named Principal shall, directly or indirectly:
+**18.1 Restricted Activities.** During the Non-Compete Period, neither Aqua-Matrix Ltd nor any Named Principal shall, directly or indirectly:
 
 (a) serve as a director, officer, employee, advisor, partner, consultant, or investor in any company, project, venture, or initiative that develops, markets, sells, or operates software, AI tools, or technology platforms for soil analysis, soil biology measurement, or agricultural compliance monitoring that operates or seeks to operate in Rwanda or any EAC member state;
 
@@ -403,9 +403,9 @@ In this Agreement, the following terms have the meanings set out below:
 
 ## ARTICLE 19 — NON-SOLICITATION
 
-**19.1 Non-Solicitation of Personnel.** During the Non-Compete Period, neither EAC Ubutaka Ltd nor any Named Principal shall solicit, recruit, or encourage any employee, contractor, or agent of MBG, the Company, or any MBG affiliate to terminate their engagement or move to a competing business.
+**19.1 Non-Solicitation of Personnel.** During the Non-Compete Period, neither Aqua-Matrix Ltd nor any Named Principal shall solicit, recruit, or encourage any employee, contractor, or agent of MBG, the Company, or any MBG affiliate to terminate their engagement or move to a competing business.
 
-**19.2 Non-Solicitation of Clients.** During the Non-Compete Period, neither EAC Ubutaka Ltd nor any Named Principal shall solicit any Client, government partner, or institutional relationship of the Company for the benefit of any competing business or venture.
+**19.2 Non-Solicitation of Clients.** During the Non-Compete Period, neither Aqua-Matrix Ltd nor any Named Principal shall solicit any Client, government partner, or institutional relationship of the Company for the benefit of any competing business or venture.
 
 ---
 
@@ -423,7 +423,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 (a) the Partner represents itself to any Client as the owner, developer, or licensor of the DeepSoilAI Platform;
 (b) the Partner breaches any obligation under Article 12 or Article 13, including by independently collecting, storing, or commercializing Platform Data;
-(c) either Named Principal ceases to be an active principal of EAC Ubutaka Ltd and the Partner fails to give the required notice within five (5) business days;
+(c) either Named Principal ceases to be an active principal of Aqua-Matrix Ltd and the Partner fails to give the required notice within five (5) business days;
 (d) the Partner becomes insolvent, is placed into administration or receivership, or makes a general assignment for the benefit of creditors;
 (e) the Partner breaches its non-compete obligations under Article 18 or non-solicitation obligations under Article 19; or
 (f) the Partner makes any unauthorized pricing commitment or binding representation to a Client in breach of Article 11; or
@@ -495,11 +495,11 @@ In this Agreement, the following terms have the meanings set out below:
 
 **23.1 Separate Agreements.** The Director Agreement between MBG and Mr Paul and this Agreement are separate and independent legal instruments. The respective rights and obligations under the Director Agreement are not affected by, and do not depend upon, the terms of this Agreement.
 
-**23.2 Separation of Compensation.** The Director's Fee payable to Mr Paul under the Director Agreement is expressly separate from, and in addition to, any Success Fees, Services Revenue, or Retainer payments to which EAC Ubutaka Ltd is entitled under this Agreement.
+**23.2 Separation of Compensation.** The Director's Fee payable to Mr Paul under the Director Agreement is expressly separate from, and in addition to, any Success Fees, Services Revenue, or Retainer payments to which Aqua-Matrix Ltd is entitled under this Agreement.
 
 **23.3 No Modification.** Nothing in this Agreement affects, modifies, or supplements the financial terms, rights, or obligations under the Director Agreement.
 
-**23.4 Independent Personal Obligations.** Mr Paul's personal obligations under the Director Agreement — including his confidentiality obligations, non-compete obligations, and intellectual property assignment obligations — apply independently of and cumulatively with the obligations of EAC Ubutaka Ltd under this Agreement, and apply regardless of whether this Agreement is in force.
+**23.4 Independent Personal Obligations.** Mr Paul's personal obligations under the Director Agreement — including his confidentiality obligations, non-compete obligations, and intellectual property assignment obligations — apply independently of and cumulatively with the obligations of Aqua-Matrix Ltd under this Agreement, and apply regardless of whether this Agreement is in force.
 
 **23.5 Conflict Resolution.** In the event of any conflict between the terms of this Agreement and the Director Agreement, the terms most protective of MBG's intellectual property rights, data rights, and control over DeepSoilAI Africa Ltd shall prevail.
 
@@ -528,8 +528,8 @@ In this Agreement, the following terms have the meanings set out below:
 (a) it has full legal capacity and authority to enter into and perform this Agreement;
 (b) this Agreement has been duly authorized and constitutes a legal, valid, and binding obligation of the Partner, enforceable in accordance with its terms;
 (c) neither the execution of this Agreement nor the performance of the Partner's obligations conflicts with any other agreement, covenant, fiduciary duty, or obligation binding on the Partner or its Named Principals;
-(d) EAC Ubutaka Ltd is duly incorporated and in good standing under the laws of Rwanda;
-(e) both Named Principals are active directors or principals of EAC Ubutaka Ltd as of the Effective Date; and
+(d) Aqua-Matrix Ltd is duly incorporated and in good standing under the laws of Rwanda (RDB Registration No. 121341553, registered 29 March 2023);
+(e) both Named Principals are active directors or principals of Aqua-Matrix Ltd as of the Effective Date; and
 (f) neither the Partner nor any Named Principal is subject to any legal disqualification from acting in a commercial capacity under Rwandan law;
 
 (g) neither the Partner nor any Named Principal has offered, promised, authorized, or paid any bribe, kickback, corrupt payment, or improper benefit to any government official, regulatory authority, or other person in connection with this Agreement or the activities contemplated herein, and neither the Partner nor any Named Principal will do so at any time during the term of this Agreement. The Partner and its Named Principals shall comply with all applicable anti-corruption and anti-bribery laws, including the United States Foreign Corrupt Practices Act (15 U.S.C. § 78dd-1 et seq.) to the extent applicable to MBG's operations and agents, and applicable Rwandan anti-corruption legislation. The Partner shall promptly notify MBG in writing within forty-eight (48) hours upon becoming aware of any actual or potential violation of this provision; and
@@ -588,13 +588,13 @@ Address: ___________________________
 
 ---
 
-**EAC Ubutaka Ltd**
+**Aqua-Matrix Ltd**
+*(RDB Registration No. 121341553)*
 
 Signed: ___________________________
 Name: ___________________________
 Title: ___________________________
 Date: ___________________________
-Company Registration No.: ___________
 Address: ___________________________
 
 ---
@@ -616,7 +616,7 @@ The following are the minimum rates below which the Partner may not price implem
 
 ## SCHEDULE B — DATA PROCESSING ADDENDUM
 
-This Data Processing Addendum ("DPA") forms part of the Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd (the "Company") and EAC Ubutaka Ltd (the "Partner"), and reflects the Parties' agreement regarding the processing of Personal Data in accordance with Rwanda's Law No. 058/2021 on Personal Data Protection.
+This Data Processing Addendum ("DPA") forms part of the Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd (the "Company") and Aqua-Matrix Ltd (the "Partner"), and reflects the Parties' agreement regarding the processing of Personal Data in accordance with Rwanda's Law No. 058/2021 on Personal Data Protection.
 
 ### B.1 Definitions
 
@@ -677,7 +677,7 @@ Nothing in this DPA confers on the Partner any ownership rights, commercial righ
 | Field | Response |
 |---|---|
 | Date of Registration | [DATE] |
-| Partner Name | EAC Ubutaka Ltd |
+| Partner Name | Aqua-Matrix Ltd |
 | Client Organization Name | |
 | Client Country | |
 | Client Primary Contact (Name / Title / Email) | |
@@ -687,7 +687,7 @@ Nothing in this DPA confers on the Partner any ownership rights, commercial righ
 | Expected Deal Timeline | |
 | Additional Notes | |
 
-*By submitting this form, EAC Ubutaka Ltd confirms that the above information is accurate to the best of its knowledge and that it has made substantive contact with the named Client in connection with the DeepSoilAI Platform.*
+*By submitting this form, Aqua-Matrix Ltd confirms that the above information is accurate to the best of its knowledge and that it has made substantive contact with the named Client in connection with the DeepSoilAI Platform.*
 
 Signed: ___________________________
 Name: ___________________________
@@ -696,4 +696,4 @@ Date: ___________________________
 
 ---
 
-*This Agreement is confidential. It is prepared by Micro Bio Grow LLC for execution between DeepSoilAI Africa Ltd and EAC Ubutaka Ltd and is not intended for disclosure to any third party without MBG's prior written consent.*
+*This Agreement is confidential. It is prepared by Micro Bio Grow LLC for execution between DeepSoilAI Africa Ltd and Aqua-Matrix Ltd and is not intended for disclosure to any third party without MBG's prior written consent.*

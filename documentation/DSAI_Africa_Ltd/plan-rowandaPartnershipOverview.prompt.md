@@ -88,8 +88,8 @@ A Rwandan-registered company, 100% owned and wholly controlled by MBG, that will
 
 This arrangement will be formalized in a separate Director Appointment Agreement between MBG and Mr Paul, which will define the scope, limitations, and terms of the role in full detail.
 
-### Company 2 — EAC Ubutaka Ltd (Rwanda)
-A separate company formed and owned by Mr Paul and Mr Weir together. This is *your* company — MBG has no ownership stake in it. This entity is the Authorized Implementation Partner for DeepSoilAI in Rwanda.
+### Company 2 — Aqua-Matrix Ltd (Rwanda)
+A separately owned Rwandan company (RDB No. 121341553, registered 29 March 2023) operated by Mr Paul and Mr Weir together. This is *your* company — MBG has no ownership stake in it. This entity is the Authorized Implementation Partner for DeepSoilAI in Rwanda.
 
 **What this company does:**
 - Government relations and RAB relationship management
@@ -107,13 +107,13 @@ A separate company formed and owned by Mr Paul and Mr Weir together. This is *yo
 The compensation model is designed so that the more you grow the business in Rwanda, the more you earn — without caps or ceilings. There are three income streams:
 
 **1. Success Fees**
-When the EAC Ubutaka Ltd closes or directly facilitates a government or institutional contract, a success fee percentage of the total contract value is paid to the company. The harder you work to close deals, the more you earn.
+When the Aqua-Matrix Ltd closes or directly facilitates a government or institutional contract, a success fee percentage of the total contract value is paid to the company. The harder you work to close deals, the more you earn.
 
 **2. Services Revenue**
 All implementation, training, onboarding, and field support work is billed by your services company directly. This revenue belongs entirely to you — MBG does not take a cut of it. As DeepSoilAI scales to more users in Rwanda, the services revenue grows proportionally.
 
 **3. Annual Support Retainer**
-A portion of each annual license fee from active clients flows to the EAC Ubutaka Ltd as a subcontractor retainer for ongoing in-country support. This creates a recurring, predictable income stream that grows as the client base grows.
+A portion of each annual license fee from active clients flows to the Aqua-Matrix Ltd as a subcontractor retainer for ongoing in-country support. This creates a recurring, predictable income stream that grows as the client base grows.
 
 Specific percentages and structures will be defined in the formal Partner Agreement, which we will develop together.
 
@@ -144,7 +144,7 @@ To move this forward, the following steps need to happen in parallel:
 
 1. **Mr Paul** — Initiate a formal conversation with the RAB contact to gauge their readiness for an MOU and a pilot program. Identify who the decision-maker is and what budget cycle the RAB is on.
 
-2. **Mr Weir** — Begin scoping the local business registration process for the EAC Ubutaka Ltd. Rwanda's RDB (Rwanda Development Board) has a streamlined business registration process.
+2. **Mr Weir** — Confirm formal status as a director inside Aqua-Matrix Ltd. Both Mr Paul and Mr Weir need to be Named Principals in the partner entity before the agreement can be executed.
 
 3. **Both** — Come to alignment on the structure of your own company: how ownership is split between you, what each of you will do, and what you expect from the partnership. This is your company to define — MBG just needs both of you as named principals in the formal engagement.
 
@@ -171,7 +171,7 @@ To move this forward, the following steps need to happen in parallel:
 | Mr Paul and Mr Weir agree on internal company structure | Mr Paul + Mr Weir | Within 2 weeks |
 | MBG engages Rwandan corporate counsel | MBG | Within 2 weeks |
 | MBG prepares formal Partner Agreement draft | MBG | Month 1 |
-| Register EAC Ubutaka Ltd | Mr Paul + Mr Weir | Month 1 |
+| Confirm Weir as director of Aqua-Matrix Ltd | Mr Paul + Mr Weir | Month 1 |
 | MOU with RAB signed | All parties | Month 2 |
 | Paid pilot agreement finalized | All parties | Month 2–3 |
 

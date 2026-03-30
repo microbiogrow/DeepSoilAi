@@ -8,7 +8,7 @@
 > **DRAFTING NOTE — FOR INTERNAL USE BEFORE SENDING:**
 > This is a working template. Items marked `[BRACKETED]` require completion before the document is executed. Rwandan counsel must review the final version before signature to confirm compliance with Rwandan company law, director registration requirements with the RDB, and Rwandan employment law as applicable. The governing law is set to New Jersey, USA (as MBG's seat), but Rwandan mandatory employment and company law protections will apply regardless — counsel should confirm this does not conflict with any mandatory Rwandan provision.
 >
-> **On the director's fee:** A nominal annual director's fee of $2,400 USD ($200/month) is recommended and included in this draft. The purpose is to (a) provide independent legal consideration for the restrictive covenants in this agreement, (b) acknowledge Mr Paul's personal statutory liability as a named director under Rwandan company law, and (c) present a credible company structure to the RDB and government counterparties. This fee is separate from and in addition to any compensation earned by Mr Paul through EAC Ubutaka Ltd. Adjust the amount if Rwandan counsel advises differently.
+...'s fee:** A nominal annual director's fee of $2,400 USD ($200/month) is recommended and included in this draft. The purpose is to (a) provide independent legal consideration for the restrictive covenants in this agreement, (b) acknowledge Mr Paul's personal statutory liability as a named director under Rwandan company law, and (c) present a credible company structure to the RDB and government counterparties. This fee is separate from and in addition to any compensation earned by Mr Paul through Aqua-Matrix Ltd. Adjust the amount if Rwandan counsel advises differently.
 
 ---
 
@@ -108,7 +108,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 6.1 In consideration of the Appointee's acceptance of appointment and the duties and obligations undertaken under this Agreement, MBG shall pay to the Appointee a **Director's Fee** of **USD $2,400 per year** (**USD $200 per month**), payable **quarterly in arrears** (i.e., USD $600 per quarter), within 15 days of the end of each calendar quarter.
 
-6.2 The Director's Fee is the sole remuneration payable to the Appointee in respect of the director appointment under this Agreement. It is expressly separate from and in addition to any compensation, fees, success fees, retainer payments, or services revenue to which the Appointee or EAC Ubutaka Ltd may be entitled under the separate Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd and EAC Ubutaka Ltd.
+6.2 The Director's Fee is the sole remuneration payable to the Appointee in respect of the director appointment under this Agreement. It is expressly separate from and in addition to any compensation, fees, success fees, retainer payments, or services revenue to which the Appointee or Aqua-Matrix Ltd may be entitled under the separate Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd and Aqua-Matrix Ltd.
 
 6.3 The Director's Fee shall cease to accrue and be payable from the date of termination of this Agreement, regardless of the reason for termination. Any Director's Fee accrued but unpaid at the date of termination will be paid within 30 days of the termination date.
 
@@ -124,7 +124,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 7.2 All expense reimbursement requests must be submitted with receipts and approved in writing by MBG before reimbursement is made. MBG has no obligation to reimburse expenses that were not pre-approved or that are not supported by adequate documentation.
 
-7.3 General overhead expenses of EAC Ubutaka Ltd (office, communications, local travel for EAC Ubutaka Ltd business) are not reimbursable under this Agreement.
+7.3 General overhead expenses of Aqua-Matrix Ltd (office, communications, local travel for Aqua-Matrix Ltd business) are not reimbursable under this Agreement.
 
 ---
 
@@ -139,7 +139,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 - Client and prospect lists, contact details, and relationship intelligence;
 - Any other information designated as confidential by MBG.
 
-8.2 The Appointee agrees to keep all such confidential information strictly confidential and not to disclose it to any third party — including EAC Ubutaka Ltd, Mr Weir, or any other party — without prior written consent from MBG, except as required by Rwandan law or valid court order.
+8.2 The Appointee agrees to keep all such confidential information strictly confidential and not to disclose it to any third party — including Aqua-Matrix Ltd, Mr Weir, or any other party — without prior written consent from MBG, except as required by Rwandan law or valid court order.
 
 8.3 This confidentiality obligation shall survive the termination of this Agreement for a period of **five (5) years** from the date of termination.
 
@@ -195,7 +195,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 - (f) Breaches the confidentiality obligations in Clause 8.
 
 12.4 **Automatic termination** — This Agreement terminates automatically, without notice required, upon:
-- (a) The Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd and EAC Ubutaka Ltd being terminated or expiring, unless otherwise agreed in writing by MBG at that time;
+- (a) The Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd and Aqua-Matrix Ltd being terminated or expiring, unless otherwise agreed in writing by MBG at that time;
 - (b) The dissolution, winding-up, or transfer of ownership of DeepSoilAI Africa Ltd;
 - (c) The death or permanent incapacity of the Appointee.
 
@@ -219,13 +219,13 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 ---
 
-## 14. Relationship with EAC Ubutaka Ltd Partner Agreement
+## 14. Relationship with Aqua-Matrix Ltd Partner Agreement
 
-14.1 The Appointee's role under this Agreement is entirely separate from the role and compensation of EAC Ubutaka Ltd, the company owned by the Appointee and Mr Weir, under the Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd and EAC Ubutaka Ltd (the **"Partner Agreement"**).
+14.1 The Appointee's role under this Agreement is entirely separate from the role and compensation of Aqua-Matrix Ltd, the company owned by the Appointee and Mr Weir, under the Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd and Aqua-Matrix Ltd (the **"Partner Agreement"**).
 
 14.2 Nothing in this Agreement affects, modifies, or supplements the financial terms, rights, or obligations under the Partner Agreement.
 
-14.3 For the avoidance of doubt: the Appointee's personal obligations under this Agreement (including confidentiality, non-compete, and IP assignment) apply regardless of whether the Partner Agreement is in force and regardless of any compensation received by EAC Ubutaka Ltd.
+14.3 For the avoidance of doubt: the Appointee's personal obligations under this Agreement (including confidentiality, non-compete, and IP assignment) apply regardless of whether the Partner Agreement is in force and regardless of any compensation received by Aqua-Matrix Ltd.
 
 14.4 In the event of conflict between the terms of this Agreement and the Partner Agreement, the terms most protective of MBG's IP, data rights, and control over DeepSoilAI Africa Ltd shall prevail.
 

@@ -39,7 +39,7 @@ Any structure that compromises these is disqualified regardless of other benefit
 
 ### How It Works
 - **MBG subsidiary** (e.g., DeepSoilAI Africa Ltd) — 100% MBG-owned, holds local license
-- **Partner's own company** (e.g., EAC Ubutaka Ltd) — independently owned by the partner principals
+- **Partner's own company** (e.g., Aqua-Matrix Ltd) — independently owned by the partner principals
 - Relationship governed by an **Authorized Implementation Partner Agreement** (arm's-length commercial contract)
 - Partner also serves as **Country Director** of MBG's subsidiary under a separate **Director Appointment Agreement** (personal to the lead principal)
 
@@ -295,7 +295,7 @@ Two phases:
 
 **Phase 2 (Post-First Enterprise License: Full Partner Model):**
 - Upon signing the first Enterprise License, the consulting agreement converts to the full Authorized Implementation Partner Agreement (Structure 1)
-- Partner forms their company (e.g., EAC Ubutaka Ltd) at this stage
+- Partner formalizes their company (e.g., Aqua-Matrix Ltd) at this stage — both principals named inside
 - Success fees, retainer, services revenue, and exclusivity all activate
 - Director Agreement formalizes
 

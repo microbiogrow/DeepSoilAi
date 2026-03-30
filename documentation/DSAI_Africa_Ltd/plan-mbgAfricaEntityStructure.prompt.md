@@ -14,7 +14,7 @@
 | Micro Bio Grow Africa Ltd | Reflects parent LLC directly | Disconnected from product brand; weaker for product sales |
 
 **Rule:** Larry and Marlon's services company (Company 2) must NOT contain the words "DeepSoilAI," "DSAI," or "Micro Bio Grow" in its registered name. This protects MBG's brand ownership and prevents confusion about who owns the product. Their company should carry a neutral or locally-branded name.
-Ideas: EAC Agricultural Intelligence Ltd, EAC AgriServices Ltd, East Africa AgIntel Ltd, East Africa AgriLink Ltd, AfriSoil Services Ltd., EAC Ubutaka Ltd, Ubutaka Tech Ltd, 
+Ideas: EAC Agricultural Intelligence Ltd, EAC AgriServices Ltd, East Africa AgIntel Ltd, East Africa AgriLink Ltd, AfriSoil Services Ltd., Aqua-Matrix Ltd ✔ (selected — RDB No. 121341553), Ubutaka Tech Ltd, 
 
 ---
 
@@ -31,8 +31,8 @@ DeepSoilAI Africa Ltd
         │
         │  Authorized Implementation Partner Agreement (subcontract)
         ▼
-EAC Ubutaka Ltd
-(Rwanda — owned by Larry & Marlon, no MBG stake)
+Aqua-Matrix Ltd
+(Rwanda — RDB No. 121341553 — owned by Larry & Marlon, no MBG stake)
 ```
 
 ---
@@ -92,25 +92,25 @@ EAC Ubutaka Ltd
 
 ---
 
-## Authorized Implementation Partner Agreement — EAC Ubutaka Ltd
+## Authorized Implementation Partner Agreement — Aqua-Matrix Ltd
 
 **Principal:** DeepSoilAI Africa Ltd (on behalf of MBG LLC)
-**Partner:** EAC Ubutaka Ltd (owned by Larry & Marlon)
+**Partner:** Aqua-Matrix Ltd (RDB No. 121341553; owned by Larry & Marlon)
 **Scope:** Exclusive right to deliver implementation, training, onboarding, and field support services for DeepSoilAI deployments within Rwanda
 
 **Revenue structure:**
 - Success fee: [X]% of total contract value for government/institutional contracts directly facilitated by Partner
-- Services revenue: 100% retained by EAC Ubutaka Ltd for all billable implementation and training work
-- Annual support retainer: [X]% of each active client's annual license fee, paid quarterly by DeepSoilAI Africa Ltd to EAC Ubutaka Ltd
+- Services revenue: 100% retained by Aqua-Matrix Ltd for all billable implementation and training work
+- Annual support retainer: [X]% of each active client's annual license fee, paid quarterly by DeepSoilAI Africa Ltd to Aqua-Matrix Ltd
 
 **Key protective clauses:**
-- EAC Ubutaka Ltd has NO rights to the DeepSoilAI platform, IP, source code, or data
-- EAC Ubutaka Ltd cannot represent itself as the owner, developer, or licensor of DeepSoilAI
+- Aqua-Matrix Ltd has NO rights to the DeepSoilAI platform, IP, source code, or data
+- Aqua-Matrix Ltd cannot represent itself as the owner, developer, or licensor of DeepSoilAI
 - Partner exclusivity within Rwanda territory is conditional on annual performance minimums (e.g., one active government renewal per year)
 - Both Larry AND Marlon must remain named principals; if either exits, MBG has the right to renegotiate or terminate the agreement
 - MBG retains the right to directly service any client if Partner underperforms or breaches the agreement
-- All client contracts are signed by DeepSoilAI Africa Ltd — not by EAC Ubutaka Ltd
-- EAC Ubutaka Ltd cannot contact RAB or other institutional clients regarding pricing, licensing terms, or contract renewal without MBG involvement
+- All client contracts are signed by DeepSoilAI Africa Ltd — not by Aqua-Matrix Ltd
+- Aqua-Matrix Ltd cannot contact RAB or other institutional clients regarding pricing, licensing terms, or contract renewal without MBG involvement
 
 ---
 
