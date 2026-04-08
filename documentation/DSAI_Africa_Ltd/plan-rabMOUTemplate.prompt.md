@@ -1,5 +1,5 @@
 # Memorandum of Understanding
-## Rwanda Agricultural Board and DeepSoilAI Africa Ltd
+## Rwanda Agricultural Board and MBG Uzima Ltd
 ### Draft Template | March 2026
 
 ---
@@ -7,7 +7,7 @@
 > **DRAFTING NOTE — FOR INTERNAL USE BEFORE SENDING:**
 > This is a working template. Items marked `[BRACKETED]` require confirmation before the document is presented to the RAB. This MOU is non-binding in its entirety. Its purpose is to establish a formal relationship, create a record of intent, and lay the groundwork for the Pilot Agreement. Rwandan counsel should review before signature.
 >
-> **On the signing entity:** If DeepSoilAI Africa Ltd has not completed RDB registration at the time of signing, this MOU may be executed by Micro Bio Grow LLC directly, with a clause stating that all obligations will be novated to DeepSoilAI Africa Ltd upon registration. See Clause 10.
+> **On the signing entity:** If MBG Uzima Ltd has not completed RDB registration at the time of signing, this MOU may be executed by Micro Bio Grow LLC directly, with a clause stating that all obligations will be novated to MBG Uzima Ltd upon registration. See Clause 10.
 
 ---
 
@@ -19,9 +19,9 @@
 
 **and**
 
-**DeepSoilAI Africa Ltd**, a private limited company registered / in the process of registration in the Republic of Rwanda under the Rwanda Development Board, wholly owned by Micro Bio Grow LLC, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, with its principal offices at [MBG Address] (hereinafter referred to as **"DeepSoilAI Africa"** or the **"Company"**)
+**MBG Uzima Ltd**, a private limited company registered / in the process of registration in the Republic of Rwanda under the Rwanda Development Board, wholly owned by Micro Bio Grow LLC, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, with its principal offices at [MBG Address] (hereinafter referred to as **"MBG Uzima"** or the **"Company"**)
 
-The RAB and DeepSoilAI Africa are each referred to herein individually as a **"Party"** and collectively as the **"Parties."**
+The RAB and MBG Uzima are each referred to herein individually as a **"Party"** and collectively as the **"Parties."**
 
 **Date of this MOU:** [Date]
 
@@ -31,11 +31,11 @@ The RAB and DeepSoilAI Africa are each referred to herein individually as a **"P
 
 **WHEREAS,** the Rwanda Agricultural Board is responsible for the regulation, development, and promotion of agricultural production standards and certification systems within the Republic of Rwanda;
 
-**WHEREAS,** DeepSoilAI Africa is an authorized Rwanda-registered operating entity of Micro Bio Grow LLC, a US-based science and technology company that has developed DeepSoilAI — an AI-powered soil biology analysis and compliance platform designed for professional agricultural and government institutional environments;
+**WHEREAS,** MBG Uzima is an authorized Rwanda-registered operating entity of Micro Bio Grow LLC, a US-based science and technology company that has developed DeepSoilAI — an AI-powered soil biology analysis and compliance platform designed for professional agricultural and government institutional environments;
 
 **WHEREAS,** the RAB recognizes the potential value of deploying modern digital tools to strengthen its soil health monitoring, compliance enforcement, and national certification infrastructure;
 
-**WHEREAS,** DeepSoilAI Africa wishes to enter into a formal dialogue with the RAB regarding the deployment of the DeepSoilAI platform in a supervised pilot program and, upon successful evaluation, a national enterprise license;
+**WHEREAS,** MBG Uzima wishes to enter into a formal dialogue with the RAB regarding the deployment of the DeepSoilAI platform in a supervised pilot program and, upon successful evaluation, a national enterprise license;
 
 **NOW, THEREFORE,** the Parties enter into this Memorandum of Understanding to record their shared intentions and to establish the framework for further formal discussion and agreement.
 
@@ -45,7 +45,7 @@ The RAB and DeepSoilAI Africa are each referred to herein individually as a **"P
 
 The purpose of this Memorandum of Understanding is to:
 
-1.1 Establish a formal framework for cooperation between the RAB and DeepSoilAI Africa in exploring the deployment of the DeepSoilAI platform for soil health monitoring, compliance management, and agricultural certification;
+1.1 Establish a formal framework for cooperation between the RAB and MBG Uzima in exploring the deployment of the DeepSoilAI platform for soil health monitoring, compliance management, and agricultural certification;
 
 1.2 Record the Parties' shared intention to negotiate and execute a formal Pilot Agreement for a scoped paid pilot deployment of the DeepSoilAI platform within [a defined RAB province/department];
 
@@ -72,13 +72,13 @@ The purpose of this Memorandum of Understanding is to:
 
 3.1 **RAB Commitments**
 The RAB agrees to:
-- (a) Designate a technical point of contact responsible for engaging with DeepSoilAI Africa on pilot scoping;
-- (b) Provide DeepSoilAI Africa with reasonable access to technical staff for the purpose of scoping the pilot deployment and understanding the RAB's operational requirements;
+- (a) Designate a technical point of contact responsible for engaging with MBG Uzima on pilot scoping;
+- (b) Provide MBG Uzima with reasonable access to technical staff for the purpose of scoping the pilot deployment and understanding the RAB's operational requirements;
 - (c) In good faith, evaluate the DeepSoilAI platform's suitability for the RAB's soil health and certification programs;
 - (d) Engage in timely negotiation of the formal Pilot Agreement.
 
-3.2 **DeepSoilAI Africa Commitments**
-DeepSoilAI Africa agrees to:
+3.2 **MBG Uzima Commitments**
+MBG Uzima agrees to:
 - (a) Provide the RAB with a demonstration of the DeepSoilAI platform, including its soil biology analysis, compliance enforcement, and certification issuance capabilities;
 - (b) Prepare a written Pilot Proposal outlining the proposed scope, timeline, deliverables, and commercial terms for the pilot program within [30] days of this MOU being signed;
 - (c) Keep all information shared by the RAB for scoping purposes strictly confidential;
@@ -99,14 +99,14 @@ DeepSoilAI Africa agrees to:
 | Web Dashboard | Administrator reporting, compliance oversight, and audit-ready data export |
 | Compliance & Certification Module | Configurable national thresholds, process-step enforcement, and certification issuance |
 
-4.2 The platform is licensed, not sold. DeepSoilAI Africa retains ownership of the platform, its source code, and all related intellectual property at all times.
+4.2 The platform is licensed, not sold. MBG Uzima retains ownership of the platform, its source code, and all related intellectual property at all times.
 
 ---
 
 ## 5. Data Handling
 
 5.1 **Platform Data Ownership and Use**
-All data collected, generated, processed, or stored through the DeepSoilAI platform — including but not limited to sample records, analysis outputs, imagery, calibration data, system logs, usage patterns, aggregated datasets, and any data derived therefrom — shall remain the property of DeepSoilAI Africa Ltd and Micro Bio Grow LLC. DeepSoilAI Africa and Micro Bio Grow LLC shall have a perpetual, irrevocable, worldwide right to retain, process, and use all platform data for any purpose related to the operation, maintenance, improvement, and development of the DeepSoilAI platform and any related products, services, or technologies — including but not limited to: training, developing, and refining artificial intelligence and machine learning models (including large language models and computer vision systems); creating anonymized or aggregated datasets and derivative works; developing new features, products, and analytical capabilities; benchmarking and performance optimization; and any other lawful purpose in furtherance of DeepSoilAI Africa's and Micro Bio Grow LLC's business operations.
+All data collected, generated, processed, or stored through the DeepSoilAI platform — including but not limited to sample records, analysis outputs, imagery, calibration data, system logs, usage patterns, aggregated datasets, and any data derived therefrom — shall remain the property of MBG Uzima Ltd and Micro Bio Grow LLC. MBG Uzima and Micro Bio Grow LLC shall have a perpetual, irrevocable, worldwide right to retain, process, and use all platform data for any purpose related to the operation, maintenance, improvement, and development of the DeepSoilAI platform and any related products, services, or technologies — including but not limited to: training, developing, and refining artificial intelligence and machine learning models (including large language models and computer vision systems); creating anonymized or aggregated datasets and derivative works; developing new features, products, and analytical capabilities; benchmarking and performance optimization; and any other lawful purpose in furtherance of MBG Uzima's and Micro Bio Grow LLC's business operations.
 
 5.2 **RAB Data Access**
 The RAB shall have full access to all data pertaining to farms, laboratories, field offices, and institutions operating within its mandate and registered under its programs on the platform. The RAB's access rights to this data shall be defined in full in the formal Pilot Agreement and any subsequent commercial agreements.
@@ -115,21 +115,21 @@ The RAB shall have full access to all data pertaining to farms, laboratories, fi
 The Parties agree to negotiate a formal Data Governance and Access Framework as part of the Pilot Agreement. This framework will define data classification categories, access rights, retention periods, export rights, and the roles of each Party with respect to personal data and farm-level records.
 
 5.4 **Compliance with Rwandan Law**
-All data storage and processing activities under any agreement arising from this MOU shall comply with applicable Rwandan law, including Rwanda Law No. 058/2021 on Protection of Personal Data and Privacy, and any subsequent regulations issued thereunder. DeepSoilAI Africa shall designate a Data Protection Officer and implement appropriate data processing safeguards as required by law.
+All data storage and processing activities under any agreement arising from this MOU shall comply with applicable Rwandan law, including Rwanda Law No. 058/2021 on Protection of Personal Data and Privacy, and any subsequent regulations issued thereunder. MBG Uzima shall designate a Data Protection Officer and implement appropriate data processing safeguards as required by law.
 
 5.5 **No Data Sharing Beyond Parties**
 Neither Party shall disclose data obtained through the DeepSoilAI platform to any third party without the prior written consent of the other Party, except as required by Rwandan law or court order.
 
 5.6 **Model Training and Platform Improvement**
-The RAB acknowledges and agrees that DeepSoilAI Africa and Micro Bio Grow LLC may use anonymized, aggregated, or de-identified platform data — including soil biology imagery, analysis results, compliance records, and operational data — to train, develop, validate, and improve artificial intelligence models, machine learning systems, and analytical tools that form part of or support the DeepSoilAI platform and any successor or related products. This right is perpetual and survives any termination of this MOU or any subsequent commercial agreement between the Parties.
+The RAB acknowledges and agrees that MBG Uzima and Micro Bio Grow LLC may use anonymized, aggregated, or de-identified platform data — including soil biology imagery, analysis results, compliance records, and operational data — to train, develop, validate, and improve artificial intelligence models, machine learning systems, and analytical tools that form part of or support the DeepSoilAI platform and any successor or related products. This right is perpetual and survives any termination of this MOU or any subsequent commercial agreement between the Parties.
 
 ---
 
 ## 6. Intellectual Property
 
-6.1 Nothing in this MOU transfers any ownership of or license to the DeepSoilAI platform, its source code, its AI analysis models, or any related intellectual property from DeepSoilAI Africa or Micro Bio Grow LLC to the RAB.
+6.1 Nothing in this MOU transfers any ownership of or license to the DeepSoilAI platform, its source code, its AI analysis models, or any related intellectual property from MBG Uzima or Micro Bio Grow LLC to the RAB.
 
-6.2 The RAB's configuration of national thresholds and standards within the platform shall remain the intellectual property of the RAB. DeepSoilAI Africa shall have no right to publish or distribute the RAB's configured thresholds without the RAB's prior written approval.
+6.2 The RAB's configuration of national thresholds and standards within the platform shall remain the intellectual property of the RAB. MBG Uzima shall have no right to publish or distribute the RAB's configured thresholds without the RAB's prior written approval.
 
 6.3 Any jointly developed materials, processes, or methodologies arising from the collaboration contemplated under this MOU shall be subject to a separate intellectual property agreement to be negotiated as part of the Pilot Agreement.
 
@@ -165,9 +165,9 @@ The RAB acknowledges and agrees that DeepSoilAI Africa and Micro Bio Grow LLC ma
 
 ## 10. Entity Registration
 
-10.1 If, at the date of this MOU, DeepSoilAI Africa Ltd has not completed its registration with the Rwanda Development Board, this MOU is entered into by **Micro Bio Grow LLC** on behalf of DeepSoilAI Africa Ltd (in formation).
+10.1 If, at the date of this MOU, MBG Uzima Ltd has not completed its registration with the Rwanda Development Board, this MOU is entered into by **Micro Bio Grow LLC** on behalf of MBG Uzima Ltd (in formation).
 
-10.2 Upon the completion of DeepSoilAI Africa Ltd's RDB registration, all rights and obligations under this MOU shall automatically transfer to and vest in DeepSoilAI Africa Ltd without further action by either Party.
+10.2 Upon the completion of MBG Uzima Ltd's RDB registration, all rights and obligations under this MOU shall automatically transfer to and vest in MBG Uzima Ltd without further action by either Party.
 
 ---
 
@@ -189,9 +189,9 @@ Rwanda Agricultural Board
 [Address]
 [Email]
 
-**For DeepSoilAI Africa Ltd / Micro Bio Grow LLC:**
+**For MBG Uzima Ltd / Micro Bio Grow LLC:**
 [Name, Title]
-DeepSoilAI Africa Ltd / Micro Bio Grow LLC
+MBG Uzima Ltd / Micro Bio Grow LLC
 [Address]
 [Email]
 
@@ -221,8 +221,8 @@ Date: ___________________________
 
 ---
 
-**For and on behalf of DeepSoilAI Africa Ltd**
-*(or Micro Bio Grow LLC, acting on behalf of DeepSoilAI Africa Ltd in formation)*
+**For and on behalf of MBG Uzima Ltd**
+*(or Micro Bio Grow LLC, acting on behalf of MBG Uzima Ltd in formation)*
 
 Signature: ___________________________
 

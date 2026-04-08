@@ -95,17 +95,17 @@ If they push for a longer protection window, we can flex to 120 days. Do not agr
 
 ### "Who pays Rwandan tax on our income?"
 
-**Context:** Payments from a Rwandan entity (DeepSoilAI Africa Ltd) to a Rwandan company (Aqua-Matrix Ltd) may attract Rwandan withholding tax on certain payment types.
+**Context:** Payments from a Rwandan entity (MBG Uzima Ltd) to a Rwandan company (Aqua-Matrix Ltd) may attract Rwandan withholding tax on certain payment types.
 
 **Our structure:** Payments should flow as follows:
-- RAB pays DeepSoilAI Africa Ltd (Rwandan entity)
-- DeepSoilAI Africa Ltd pays Aqua-Matrix Ltd as subcontractor fees
+- RAB pays MBG Uzima Ltd (Rwandan entity)
+- MBG Uzima Ltd pays Aqua-Matrix Ltd as subcontractor fees
 - Both entities are Rwandan, so this is a domestic Rwanda-to-Rwanda subcontractor payment
 - Subcontractor fees in Rwanda are generally subject to withholding tax at 15% unless an exemption applies — Aqua-Matrix Ltd's corporate tax situation will affect this
 - This is their tax problem, not ours — each party is responsible for its own tax compliance
 - Worth flagging to our Rwandan corporate counsel to confirm the cleanest structure
 
-**Internal note:** MBG USA receives license revenue from DeepSoilAI Africa Ltd via intercompany license payments. If annual volumes exceed $500K, revisit the Mauritius holdco structure (Rwanda-Mauritius double tax treaty reduces withholding on royalties). See `plan-mbgAfricaEntityStructure.prompt.md`.
+**Internal note:** MBG USA receives license revenue from MBG Uzima Ltd via intercompany license payments. If annual volumes exceed $500K, revisit the Mauritius holdco structure (Rwanda-Mauritius double tax treaty reduces withholding on royalties). See `plan-mbgAfricaEntityStructure.prompt.md`.
 
 ---
 
@@ -224,7 +224,7 @@ This clause must appear in the **first contract signed with the RAB** — even t
 - [ ] Confirm that MBG's Tier 2 commercial license structure is enforceable under Rwandan IP and data law
 - [ ] Confirm Aqua-Matrix Ltd can be formally designated as Data Processor (not Controller) under Law No. 058/2021
 - [ ] Confirm that the carbon market clause (MBG registration rights) does not conflict with any Rwandan environmental or agricultural regulation
-- [ ] Confirm whether a Data Processing Addendum between DeepSoilAI Africa Ltd and Aqua-Matrix Ltd is required by law or is simply best practice
+- [ ] Confirm whether a Data Processing Addendum between MBG Uzima Ltd and Aqua-Matrix Ltd is required by law or is simply best practice
 
 ---
 
@@ -235,7 +235,7 @@ This clause must appear in the **first contract signed with the RAB** — even t
 - [ ] RDB registration requirements — minimum number of directors, residency requirements for a 100% foreign-owned entity
 - [ ] Whether Aqua-Matrix Ltd requires any governmental registration or licensing to act as an implementation partner for a licensed enterprise software platform
 - [ ] Restrictions (if any) on success fee / referral fee arrangements between Rwandan companies under Rwandan commercial law
-- [ ] Capital gains or withholding on intercompany license royalty payments from DeepSoilAI Africa Ltd to MBG USA
+- [ ] Capital gains or withholding on intercompany license royalty payments from MBG Uzima Ltd to MBG USA
 
 ---
 

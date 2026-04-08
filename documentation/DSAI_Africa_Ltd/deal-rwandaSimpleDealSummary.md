@@ -13,10 +13,10 @@ MBG owns everything. Paul and Weir run the ground operation in Rwanda through th
 
 | Company | Who Owns It | What It Does |
 |---|---|---|
-| **DeepSoilAI Africa Ltd** | MBG (100%) | Holds the Rwanda license, signs all client contracts, pays Paul and Weir's company |
+| **MBG Uzima Ltd** | MBG (100%) | Holds the Rwanda license, signs all client contracts, pays Paul and Weir's company |
 | **Aqua-Matrix Ltd** | Paul + Weir | Delivers the ground work — government relationships, implementation, client support |
 
-Paul also personally holds the **Country Director** title inside DeepSoilAI Africa Ltd. That's how his personal monthly fee flows.
+Paul also personally holds the **Country Director** title inside MBG Uzima Ltd. That's how his personal monthly fee flows.
 
 ---
 
@@ -24,7 +24,7 @@ Paul also personally holds the **Country Director** title inside DeepSoilAI Afri
 
 ### 1. Director Agreement
 **Who:** MBG ↔ Paul personally
-**What it is:** Paul's personal appointment as Country Director of DeepSoilAI Africa Ltd
+**What it is:** Paul's personal appointment as Country Director of MBG Uzima Ltd
 **What he gets:** A monthly Director's Fee paid to him personally
 
 > **This is Paul's monthly stipend.** When Paul asked for a personal monthly payment, this is the mechanism. It's framed as a Director's Fee tied to his formal title, which gives it legal structure and corporate legitimacy. It is the same thing as a personal stipend — just done properly.
@@ -34,7 +34,7 @@ Current draft: **$200/month flat** (still a decision point — could stay flat o
 ---
 
 ### 2. Partner Agreement
-**Who:** DeepSoilAI Africa Ltd ↔ Aqua-Matrix Ltd (Paul + Weir's company, already registered RDB 121341553)
+**Who:** MBG Uzima Ltd ↔ Aqua-Matrix Ltd (Paul + Weir's company, already registered RDB 121341553)
 **What it is:** The commercial contract for how EAC earns money as the implementation partner
 
 ---

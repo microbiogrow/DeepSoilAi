@@ -1,18 +1,9 @@
 # Mutual Non-Disclosure Agreement — Rwanda Partnership
-## Micro Bio Grow LLC / DeepSoilAI Africa Ltd — Aqua-Matrix Ltd / Mr. Paul & Mr. Weir
+## Micro Bio Grow LLC / MBG Uzima Ltd — Aqua-Matrix Ltd / Mr. Paul & Mr. Weir
 
 **Document Type:** Mutual Non-Disclosure and Confidentiality Agreement  
 **Date:** [DATE OF SIGNING]  
-**Status:** Draft — For review by all parties before execution
-
-> **DRAFTING NOTE — FOR INTERNAL USE BEFORE SIGNING:**  
-> Items marked `[BRACKETED]` require completion before execution. This NDA covers the pre-agreement disclosure period while MBG, Mr. Paul, and Mr. Weir evaluate and negotiate the structure of the Rwanda partnership and any resulting DeepSoilAI Africa Ltd engagement. It should be executed **before** sharing detailed DeepSoilAI platform architecture, RAB engagement strategy, financial projections, or the DSAI Africa Ltd proposed corporate structure with Mr. Paul or Mr. Weir.  
->  
-> **On governing law:** This Agreement nominates New Jersey law as the governing law because it is the seat of Micro Bio Grow LLC. However, Rwandan mandatory law protections apply to activities within Rwanda regardless. Rwandan counsel should confirm there is no conflict with mandatory Rwandan commercial or data protection provisions before the Agreement is signed.  
->  
-> **On the parties:** Mr. Paul is the prospective In-Country Representative and Director of DeepSoilAI Africa Ltd (see separate Director Appointment Agreement template). Mr. Weir is his co-principal in Aqua-Matrix Ltd. Both are named as parties to this Agreement so that the confidentiality obligations apply to them individually and to their company. The entity Aqua-Matrix Ltd is a registered Rwandan company (RDB No. 121341553, registered 29 March 2023). Note: Weir must be formally named as a director or officer of Aqua-Matrix Ltd before the Partner Agreement is executed to satisfy the Named Principals requirement.
->  
-> **This is a non-binding draft.** MBG should have Lawrence G. Fridman Esq. or other qualified counsel review before execution. Rwandan counsel review is also recommended before execution in Rwanda.
+**Status:** Draft — For execution by all parties
 
 ---
 
@@ -20,7 +11,7 @@
 
 **This Mutual Non-Disclosure Agreement** (this **"Agreement"**) is entered into as of **[DATE]** by and among:
 
-**Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, with its principal place of business at **5 Timber Drive, Caldwell, NJ 07006** (**"MBG"**); and **DeepSoilAI Africa Ltd**, a private limited company registered (or in the process of registration) in the Republic of Rwanda with the Rwanda Development Board, registration number **[RDB Registration Number]** (**"DSAI Africa"**) (MBG and DSAI Africa are collectively referred to herein as the **"MBG Parties"**)
+**Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, with its principal place of business at **5 Timber Drive, Caldwell, NJ 07006** (**"MBG"**); and **MBG Uzima Ltd**, a private limited company registered (or in the process of registration) in the Republic of Rwanda with the Rwanda Development Board, registration number **[RDB Registration Number]** (**"MBG Uzima"**) (MBG and MBG Uzima are collectively referred to herein as the **"MBG Parties"**)
 
 **and**
 
@@ -38,11 +29,11 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 
 **WHEREAS,** MBG has developed a proprietary AI-powered soil microbiology analysis platform marketed under the brand name **DeepSoilAI** (the **"Platform"**), together with associated hardware, software, firmware, and proprietary business methods, all of which constitute valuable confidential and proprietary information and intellectual property owned exclusively by MBG;
 
-**WHEREAS,** MBG is exploring the establishment of a Rwandan subsidiary entity, DeepSoilAI Africa Ltd, through which to license the Platform to the Rwanda Agricultural Board (**"RAB"**) and other East African institutional clients;
+**WHEREAS,** MBG is exploring the establishment of a Rwandan subsidiary entity, MBG Uzima Ltd, through which to license the Platform to the Rwanda Agricultural Board (**"RAB"**) and other East African institutional clients;
 
-**WHEREAS,** Mr. Paul is the prospective In-Country Representative and Director of DeepSoilAI Africa Ltd, a role which is the subject of a separate Director Appointment Agreement between the Parties to be executed concurrently or following this Agreement;
+**WHEREAS,** Mr. Paul is the prospective In-Country Representative and Director of MBG Uzima Ltd, a role which is the subject of a separate Director Appointment Agreement between the Parties to be executed concurrently or following this Agreement;
 
-**WHEREAS,** Mr. Paul and Mr. Weir are the principals of Aqua-Matrix Ltd, which the Parties contemplate may serve as the authorized implementation partner for DeepSoilAI Africa Ltd's operations in Rwanda and the East African Community region, under a separate Authorized Implementation Partner Agreement to be negotiated between the Parties;
+**WHEREAS,** Mr. Paul and Mr. Weir are the principals of Aqua-Matrix Ltd, which the Parties contemplate may serve as the authorized implementation partner for MBG Uzima Ltd's operations in Rwanda and the East African Community region, under a separate Authorized Implementation Partner Agreement to be negotiated between the Parties;
 
 **WHEREAS,** in order to evaluate this potential partnership structure and negotiate the terms of any resulting agreements, the Parties must disclose to each other certain Confidential Information — including MBG's technology, business strategy, and financial projections, and the Rwanda Parties' government relationships, RAB contacts, local market intelligence, and operational network;
 
@@ -59,7 +50,7 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 *MBG Parties' Confidential Information includes, without limitation:*
 - The DeepSoilAI Platform architecture, source code, algorithms, database schemas, AI models, features, functionality, and technical roadmap
 - StagePilot hardware device specifications, firmware, patent applications, and invention disclosures
-- The proposed corporate structure of DeepSoilAI Africa Ltd and its relationship to MBG
+- The proposed corporate structure of MBG Uzima Ltd and its relationship to MBG
 - The proposed structure, terms, and strategy for the RAB enterprise contract
 - Financial projections, pricing models, revenue strategies, cost structures, and investor and funding information
 - Business plans, partnership strategy documents, and internal planning materials relating to the Rwanda and East Africa expansion
@@ -73,7 +64,7 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 - Any regulatory intelligence, government procurement intelligence, or competitive market information shared by the Rwanda Parties
 - Personal identification information, financial information, and other personal data of Mr. Paul or Mr. Weir
 
-**1.2 "Purpose"** means: (a) evaluating whether and on what terms to enter into a partnership structure under which Aqua-Matrix Ltd will serve as the authorized implementation partner for DeepSoilAI Africa Ltd; (b) negotiating the terms of any Director Appointment Agreement, Authorized Implementation Partner Agreement, and related agreements between the Parties; and (c) if and when such agreements are entered into, conducting activities in furtherance of those agreements.
+**1.2 "Purpose"** means: (a) evaluating whether and on what terms to enter into a partnership structure under which Aqua-Matrix Ltd will serve as the authorized implementation partner for MBG Uzima Ltd; (b) negotiating the terms of any Director Appointment Agreement, Authorized Implementation Partner Agreement, and related agreements between the Parties; and (c) if and when such agreements are entered into, conducting activities in furtherance of those agreements.
 
 **1.3 "Representatives"** means, with respect to a Party, that Party's employees, contractors, agents, legal counsel, and financial advisors who have a genuine need to know the Confidential Information for the Purpose and who are bound by confidentiality obligations no less protective than those in this Agreement.
 
@@ -220,7 +211,7 @@ Phone: 973-865-6433
 Signature: _____________________________ Date: ________________  
 Printed Name: ___________________________  
 Title: Authorized Representative / Director  
-Address: [DSAI Africa Ltd registered address, Kigali, Rwanda]  
+Address: [MBG Uzima Ltd registered address, Kigali, Rwanda]  
 Email: ___________________________
 
 ---

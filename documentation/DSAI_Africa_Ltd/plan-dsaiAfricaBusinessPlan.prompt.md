@@ -1,15 +1,15 @@
-# DeepSoilAI Africa — Business Plan
-### DeepSoilAI Africa Ltd | Prepared March 2026
+# MBG Uzima — Business Plan
+### MBG Uzima Ltd | Prepared March 2026
 
 ---
 
 ## Executive Summary
 
-DeepSoilAI Africa Ltd is a Rwandan-registered technology company established as the African operating entity of Micro Bio Grow LLC (MBG), a US-based science and technology company and the developer of the DeepSoilAI platform.
+MBG Uzima Ltd is a Rwandan-registered technology company established as the African operating entity of Micro Bio Grow LLC (MBG), a US-based science and technology company and the developer of the DeepSoilAI platform.
 
 DeepSoilAI is a professional-grade AI-powered soil microbiology platform that gives agricultural institutions, government bodies, and commercial farming operations the tools to capture soil biology data, perform AI-powered analysis, manage compliance programs, and issue certifications — through a connected system of desktop, cloud, web dashboard, and mobile applications.
 
-DeepSoilAI Africa Ltd is established to serve as the formal local entity through which the DeepSoilAI platform is licensed, deployed, and supported across the African continent. Its initial focus is on Rwanda, through a proposed partnership with the Rwanda Agricultural Board (RAB), with a strategic expansion pathway into the broader East African Community (EAC) market.
+MBG Uzima Ltd is established to serve as the formal local entity through which the DeepSoilAI platform is licensed, deployed, and supported across the African continent. Its initial focus is on Rwanda, through a proposed partnership with the Rwanda Agricultural Board (RAB), with a strategic expansion pathway into the broader East African Community (EAC) market.
 
 The company operates in partnership with Aqua-Matrix Ltd — a Rwandan-owned Authorized Implementation Partner responsible for in-country business development, government relations, onboarding, training, and ongoing client support.
 
@@ -75,7 +75,7 @@ The EAC represents a combined agricultural market of over 300 million people acr
 
 ### The Addressable Market
 
-DeepSoilAI Africa's core commercial opportunity is institutional — government agricultural bodies, development institutions, agricultural universities, commercial farm networks, and export-oriented producers. These clients have defined budgets, long-term contracts, and scale.
+MBG Uzima's core commercial opportunity is institutional — government agricultural bodies, development institutions, agricultural universities, commercial farm networks, and export-oriented producers. These clients have defined budgets, long-term contracts, and scale.
 
 Secondary market segments include:
 - Commercial composting and organic amendment producers seeking certification
@@ -111,7 +111,7 @@ All platform onboarding, site setup, user training, field support, and client su
 
 ### Phase 0 — Formalize the Relationship (Immediate)
 
-Secure a Memorandum of Understanding (MOU) or Letter of Intent with the Rwanda Agricultural Board. This is a non-binding formal expression of interest that enables MBG to accelerate the AI analysis development pipeline, complete the DeepSoilAI Africa Ltd registration, and finalize the formal partner agreements with Aqua-Matrix Ltd. The MOU costs nothing and obligates no party to a financial commitment.
+Secure a Memorandum of Understanding (MOU) or Letter of Intent with the Rwanda Agricultural Board. This is a non-binding formal expression of interest that enables MBG to accelerate the AI analysis development pipeline, complete the MBG Uzima Ltd registration, and finalize the formal partner agreements with Aqua-Matrix Ltd. The MOU costs nothing and obligates no party to a financial commitment.
 
 **Target:** MOU signed within 60 days.
 
@@ -147,10 +147,10 @@ With a proven Rwanda national deployment as a reference, approach Ministries of 
 
 ## Partnership Structure
 
-DeepSoilAI Africa Ltd operates in a defined partnership with two entities:
+MBG Uzima Ltd operates in a defined partnership with two entities:
 
 ### Micro Bio Grow LLC (USA) — Platform Developer and Owner
-MBG is the developer, IP owner, and licensor of the DeepSoilAI platform. MBG is the 100% owner of DeepSoilAI Africa Ltd. MBG carries all technology development, infrastructure, and product costs. All enterprise license revenue flows through DeepSoilAI Africa Ltd.
+MBG is the developer, IP owner, and licensor of the DeepSoilAI platform. MBG is the 100% owner of MBG Uzima Ltd. MBG carries all technology development, infrastructure, and product costs. All enterprise license revenue flows through MBG Uzima Ltd.
 
 ### Aqua-Matrix Ltd (Rwanda) — Authorized Implementation Partner
 Aqua-Matrix Ltd is a separately owned Rwandan company (RDB No. 121341553, registered 29 March 2023) operated by Mr Wasswa Larry Ssebagala (working name: Larry Paul) and Mr Marlon Weir. It is the exclusive Authorized Implementation Partner for DeepSoilAI in Rwanda. Aqua-Matrix Ltd is responsible for:
@@ -160,7 +160,7 @@ Aqua-Matrix Ltd is a separately owned Rwandan company (RDB No. 121341553, regist
 - Local language support and regional adaptation
 - Ongoing in-country client success management
 
-Aqua-Matrix Ltd earns through a combination of success fees on new contracts, direct services revenue from implementation and training work, and an annual support retainer from active license clients. The full financial terms are documented in the Authorized Implementation Partner Agreement between DeepSoilAI Africa Ltd and Aqua-Matrix Ltd.
+Aqua-Matrix Ltd earns through a combination of success fees on new contracts, direct services revenue from implementation and training work, and an annual support retainer from active license clients. The full financial terms are documented in the Authorized Implementation Partner Agreement between MBG Uzima Ltd and Aqua-Matrix Ltd.
 
 ---
 
@@ -169,7 +169,7 @@ Aqua-Matrix Ltd earns through a combination of success fees on new contracts, di
 ### Revenue Streams
 
 **1. Enterprise License Revenue**
-Annual recurring license fees from institutional clients. All license revenue flows to DeepSoilAI Africa Ltd and is remitted to MBG LLC under an intercompany licensing arrangement.
+Annual recurring license fees from institutional clients. All license revenue flows to MBG Uzima Ltd and is remitted to MBG LLC under an intercompany licensing arrangement.
 
 **2. Services Revenue**
 Implementation, training, onboarding, and field support services billed by Aqua-Matrix Ltd directly to clients. This revenue belongs entirely to Aqua-Matrix Ltd.
@@ -206,7 +206,7 @@ The following scenarios are illustrative only and do not represent guaranteed ou
 
 ### Cost Structure
 
-MBG carries all platform development, infrastructure, hosting, and product support costs. DeepSoilAI Africa Ltd's primary cost obligations are:
+MBG carries all platform development, infrastructure, hosting, and product support costs. MBG Uzima Ltd's primary cost obligations are:
 - Aqua-Matrix Ltd subcontractor payments (success fees and annual retainer)
 - Rwandan entity registration, compliance, and legal costs
 - In-country management costs as the business scales
@@ -215,33 +215,33 @@ MBG carries all platform development, infrastructure, hosting, and product suppo
 
 ## Legal and Corporate Structure
 
-**DeepSoilAI Africa Ltd** is a private limited company registered with the Rwanda Development Board (RDB). It is wholly owned by Micro Bio Grow LLC (NJ, USA).
+**MBG Uzima Ltd** is a private limited company registered with the Rwanda Development Board (RDB). It is wholly owned by Micro Bio Grow LLC (NJ, USA).
 
-**In-Country Representative:** Mr Larry Paul serves as the named In-Country Representative (Country Director) of DeepSoilAI Africa Ltd for purposes of Rwandan registration and local representation. This role is defined under a formal Director Appointment Agreement with MBG.
+**In-Country Representative:** Mr Larry Paul serves as the named In-Country Representative (Country Director) of MBG Uzima Ltd for purposes of Rwandan registration and local representation. This role is defined under a formal Director Appointment Agreement with MBG.
 
-**Authorized Implementation Partner:** Aqua-Matrix Ltd (RDB No. 121341553; operated by Mr Wasswa Larry Ssebagala and Mr Marlon Weir) holds the exclusive Authorized Implementation Partner designation for Rwanda under a formal subcontractor and partner agreement with DeepSoilAI Africa Ltd.
+**Authorized Implementation Partner:** Aqua-Matrix Ltd (RDB No. 121341553; operated by Mr Wasswa Larry Ssebagala and Mr Marlon Weir) holds the exclusive Authorized Implementation Partner designation for Rwanda under a formal subcontractor and partner agreement with MBG Uzima Ltd.
 
-All client contracts are executed by DeepSoilAI Africa Ltd. Aqua-Matrix Ltd operates under its own commercial arrangements for the services it provides.
+All client contracts are executed by MBG Uzima Ltd. Aqua-Matrix Ltd operates under its own commercial arrangements for the services it provides.
 
 ---
 
 ## Compliance and Data Governance
 
-DeepSoilAI Africa Ltd operates in accordance with Rwanda's Law No. 058/2021 on the Protection of Personal Data and Privacy. The platform is designed to protect individual farmer data, and all client deployments are governed by contractual data handling requirements.
+MBG Uzima Ltd operates in accordance with Rwanda's Law No. 058/2021 on the Protection of Personal Data and Privacy. The platform is designed to protect individual farmer data, and all client deployments are governed by contractual data handling requirements.
 
 Aqua-Matrix Ltd is designated as the local Data Processing Agent for platform operations in Rwanda, handling data in accordance with MBG's data processing instructions and Rwandan law.
 
-All data generated through the platform is managed in accordance with the terms of the enterprise license agreement between DeepSoilAI Africa Ltd and each client. The platform's data governance framework and storage infrastructure are maintained by MBG.
+All data generated through the platform is managed in accordance with the terms of the enterprise license agreement between MBG Uzima Ltd and each client. The platform's data governance framework and storage infrastructure are maintained by MBG.
 
 ---
 
 ## Team
 
 **Micro Bio Grow LLC — Technology and Operations**
-The MBG core team provides platform development, AI analysis engineering, cloud infrastructure, product management, and technical support for all DeepSoilAI Africa deployments.
+The MBG core team provides platform development, AI analysis engineering, cloud infrastructure, product management, and technical support for all MBG Uzima deployments.
 
 **Mr Larry Paul — In-Country Representative / Country Director**
-Mr Paul serves as the formal in-country representative of DeepSoilAI Africa Ltd and leads government relations and institutional engagement with the RAB and other Rwandan bodies.
+Mr Paul serves as the formal in-country representative of MBG Uzima Ltd and leads government relations and institutional engagement with the RAB and other Rwandan bodies.
 
 **Mr Marlon Weir — Business Development, Aqua-Matrix Ltd**
 Mr Weir leads business development and market expansion activities through Aqua-Matrix Ltd, focusing on identifying and qualifying new institutional clients across Rwanda and the broader EAC.
@@ -252,7 +252,7 @@ Mr Weir leads business development and market expansion activities through Aqua-
 
 | Milestone | Target Date |
 |---|---|
-| DeepSoilAI Africa Ltd registered with RDB | Month 1 |
+| MBG Uzima Ltd registered with RDB | Month 1 |
 | Aqua-Matrix Ltd — Weir formally added as director | Month 1 |
 | Formal agreements executed (Partner + Director) | Month 1 |
 | MOU with RAB signed | Month 2 |
@@ -270,10 +270,10 @@ Mr Weir leads business development and market expansion activities through Aqua-
 
 Rwanda is an ideal starting point for this platform — a government with both the mandate and the institutional capacity to deploy a national soil intelligence system, a technology-forward regulatory environment, and no direct competitor in this category.
 
-DeepSoilAI Africa Ltd brings together MBG's platform technology and product development capability with Mr Paul and Mr Weir's direct relationships with the RAB and their understanding of the Rwandan agricultural sector. The structure is designed to be lean, efficient, and aligned in incentive — all parties benefit most when the platform is widely deployed and actively used.
+MBG Uzima Ltd brings together MBG's platform technology and product development capability with Mr Paul and Mr Weir's direct relationships with the RAB and their understanding of the Rwandan agricultural sector. The structure is designed to be lean, efficient, and aligned in incentive — all parties benefit most when the platform is widely deployed and actively used.
 
 This is a long-term business, not a one-time contract. Every farm, lab, and extension office added to the platform expands the value of the network for every participant.
 
 ---
 
-*This document is confidential and prepared for the use of DeepSoilAI Africa Ltd, Micro Bio Grow LLC, Aqua-Matrix Ltd, and their authorized representatives. Not for public distribution.*
+*This document is confidential and prepared for the use of MBG Uzima Ltd, Micro Bio Grow LLC, Aqua-Matrix Ltd, and their authorized representatives. Not for public distribution.*

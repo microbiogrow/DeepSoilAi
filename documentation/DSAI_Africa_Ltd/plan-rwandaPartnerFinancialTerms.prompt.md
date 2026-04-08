@@ -17,7 +17,7 @@ All amounts are denominated in **United States Dollars (USD)**. Each party is re
 
 ### What It Is
 
-A success fee is a one-time payment earned when Aqua-Matrix Ltd directly originates, facilitates, or actively supports the closing of a new commercial agreement between MBG (through DeepSoilAI Africa Ltd) and a qualifying client.
+A success fee is a one-time payment earned when Aqua-Matrix Ltd directly originates, facilitates, or actively supports the closing of a new commercial agreement between MBG (through MBG Uzima Ltd) and a qualifying client.
 
 ### The Rate
 
@@ -204,7 +204,7 @@ No new success fee is payable on contract renewals with existing clients. The An
 
 ## Agreement Structure
 
-These financial terms will be incorporated into the formal **Authorized Implementation Partner Agreement** between DeepSoilAI Africa Ltd and Aqua-Matrix Ltd. That agreement will be drafted by MBG's legal team and shared for review and negotiation. The terms in this document represent MBG's opening position and are intended to form the basis of that agreement.
+These financial terms will be incorporated into the formal **Authorized Implementation Partner Agreement** between MBG Uzima Ltd and Aqua-Matrix Ltd. That agreement will be drafted by MBG's legal team and shared for review and negotiation. The terms in this document represent MBG's opening position and are intended to form the basis of that agreement.
 
 Nothing in this document constitutes a binding commitment by either party until a formal agreement is signed.
 

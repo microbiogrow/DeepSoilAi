@@ -75,16 +75,16 @@ This is the proposition that separates DeepSoilAI from any generic lab software 
 
 MBG proposes a two-company structure that gives Mr Paul and Mr Weir a formal, revenue-generating role in this market while keeping the product and its operations clearly organized for both parties.
 
-### Company 1 — DeepSoilAI Africa Ltd (Rwanda)
+### Company 1 — MBG Uzima Ltd (Rwanda)
 A Rwandan-registered company, 100% owned and wholly controlled by MBG, that will hold the formal license agreement with the Rwanda Agricultural Board and any future government or institutional clients in Africa. This entity serves as the local legal and contractual presence required for government procurement. All strategic, financial, and operational decisions for this entity rest exclusively with MBG.
 
 **Mr Paul's role here:** In-Country Representative (Country Director title) — To satisfy Rwanda's local registration requirements, Mr Paul would be appointed as the named in-country representative of this entity. This is a representative and liaison role only. For clarity:
 
-- Mr Paul holds **no equity or ownership interest** in DeepSoilAI Africa Ltd
+- Mr Paul holds **no equity or ownership interest** in MBG Uzima Ltd
 - Mr Paul **cannot enter into contracts, make financial commitments, or bind the company** to any obligation without prior written authorization from MBG
 - All decisions regarding pricing, licensing, partnerships, and operations require MBG approval
 - The appointment is **terminable by MBG at any time** with written notice
-- The role exists solely to provide DeepSoilAI Africa Ltd with a locally-present named representative as required by Rwandan law
+- The role exists solely to provide MBG Uzima Ltd with a locally-present named representative as required by Rwandan law
 
 This arrangement will be formalized in a separate Director Appointment Agreement between MBG and Mr Paul, which will define the scope, limitations, and terms of the role in full detail.
 

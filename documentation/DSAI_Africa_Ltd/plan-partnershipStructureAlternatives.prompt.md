@@ -38,7 +38,7 @@ Any structure that compromises these is disqualified regardless of other benefit
 ## Structure 1: Two-Company / Authorized Implementation Partner (CURRENT MODEL)
 
 ### How It Works
-- **MBG subsidiary** (e.g., DeepSoilAI Africa Ltd) — 100% MBG-owned, holds local license
+- **MBG subsidiary** (e.g., MBG Uzima Ltd) — 100% MBG-owned, holds local license
 - **Partner's own company** (e.g., Aqua-Matrix Ltd) — independently owned by the partner principals
 - Relationship governed by an **Authorized Implementation Partner Agreement** (arm's-length commercial contract)
 - Partner also serves as **Country Director** of MBG's subsidiary under a separate **Director Appointment Agreement** (personal to the lead principal)
@@ -79,7 +79,7 @@ Any structure that compromises these is disqualified regardless of other benefit
 ## Structure 2: Minority Equity in MBG's Subsidiary
 
 ### How It Works
-- Partner receives 10–20% equity in the local subsidiary (e.g., DeepSoilAI Africa Ltd)
+- Partner receives 10–20% equity in the local subsidiary (e.g., MBG Uzima Ltd)
 - No separate partner company needed — partner is a shareholder and director
 - Commercial terms governed by a **Shareholders' Agreement** rather than a partner agreement
 
@@ -201,7 +201,7 @@ Define "Net Local Profit" = Rwanda gross revenue − all operating costs − int
 ## Structure 5: Direct Employment
 
 ### How It Works
-- Partner principal is hired as a salaried employee of DeepSoilAI Africa Ltd
+- Partner principal is hired as a salaried employee of MBG Uzima Ltd
 - Title: Country Director / Country Manager
 - No partner company. No separate partner agreement. Standard Rwandan employment contract
 - All work product automatically vests in employer under Rwandan employment law
@@ -213,7 +213,7 @@ Define "Net Local Profit" = Rwanda gross revenue − all operating costs − int
 
 ### Strengths
 - **Maximum MBG control** — employee follows instructions, not a partner who negotiates
-- All IP and work product automatically vests in DeepSoilAI Africa Ltd (and therefore MBG)
+- All IP and work product automatically vests in MBG Uzima Ltd (and therefore MBG)
 - No success fee negotiations, no retainer calculations, no services revenue split
 - Clean data handling — employee processes data on behalf of employer, no separate DPA needed
 - Familiar structure for MBG as a US company
@@ -285,7 +285,7 @@ Define "Net Local Profit" = Rwanda gross revenue − all operating costs − int
 Two phases:
 
 **Phase 1 (Pre-Revenue / Proving Period — typically 6–18 months):**
-- Partner principal engaged under a **Consulting Agreement** with DeepSoilAI Africa Ltd
+- Partner principal engaged under a **Consulting Agreement** with MBG Uzima Ltd
 - Scope: regulatory navigation (e.g., RICA efficacy trials), government relationship building, market development
 - Fixed monthly consulting fee: $1,000–$2,000/month
 - All IP and work product assigned to MBG
@@ -347,7 +347,7 @@ Pre-define the trigger clearly: "Phase 2 activates upon the execution and paymen
 Keep the two-company Authorized Implementation Partner model (Structure 1) exactly as-is, but add a time-limited revenue share on top of existing compensation.
 
 ### Additional Compensation Layer
-- Partner principal (personally, via Director Agreement) receives 3–5% of DeepSoilAI Africa Ltd's **gross revenue** for the first 3 years
+- Partner principal (personally, via Director Agreement) receives 3–5% of MBG Uzima Ltd's **gross revenue** for the first 3 years
 - Structured as a "Market Development Bonus" or "Founder's Contribution Bonus"
 - Sunsets automatically after Year 3 OR after cumulative gross revenue reaches $[X], whichever comes first
 - Flows through the Director Agreement (personal to lead principal, not the partner company)
@@ -361,7 +361,7 @@ Keep the two-company Authorized Implementation Partner model (Structure 1) exact
 - **Sunset provision means MBG's long-term margin is protected**
 
 ### Weaknesses
-- **Gross revenue kicker is expensive on large deals.** If DeepSoilAI Africa Ltd generates $500K in Year 2, a 5% kicker = $25,000 on top of all other partner compensation. Model the numbers carefully
+- **Gross revenue kicker is expensive on large deals.** If MBG Uzima Ltd generates $500K in Year 2, a 5% kicker = $25,000 on top of all other partner compensation. Model the numbers carefully
 - **Second principal may discover it and demand parity.** If Mr. Paul gets a personal revenue share, Mr. Weir may argue he deserves the same
 - **Creates a precedent.** Every future country partner will ask for the same arrangement
 - **Tax complexity.** Revenue share payments to an individual need proper tax treatment under both Rwandan and US tax law
