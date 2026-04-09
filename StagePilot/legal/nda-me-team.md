@@ -172,7 +172,7 @@ Printed Name: James Alfred Schmidt
 Title: Managing Member
 Address: 5 Timber Drive, Caldwell, NJ 07006
 Email: code@mbgai.io
-Phone: 973-865-6433
+Phone: 201.247.5058
 
 ---
 

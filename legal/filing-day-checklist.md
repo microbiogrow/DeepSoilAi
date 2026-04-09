@@ -19,7 +19,7 @@ Do these once before any filing session.
 ### USPTO Patent Center Account
 - [ ] Go to https://patentcenter.uspto.gov
 - [ ] Click "Sign In" → Create a USPTO.gov account if you don't have one
-- [ ] Add your profile: name as inventor (James Alfred Schmidt), address (5 Timber Drive, Caldwell, NJ 07006), phone (973-865-6433), email (code@mbgai.io)
+- [ ] Add your profile: name as inventor (James Alfred Schmidt), address (5 Timber Drive, Caldwell, NJ 07006), phone (201.247.5058), email (code@mbgai.io)
 - [ ] Verify email address
 - [ ] Do **not** enroll in e-Office Action yet — do that after first application
 
@@ -70,7 +70,7 @@ Do these once before any filing session.
   - Inventor: James Alfred Schmidt
   - Residence: United States
   - Address: 5 Timber Drive, Caldwell, NJ 07006
-  - Phone: 973-865-6433
+  - Phone: 201.247.5058
   - Email: code@mbgai.io
   - Assignee: Micro Bio Grow LLC (same address)
 - [ ] **Attach documents** (PDF format):

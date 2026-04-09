@@ -79,7 +79,7 @@ Claimant Name:     Micro Bio Grow LLC
                    (OR: James Alfred Schmidt — see attorney note on authorship)
 Address:           5 Timber Drive, Caldwell, NJ 07006
 Email:             code@mbgai.io
-Phone:             973-865-6433
+Phone:             201.247.5058
 ```
 
 ### 3.2 Authorship / Work Made for Hire

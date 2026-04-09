@@ -15,9 +15,9 @@
 
 **and**
 
-**Wasswa Larry Ssebagala**, a [Rwandan / [nationality]] national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Address]**, Kigali, Republic of Rwanda (**"Mr. Ssebagala"**);
+**Wasswa Larry Ssebagala**, a Ugandan national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Address]**, Kigali, Republic of Rwanda (**"Mr. Ssebagala"**);
 
-**[MR. WEIR FULL LEGAL NAME]**, a [Rwandan / [nationality]] national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Mr. Weir's Address]**, Kigali, Republic of Rwanda (**"Mr. Weir"**); and
+**Marlon Weir**, a national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Address]**, Kigali, Republic of Rwanda (**"Mr. Weir"**); and
 
 **Aqua-Matrix Ltd**, a private limited company registered in the Republic of Rwanda, registration number **121341553** (registered 29 March 2023), with its principal place of business at **[Address]**, Kigali, Republic of Rwanda (**"Aqua-Matrix"**) (Mr. Ssebagala, Mr. Weir, and Aqua-Matrix are collectively referred to herein as the **"Rwanda Parties"**)
 
@@ -200,7 +200,7 @@ Printed Name: James Alfred Schmidt
 Title: Managing Member  
 Address: 5 Timber Drive, Caldwell, NJ 07006  
 Email: code@mbgai.io  
-Phone: 973-865-6433
+Phone: 201.247.5058
 
 ---
 
@@ -226,7 +226,7 @@ Phone: ___________________________
 
 ---
 
-**[MR. WEIR FULL LEGAL NAME]** — individually and on behalf of Aqua-Matrix Ltd
+**Marlon Weir** — individually and on behalf of Aqua-Matrix Ltd
 
 Signature: _____________________________ Date: ________________  
 Printed Name: ___________________________  

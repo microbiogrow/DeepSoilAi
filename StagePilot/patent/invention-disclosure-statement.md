@@ -16,7 +16,7 @@
 | **Address** | 5 Timber Drive, Caldwell, NJ 07006 |
 | **Citizenship** | United States |
 | **Email** | code@mbgai.io |
-| **Phone** | 973-865-6433 |
+| **Phone** | 201.247.5058 |
 
 > **Note to attorney:** All rights in this invention are assigned to Micro Bio Grow LLC under work-for-hire and assignment provisions. Inventor is the sole named inventor at this time. If the mechanical engineering team (engaged under deferred payment + work-for-hire agreement) contributes patentable inventive concepts during prototype development, this disclosure should be updated to add co-inventors prior to non-provisional filing.
 

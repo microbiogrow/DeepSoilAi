@@ -16,7 +16,7 @@ This Authorized Implementation Partner Agreement (this "Agreement") is entered i
 
 and
 
-**Aqua-Matrix Ltd**, a company duly incorporated under the laws of Rwanda with registration number **121341553** ("Partner"), whose named principals are Mr Larry Paul and Mr Marlon Weir (each a "Named Principal," collectively the "Named Principals").
+**Aqua-Matrix Ltd**, a company duly incorporated under the laws of Rwanda with registration number **121341553** ("Partner"), whose named principals are Mr Wasswa Larry Ssebagala and Mr Marlon Weir (each a "Named Principal," collectively the "Named Principals").
 
 The Company and the Partner are each referred to herein as a "Party" and collectively as the "Parties."
 
@@ -46,7 +46,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **"Aggregate Data"** means all data generated through use of the DeepSoilAI Platform that has been anonymized, de-identified, and aggregated such that no individual operator, farmer, or farm location can be identified, including without limitation provincial and national averages, seasonal trends, biological baselines, crop-type correlations and profiles, and imagery stripped of all identifying metadata.
 
-**"Attribution Window"** means the eighteen (18) month period commencing on the date a Registered Client is formally registered with the Company, during which any Enterprise License closed with that Registered Client entitles the Partner to a Success Fee.
+**"Attribution Window"** means the twenty-four (24) month period commencing on the date a Registered Client is formally registered with the Company, during which any Enterprise License closed with that Registered Client entitles the Partner to a Success Fee.
 
 **"Authorized Implementation Partner"** means the exclusive entity appointed by the Company to deliver implementation, training, onboarding, and field support services for DeepSoilAI Platform deployments within the Territory, as designated in this Agreement.
 
@@ -58,7 +58,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **"DeepSoilAI Platform"** has the meaning given in Recital A.
 
-**"Director Agreement"** means the Director Appointment Agreement between MBG and Mr Larry Paul governing Mr Paul's role as In-Country Representative and director of MBG Ubuzima Ltd.
+**"Director Agreement"** means the Director Appointment Agreement between MBG and Mr Wasswa Larry Ssebagala governing Mr Ssebagala's role as In-Country Representative and director of MBG Ubuzima Ltd.
 
 **"EAC"** means the East African Community and its member states, including Kenya, Uganda, Tanzania, Burundi, the Democratic Republic of Congo, and South Sudan.
 
@@ -70,7 +70,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **"Minimum Rate Card"** means the schedule of minimum service rates below which the Partner may not price implementation or support services to Clients, as set out in Schedule A.
 
-**"Named Principals"** means Mr Larry Paul and Mr Marlon Weir, each of whom must remain an active principal, director, or equivalent officer of Aqua-Matrix Ltd throughout the term of this Agreement.
+**"Named Principals"** means Mr Wasswa Larry Ssebagala and Mr Marlon Weir, each of whom must remain an active principal, director, or equivalent officer of Aqua-Matrix Ltd throughout the term of this Agreement.
 
 **"Non-Compete Period"** means the period commencing on the Effective Date and ending twenty-four (24) months following the termination or expiry of this Agreement.
 
@@ -108,7 +108,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 ## ARTICLE 3 — NAMED PRINCIPALS
 
-**3.1 Requirement.** The Company's appointment of the Partner under this Agreement is personal to the Named Principals. Both Mr Larry Paul and Mr Marlon Weir must remain active Named Principals of Aqua-Matrix Ltd — as directors, shareholders, or equivalent active officers — at all times during the term of this Agreement.
+**3.1 Requirement.** The Company's appointment of the Partner under this Agreement is personal to the Named Principals. Both Mr Wasswa Larry Ssebagala and Mr Marlon Weir must remain active Named Principals of Aqua-Matrix Ltd — as directors, shareholders, or equivalent active officers — at all times during the term of this Agreement.
 
 **3.2 Exit Event.** If either Named Principal ceases to be an active principal of Aqua-Matrix Ltd for any reason — including resignation, removal, incapacity, or death — the Company shall have the right, at its sole election, to:
 
@@ -133,7 +133,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **4.3 Payment Timing.** The Company shall pay any Success Fee owing to the Partner within thirty (30) days of the Company or MBG receiving the Client's first-year payment in full.
 
-**4.4 Attribution Window.** The Attribution Window commences on the date the relevant Registered Client is formally registered with the Company and expires eighteen (18) months thereafter. Any Enterprise License executed with that Registered Client within the Attribution Window entitles the Partner to a Success Fee.
+**4.4 Attribution Window.** The Attribution Window commences on the date the relevant Registered Client is formally registered with the Company and expires twenty-four (24) months thereafter. Any Enterprise License executed with that Registered Client within the Attribution Window entitles the Partner to a Success Fee.
 
 **4.5 Minimum Deal Size.** No Success Fee is payable in respect of any contract with a first-year value of less than USD $20,000.
 
@@ -381,7 +381,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **17.4 Survival.** The obligations of this Article 17 shall survive the termination or expiry of this Agreement for a period of five (5) years.
 
-**17.5 Relationship to Director Agreement.** Nothing in this Article 17 limits or supplements the personal confidentiality obligations of Mr Paul under the Director Agreement. Both sets of obligations are independent and cumulative.
+**17.5 Relationship to Director Agreement.** Nothing in this Article 17 limits or supplements the personal confidentiality obligations of Mr Ssebagala under the Director Agreement. Both sets of obligations are independent and cumulative.
 
 ---
 
@@ -448,7 +448,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **21.7 Client Transition.** The Partner shall cooperate fully with the Company in transitioning Client relationships, active support responsibilities, and engagement records to MBG, the Company, or any successor partner.
 
-**21.8 Director Agreement Cascade.** The Parties acknowledge that, pursuant to the Director Agreement between MBG and Mr Paul, that agreement terminates automatically upon the termination of this Agreement unless otherwise agreed in writing by MBG.
+**21.8 Director Agreement Cascade.** The Parties acknowledge that, pursuant to the Director Agreement between MBG and Mr Ssebagala, that agreement terminates automatically upon the termination of this Agreement unless otherwise agreed in writing by MBG.
 
 **21.9 Surviving Provisions.** The following provisions survive the termination or expiry of this Agreement in accordance with their terms: Article 12 (Data Ownership, perpetual), Article 13 (data processing obligations through DPA completion), Article 14 (Intellectual Property, perpetual), Article 17 (Confidentiality, 5 years post-termination), Article 18 (Non-Compete, 24 months post-termination), Article 19 (Non-Solicitation, 24 months post-termination), Article 22 (Indemnification), Article 24 (Governing Law & Dispute Resolution), and all accrued payment obligations.
 
@@ -493,13 +493,13 @@ In this Agreement, the following terms have the meanings set out below:
 
 ## ARTICLE 23 — RELATIONSHIP TO DIRECTOR APPOINTMENT AGREEMENT
 
-**23.1 Separate Agreements.** The Director Agreement between MBG and Mr Paul and this Agreement are separate and independent legal instruments. The respective rights and obligations under the Director Agreement are not affected by, and do not depend upon, the terms of this Agreement.
+**23.1 Separate Agreements.** The Director Agreement between MBG and Mr Ssebagala and this Agreement are separate and independent legal instruments. The respective rights and obligations under the Director Agreement are not affected by, and do not depend upon, the terms of this Agreement.
 
-**23.2 Separation of Compensation.** The Director's Fee payable to Mr Paul under the Director Agreement is expressly separate from, and in addition to, any Success Fees, Services Revenue, or Retainer payments to which Aqua-Matrix Ltd is entitled under this Agreement.
+**23.2 Separation of Compensation.** The Director's Fee payable to Mr Ssebagala under the Director Agreement is expressly separate from, and in addition to, any Success Fees, Services Revenue, or Retainer payments to which Aqua-Matrix Ltd is entitled under this Agreement.
 
 **23.3 No Modification.** Nothing in this Agreement affects, modifies, or supplements the financial terms, rights, or obligations under the Director Agreement.
 
-**23.4 Independent Personal Obligations.** Mr Paul's personal obligations under the Director Agreement — including his confidentiality obligations, non-compete obligations, and intellectual property assignment obligations — apply independently of and cumulatively with the obligations of Aqua-Matrix Ltd under this Agreement, and apply regardless of whether this Agreement is in force.
+**23.4 Independent Personal Obligations.** Mr Ssebagala's personal obligations under the Director Agreement — including his confidentiality obligations, non-compete obligations, and intellectual property assignment obligations — apply independently of and cumulatively with the obligations of Aqua-Matrix Ltd under this Agreement, and apply regardless of whether this Agreement is in force.
 
 **23.5 Conflict Resolution.** In the event of any conflict between the terms of this Agreement and the Director Agreement, the terms most protective of MBG's intellectual property rights, data rights, and control over MBG Ubuzima Ltd shall prevail.
 
@@ -550,7 +550,7 @@ MBG and the Company shall be named as additional insureds on the Partner's comme
 
 ## ARTICLE 26 — GENERAL PROVISIONS
 
-**26.1 Entire Agreement.** This Agreement, together with the Director Agreement between MBG and Mr Paul and the Data Processing Addendum (Schedule B), constitutes the entire agreement between the Parties with respect to the subject matter hereof and supersedes all prior negotiations, representations, discussions, and understandings relating thereto.
+**26.1 Entire Agreement.** This Agreement, together with the Director Agreement between MBG and Mr Ssebagala and the Data Processing Addendum (Schedule B), constitutes the entire agreement between the Parties with respect to the subject matter hereof and supersedes all prior negotiations, representations, discussions, and understandings relating thereto.
 
 **26.2 Amendments.** No amendment, modification, or waiver of any provision of this Agreement shall be valid unless made in writing and signed by authorized representatives of both Parties.
 

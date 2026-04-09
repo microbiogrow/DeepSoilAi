@@ -1,5 +1,5 @@
 # Director Appointment Agreement
-## Micro Bio Grow LLC and [Mr Paul Full Legal Name]
+## Micro Bio Grow LLC and Wasswa Larry Ssebagala
 ### MBG Ubuzima Ltd — In-Country Representative
 ### Draft Template | March 2026
 
@@ -8,7 +8,7 @@
 > **DRAFTING NOTE — FOR INTERNAL USE BEFORE SENDING:**
 > This is a working template. Items marked `[BRACKETED]` require completion before the document is executed. Rwandan counsel must review the final version before signature to confirm compliance with Rwandan company law, director registration requirements with the RDB, and Rwandan employment law as applicable. The governing law is set to New Jersey, USA (as MBG's seat), but Rwandan mandatory employment and company law protections will apply regardless — counsel should confirm this does not conflict with any mandatory Rwandan provision.
 >
-...'s fee:** A nominal annual director's fee of $2,400 USD ($200/month) is recommended and included in this draft. The purpose is to (a) provide independent legal consideration for the restrictive covenants in this agreement, (b) acknowledge Mr Paul's personal statutory liability as a named director under Rwandan company law, and (c) present a credible company structure to the RDB and government counterparties. This fee is separate from and in addition to any compensation earned by Mr Paul through Aqua-Matrix Ltd. Adjust the amount if Rwandan counsel advises differently.
+...'s fee:** A nominal annual director's fee of $2,400 USD ($200/month) is recommended and included in this draft. The purpose is to (a) provide independent legal consideration for the restrictive covenants in this agreement, (b) acknowledge Mr Ssebagala's personal statutory liability as a named director under Rwandan company law, and (c) present a credible company structure to the RDB and government counterparties. This fee is separate from and in addition to any compensation earned by Mr Ssebagala through Aqua-Matrix Ltd. Adjust the amount if Rwandan counsel advises differently.
 
 ---
 
@@ -16,11 +16,11 @@
 
 **This Director Appointment Agreement** (this **"Agreement"**) is entered into as of **[Date]** by and between:
 
-**Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, acting in its capacity as the sole shareholder of MBG Ubuzima Ltd, with its principal place of business at **[MBG Address]** (hereinafter referred to as **"MBG"** or the **"Company Shareholder"**)
+**Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, acting in its capacity as the sole shareholder of MBG Ubuzima Ltd, with its principal place of business at **5 Timber Drive, Caldwell, NJ 07006** (hereinafter referred to as **"MBG"** or the **"Company Shareholder"**)
 
 **and**
 
-**[Mr Paul Full Legal Name]**, a [Rwandan / [nationality]] national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Mr Paul's Address]**, Kigali, Republic of Rwanda (hereinafter referred to as the **"Appointee"** or **"Director"**)
+**Wasswa Larry Ssebagala**, a Ugandan national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Address]**, Kigali, Republic of Rwanda (hereinafter referred to as the **"Appointee"** or **"Director"**)
 
 MBG and the Appointee are each referred to herein individually as a **"Party"** and collectively as the **"Parties."**
 
@@ -184,7 +184,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 12.1 **Commencement** — This Agreement commences on the Appointment Date and continues until terminated in accordance with this Clause 12.
 
-12.2 **Termination by MBG (without cause)** — MBG may terminate this Agreement and remove the Appointee from the role of Country Director / In-Country Representative at any time, for any reason or no reason, by giving **[30] days'** written notice to the Appointee. No compensation beyond accrued Director's Fees is payable on termination without cause.
+12.2 **Termination by MBG (without cause)** — MBG may terminate this Agreement and remove the Appointee from the role of Country Director / In-Country Representative at any time, for any reason or no reason, by giving **thirty (30) days'** written notice to the Appointee. No compensation beyond accrued Director's Fees is payable on termination without cause.
 
 12.3 **Termination by MBG (for cause)** — MBG may terminate this Agreement immediately and without notice if the Appointee:
 - (a) Commits a material breach of any provision of this Agreement;
@@ -199,7 +199,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 - (b) The dissolution, winding-up, or transfer of ownership of MBG Ubuzima Ltd;
 - (c) The death or permanent incapacity of the Appointee.
 
-12.5 **Termination by Appointee** — The Appointee may resign from the appointment by giving **[60] days'** written notice to MBG. During the notice period, the Appointee remains bound by all obligations under this Agreement.
+12.5 **Termination by Appointee** — The Appointee may resign from the appointment by giving **sixty (60) days'** written notice to MBG. During the notice period, the Appointee remains bound by all obligations under this Agreement.
 
 12.6 **Post-termination obligations** — Upon termination for any reason, the Appointee shall:
 - (a) Immediately cease representing himself/herself as a director, officer, or representative of MBG Ubuzima Ltd;
@@ -213,7 +213,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 13.1 The Appointee agrees to cooperate fully and promptly with MBG's Rwandan corporate counsel regarding any RDB filings required in connection with this appointment, the management of the Company's corporate records, and the Appointee's removal or replacement as director at any time.
 
-13.2 The Appointee irrevocably authorizes MBG to file with the RDB and any other relevant authority any documents required to effect a change of director, including the Appointee's removal, and agrees to execute any supporting documents required for that purpose within [5] business days of a written request from MBG.
+13.2 The Appointee irrevocably authorizes MBG to file with the RDB and any other relevant authority any documents required to effect a change of director, including the Appointee's removal, and agrees to execute any supporting documents required for that purpose within five (5) business days of a written request from MBG.
 
 13.3 Any failure or delay by the Appointee to cooperate with director removal proceedings shall be treated as a material breach of this Agreement.
 
@@ -245,7 +245,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 16.1 This Agreement shall be governed by and construed in accordance with the laws of the **State of New Jersey, United States of America**, except to the extent that mandatory provisions of Rwandan company law or Rwandan employment law apply and cannot be excluded.
 
-16.2 Any dispute arising from or relating to this Agreement shall first be subject to good faith negotiation between the Parties. If not resolved within 30 days, the dispute shall be referred to binding arbitration under the rules of **[JAMS International / ICC / UNCITRAL — to be determined by Rwandan counsel]**, seated in **[Kigali, Rwanda / New York, USA — to be confirmed]**, conducted in the English language.
+16.2 Any dispute arising from or relating to this Agreement shall first be subject to good faith negotiation between the Parties. If not resolved within 30 days, the dispute shall be referred to binding arbitration administered by **JAMS** under its International Arbitration Rules, seated in **New York, New York, United States of America**, conducted in the English language before a sole arbitrator.
 
 16.3 MBG reserves the right to seek injunctive or other equitable relief from a court of competent jurisdiction at any time to protect its confidential information, intellectual property, or control over MBG Ubuzima Ltd, without being required to resort to arbitration first.
 
@@ -283,7 +283,7 @@ Address for notices: ___________________________
 
 ---
 
-**Signed by the Appointee, [Mr Paul Full Legal Name]:**
+**Signed by the Appointee, Wasswa Larry Ssebagala:**
 
 Signature: ___________________________
 

@@ -17,7 +17,7 @@ James Alfred Schmidt
 Inventor / Co-Managing Member
 Micro Bio Grow LLC
 5 Timber Drive, Caldwell, NJ 07006
-973-865-6433 | code@mbgai.io
+201.247.5058 | code@mbgai.io
 
 **RE:** Provisional Patent Application — Automated Microscope Stage Controller System (with Grid-Based Scanning and AI Integration)
 **URGENT — Time-Sensitive Filing Request**
@@ -294,7 +294,7 @@ Micro Bio Grow LLC
 
 5 Timber Drive
 Caldwell, NJ 07006
-973-865-6433
+201.247.5058
 code@mbgai.io
 
 *Date: March 12, 2026*
