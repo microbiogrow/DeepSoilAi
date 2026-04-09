@@ -107,13 +107,13 @@ This is the most important section. Don't rush it. Paul may have anchored on "25
 
 > "Second stream — and this is the bigger number in Year 1 — is all the implementation work. Platform onboarding, training sessions, field support. Every dollar of that gets billed by Aqua-Matrix directly to the client and stays with you 100%. MBG doesn't touch it."
 
-> "On a RAB national deployment, we're looking at $30,000 to $50,000 in services work in the first year alone. At our minimum rate card, which we set specifically so you earn well, not just at break-even."
+> "On a RAB national deployment, we're looking at $60,000 to $70,000 in services work in the first year alone. At our minimum rate card, which we set specifically so you earn well, not just at break-even."
 
 > [Have the rate card numbers ready: $1,500/site onboarding, $2,000/day training, $800/day field visits, $500/month ongoing client success]
 
 ### Step 4 — Walk Through Stream 3 (Retainer)
 
-> "Third stream is the annual retainer. Starting from Month 7 on any active license — after the implementation phase — you receive a quarterly retainer for keeping the client healthy. It's 10% of the license fee or $12,000 per year, whichever is higher."
+> "Third stream is the annual retainer. Starting from Month 7 on any active license — after the implementation phase — you earn 10% of the license fee per year. For any license at $80,000 or above, there's a minimum floor of $12,000 per year."
 
 > "On RAB national at $200K, that's $20,000 per year in retainer. Every year. Without closing a single new deal. And it stacks — you add a second client, you have two retainers running in parallel."
 
@@ -124,13 +124,13 @@ Pull out a page or whiteboard the numbers:
 | Source | Amount |
 |---|---|
 | Success fee — RAB National ($200K × 10%) | $20,000 |
-| Services — implementation & training (typical) | $35,000 |
+| Services — implementation & training (typical) | $69,000 |
 | Retainer — partial (Month 7 to Month 12) | $10,000 |
-| **Year 1 total — Aqua-Matrix** | **~$65,000** |
+| **Year 1 total — Aqua-Matrix** | **~$99,000** |
 
-> "Year 1, if the RAB national deal closes, Aqua-Matrix earns around $65,000 in cash. From Year 2 on, even if you don't close a single new deal, the retainer alone on RAB is $20,000 — and every new client you add stacks more."
+> "Year 1, if the RAB national deal closes, Aqua-Matrix earns around $99,000 in cash. From Year 2 on, even if you don't close a single new deal, the retainer alone on RAB is $20,000 — and every new client you add stacks more."
 
-> "Show me another arrangement where you earn 25% of a $200K deal and also get 100% of $35,000 in services on top. The standalone percentage looks smaller, but the total is larger."
+> "Show me another arrangement where you earn 25% of a $200K deal and also get 100% of $69,000 in services on top. The standalone percentage looks smaller, but the total is larger."
 
 ---
 
@@ -160,11 +160,7 @@ He will bring this up. His documents list his own name as a $1,500/month cost it
 
 **If he pushes for a monthly salary instead:**
 
-> "We can't commit to a monthly personal salary before there's revenue to generate it from — and honestly, that structure isn't in either of our interests. A fixed monthly payment regardless of outcome removes the incentive to move fast. What we can do instead is a Partnership Commitment Advance: a one-time lump sum of $3,000 to $5,000 paid at signing as real evidence that MBG is committed. That amount is credited against your first success fee when that payment is triggered. Real money now, no ongoing obligation before revenue, and it counts toward your earnings when the deal closes."
-
-**Backup if he still insists on monthly:**
-
-> "The other option is a conditional activation clause in the agreement itself. It reads something like: 'If MBG confirms a pre-revenue operational budget within the first 90 days, a monthly support payment of $X activates.' That way it's on paper — you know exactly what's coming if we confirm the budget, and we're not making a commitment we can't guarantee."
+> "We can't commit to a monthly personal salary before there's revenue to generate it from — and that structure isn't in either of our interests. What we can do is cover every real cost you incur — pre-approval, reimbursed within 7 days of receipt. And the $1,000 RICA milestone is money in your pocket the moment you submit the dossier. If you have specific costs coming up in the next 90 days, tell me what they are and we'll pre-approve them right now. Let's make it concrete rather than abstract."
 
 ---
 

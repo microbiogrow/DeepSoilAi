@@ -1,25 +1,25 @@
 # Mutual Non-Disclosure Agreement — Rwanda Partnership
-## Micro Bio Grow LLC / MBG Uzima Ltd — Aqua-Matrix Ltd / Mr. Paul & Mr. Weir
+## Micro Bio Grow LLC / MBG Uzima Ltd — Aqua-Matrix Ltd / Mr. Ssebagala & Mr. Weir
 
 **Document Type:** Mutual Non-Disclosure and Confidentiality Agreement  
-**Date:** [DATE OF SIGNING]  
+**Date:** April 2026  
 **Status:** Draft — For execution by all parties
 
 ---
 
 ## MUTUAL NON-DISCLOSURE AGREEMENT
 
-**This Mutual Non-Disclosure Agreement** (this **"Agreement"**) is entered into as of **[DATE]** by and among:
+**This Mutual Non-Disclosure Agreement** (this **"Agreement"**) is entered into as of **April 2026** by and among:
 
 **Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, with its principal place of business at **5 Timber Drive, Caldwell, NJ 07006** (**"MBG"**); and **MBG Uzima Ltd**, a private limited company registered (or in the process of registration) in the Republic of Rwanda with the Rwanda Development Board, registration number **[RDB Registration Number]** (**"MBG Uzima"**) (MBG and MBG Uzima are collectively referred to herein as the **"MBG Parties"**)
 
 **and**
 
-**[MR. PAUL FULL LEGAL NAME]**, a [Rwandan / [nationality]] national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Mr. Paul's Address]**, Kigali, Republic of Rwanda (**"Mr. Paul"**);
+**Wasswa Larry Ssebagala**, a [Rwandan / [nationality]] national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Address]**, Kigali, Republic of Rwanda (**"Mr. Ssebagala"**);
 
 **[MR. WEIR FULL LEGAL NAME]**, a [Rwandan / [nationality]] national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Mr. Weir's Address]**, Kigali, Republic of Rwanda (**"Mr. Weir"**); and
 
-**Aqua-Matrix Ltd**, a private limited company registered in the Republic of Rwanda, registration number **121341553** (registered 29 March 2023), with its principal place of business at **[Address]**, Kigali, Republic of Rwanda (**"Aqua-Matrix"**) (Mr. Paul, Mr. Weir, and Aqua-Matrix are collectively referred to herein as the **"Rwanda Parties"**)
+**Aqua-Matrix Ltd**, a private limited company registered in the Republic of Rwanda, registration number **121341553** (registered 29 March 2023), with its principal place of business at **[Address]**, Kigali, Republic of Rwanda (**"Aqua-Matrix"**) (Mr. Ssebagala, Mr. Weir, and Aqua-Matrix are collectively referred to herein as the **"Rwanda Parties"**)
 
 The MBG Parties and the Rwanda Parties are each referred to herein individually as a **"Party"** and collectively as the **"Parties."**
 
@@ -31,9 +31,9 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 
 **WHEREAS,** MBG is exploring the establishment of a Rwandan subsidiary entity, MBG Uzima Ltd, through which to license the Platform to the Rwanda Agricultural Board (**"RAB"**) and other East African institutional clients;
 
-**WHEREAS,** Mr. Paul is the prospective In-Country Representative and Director of MBG Uzima Ltd, a role which is the subject of a separate Director Appointment Agreement between the Parties to be executed concurrently or following this Agreement;
+**WHEREAS,** Mr. Ssebagala is the prospective In-Country Representative and Director of MBG Uzima Ltd, a role which is the subject of a separate Director Appointment Agreement between the Parties to be executed concurrently or following this Agreement;
 
-**WHEREAS,** Mr. Paul and Mr. Weir are the principals of Aqua-Matrix Ltd, which the Parties contemplate may serve as the authorized implementation partner for MBG Uzima Ltd's operations in Rwanda and the East African Community region, under a separate Authorized Implementation Partner Agreement to be negotiated between the Parties;
+**WHEREAS,** Mr. Ssebagala and Mr. Weir are the principals of Aqua-Matrix Ltd, which the Parties contemplate may serve as the authorized implementation partner for MBG Uzima Ltd's operations in Rwanda and the East African Community region, under a separate Authorized Implementation Partner Agreement to be negotiated between the Parties;
 
 **WHEREAS,** in order to evaluate this potential partnership structure and negotiate the terms of any resulting agreements, the Parties must disclose to each other certain Confidential Information — including MBG's technology, business strategy, and financial projections, and the Rwanda Parties' government relationships, RAB contacts, local market intelligence, and operational network;
 
@@ -49,7 +49,6 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 
 *MBG Parties' Confidential Information includes, without limitation:*
 - The DeepSoilAI Platform architecture, source code, algorithms, database schemas, AI models, features, functionality, and technical roadmap
-- StagePilot hardware device specifications, firmware, patent applications, and invention disclosures
 - The proposed corporate structure of MBG Uzima Ltd and its relationship to MBG
 - The proposed structure, terms, and strategy for the RAB enterprise contract
 - Financial projections, pricing models, revenue strategies, cost structures, and investor and funding information
@@ -62,7 +61,7 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 - The Rwanda Parties' commercial relationships, partner network, referral pipeline, and business contacts within Rwanda and the EAC region
 - Aqua-Matrix Ltd's business methods, service pricing, client relationships, and operational know-how
 - Any regulatory intelligence, government procurement intelligence, or competitive market information shared by the Rwanda Parties
-- Personal identification information, financial information, and other personal data of Mr. Paul or Mr. Weir
+- Personal identification information, financial information, and other personal data of Mr. Ssebagala or Mr. Weir
 
 **1.2 "Purpose"** means: (a) evaluating whether and on what terms to enter into a partnership structure under which Aqua-Matrix Ltd will serve as the authorized implementation partner for MBG Uzima Ltd; (b) negotiating the terms of any Director Appointment Agreement, Authorized Implementation Partner Agreement, and related agreements between the Parties; and (c) if and when such agreements are entered into, conducting activities in furtherance of those agreements.
 
@@ -111,7 +110,7 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 
 ## 5. Non-Compete
 
-**5.1 Rwanda Parties Restriction.** During the term of this Agreement and for a period of **twenty-four (24) months** after the termination or expiration of this Agreement or any resulting partnership agreement between the Parties (whichever is later) (the **"Restricted Period"**), the Rwanda Parties (including Mr. Paul, Mr. Weir, and Aqua-Matrix Ltd, individually and collectively) shall not, directly or indirectly:
+**5.1 Rwanda Parties Restriction.** During the term of this Agreement and for a period of **twenty-four (24) months** after the termination or expiration of this Agreement or any resulting partnership agreement between the Parties (whichever is later) (the **"Restricted Period"**), the Rwanda Parties (including Mr. Ssebagala, Mr. Weir, and Aqua-Matrix Ltd, individually and collectively) shall not, directly or indirectly:
 - (a) Represent, promote, implement, distribute, or provide implementation or support services for any third-party AI-powered soil microbiology analysis, soil health monitoring, or biological sample analysis platform that is substantially similar in function or market positioning to the DeepSoilAI Platform (**"Competing Platform"**) within Rwanda or the East African Community region;
 - (b) Introduce, facilitate, or assist any third party in establishing a commercial relationship with the Rwanda Agricultural Board, any Rwandan or EAC government body, or any institutional agricultural client that the Rwanda Parties have introduced to MBG or engaged with in connection with the Purpose, for the deployment of a Competing Platform;
 - (c) Use any Confidential Information received from MBG to assist any competitor of MBG in developing, positioning, or deploying a Competing Platform in Rwanda or the EAC region.
@@ -146,7 +145,7 @@ For a period of **twenty-four (24) months** after the termination of this Agreem
 
 ## 8. Data Protection
 
-**7.1** Each Party agrees to handle any personal data disclosed under this Agreement in accordance with applicable data protection law, including Rwandan data protection law (Law No. 058/2021 of 13/10/2021 on the Protection of Personal Data and Privacy in Rwanda) and any applicable US privacy law.
+**8.1** Each Party agrees to handle any personal data disclosed under this Agreement in accordance with applicable data protection law, including Rwandan data protection law (Law No. 058/2021 of 13/10/2021 on the Protection of Personal Data and Privacy in Rwanda) and any applicable US privacy law.
 
 **8.2** Neither Party will use personal data disclosed under this Agreement for any purpose other than the Purpose.
 
@@ -156,7 +155,7 @@ For a period of **twenty-four (24) months** after the termination of this Agreem
 
 **9.1 Term.** This Agreement shall commence on the date first written above and shall continue for a period of **three (3) years**, unless earlier terminated.
 
-**9.2 Extended Survival for Sensitive Categories.** Notwithstanding Section 9.1, confidentiality obligations relating to (a) government contract terms and RAB engagement strategy, (b) Platform pricing and financial projections, and (c) personal identification data of Mr. Paul and Mr. Weir shall survive for a period of **five (5) years** from the date of disclosure of the relevant information.
+**9.2 Extended Survival for Sensitive Categories.** Notwithstanding Section 9.1, confidentiality obligations relating to (a) government contract terms and RAB engagement strategy, (b) Platform pricing and financial projections, and (c) personal identification data of Mr. Ssebagala and Mr. Weir shall survive for a period of **five (5) years** from the date of disclosure of the relevant information.
 
 **9.3 Survival of Other Provisions.** Sections 4 (Non-Circumvention), 5 (Non-Compete), 6 (Non-Solicitation), 7 (IP Protections), 8 (Data Protection), and 10 (Remedies) shall survive termination or expiration of this Agreement in accordance with their terms.
 
@@ -205,7 +204,7 @@ Phone: 973-865-6433
 
 ---
 
-**DEEPSOILAI AFRICA LTD**  
+**MBG UZIMA LTD**  
 *(Sign below if entity is registered at time of execution; if not yet registered, MBG signs on behalf of the entity to be formed)*
 
 Signature: _____________________________ Date: ________________  
@@ -216,7 +215,7 @@ Email: ___________________________
 
 ---
 
-**[MR. PAUL FULL LEGAL NAME — Wasswa Larry Ssebagala]** — individually and on behalf of Aqua-Matrix Ltd
+**Wasswa Larry Ssebagala** — individually and on behalf of Aqua-Matrix Ltd
 
 Signature: _____________________________ Date: ________________  
 Printed Name: ___________________________  

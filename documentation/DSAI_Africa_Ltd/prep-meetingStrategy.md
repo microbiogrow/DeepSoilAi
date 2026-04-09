@@ -37,7 +37,6 @@ Read his behavior: 44 pages of professional documentation, proactive regulatory 
 **If Paul hasn't read the documents by the meeting:** Walk him through the Earnings Summary first. Don't assume he's absorbed the position letter. Start with the numbers.
 
 **Resolve before the meeting:**
-- [ ] Commitment Advance: decide $3K or $5K. Write it into the position letter. $5K is recommended — it costs MBG little and signals serious commitment.
 - [ ] If Marlon Weir is attending: treat him equally in the room. Do not signal any uncertainty about Marlon's status until Paul raises the formal status question — then make the ask naturally.
 
 ---
@@ -204,7 +203,7 @@ Before the meeting ends, make sure Paul can articulate this to himself:
 | "10% is too low" | "It's at the top of the industry range for government BD. And the fee is only one part of a three-stream structure — your real Year 1 income on RAB national is $89K, not $20K." |
 | "I want equity in MBG Uzima Ltd" | "Your retainer is economically equivalent to equity — it scales with our revenue, forever, with no capital at risk. Equity is speculative and illiquid. The retainer pays you now." |
 | "Data needs to be an ongoing share" | "The milestones pay you for building the foundation regardless of whether MBG has monetized anything. A percentage of speculative revenue is less valuable than guaranteed milestone payments." Keep Tier 5 in your pocket. |
-| "I need more personal support pre-revenue" | "The $5K advance is yours at signing. On top of that, documented business costs are covered. Monthly salary structure creates employment law complications we need to avoid for both of us." |
+| "I need more personal support pre-revenue" | "Every pre-approved business cost is covered within 7 days of receipt — you never go out of pocket. And there's a $1,000 personal payment when you submit the RICA application package. The expense model is designed so you're never personally funding this program." |
 | "Retainer should start earlier" | "Months 1–6 you're earning services revenue — you're not going unpaid. The retainer is for maintaining a deployed, stable client relationship. Month 7 is when that phase begins." |
 | "EAC should be exclusive not just ROFR" | "Show us a warm relationship — a named contact at a ministry — in Uganda or Kenya, and we'll talk about extending exclusivity there. First-mover advantage in Rwanda is the foundation." |
 | "What about the authorization of my documents?" | "The agreement gives you a formal MBG authorization letter. Your documents become stronger, not weaker, once that authorization is in place. Let's get the NDA signed and move to that." |

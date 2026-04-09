@@ -14,7 +14,7 @@
 |---|---|---|---|
 | 1 | **Success Fee** | Aqua-Matrix Ltd | 10% of every government contract you close, paid within 30 days of MBG receiving year-one payment |
 | 2 | **Services Revenue** | Aqua-Matrix Ltd | 100% of all government program rollouts, field officer training, and monthly program management — billed directly to the contracting institution. MBG takes nothing |
-| 3 | **Annual Retainer** | Aqua-Matrix Ltd | 10% of each government institution's annual license fee (minimum $12K/year per active contract), starts Month 7, renews every year |
+| 3 | **Annual Retainer** | Aqua-Matrix Ltd | 10% of each government institution's annual license fee — minimum $12,000/year applies where the license is $80,000 or above — starts Month 7, renews every year |
 | 4 | **Director's Fee + Milestones** | You personally | Monthly fee as Country Director of MBG Uzima Ltd, plus data milestone bonuses as the program grows |
 
 **These four streams run in parallel. They stack. None of them cancel or reduce another.**
