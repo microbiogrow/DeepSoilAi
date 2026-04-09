@@ -65,7 +65,7 @@ Thank you for the time [today / on [date]]. I wanted to put the key points of ou
 
 We're aligned that the structure involves two entities working together:
 
-- **MBG Uzima Ltd** (MBG-owned Rwanda subsidiary) — holds all client contracts and licenses
+- **MBG Ubuzima Ltd** (MBG-owned Rwanda subsidiary) — holds all client contracts and licenses
 - **Aqua-Matrix Ltd** — Authorized Implementation Partner, through which your and Marlon's commercial income flows
 
 [Note: Confirm Marlon's formal status within Aqua-Matrix Ltd (director or equivalent officer) so we can finalize the Named Principals clause before execution.]
@@ -164,7 +164,7 @@ Micro Bio Grow LLC
 
 **To:** Aqua-Matrix Ltd
 **Attn:** [Mr Paul full legal name], Authorized Implementation Partner
-**From:** MBG Uzima Ltd, acting on authority of Micro Bio Grow LLC
+**From:** MBG Ubuzima Ltd, acting on authority of Micro Bio Grow LLC
 **Date:** [DATE]
 **Re:** Brand Use Authorization — DeepSoilAI Authorized Implementation Partner
 
@@ -172,9 +172,9 @@ Micro Bio Grow LLC
 
 Dear [Mr Paul]:
 
-This letter confirms that, pursuant to the Authorized Implementation Partner Agreement between MBG Uzima Ltd and Aqua-Matrix Ltd executed on [DATE] ("the Agreement"), Aqua-Matrix Ltd is the exclusive Authorized Implementation Partner for the DeepSoilAI Platform within the Republic of Rwanda.
+This letter confirms that, pursuant to the Authorized Implementation Partner Agreement between MBG Ubuzima Ltd and Aqua-Matrix Ltd executed on [DATE] ("the Agreement"), Aqua-Matrix Ltd is the exclusive Authorized Implementation Partner for the DeepSoilAI Platform within the Republic of Rwanda.
 
-You are hereby authorized to describe Aqua-Matrix Ltd as the "Authorized Implementation Partner of MBG Uzima Ltd" and "Authorized Implementation Partner of DeepSoilAI (USA), powered by Micro Bio Grow LLC" in client-facing materials, government correspondence, and institutional presentations, subject to the following conditions:
+You are hereby authorized to describe Aqua-Matrix Ltd as the "Authorized Implementation Partner of MBG Ubuzima Ltd" and "Authorized Implementation Partner of DeepSoilAI (USA), powered by Micro Bio Grow LLC" in client-facing materials, government correspondence, and institutional presentations, subject to the following conditions:
 
 1. **Prior written approval required** — All materials that reference the DeepSoilAI name, brand, or MBG name must be submitted to MBG for approval before external distribution. Approval will not be unreasonably withheld and will be confirmed within five (5) business days of submission.
 
@@ -189,7 +189,7 @@ This authorization supplements and is governed by Article 15 of the Agreement.
 Yours sincerely,
 [Name]
 [Title]
-MBG Uzima Ltd
+MBG Ubuzima Ltd
 (On authority of Micro Bio Grow LLC)
 
 ---

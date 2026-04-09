@@ -1,10 +1,10 @@
 # What This Partnership Pays You
-## Wasswa Larry Ssebagala / Aqua-Matrix Ltd × MBG Uzima
+## Wasswa Larry Ssebagala / Aqua-Matrix Ltd × MBG Ubuzima
 ### Prepared by Micro Bio Grow LLC | April 2026
 
 ---
 
-> This document summarizes the financial opportunity of the Aqua-Matrix Ltd partnership with MBG Uzima in one place. All streams, all scenarios, all years. Read alongside the full Commercial Terms Letter.
+> This document summarizes the financial opportunity of the Aqua-Matrix Ltd partnership with MBG Ubuzima in one place. All streams, all scenarios, all years. Read alongside the full Commercial Terms Letter.
 
 ---
 
@@ -15,7 +15,7 @@
 | 1 | **Success Fee** | Aqua-Matrix Ltd | 10% of every government contract you close, paid within 30 days of MBG receiving year-one payment |
 | 2 | **Services Revenue** | Aqua-Matrix Ltd | 100% of all government program rollouts, field officer training, and monthly program management — billed directly to the contracting institution. MBG takes nothing |
 | 3 | **Annual Retainer** | Aqua-Matrix Ltd | 10% of each government institution's annual license fee — minimum $12,000/year applies where the license is $80,000 or above — starts Month 7, renews every year |
-| 4 | **Director's Fee + Milestones** | You personally | Monthly fee as Country Director of MBG Uzima Ltd, plus data milestone bonuses as the program grows |
+| 4 | **Director's Fee + Milestones** | You personally | Monthly fee as Country Director of MBG Ubuzima Ltd, plus data milestone bonuses as the program grows |
 
 **These four streams run in parallel. They stack. None of them cancel or reduce another.**
 
@@ -173,4 +173,4 @@ Once RAB is live and in Month 7+:
 
 *All figures in USD. Estimates are based on projected deployment scope and timeline. Final amounts depend on contracts negotiated and programs delivered. Full contractual terms are set out in the Partner Agreement and Director Appointment Agreement.*
 
-*MBG Uzima Ltd / Micro Bio Grow LLC | Prepared for Wasswa Larry Ssebagala | April 2026 | Confidential — not for distribution beyond the intended recipient.*
+*MBG Ubuzima Ltd / Micro Bio Grow LLC | Prepared for Wasswa Larry Ssebagala | April 2026 | Confidential — not for distribution beyond the intended recipient.*

@@ -1,4 +1,4 @@
-# MBG Uzima — Partnership Commercial Terms
+# MBG Ubuzima — Partnership Commercial Terms
 ### Prepared by Micro Bio Grow LLC | For Review by Mr Wasswa Larry Ssebagala | April 2026
 
 ---
@@ -29,11 +29,11 @@ MBG's business is the platform itself: the AI models, the data infrastructure, t
 
 The partnership operates through two companies:
 
-**MBG Uzima Ltd** — MBG's Rwandan company, registered with the Rwanda Development Board. This entity holds the formal business license in Rwanda, signs all enterprise agreements with RAB and other clients, and manages all contract revenue. MBG (Micro Bio Grow LLC, New Jersey USA) owns 100% of this entity.
+**MBG Ubuzima Ltd** — MBG's Rwandan company, registered with the Rwanda Development Board. This entity holds the formal business license in Rwanda, signs all enterprise agreements with RAB and other clients, and manages all contract revenue. MBG (Micro Bio Grow LLC, New Jersey USA) owns 100% of this entity.
 
-**Aqua-Matrix Ltd** — Your company, already registered with RDB (RDB No. 121341553). This becomes the Authorized Implementation Partner for MBG Uzima Ltd in Rwanda. Aqua-Matrix Ltd is responsible for government relations, business development, platform onboarding and training, field support, and ongoing client success management. Aqua-Matrix Ltd earns independently on the commercial terms set out below.
+**Aqua-Matrix Ltd** — Your company, already registered with RDB (RDB No. 121341553). This becomes the Authorized Implementation Partner for MBG Ubuzima Ltd in Rwanda. Aqua-Matrix Ltd is responsible for government relations, business development, platform onboarding and training, field support, and ongoing client success management. Aqua-Matrix Ltd earns independently on the commercial terms set out below.
 
-You also hold a personal appointment as **Country Director** of MBG Uzima Ltd, which gives you a formal director-level role in the Rwandan entity and comes with a separate monthly fee described below.
+You also hold a personal appointment as **Country Director** of MBG Ubuzima Ltd, which gives you a formal director-level role in the Rwandan entity and comes with a separate monthly fee described below.
 
 ---
 
@@ -162,7 +162,7 @@ All figures above are Aqua-Matrix Ltd company income. Your personal income — t
 
 ## Director's Fee (Wasswa Larry Ssebagala, personally)
 
-Separate from what Aqua-Matrix Ltd earns, you receive a personal monthly fee through your Director Appointment with MBG Uzima Ltd:
+Separate from what Aqua-Matrix Ltd earns, you receive a personal monthly fee through your Director Appointment with MBG Ubuzima Ltd:
 
 | Phase | Monthly fee | Activation |
 |---|---|---|
@@ -198,7 +198,7 @@ Your job at the RAB table is to negotiate an arrangement that is mutually benefi
 
 **On Government Relationships — Exclusivity and Authorized Representation:**
 
-You are the authorized government representative for MBG Uzima Ltd in Rwanda. This means: (1) All conversations between MBG and Rwandan government bodies (RAB, RICA, MINAGRI, or any other ministry) related to the DeepSoilAI platform happen with your involvement or at your direction; (2) Any government body, institution, or prospect that you formally introduce to MBG is exclusively yours under the 24-month attribution window in the Success Fees section — you earn the success fee on any resulting deal; (3) If a government body approaches MBG directly without having been introduced by you, MBG defers that inquiry back to you as the authorized partner. This structure protects your government relationships and ensures all official conversations happen through a single, consistent channel managed by you.
+You are the authorized government representative for MBG Ubuzima Ltd in Rwanda. This means: (1) All conversations between MBG and Rwandan government bodies (RAB, RICA, MINAGRI, or any other ministry) related to the DeepSoilAI platform happen with your involvement or at your direction; (2) Any government body, institution, or prospect that you formally introduce to MBG is exclusively yours under the 24-month attribution window in the Success Fees section — you earn the success fee on any resulting deal; (3) If a government body approaches MBG directly without having been introduced by you, MBG defers that inquiry back to you as the authorized partner. This structure protects your government relationships and ensures all official conversations happen through a single, consistent channel managed by you.
 
 **Your financial recognition for the data work:**
 
@@ -274,4 +274,4 @@ We are ready to move quickly on this. The regulatory window is real and we want 
 
 ---
 
-*MBG Uzima Ltd / Micro Bio Grow LLC — Confidential commercial terms. Not for distribution beyond the intended recipient and the Named Principals of Aqua-Matrix Ltd.*
+*MBG Ubuzima Ltd / Micro Bio Grow LLC — Confidential commercial terms. Not for distribution beyond the intended recipient and the Named Principals of Aqua-Matrix Ltd.*

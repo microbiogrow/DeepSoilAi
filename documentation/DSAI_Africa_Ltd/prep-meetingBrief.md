@@ -189,7 +189,7 @@ Raise this yourself so he's not caught off-guard at the RAB table:
 
 **Aqua-Matrix is confirmed.** Say it explicitly:
 
-> *"We're naming Aqua-Matrix Ltd as the Authorized Implementation Partner for MBG Uzima Ltd directly in the agreement. That designation is yours."*
+> *"We're naming Aqua-Matrix Ltd as the Authorized Implementation Partner for MBG Ubuzima Ltd directly in the agreement. That designation is yours."*
 
 **The only open structural item is Marlon's director status.** Raise it naturally:
 
@@ -224,18 +224,18 @@ End the deal conversation here. Three items, verbal commitment on each:
 | He says | You say |
 |---|---|
 | "10% is too low" | "It's the top of the industry range for government BD. Your real Year 1 on RAB national is $99K — not $20K." |
-| "I want equity in MBG Uzima Ltd" | "Your retainer is economically equivalent to equity — it scales with our revenue, forever, with no capital at risk. Equity is speculative and illiquid. The retainer pays you now." |
+| "I want equity in MBG Ubuzima Ltd" | "Your retainer is economically equivalent to equity — it scales with our revenue, forever, with no capital at risk. Equity is speculative and illiquid. The retainer pays you now." |
 | "Data needs to be an ongoing share" | "The milestones pay you for building the foundation regardless of whether MBG has monetized anything. Certainty over speculation." Keep Tier 5 in your pocket. |
 | "I need monthly income pre-revenue" | "Tell me what costs you have in the next 90 days — let's pre-approve them right now. And the $1,000 RICA milestone is yours the moment you submit the dossier." |
 | "Retainer should start earlier" | "Months 1–6 you're earning services revenue — you're not going unpaid. Month 7 is when the maintenance and client-holding phase begins." |
 | "What about authorization for my documents?" | "Once the agreement is executed, you have a formal MBG authorization letter. Your materials become stronger with that behind them. Let's get the NDA done." |
-| "Why does MBG need 100% of MBG Uzima Ltd?" | "RICA, investor optionality, legal clarity. Your economic participation is through the retainer — a permanent contractual income right. Better than equity." |
+| "Why does MBG need 100% of MBG Ubuzima Ltd?" | "RICA, investor optionality, legal clarity. Your economic participation is through the retainer — a permanent contractual income right. Better than equity." |
 
 ---
 
 ## Hard Lines — Do Not Cross
 
-- No equity in MBG Uzima Ltd
+- No equity in MBG Ubuzima Ltd
 - No open-ended data revenue share percentage (Tier 5 is the maximum concession)
 - No monthly personal salary commitment — expense reimbursement only
 - No success fee above 10% — offer multi-year term bonus instead for big deals
@@ -247,7 +247,7 @@ End the deal conversation here. Three items, verbal commitment on each:
 
 Make sure he can say this to himself:
 
-> *"I am the Country Director of MBG Uzima Ltd and the GM of Aqua-Matrix Ltd, the authorized implementation partner for Rwanda. RAB national gets me ~$99K in Year 1. MBG and I make more money the bigger the program I negotiate. The retainer builds a permanent income floor from Year 2. My data work is recognized with up to $33K in milestones. I'm the person building MBG's East African presence — by name, by track record."*
+> *"I am the Country Director of MBG Ubuzima Ltd and the GM of Aqua-Matrix Ltd, the authorized implementation partner for Rwanda. RAB national gets me ~$99K in Year 1. MBG and I make more money the bigger the program I negotiate. The retainer builds a permanent income floor from Year 2. My data work is recognized with up to $33K in milestones. I'm the person building MBG's East African presence — by name, by track record."*
 
 ---
 

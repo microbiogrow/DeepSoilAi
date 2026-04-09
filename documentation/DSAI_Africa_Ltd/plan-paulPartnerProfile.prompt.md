@@ -18,8 +18,8 @@
 | **Role at Company** | General Manager |
 
 **Source of verified information:** Two professional documents submitted by Mr Ssebagala in [MONTH YEAR]:
-1. *DeepSoilAI Rwanda — Business Plan 2026–2030* (22 pages, authored under "MBG Uzima")
-2. *MBG Uzima — Market Entry & Pricing Strategy* (submitted alongside Business Plan)
+1. *DeepSoilAI Rwanda — Business Plan 2026–2030* (22 pages, authored under "MBG Ubuzima")
+2. *MBG Ubuzima — Market Entry & Pricing Strategy* (submitted alongside Business Plan)
 
 Both documents circulated under the header "Authorised African Representative of DeepSoilAI (USA)" — a representation made without a signed agreement.
 
@@ -175,7 +175,7 @@ Mr Ssebagala demonstrates deep, credible knowledge of the Rwanda agricultural te
 | plan-paulCorrespondenceTemplates.prompt.md | Email/letter templates for all communication phases |
 | plan-weirEngagementStrategy.prompt.md | Weir contingency — separate MBG engagement if Paul/Weir split |
 | plan-authorizedPartnerAgreement.prompt.md | Full Partner Agreement (Aqua-Matrix Ltd version) |
-| plan-directorAppointmentAgreement.prompt.md | Director Agreement for Paul at MBG Uzima Ltd |
+| plan-directorAppointmentAgreement.prompt.md | Director Agreement for Paul at MBG Ubuzima Ltd |
 | nda-rwanda-partnership.md | NDA covering MBG ↔ Paul / Weir / Aqua-Matrix Ltd |
 
 ---

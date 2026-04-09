@@ -1,5 +1,5 @@
 # Mutual Non-Disclosure Agreement — Rwanda Partnership
-## Micro Bio Grow LLC / MBG Uzima Ltd — Aqua-Matrix Ltd / Mr. Ssebagala & Mr. Weir
+## Micro Bio Grow LLC / MBG Ubuzima Ltd — Aqua-Matrix Ltd / Mr. Ssebagala & Mr. Weir
 
 **Document Type:** Mutual Non-Disclosure and Confidentiality Agreement  
 **Date:** April 2026  
@@ -11,7 +11,7 @@
 
 **This Mutual Non-Disclosure Agreement** (this **"Agreement"**) is entered into as of **April 2026** by and among:
 
-**Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, with its principal place of business at **5 Timber Drive, Caldwell, NJ 07006** (**"MBG"**); and **MBG Uzima Ltd**, a private limited company registered (or in the process of registration) in the Republic of Rwanda with the Rwanda Development Board, registration number **[RDB Registration Number]** (**"MBG Uzima"**) (MBG and MBG Uzima are collectively referred to herein as the **"MBG Parties"**)
+**Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, with its principal place of business at **5 Timber Drive, Caldwell, NJ 07006** (**"MBG"**); and **MBG Ubuzima Ltd**, a private limited company registered (or in the process of registration) in the Republic of Rwanda with the Rwanda Development Board, registration number **[RDB Registration Number]** (**"MBG Ubuzima"**) (MBG and MBG Ubuzima are collectively referred to herein as the **"MBG Parties"**)
 
 **and**
 
@@ -29,11 +29,11 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 
 **WHEREAS,** MBG has developed a proprietary AI-powered soil microbiology analysis platform marketed under the brand name **DeepSoilAI** (the **"Platform"**), together with associated hardware, software, firmware, and proprietary business methods, all of which constitute valuable confidential and proprietary information and intellectual property owned exclusively by MBG;
 
-**WHEREAS,** MBG is exploring the establishment of a Rwandan subsidiary entity, MBG Uzima Ltd, through which to license the Platform to the Rwanda Agricultural Board (**"RAB"**) and other East African institutional clients;
+**WHEREAS,** MBG is exploring the establishment of a Rwandan subsidiary entity, MBG Ubuzima Ltd, through which to license the Platform to the Rwanda Agricultural Board (**"RAB"**) and other East African institutional clients;
 
-**WHEREAS,** Mr. Ssebagala is the prospective In-Country Representative and Director of MBG Uzima Ltd, a role which is the subject of a separate Director Appointment Agreement between the Parties to be executed concurrently or following this Agreement;
+**WHEREAS,** Mr. Ssebagala is the prospective In-Country Representative and Director of MBG Ubuzima Ltd, a role which is the subject of a separate Director Appointment Agreement between the Parties to be executed concurrently or following this Agreement;
 
-**WHEREAS,** Mr. Ssebagala and Mr. Weir are the principals of Aqua-Matrix Ltd, which the Parties contemplate may serve as the authorized implementation partner for MBG Uzima Ltd's operations in Rwanda and the East African Community region, under a separate Authorized Implementation Partner Agreement to be negotiated between the Parties;
+**WHEREAS,** Mr. Ssebagala and Mr. Weir are the principals of Aqua-Matrix Ltd, which the Parties contemplate may serve as the authorized implementation partner for MBG Ubuzima Ltd's operations in Rwanda and the East African Community region, under a separate Authorized Implementation Partner Agreement to be negotiated between the Parties;
 
 **WHEREAS,** in order to evaluate this potential partnership structure and negotiate the terms of any resulting agreements, the Parties must disclose to each other certain Confidential Information — including MBG's technology, business strategy, and financial projections, and the Rwanda Parties' government relationships, RAB contacts, local market intelligence, and operational network;
 
@@ -49,7 +49,7 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 
 *MBG Parties' Confidential Information includes, without limitation:*
 - The DeepSoilAI Platform architecture, source code, algorithms, database schemas, AI models, features, functionality, and technical roadmap
-- The proposed corporate structure of MBG Uzima Ltd and its relationship to MBG
+- The proposed corporate structure of MBG Ubuzima Ltd and its relationship to MBG
 - The proposed structure, terms, and strategy for the RAB enterprise contract
 - Financial projections, pricing models, revenue strategies, cost structures, and investor and funding information
 - Business plans, partnership strategy documents, and internal planning materials relating to the Rwanda and East Africa expansion
@@ -63,7 +63,7 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 - Any regulatory intelligence, government procurement intelligence, or competitive market information shared by the Rwanda Parties
 - Personal identification information, financial information, and other personal data of Mr. Ssebagala or Mr. Weir
 
-**1.2 "Purpose"** means: (a) evaluating whether and on what terms to enter into a partnership structure under which Aqua-Matrix Ltd will serve as the authorized implementation partner for MBG Uzima Ltd; (b) negotiating the terms of any Director Appointment Agreement, Authorized Implementation Partner Agreement, and related agreements between the Parties; and (c) if and when such agreements are entered into, conducting activities in furtherance of those agreements.
+**1.2 "Purpose"** means: (a) evaluating whether and on what terms to enter into a partnership structure under which Aqua-Matrix Ltd will serve as the authorized implementation partner for MBG Ubuzima Ltd; (b) negotiating the terms of any Director Appointment Agreement, Authorized Implementation Partner Agreement, and related agreements between the Parties; and (c) if and when such agreements are entered into, conducting activities in furtherance of those agreements.
 
 **1.3 "Representatives"** means, with respect to a Party, that Party's employees, contractors, agents, legal counsel, and financial advisors who have a genuine need to know the Confidential Information for the Purpose and who are bound by confidentiality obligations no less protective than those in this Agreement.
 
@@ -204,13 +204,13 @@ Phone: 973-865-6433
 
 ---
 
-**MBG UZIMA LTD**  
+**MBG UBUZIMA LTD**  
 *(Sign below if entity is registered at time of execution; if not yet registered, MBG signs on behalf of the entity to be formed)*
 
 Signature: _____________________________ Date: ________________  
 Printed Name: ___________________________  
 Title: Authorized Representative / Director  
-Address: [MBG Uzima Ltd registered address, Kigali, Rwanda]  
+Address: [MBG Ubuzima Ltd registered address, Kigali, Rwanda]  
 Email: ___________________________
 
 ---

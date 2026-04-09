@@ -188,7 +188,7 @@ Set a date for agreement review: "If we get the NDA done this week and Marlon's 
 
 Before the meeting ends, make sure Paul can articulate this to himself:
 
-- He has a named role: **Country Director of MBG Uzima Ltd** + **GM of Aqua-Matrix Ltd, Authorized Implementation Partner**
+- He has a named role: **Country Director of MBG Ubuzima Ltd** + **GM of Aqua-Matrix Ltd, Authorized Implementation Partner**
 - He earns in 3 streams (company) + Director's Fee + Data Milestones (personal) — all additive
 - RAB National → ~$98K Year 1. His interests and MBG's are identical at the negotiating table.
 - Grant pathways (HBF and others) earn him income through this framework — bring every opportunity
@@ -201,19 +201,19 @@ Before the meeting ends, make sure Paul can articulate this to himself:
 | Paul says | You say |
 |---|---|
 | "10% is too low" | "It's at the top of the industry range for government BD. And the fee is only one part of a three-stream structure — your real Year 1 income on RAB national is $89K, not $20K." |
-| "I want equity in MBG Uzima Ltd" | "Your retainer is economically equivalent to equity — it scales with our revenue, forever, with no capital at risk. Equity is speculative and illiquid. The retainer pays you now." |
+| "I want equity in MBG Ubuzima Ltd" | "Your retainer is economically equivalent to equity — it scales with our revenue, forever, with no capital at risk. Equity is speculative and illiquid. The retainer pays you now." |
 | "Data needs to be an ongoing share" | "The milestones pay you for building the foundation regardless of whether MBG has monetized anything. A percentage of speculative revenue is less valuable than guaranteed milestone payments." Keep Tier 5 in your pocket. |
 | "I need more personal support pre-revenue" | "Every pre-approved business cost is covered within 7 days of receipt — you never go out of pocket. And there's a $1,000 personal payment when you submit the RICA application package. The expense model is designed so you're never personally funding this program." |
 | "Retainer should start earlier" | "Months 1–6 you're earning services revenue — you're not going unpaid. The retainer is for maintaining a deployed, stable client relationship. Month 7 is when that phase begins." |
 | "EAC should be exclusive not just ROFR" | "Show us a warm relationship — a named contact at a ministry — in Uganda or Kenya, and we'll talk about extending exclusivity there. First-mover advantage in Rwanda is the foundation." |
 | "What about the authorization of my documents?" | "The agreement gives you a formal MBG authorization letter. Your documents become stronger, not weaker, once that authorization is in place. Let's get the NDA signed and move to that." |
-| "Why does MBG need 100% of MBG Uzima Ltd?" | "RICA, investor optionality, legal clarity — three separate reasons. Your economic participation is through the retainer, which is a permanent contractual income right. It's better than equity." |
+| "Why does MBG need 100% of MBG Ubuzima Ltd?" | "RICA, investor optionality, legal clarity — three separate reasons. Your economic participation is through the retainer, which is a permanent contractual income right. It's better than equity." |
 
 ---
 
 ## Red Lines — Do Not Cross
 
-- **No equity in MBG Uzima Ltd** — structural non-starter
+- **No equity in MBG Ubuzima Ltd** — structural non-starter
 - **No open-ended data revenue share percentage** — offer Tier 5 milestone instead
 - **No monthly personal salary commitment** — Commitment Advance + expense reimbursement only
 - **No success fee above 10%** — offer multi-year term bonus instead for big deals

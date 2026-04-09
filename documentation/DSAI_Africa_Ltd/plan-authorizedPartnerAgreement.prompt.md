@@ -1,6 +1,6 @@
 # AUTHORIZED IMPLEMENTATION PARTNER AGREEMENT
 
-**Between:** MBG Uzima Ltd and Aqua-Matrix Ltd
+**Between:** MBG Ubuzima Ltd and Aqua-Matrix Ltd
 
 **Effective Date:** [DATE]
 
@@ -12,7 +12,7 @@
 
 This Authorized Implementation Partner Agreement (this "Agreement") is entered into as of [DATE] (the "Effective Date") by and between:
 
-**MBG Uzima Ltd**, a company duly incorporated under the laws of Rwanda with registration number [RDB NUMBER] ("Company"), acting on behalf of and under authority from its sole shareholder, **Micro Bio Grow LLC**, a New Jersey limited liability company ("MBG");
+**MBG Ubuzima Ltd**, a company duly incorporated under the laws of Rwanda with registration number [RDB NUMBER] ("Company"), acting on behalf of and under authority from its sole shareholder, **Micro Bio Grow LLC**, a New Jersey limited liability company ("MBG");
 
 and
 
@@ -58,7 +58,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **"DeepSoilAI Platform"** has the meaning given in Recital A.
 
-**"Director Agreement"** means the Director Appointment Agreement between MBG and Mr Larry Paul governing Mr Paul's role as In-Country Representative and director of MBG Uzima Ltd.
+**"Director Agreement"** means the Director Appointment Agreement between MBG and Mr Larry Paul governing Mr Paul's role as In-Country Representative and director of MBG Ubuzima Ltd.
 
 **"EAC"** means the East African Community and its member states, including Kenya, Uganda, Tanzania, Burundi, the Democratic Republic of Congo, and South Sudan.
 
@@ -501,7 +501,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **23.4 Independent Personal Obligations.** Mr Paul's personal obligations under the Director Agreement — including his confidentiality obligations, non-compete obligations, and intellectual property assignment obligations — apply independently of and cumulatively with the obligations of Aqua-Matrix Ltd under this Agreement, and apply regardless of whether this Agreement is in force.
 
-**23.5 Conflict Resolution.** In the event of any conflict between the terms of this Agreement and the Director Agreement, the terms most protective of MBG's intellectual property rights, data rights, and control over MBG Uzima Ltd shall prevail.
+**23.5 Conflict Resolution.** In the event of any conflict between the terms of this Agreement and the Director Agreement, the terms most protective of MBG's intellectual property rights, data rights, and control over MBG Ubuzima Ltd shall prevail.
 
 **23.6 Cascade on Termination.** The Parties acknowledge that the Director Agreement contains an automatic termination provision triggered by the termination or expiry of this Agreement. Such automatic termination of the Director Agreement shall not give rise to any additional payment obligations under this Agreement.
 
@@ -576,7 +576,7 @@ MBG and the Company shall be named as additional insureds on the Partner's comme
 
 ## SIGNATURES
 
-**MBG Uzima Ltd**
+**MBG Ubuzima Ltd**
 *(acting under authority of Micro Bio Grow LLC)*
 
 Signed: ___________________________
@@ -616,7 +616,7 @@ The following are the minimum rates below which the Partner may not price implem
 
 ## SCHEDULE B — DATA PROCESSING ADDENDUM
 
-This Data Processing Addendum ("DPA") forms part of the Authorized Implementation Partner Agreement between MBG Uzima Ltd (the "Company") and Aqua-Matrix Ltd (the "Partner"), and reflects the Parties' agreement regarding the processing of Personal Data in accordance with Rwanda's Law No. 058/2021 on Personal Data Protection.
+This Data Processing Addendum ("DPA") forms part of the Authorized Implementation Partner Agreement between MBG Ubuzima Ltd (the "Company") and Aqua-Matrix Ltd (the "Partner"), and reflects the Parties' agreement regarding the processing of Personal Data in accordance with Rwanda's Law No. 058/2021 on Personal Data Protection.
 
 ### B.1 Definitions
 
@@ -696,4 +696,4 @@ Date: ___________________________
 
 ---
 
-*This Agreement is confidential. It is prepared by Micro Bio Grow LLC for execution between MBG Uzima Ltd and Aqua-Matrix Ltd and is not intended for disclosure to any third party without MBG's prior written consent.*
+*This Agreement is confidential. It is prepared by Micro Bio Grow LLC for execution between MBG Ubuzima Ltd and Aqua-Matrix Ltd and is not intended for disclosure to any third party without MBG's prior written consent.*

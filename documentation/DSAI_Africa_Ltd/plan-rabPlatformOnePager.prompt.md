@@ -61,7 +61,7 @@ The platform includes an AI-powered agricultural assistant that provides context
 
 ## Deployment Model
 
-DeepSoilAI operates as a licensed enterprise platform deployed under a formal agreement between the RAB and MBG Uzima Ltd — MBG's Rwanda-registered operating entity. The RAB configures and manages its own national standards within the platform. All hosting, platform maintenance, and AI development is handled by MBG.
+DeepSoilAI operates as a licensed enterprise platform deployed under a formal agreement between the RAB and MBG Ubuzima Ltd — MBG's Rwanda-registered operating entity. The RAB configures and manages its own national standards within the platform. All hosting, platform maintenance, and AI development is handled by MBG.
 
 A typical deployment follows three phases:
 
@@ -77,7 +77,7 @@ A typical deployment follows three phases:
 
 Micro Bio Grow LLC (MBG) is a US-based agricultural science and technology company. DeepSoilAI was developed by practitioners with direct soil science and lab experience — not adapted from generic software. The platform is production-ready, with active cloud infrastructure and an AI analysis system currently in development targeting the specific biology measurement workflows used by professional soil labs.
 
-MBG has established a Rwanda in-country partner network and is actively pursuing MBG Uzima Ltd registration with the Rwanda Development Board (RDB) to serve as the formal contracting entity for all RAB and government engagements.
+MBG has established a Rwanda in-country partner network and is actively pursuing MBG Ubuzima Ltd registration with the Rwanda Development Board (RDB) to serve as the formal contracting entity for all RAB and government engagements.
 
 ---
 
@@ -86,7 +86,7 @@ MBG has established a Rwanda in-country partner network and is actively pursuing
 MBG and its Rwanda team are ready to enter into a **non-binding Memorandum of Understanding** with the Rwanda Agricultural Board to formalize the basis for a pilot deployment conversation.
 
 The MOU would:
-- Establish the RAB and MBG Uzima Ltd as parties to a formal technology partnership dialogue
+- Establish the RAB and MBG Ubuzima Ltd as parties to a formal technology partnership dialogue
 - Define the scope and objectives of an intended paid pilot program
 - Set a timeline for moving to a formal Pilot Agreement
 - Impose no financial commitment on the RAB
@@ -95,6 +95,6 @@ We welcome the opportunity to present the platform directly to RAB technical sta
 
 ---
 
-*For further information or to schedule a demonstration, please contact the MBG Uzima team.*
+*For further information or to schedule a demonstration, please contact the MBG Ubuzima team.*
 
 *This document is prepared by Micro Bio Grow LLC and is intended for the Rwanda Agricultural Board.*

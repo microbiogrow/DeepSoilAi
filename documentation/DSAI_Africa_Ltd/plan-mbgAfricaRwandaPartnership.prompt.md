@@ -1,6 +1,6 @@
 # MBG Africa — Rwanda Agricultural Board Partnership Plan
 
-**TL;DR:** Micro Bio Grow LLC creates a wholly-owned Rwandan subsidiary ("MBG Uzima Ltd") that holds the government contract with RAB while all IP remains locked in the US parent. Your two Rwandan contacts form a *separate* local services company that becomes the authorized implementation partner — they earn revenue from services and commissions, not from owning your product or its IP. The deal is structured as a phased government enterprise agreement funded by international development money, with product milestones tied to payment.
+**TL;DR:** Micro Bio Grow LLC creates a wholly-owned Rwandan subsidiary ("MBG Ubuzima Ltd") that holds the government contract with RAB while all IP remains locked in the US parent. Your two Rwandan contacts form a *separate* local services company that becomes the authorized implementation partner — they earn revenue from services and commissions, not from owning your product or its IP. The deal is structured as a phased government enterprise agreement funded by international development money, with product milestones tied to payment.
 
 ---
 
@@ -20,7 +20,7 @@ The solution is a **three-tier separation** of entities and agreements.
 ```
 Micro Bio Grow LLC (NJ, USA)
   └── 100% owns
-       └── MBG Uzima Ltd (Rwanda — registered with RDB)
+       └── MBG Ubuzima Ltd (Rwanda — registered with RDB)
               ├── Signs Enterprise License Agreement with: Rwanda Agricultural Board (RAB)
               └── Subcontracts implementation/support to: Aqua-Matrix Ltd
 ```
@@ -28,7 +28,7 @@ Micro Bio Grow LLC (NJ, USA)
 **Aqua-Matrix Ltd** (separate — owned by Person A + Person B together, MBG LLC has no ownership in it):
 - This is THEIR company, not yours
 - They provide: field support, government liaison, training, onboarding, Kinyarwanda localization
-- They are NOT co-owners of MBG Uzima Ltd and hold NO product IP
+- They are NOT co-owners of MBG Ubuzima Ltd and hold NO product IP
 
 ---
 
@@ -39,7 +39,7 @@ Micro Bio Grow LLC (NJ, USA)
 | Product IP ownership | Stays 100% with MBG LLC via Intercompany License; not transferred to Africa entity |
 | Control of the software | Wholly-owned subsidiary = MBG LLC controls all board decisions |
 | Rwandan partners taking over | They own only their own *services company*, not the product entity |
-| Government contract requirement | MBG Uzima Ltd is a registered Rwandan legal entity, satisfying local presence |
+| Government contract requirement | MBG Ubuzima Ltd is a registered Rwandan legal entity, satisfying local presence |
 | Person A/B losing motivation | Revenue share on services + success commission on contract value keeps them engaged |
 
 ---
@@ -47,10 +47,10 @@ Micro Bio Grow LLC (NJ, USA)
 ## Phase 1 — Legal Foundations (Months 1–2)
 
 1. **Verify Rwanda ownership rules** — Engage a Rwandan corporate lawyer (RDB has a one-stop center; Rwanda typically allows 100% foreign ownership, but confirm for government agriculture contracts specifically). *Blocks everything downstream.*
-2. **Register MBG Uzima Ltd with RDB** — Rwanda's business registration is fast (24–72 hours via RDB One-Stop Center). Appoint Person A as local director/representative to satisfy local residency / signatory requirements.
-3. **Draft Intercompany IP License Agreement** — MBG LLC (licensor) → MBG Uzima Ltd (licensee). License is exclusive within Rwanda territory, non-transferable, terminable if MBG LLC loses ownership of the subsidiary. All IP stays with MBG LLC under US law. *Parallel with step 2.*
+2. **Register MBG Ubuzima Ltd with RDB** — Rwanda's business registration is fast (24–72 hours via RDB One-Stop Center). Appoint Person A as local director/representative to satisfy local residency / signatory requirements.
+3. **Draft Intercompany IP License Agreement** — MBG LLC (licensor) → MBG Ubuzima Ltd (licensee). License is exclusive within Rwanda territory, non-transferable, terminable if MBG LLC loses ownership of the subsidiary. All IP stays with MBG LLC under US law. *Parallel with step 2.*
 4. **Person A + B formalize Aqua-Matrix Ltd** — Ensure both are on record as principals in the existing registered entity (RDB No. 121341553). This is their “skin in the game.” *Parallel with steps 2–3.*
-5. **Draft Authorized Implementation Partner Agreement** — MBG Uzima Ltd → Aqua-Matrix Ltd. Defines scope of services, exclusivity within Rwanda, revenue share, non-compete, and performance requirements. *Depends on steps 2–4.*
+5. **Draft Authorized Implementation Partner Agreement** — MBG Ubuzima Ltd → Aqua-Matrix Ltd. Defines scope of services, exclusivity within Rwanda, revenue share, non-compete, and performance requirements. *Depends on steps 2–4.*
 
 ---
 
@@ -67,7 +67,7 @@ Micro Bio Grow LLC (NJ, USA)
 
 ## Phase 3 — Partner Revenue Structure (Months 1–2, runs in parallel)
 
-9. **Define Aqua-Matrix Ltd compensation model** — Do NOT give them equity in MBG Uzima Ltd. Instead, structure compensation as:
+9. **Define Aqua-Matrix Ltd compensation model** — Do NOT give them equity in MBG Ubuzima Ltd. Instead, structure compensation as:
    - **Success fee**: 10–15% of total government contract value they directly close
    - **Services revenue**: 100% of implementation, training, and field support fees they bill (their own revenue line)
    - **Annual support retainer**: 20–25% of annual license fee flows to them as a subcontractor for ongoing in-country support
@@ -98,7 +98,7 @@ Micro Bio Grow LLC (NJ, USA)
 
 ## Key Decisions
 
-- **No equity in MBG Uzima Ltd for Rwandan team** — their upside is through their own services company, not product ownership. This is the critical line that must not be crossed.
+- **No equity in MBG Ubuzima Ltd for Rwandan team** — their upside is through their own services company, not product ownership. This is the critical line that must not be crossed.
 - **IP never leaves MBG LLC** — the Africa subsidiary is a licensee only; the Intercompany License terminates automatically upon any attempted transfer of the subsidiary away from MBG LLC control.
 - **USD-denominated contracts only** — Rwanda Franc (RWF) exposure is not acceptable for a US company at this stage.
 - **Milestone-gated payments are non-negotiable** — since the product is not yet built, no large upfront payments can be promised without milestone triggers.
@@ -109,7 +109,7 @@ Micro Bio Grow LLC (NJ, USA)
 ## Further Considerations
 
 **Mauritius Holdco Option**
-If the deal reaches $500K+/year, consider adding a Mauritius holding company between MBG LLC and MBG Uzima Ltd. Rwanda-Mauritius has a double tax treaty that reduces withholding tax on royalties/dividends. Option A (direct NJ LLC → Rwanda entity) is fine for pilot stage. Option B (add Mauritius layer) becomes worth the admin cost at scale.
+If the deal reaches $500K+/year, consider adding a Mauritius holding company between MBG LLC and MBG Ubuzima Ltd. Rwanda-Mauritius has a double tax treaty that reduces withholding tax on royalties/dividends. Option A (direct NJ LLC → Rwanda entity) is fine for pilot stage. Option B (add Mauritius layer) becomes worth the admin cost at scale.
 
 **Rwandan Team Split — Handle This First**
 Have a frank conversation with both Person A and Person B before signing anything. Suggested approach:
@@ -129,7 +129,7 @@ Since the product is not fully built, structure milestone 1 payment (MOU or paid
 |---|---|
 | **Week 2** | RDB ownership rules confirmed by local counsel |
 | **Month 1** | Person A + B have formed their services company; Intercompany license drafted |
-| **Month 2** | MBG Uzima Ltd registered; MOU with RAB signed |
+| **Month 2** | MBG Ubuzima Ltd registered; MOU with RAB signed |
 | **Month 3** | Paid pilot agreement signed; development milestones locked |
 | **Month 6** | Pilot delivered; accuracy + NPS thresholds met |
 | **Month 9** | National license agreement signed or renewal/expansion in negotiation |
@@ -139,9 +139,9 @@ Since the product is not fully built, structure milestone 1 payment (MOU or paid
 
 ## Required Legal Documents
 
-1. **Intercompany IP License Agreement** — MBG LLC → MBG Uzima Ltd (base: adapt from existing MSA template)
-2. **Authorized Implementation Partner Agreement** — MBG Uzima Ltd → Aqua-Matrix Ltd
-3. **Government Enterprise License Agreement** — MBG Uzima Ltd → Rwanda Agricultural Board
+1. **Intercompany IP License Agreement** — MBG LLC → MBG Ubuzima Ltd (base: adapt from existing MSA template)
+2. **Authorized Implementation Partner Agreement** — MBG Ubuzima Ltd → Aqua-Matrix Ltd
+3. **Government Enterprise License Agreement** — MBG Ubuzima Ltd → Rwanda Agricultural Board
 4. **Milestone-Gated SOW** — Pilot scope, deliverables, acceptance criteria, payment schedule
 5. **Data Rights Addendum** — Covers anonymized soil data ownership and MBG LLC retained rights
 6. **MOU / Letter of Intent** — Phase 0 document to formalize RAB intent before product is built

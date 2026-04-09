@@ -1,11 +1,11 @@
-# MBG Uzima — Entity & Legal Structure Guide
+# MBG Ubuzima — Entity & Legal Structure Guide
 ### Prepared for: Mr Paul & Mr Weir | Micro Bio Grow LLC | March 2026
 
 ---
 
 ## Overview
 
-The MBG Uzima structure involves two separate companies operating in partnership. Understanding how these two companies relate to each other — who owns what, who does what, and how each is set up — is important for both of you before any agreements are signed or registrations completed.
+The MBG Ubuzima structure involves two separate companies operating in partnership. Understanding how these two companies relate to each other — who owns what, who does what, and how each is set up — is important for both of you before any agreements are signed or registrations completed.
 
 This document covers:
 - The two-company structure and why it is set up this way
@@ -18,15 +18,15 @@ This document covers:
 
 ## The Two-Company Structure
 
-### Company 1 — MBG Uzima Ltd
+### Company 1 — MBG Ubuzima Ltd
 
 **Owner:** Micro Bio Grow LLC (100%)
 **Type:** Private Limited Company, registered in Rwanda with the Rwanda Development Board (RDB)
 **Purpose:** This is MBG's Rwanda-registered operating entity. It is the company that will hold formal license agreements with the RAB and any other government or institutional clients. All commercial contracts are signed by this entity.
 
-This company exists because Rwanda's government procurement process and business registration requirements favor — and in many cases require — a locally-registered entity as the contracting party. MBG Uzima Ltd gives the RAB a local Rwandan company to contract with, which is cleaner for procurement, VAT, and ongoing regulatory compliance.
+This company exists because Rwanda's government procurement process and business registration requirements favor — and in many cases require — a locally-registered entity as the contracting party. MBG Ubuzima Ltd gives the RAB a local Rwandan company to contract with, which is cleaner for procurement, VAT, and ongoing regulatory compliance.
 
-**Key point:** MBG owns MBG Uzima Ltd 100%. It does not have public shareholders, outside investors, or any co-owners. The strategic, financial, and commercial decisions for this company all rest with MBG.
+**Key point:** MBG owns MBG Ubuzima Ltd 100%. It does not have public shareholders, outside investors, or any co-owners. The strategic, financial, and commercial decisions for this company all rest with MBG.
 
 ---
 
@@ -36,7 +36,7 @@ This company exists because Rwanda's government procurement process and business
 **Type:** Private Limited Company, registered in Rwanda with the Rwanda Development Board (RDB). **Registration No. 121341553 — registered 29 March 2023.**
 **Purpose:** This is your company. It is the Authorized Implementation Partner for DeepSoilAI in Rwanda — the entity that earns income from business development, implementation, training, field support, and the annual support retainer.
 
-This is the company through which all your income flows. It operates under a formal Authorized Implementation Partner Agreement with MBG Uzima Ltd. MBG has no ownership stake in Aqua-Matrix Ltd — it is entirely yours to structure, manage, and grow.
+This is the company through which all your income flows. It operates under a formal Authorized Implementation Partner Agreement with MBG Ubuzima Ltd. MBG has no ownership stake in Aqua-Matrix Ltd — it is entirely yours to structure, manage, and grow.
 
 **Key point:** The income model, success fees, services revenue, and retainer payments are all paid to this company. The stronger Aqua-Matrix Ltd performs, the more both companies benefit together.
 
@@ -93,30 +93,30 @@ A **Shareholders' Agreement** between the two of you is strongly recommended. It
 
 ---
 
-## Mr Paul's Director Appointment — MBG Uzima Ltd
+## Mr Paul's Director Appointment — MBG Ubuzima Ltd
 
-In addition to your role as a founder and principal in Aqua-Matrix Ltd, Mr Paul will be formally appointed as the **In-Country Representative** (Country Director) of MBG Uzima Ltd, the MBG-owned entity.
+In addition to your role as a founder and principal in Aqua-Matrix Ltd, Mr Paul will be formally appointed as the **In-Country Representative** (Country Director) of MBG Ubuzima Ltd, the MBG-owned entity.
 
 This appointment is a **separate role** from your ownership of Aqua-Matrix Ltd.
 
 ### Why This Role Exists
 
-Rwanda's business registration and government procurement processes require a named locally-present representative for the company. MBG, being a US-based LLC, needs Mr Paul in this role to satisfy that requirement and to have a credible, in-country face for MBG Uzima Ltd's dealings with the RAB and RDB.
+Rwanda's business registration and government procurement processes require a named locally-present representative for the company. MBG, being a US-based LLC, needs Mr Paul in this role to satisfy that requirement and to have a credible, in-country face for MBG Ubuzima Ltd's dealings with the RAB and RDB.
 
 ### What the Role Involves
 
 In practical day-to-day terms, the Country Director role means:
-- Being the named local contact for MBG Uzima Ltd on government and regulatory matters
-- Attending meetings with the RAB and other institutional clients on behalf of MBG Uzima Ltd when required
-- Signing documents and correspondence on behalf of MBG Uzima Ltd when specifically authorized by MBG to do so
+- Being the named local contact for MBG Ubuzima Ltd on government and regulatory matters
+- Attending meetings with the RAB and other institutional clients on behalf of MBG Ubuzima Ltd when required
+- Signing documents and correspondence on behalf of MBG Ubuzima Ltd when specifically authorized by MBG to do so
 - Representing the company's interests professionally and in accordance with MBG's guidelines
 
 ### What the Role Does Not Involve
 
 This is a representative appointment — not an executive authority. Specifically:
 
-- **No equity in MBG Uzima Ltd** — The appointment does not give Mr Paul any ownership interest, profit share, or claim on the assets of MBG Uzima Ltd
-- **No independent contracting authority** — Mr Paul cannot enter into agreements, MOUs, or financial commitments on behalf of MBG Uzima Ltd without prior written authorization from MBG
+- **No equity in MBG Ubuzima Ltd** — The appointment does not give Mr Paul any ownership interest, profit share, or claim on the assets of MBG Ubuzima Ltd
+- **No independent contracting authority** — Mr Paul cannot enter into agreements, MOUs, or financial commitments on behalf of MBG Ubuzima Ltd without prior written authorization from MBG
 - **No financial authority** — Opening bank accounts, incurring expenses, or making payments in the company's name requires MBG authorization
 - **All strategic decisions rest with MBG** — Pricing, partnerships, product direction, and commercial terms are MBG's decisions, not Mr Paul's as Country Director
 
@@ -146,7 +146,7 @@ MBG's goal in this document is clarity and protection for both sides — you sho
 | Confirm Weir's current director/officer status in Aqua-Matrix Ltd | Rwandan counsel | Within 2 weeks |
 | Formally add Mr Weir as director/officer of Aqua-Matrix Ltd (if not already) | Mr Paul + Mr Weir + Rwandan counsel | Month 1 |
 | Execute or update a Shareholders' Agreement for Aqua-Matrix Ltd | Mr Paul + Mr Weir | Month 1 |
-| MBG registers MBG Uzima Ltd with RDB | MBG + Rwandan counsel | Month 1 |
+| MBG registers MBG Ubuzima Ltd with RDB | MBG + Rwandan counsel | Month 1 |
 | Director Appointment Agreement prepared and shared with Mr Paul | MBG | Month 1 |
 | Director Appointment Agreement signed | Mr Paul + MBG | Month 1–2 |
 | Authorized Implementation Partner Agreement drafted and shared | MBG | Month 1–2 |
@@ -156,12 +156,12 @@ MBG's goal in this document is clarity and protection for both sides — you sho
 
 ## Summary — What Each Company Is
 
-| | MBG Uzima Ltd | Aqua-Matrix Ltd |
+| | MBG Ubuzima Ltd | Aqua-Matrix Ltd |
 |---|---|---|
 | **Who owns it** | Micro Bio Grow LLC (100%) | Mr Paul + Mr Weir |
 | **Who controls it** | MBG | Mr Paul + Mr Weir |
 | **What it does** | Holds government contracts; licenses the DeepSoilAI platform to the RAB and institutional clients | Business development; implementation; training; field support |
-| **Where income comes from** | License fees from RAB and institutional clients | Success fees; services revenue; annual support retainer (paid by MBG Uzima Ltd) |
+| **Where income comes from** | License fees from RAB and institutional clients | Success fees; services revenue; annual support retainer (paid by MBG Ubuzima Ltd) |
 | **Mr Paul's role in it** | Country Director / In-Country Representative | Founder and shareholder |
 | **Mr Weir's role in it** | None | Founder/shareholder (plus director/officer — required before agreement execution) |
 

@@ -31,7 +31,7 @@ These are costs that exist whether Rwanda generates a dollar or not. Paul pays z
 
 | Item | Estimated Cost |
 |---|---|
-| MBG Uzima Ltd RDB registration | $500–$2,000 |
+| MBG Ubuzima Ltd RDB registration | $500–$2,000 |
 | RICA registration process (legal + filing + dossier prep) | $5,000–$15,000 |
 | Rwanda Rwandan legal counsel (entity + contracts + data law review) | $5,000–$12,000 |
 | US legal — Partner Agreement, Director Agreement, NDA drafting | $3,000–$8,000 |
@@ -124,13 +124,13 @@ MBG's Year 2 margin is strong — but remember this is funding ongoing platform 
 
 ---
 
-### "I want equity in MBG Uzima Ltd"
+### "I want equity in MBG Ubuzima Ltd"
 
 **MBG's position:** This is a non-starter, and for reasons that protect Paul as much as MBG.
 
 **Why MBG must retain 100%:**
-1. **RICA registration** — A foreign-owned AI data platform seeking RICA approval is already complex. Introducing a locally co-owned structure complicates the regulatory submission, creates questions about data control governance, and risks RICA treating the hybrid entity differently than a foreign subsidiary with a local implementation partner. The cleanest RICA dossier flows through MBG → MBG Uzima Ltd (100% MBG) → Aqua-Matrix Ltd (Data Processing Agent). Any equity in the operating entity blurs those lines.
-2. **Investor optionality** — MBG may seek external investment in MBG Uzima Ltd. A minority equity holder in the Rwandan entity complicates capitalization tables, creates liquidation preference questions, and reduces investor appetite. Paul's economic interest is better served by contractual income streams (which are certain and immediate) than equity (which is uncertain and potentially illiquid for years).
+1. **RICA registration** — A foreign-owned AI data platform seeking RICA approval is already complex. Introducing a locally co-owned structure complicates the regulatory submission, creates questions about data control governance, and risks RICA treating the hybrid entity differently than a foreign subsidiary with a local implementation partner. The cleanest RICA dossier flows through MBG → MBG Ubuzima Ltd (100% MBG) → Aqua-Matrix Ltd (Data Processing Agent). Any equity in the operating entity blurs those lines.
+2. **Investor optionality** — MBG may seek external investment in MBG Ubuzima Ltd. A minority equity holder in the Rwandan entity complicates capitalization tables, creates liquidation preference questions, and reduces investor appetite. Paul's economic interest is better served by contractual income streams (which are certain and immediate) than equity (which is uncertain and potentially illiquid for years).
 3. **Liability and governance** — Shared ownership creates co-management obligations. MBG cannot move quickly on platform decisions, contract terms, or market expansion if a co-equity holder must sign off. That slowness ultimately hurts Paul's income timeline as much as MBG's.
 
 **How to frame it for Paul:** "Your economic participation in this company is through the retainer — it's essentially a perpetual income right that scales with MBG's revenue from Rwanda. Equity in the operating entity would give you the same upside but with far more complexity and risk. Your retainer is guaranteed on contract; equity depends on future valuations and liquidity events. The retainer is better for you."
@@ -215,7 +215,7 @@ Concede in this sequence. Give the smallest thing first. Each concession should 
 | 5 | HBF/grant: confirm success fee applies to grant-funded license components in writing in the agreement (it already does — this is just clarification) | $0 | If Paul is uncertain about grant scenarios |
 
 **Do NOT concede:**
-- Equity in MBG Uzima Ltd
+- Equity in MBG Ubuzima Ltd
 - Ongoing data revenue share percentage
 - Monthly personal salary/stipend structure
 - 100% services ownership (already at 100% — nothing to give here)

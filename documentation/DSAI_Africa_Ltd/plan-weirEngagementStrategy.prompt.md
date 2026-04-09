@@ -84,10 +84,10 @@ Engaging Weir independently (if and when appropriate) gives MBG:
 
 ## 5. Weir's Potential Role Under a Separate MBG Engagement
 
-### Option 1 — Employee of MBG Uzima Ltd
-**Structure:** Weir is directly employed by MBG Uzima Ltd, the MBG-owned Rwandan subsidiary.  
+### Option 1 — Employee of MBG Ubuzima Ltd
+**Structure:** Weir is directly employed by MBG Ubuzima Ltd, the MBG-owned Rwandan subsidiary.  
 **Role:** In-Country Operations Manager, Field Coordinator, or Business Development Manager  
-**Compensation:** Salary, paid by MBG Uzima Ltd in RWF or USD  
+**Compensation:** Salary, paid by MBG Ubuzima Ltd in RWF or USD  
 **Advantages:**
 - Full MBG control over Weir's activities
 - Weir is bound by MBG employment contract (IP assignment, confidentiality, non-compete)
@@ -95,12 +95,12 @@ Engaging Weir independently (if and when appropriate) gives MBG:
 - Weir is separate from Paul's compensation structure
 
 **Risks/Considerations:**
-- Creates Rwandan employment tax, RSSB (social security), and payroll obligations for MBG Uzima Ltd
+- Creates Rwandan employment tax, RSSB (social security), and payroll obligations for MBG Ubuzima Ltd
 - If Weir was previously in a formal arrangement with Paul, there could be contractual obligations between them that complicate direct MBG employment
 - Paul may view this as a hostile act if the timing is poor
 
-### Option 2 — Independent Contractor of MBG Uzima Ltd
-**Structure:** Weir is engaged under a services contract with MBG Uzima Ltd.  
+### Option 2 — Independent Contractor of MBG Ubuzima Ltd
+**Structure:** Weir is engaged under a services contract with MBG Ubuzima Ltd.  
 **Role:** Rwanda Field Consultant, Business Development Consultant  
 **Compensation:** Monthly retainer or milestone-based fees, invoiced by Weir's own entity  
 **Advantages:**
@@ -124,7 +124,7 @@ Engaging Weir independently (if and when appropriate) gives MBG:
 Any Weir engagement must include the following protections:
 
 ### 6.1 No Dual Role Without Disclosure
-If Weir is simultaneously a principal in Aqua-Matrix Ltd (Paul's entity) AND an employee or contractor of MBG Uzima Ltd, this creates a direct conflict of interest. MBG must address this:
+If Weir is simultaneously a principal in Aqua-Matrix Ltd (Paul's entity) AND an employee or contractor of MBG Ubuzima Ltd, this creates a direct conflict of interest. MBG must address this:
 - **Preferred approach:** Weir exits Aqua-Matrix Ltd (or confirms he was never formally involved) before any MBG direct engagement
 - **If dual role is unavoidable:** Full written disclosure to both Paul (Aqua-Matrix side) and MBG; clear contractual language defining the separation of duties
 
@@ -132,10 +132,10 @@ If Weir is simultaneously a principal in Aqua-Matrix Ltd (Paul's entity) AND an 
 Weir, as an MBG employee or contractor, must not share MBG confidential information (pricing strategy, government negotiation positions, internal financials) with Paul or Aqua-Matrix Ltd. This must be explicitly documented in Weir's agreement.
 
 ### 6.3 Non-Compete Alignment
-If Weir has any non-compete or exclusivity obligations to Aqua-Matrix Ltd or Paul personally, these must be confirmed as not blocking a MBG Uzima Ltd engagement before any agreement is executed.
+If Weir has any non-compete or exclusivity obligations to Aqua-Matrix Ltd or Paul personally, these must be confirmed as not blocking a MBG Ubuzima Ltd engagement before any agreement is executed.
 
 ### 6.4 Success Fees and Double-Counting
-If Weir is employed by MBG Uzima Ltd and also a Named Principal of Aqua-Matrix Ltd under the Partner Agreement, there could be a situation where Weir's work generates both employment compensation AND a success fee to Aqua-Matrix. MBG must prevent double-counting by clear contractual definitions of attributable work.
+If Weir is employed by MBG Ubuzima Ltd and also a Named Principal of Aqua-Matrix Ltd under the Partner Agreement, there could be a situation where Weir's work generates both employment compensation AND a success fee to Aqua-Matrix. MBG must prevent double-counting by clear contractual definitions of attributable work.
 
 ---
 

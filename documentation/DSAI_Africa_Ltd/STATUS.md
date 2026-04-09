@@ -1,4 +1,4 @@
-# MBG Uzima — Rwanda Deal Status
+# MBG Ubuzima — Rwanda Deal Status
 ### MBG Internal | Updated: April 7, 2026
 
 ---
@@ -9,7 +9,7 @@ MBG (Micro Bio Grow LLC, NJ USA) is establishing DeepSoilAI in Rwanda through a 
 
 | Entity | Status | Role |
 |---|---|---|
-| **MBG Uzima Ltd** | **Registration imminent (April 8–9, 2026)** | MBG's 100%-owned Rwandan operating entity; holds all government contracts |
+| **MBG Ubuzima Ltd** | **Registration imminent (April 8–9, 2026)** | MBG's 100%-owned Rwandan operating entity; holds all government contracts |
 | **Aqua-Matrix Ltd** | Already registered (RDB No. 121341553, 29 March 2023) | Paul & Weir's independently owned company; exclusive Authorized Implementation Partner for Rwanda |
 
 **Target first client:** Rwanda Agricultural Board (RAB) — national soil monitoring, compost certification, and agricultural compliance platform.
@@ -138,7 +138,7 @@ All documents in: `/opt/dev/repos/DSAI/DeepSoilAI/documentation/DSAI_Africa_Ltd/
 
 | File | Purpose |
 |---|---|
-| `plan-dsaiAfricaBusinessPlan.prompt.md` | Full business plan for MBG Uzima Ltd. |
+| `plan-dsaiAfricaBusinessPlan.prompt.md` | Full business plan for MBG Ubuzima Ltd. |
 | `plan-rowandaPartnershipOverview.prompt.md` | Partnership overview (can be adapted as an external-facing doc for Paul). |
 | `plan-mbgAfricaEntityStructure.prompt.md` | Early entity structure brainstorm. Historical reference. |
 | `plan-mbgAfricaRwandaPartnership.prompt.md` | Early partnership structure notes. Historical reference. |
@@ -170,9 +170,9 @@ All documents in: `/opt/dev/repos/DSAI/DeepSoilAI/documentation/DSAI_Africa_Ltd/
 - [ ] Confirm Aqua-Matrix Ltd can be formally designated as Data Processor (not Controller)
 - [ ] Confirm carbon market registration clause does not conflict with any Rwandan environmental or agricultural regulation
 - [ ] Confirm whether Director Appointment Agreement is the correct instrument under Rwandan company law for Paul's role
-- [ ] Confirm RDB registration requirements for MBG Uzima Ltd (100% foreign-owned)
-- [ ] Confirm withholding tax treatment on subcontractor fees (MBG Uzima Ltd → Aqua-Matrix Ltd)
-- [ ] Confirm whether intercompany license royalty payments (MBG Uzima → MBG LLC) attract Rwandan withholding tax and at what rate
+- [ ] Confirm RDB registration requirements for MBG Ubuzima Ltd (100% foreign-owned)
+- [ ] Confirm withholding tax treatment on subcontractor fees (MBG Ubuzima Ltd → Aqua-Matrix Ltd)
+- [ ] Confirm whether intercompany license royalty payments (MBG Ubuzima → MBG LLC) attract Rwandan withholding tax and at what rate
 - [ ] RICA registration — confirm data flow protocol and anonymization standard approach with counsel before submission
 
 ### Platform / Technical (For RICA Dossier Readiness)

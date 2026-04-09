@@ -1,6 +1,6 @@
 # Director Appointment Agreement
 ## Micro Bio Grow LLC and [Mr Paul Full Legal Name]
-### MBG Uzima Ltd — In-Country Representative
+### MBG Ubuzima Ltd — In-Country Representative
 ### Draft Template | March 2026
 
 ---
@@ -16,7 +16,7 @@
 
 **This Director Appointment Agreement** (this **"Agreement"**) is entered into as of **[Date]** by and between:
 
-**Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, acting in its capacity as the sole shareholder of MBG Uzima Ltd, with its principal place of business at **[MBG Address]** (hereinafter referred to as **"MBG"** or the **"Company Shareholder"**)
+**Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, acting in its capacity as the sole shareholder of MBG Ubuzima Ltd, with its principal place of business at **[MBG Address]** (hereinafter referred to as **"MBG"** or the **"Company Shareholder"**)
 
 **and**
 
@@ -28,11 +28,11 @@ MBG and the Appointee are each referred to herein individually as a **"Party"** 
 
 ## RECITALS
 
-**WHEREAS,** MBG is the sole shareholder of MBG Uzima Ltd, a private limited company registered (or in the process of registration) in the Republic of Rwanda with the Rwanda Development Board (**"RDB"**), registration number **[RDB Registration Number]** (**"MBG Uzima"** or the **"Company"**);
+**WHEREAS,** MBG is the sole shareholder of MBG Ubuzima Ltd, a private limited company registered (or in the process of registration) in the Republic of Rwanda with the Rwanda Development Board (**"RDB"**), registration number **[RDB Registration Number]** (**"MBG Ubuzima"** or the **"Company"**);
 
 **WHEREAS,** Rwandan law and the Company's Articles of Association require the appointment of at least one named director who is available and accessible in-country;
 
-**WHEREAS,** the Appointee has agreed to serve as the In-Country Representative and Country Director of MBG Uzima in the limited representative capacity described in this Agreement, subject to the terms and conditions set out herein;
+**WHEREAS,** the Appointee has agreed to serve as the In-Country Representative and Country Director of MBG Ubuzima in the limited representative capacity described in this Agreement, subject to the terms and conditions set out herein;
 
 **NOW, THEREFORE,** in consideration of the mutual covenants and agreements contained herein, and for other good and valuable consideration, the receipt and adequacy of which are hereby acknowledged, the Parties agree as follows:
 
@@ -40,21 +40,21 @@ MBG and the Appointee are each referred to herein individually as a **"Party"** 
 
 ## 1. Appointment
 
-1.1 MBG hereby appoints the Appointee to serve as the **In-Country Representative** of MBG Uzima Ltd, with the title of **Country Director**, with effect from **[Effective Date]** (the **"Appointment Date"**).
+1.1 MBG hereby appoints the Appointee to serve as the **In-Country Representative** of MBG Ubuzima Ltd, with the title of **Country Director**, with effect from **[Effective Date]** (the **"Appointment Date"**).
 
 1.2 The Appointee accepts this appointment on the terms and subject to the conditions set out in this Agreement.
 
-1.3 The appointment is made by MBG acting in its capacity as the sole shareholder of MBG Uzima Ltd and is not an appointment to any executive or management position within MBG LLC itself.
+1.3 The appointment is made by MBG acting in its capacity as the sole shareholder of MBG Ubuzima Ltd and is not an appointment to any executive or management position within MBG LLC itself.
 
-1.4 This Agreement does not create an employment relationship between the Appointee and MBG or MBG Uzima Ltd. The Appointee is engaged as an independent contractor in his/her capacity as a named director and representative.
+1.4 This Agreement does not create an employment relationship between the Appointee and MBG or MBG Ubuzima Ltd. The Appointee is engaged as an independent contractor in his/her capacity as a named director and representative.
 
 ---
 
 ## 2. Purpose and Nature of the Role
 
-2.1 The purpose of the Appointee's appointment is to provide MBG Uzima Ltd with a locally-present named representative as required by Rwandan law and the RDB registration requirements, and to serve as the Company's primary in-country liaison with government bodies, including the Rwanda Agricultural Board, and other institutional stakeholders.
+2.1 The purpose of the Appointee's appointment is to provide MBG Ubuzima Ltd with a locally-present named representative as required by Rwandan law and the RDB registration requirements, and to serve as the Company's primary in-country liaison with government bodies, including the Rwanda Agricultural Board, and other institutional stakeholders.
 
-2.2 The appointment is a **representative role only**. The Appointee is not an executive officer, managing director, or decision-maker for MBG Uzima Ltd. All strategic, commercial, financial, and operational decisions for MBG Uzima Ltd rest exclusively with MBG as the sole shareholder.
+2.2 The appointment is a **representative role only**. The Appointee is not an executive officer, managing director, or decision-maker for MBG Ubuzima Ltd. All strategic, commercial, financial, and operational decisions for MBG Ubuzima Ltd rest exclusively with MBG as the sole shareholder.
 
 2.3 Notwithstanding the title of "Country Director," the Appointee acts solely as a named representative and liaison. The title is used for external presentational and government procurement purposes and does not confer executive authority.
 
@@ -64,10 +64,10 @@ MBG and the Appointee are each referred to herein individually as a **"Party"** 
 
 3.1 The Appointee's duties under this Agreement are as follows:
 
-- **(a) Statutory representation** — Serve as the named in-country director of MBG Uzima Ltd for the purposes of RDB registration and ongoing statutory compliance, including signing statutory forms and filings when specifically authorized to do so by MBG in writing;
-- **(b) Government liaison** — Attend meetings with the Rwanda Agricultural Board, RDB, and other government or regulatory bodies as directed by MBG, and represent MBG Uzima Ltd in those meetings professionally and in accordance with MBG's instructions;
-- **(c) Relationship management** — Maintain and develop MBG Uzima Ltd's relationships with institutional clients and government counterparties in Rwanda, reporting on progress and developments to MBG on a regular basis;
-- **(d) Compliance reporting** — Notify MBG promptly of any legal, regulatory, or governmental matters that come to the Appointee's attention that may affect MBG Uzima Ltd;
+- **(a) Statutory representation** — Serve as the named in-country director of MBG Ubuzima Ltd for the purposes of RDB registration and ongoing statutory compliance, including signing statutory forms and filings when specifically authorized to do so by MBG in writing;
+- **(b) Government liaison** — Attend meetings with the Rwanda Agricultural Board, RDB, and other government or regulatory bodies as directed by MBG, and represent MBG Ubuzima Ltd in those meetings professionally and in accordance with MBG's instructions;
+- **(c) Relationship management** — Maintain and develop MBG Ubuzima Ltd's relationships with institutional clients and government counterparties in Rwanda, reporting on progress and developments to MBG on a regular basis;
+- **(d) Compliance reporting** — Notify MBG promptly of any legal, regulatory, or governmental matters that come to the Appointee's attention that may affect MBG Ubuzima Ltd;
 - **(e) MBG instructions** — Carry out such other duties and tasks as MBG may reasonably direct from time to time in connection with the Company's operations in Rwanda.
 
 3.2 The Appointee agrees to devote such time to the above duties as is reasonably necessary to fulfill them, recognizing that the role is expected to require a limited and variable level of time commitment depending on the stage of the Company's Rwanda deployment.
@@ -78,15 +78,15 @@ MBG and the Appointee are each referred to herein individually as a **"Party"** 
 
 The following limitations on the Appointee's authority apply absolutely and without exception:
 
-4.1 **No authority to contract** — The Appointee has no authority to enter into, execute, amend, or terminate any agreement, contract, MOU, or commitment of any kind on behalf of MBG Uzima Ltd or MBG without prior **written authorization** from MBG. Any purported contract entered into by the Appointee without such authorization shall be void and shall not bind MBG Uzima Ltd or MBG.
+4.1 **No authority to contract** — The Appointee has no authority to enter into, execute, amend, or terminate any agreement, contract, MOU, or commitment of any kind on behalf of MBG Ubuzima Ltd or MBG without prior **written authorization** from MBG. Any purported contract entered into by the Appointee without such authorization shall be void and shall not bind MBG Ubuzima Ltd or MBG.
 
-4.2 **No financial authority** — The Appointee has no authority to open, operate, or close any bank account in the name of MBG Uzima Ltd, to incur any financial obligation or expense on its behalf, to issue any payment instruction, or to make any representation regarding pricing, commercial terms, or financial commitments, without prior written authorization from MBG.
+4.2 **No financial authority** — The Appointee has no authority to open, operate, or close any bank account in the name of MBG Ubuzima Ltd, to incur any financial obligation or expense on its behalf, to issue any payment instruction, or to make any representation regarding pricing, commercial terms, or financial commitments, without prior written authorization from MBG.
 
-4.3 **No equity or ownership** — This appointment confers no equity, shares, ownership interest, profit participation, dividend entitlement, or claim on the assets or goodwill of MBG Uzima Ltd or MBG upon the Appointee, at any time, for any reason.
+4.3 **No equity or ownership** — This appointment confers no equity, shares, ownership interest, profit participation, dividend entitlement, or claim on the assets or goodwill of MBG Ubuzima Ltd or MBG upon the Appointee, at any time, for any reason.
 
-4.4 **No authority to hire or bind personnel** — The Appointee has no authority to hire, engage, dismiss, or make any representations to any employee, contractor, or agent on behalf of MBG Uzima Ltd without prior written MBG authorization.
+4.4 **No authority to hire or bind personnel** — The Appointee has no authority to hire, engage, dismiss, or make any representations to any employee, contractor, or agent on behalf of MBG Ubuzima Ltd without prior written MBG authorization.
 
-4.5 **No authority to sublicense or grant rights** — The Appointee has no authority to grant, sublicense, assign, or represent any intellectual property rights, platform access rights, or technology licensing rights held by MBG Uzima Ltd or MBG to any party.
+4.5 **No authority to sublicense or grant rights** — The Appointee has no authority to grant, sublicense, assign, or represent any intellectual property rights, platform access rights, or technology licensing rights held by MBG Ubuzima Ltd or MBG to any party.
 
 4.6 **No independent public statements** — The Appointee shall not make any public statement, press release, media communication, or representation to any government body (including in writing) that purports to represent MBG's product plans, commercial terms, or strategic intentions, without prior written MBG approval.
 
@@ -94,13 +94,13 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 ## 5. Fiduciary Duty
 
-5.1 In performing the role under this Agreement, the Appointee acknowledges that his/her fiduciary duties as a director of MBG Uzima Ltd run to MBG as the sole shareholder and beneficial owner of the Company.
+5.1 In performing the role under this Agreement, the Appointee acknowledges that his/her fiduciary duties as a director of MBG Ubuzima Ltd run to MBG as the sole shareholder and beneficial owner of the Company.
 
 5.2 The Appointee agrees that he/she will:
-- (a) Act at all times in the best interests of MBG Uzima Ltd and MBG;
-- (b) Not take any action that prejudices MBG's ownership of or control over MBG Uzima Ltd;
+- (a) Act at all times in the best interests of MBG Ubuzima Ltd and MBG;
+- (b) Not take any action that prejudices MBG's ownership of or control over MBG Ubuzima Ltd;
 - (c) Promptly disclose to MBG any actual or potential conflict of interest that arises in the course of performing his/her duties under this Agreement;
-- (d) Not make or permit any entry, filing, or other action with the RDB or any government body in relation to the shareholding, ownership, or control of MBG Uzima Ltd without MBG's prior written consent.
+- (d) Not make or permit any entry, filing, or other action with the RDB or any government body in relation to the shareholding, ownership, or control of MBG Ubuzima Ltd without MBG's prior written consent.
 
 ---
 
@@ -108,7 +108,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 6.1 In consideration of the Appointee's acceptance of appointment and the duties and obligations undertaken under this Agreement, MBG shall pay to the Appointee a **Director's Fee** of **USD $2,400 per year** (**USD $200 per month**), payable **quarterly in arrears** (i.e., USD $600 per quarter), within 15 days of the end of each calendar quarter.
 
-6.2 The Director's Fee is the sole remuneration payable to the Appointee in respect of the director appointment under this Agreement. It is expressly separate from and in addition to any compensation, fees, success fees, retainer payments, or services revenue to which the Appointee or Aqua-Matrix Ltd may be entitled under the separate Authorized Implementation Partner Agreement between MBG Uzima Ltd and Aqua-Matrix Ltd.
+6.2 The Director's Fee is the sole remuneration payable to the Appointee in respect of the director appointment under this Agreement. It is expressly separate from and in addition to any compensation, fees, success fees, retainer payments, or services revenue to which the Appointee or Aqua-Matrix Ltd may be entitled under the separate Authorized Implementation Partner Agreement between MBG Ubuzima Ltd and Aqua-Matrix Ltd.
 
 6.3 The Director's Fee shall cease to accrue and be payable from the date of termination of this Agreement, regardless of the reason for termination. Any Director's Fee accrued but unpaid at the date of termination will be paid within 30 days of the termination date.
 
@@ -130,7 +130,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 ## 8. Confidentiality
 
-8.1 The Appointee acknowledges that in the course of performing his/her duties under this Agreement, he/she will have access to confidential and proprietary information relating to MBG and MBG Uzima Ltd, including but not limited to:
+8.1 The Appointee acknowledges that in the course of performing his/her duties under this Agreement, he/she will have access to confidential and proprietary information relating to MBG and MBG Ubuzima Ltd, including but not limited to:
 
 - Commercial terms, pricing structures, and contract values of current and prospective client agreements;
 - Product development plans, technical roadmaps, and AI development programs;
@@ -150,7 +150,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 9.1 During the term of this Agreement and for a period of **24 months** following its termination (the **"Non-Compete Period"**), the Appointee agrees not to, directly or indirectly:
 
 - (a) Serve as a director, officer, employee, advisor, partner, or consultant to any company, project, or venture that develops, markets, or sells software or AI tools for soil analysis, soil biology measurement, or agricultural compliance monitoring, and that operates or is seeking to operate in Rwanda or any EAC member state;
-- (b) Solicit, encourage, or assist any current or prospective client of MBG Uzima Ltd or MBG to adopt a competing soil analysis or compliance platform in place of or in addition to DeepSoilAI;
+- (b) Solicit, encourage, or assist any current or prospective client of MBG Ubuzima Ltd or MBG to adopt a competing soil analysis or compliance platform in place of or in addition to DeepSoilAI;
 - (c) Use confidential information obtained under this Agreement to benefit any competing business or venture.
 
 9.2 The geographic scope of this non-competition obligation is **Rwanda and the East African Community member states** (Kenya, Uganda, Tanzania, Burundi, DRC, South Sudan).
@@ -165,8 +165,8 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 10.1 During the Non-Compete Period, the Appointee agrees not to:
 
-- (a) Solicit, recruit, or encourage any employee, contractor, or agent of MBG or MBG Uzima Ltd to terminate their engagement with MBG or move to a competing company;
-- (b) Solicit any client, government partner, or institutional relationship of MBG Uzima Ltd for the benefit of any competing business.
+- (a) Solicit, recruit, or encourage any employee, contractor, or agent of MBG or MBG Ubuzima Ltd to terminate their engagement with MBG or move to a competing company;
+- (b) Solicit any client, government partner, or institutional relationship of MBG Ubuzima Ltd for the benefit of any competing business.
 
 ---
 
@@ -191,19 +191,19 @@ The following limitations on the Appointee's authority apply absolutely and with
 - (b) Acts outside the authority granted in this Agreement without MBG's authorization;
 - (c) Is convicted of a criminal offense;
 - (d) Becomes bankrupt, insolvent, or enters into any arrangement with creditors;
-- (e) Takes any action that damages the reputation or interests of MBG or MBG Uzima Ltd;
+- (e) Takes any action that damages the reputation or interests of MBG or MBG Ubuzima Ltd;
 - (f) Breaches the confidentiality obligations in Clause 8.
 
 12.4 **Automatic termination** — This Agreement terminates automatically, without notice required, upon:
-- (a) The Authorized Implementation Partner Agreement between MBG Uzima Ltd and Aqua-Matrix Ltd being terminated or expiring, unless otherwise agreed in writing by MBG at that time;
-- (b) The dissolution, winding-up, or transfer of ownership of MBG Uzima Ltd;
+- (a) The Authorized Implementation Partner Agreement between MBG Ubuzima Ltd and Aqua-Matrix Ltd being terminated or expiring, unless otherwise agreed in writing by MBG at that time;
+- (b) The dissolution, winding-up, or transfer of ownership of MBG Ubuzima Ltd;
 - (c) The death or permanent incapacity of the Appointee.
 
 12.5 **Termination by Appointee** — The Appointee may resign from the appointment by giving **[60] days'** written notice to MBG. During the notice period, the Appointee remains bound by all obligations under this Agreement.
 
 12.6 **Post-termination obligations** — Upon termination for any reason, the Appointee shall:
-- (a) Immediately cease representing himself/herself as a director, officer, or representative of MBG Uzima Ltd;
-- (b) Return or permanently delete all confidential information and documents of MBG and MBG Uzima Ltd in his/her possession;
+- (a) Immediately cease representing himself/herself as a director, officer, or representative of MBG Ubuzima Ltd;
+- (b) Return or permanently delete all confidential information and documents of MBG and MBG Ubuzima Ltd in his/her possession;
 - (c) Cooperate fully with MBG to effect his/her removal from the RDB register and any other government register on which he/she appears as a director, promptly and without obstruction;
 - (d) Sign all documentation required to transfer the director role to MBG's nominated replacement.
 
@@ -221,13 +221,13 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 ## 14. Relationship with Aqua-Matrix Ltd Partner Agreement
 
-14.1 The Appointee's role under this Agreement is entirely separate from the role and compensation of Aqua-Matrix Ltd, the company owned by the Appointee and Mr Weir, under the Authorized Implementation Partner Agreement between MBG Uzima Ltd and Aqua-Matrix Ltd (the **"Partner Agreement"**).
+14.1 The Appointee's role under this Agreement is entirely separate from the role and compensation of Aqua-Matrix Ltd, the company owned by the Appointee and Mr Weir, under the Authorized Implementation Partner Agreement between MBG Ubuzima Ltd and Aqua-Matrix Ltd (the **"Partner Agreement"**).
 
 14.2 Nothing in this Agreement affects, modifies, or supplements the financial terms, rights, or obligations under the Partner Agreement.
 
 14.3 For the avoidance of doubt: the Appointee's personal obligations under this Agreement (including confidentiality, non-compete, and IP assignment) apply regardless of whether the Partner Agreement is in force and regardless of any compensation received by Aqua-Matrix Ltd.
 
-14.4 In the event of conflict between the terms of this Agreement and the Partner Agreement, the terms most protective of MBG's IP, data rights, and control over MBG Uzima Ltd shall prevail.
+14.4 In the event of conflict between the terms of this Agreement and the Partner Agreement, the terms most protective of MBG's IP, data rights, and control over MBG Ubuzima Ltd shall prevail.
 
 ---
 
@@ -247,13 +247,13 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 16.2 Any dispute arising from or relating to this Agreement shall first be subject to good faith negotiation between the Parties. If not resolved within 30 days, the dispute shall be referred to binding arbitration under the rules of **[JAMS International / ICC / UNCITRAL — to be determined by Rwandan counsel]**, seated in **[Kigali, Rwanda / New York, USA — to be confirmed]**, conducted in the English language.
 
-16.3 MBG reserves the right to seek injunctive or other equitable relief from a court of competent jurisdiction at any time to protect its confidential information, intellectual property, or control over MBG Uzima Ltd, without being required to resort to arbitration first.
+16.3 MBG reserves the right to seek injunctive or other equitable relief from a court of competent jurisdiction at any time to protect its confidential information, intellectual property, or control over MBG Ubuzima Ltd, without being required to resort to arbitration first.
 
 ---
 
 ## 17. General
 
-17.1 **Entire Agreement** — This Agreement, together with the Authorized Implementation Partner Agreement, constitutes the entire agreement between the Parties in relation to the Appointee's role with MBG Uzima Ltd and supersedes all prior discussions, representations, and informal understandings.
+17.1 **Entire Agreement** — This Agreement, together with the Authorized Implementation Partner Agreement, constitutes the entire agreement between the Parties in relation to the Appointee's role with MBG Ubuzima Ltd and supersedes all prior discussions, representations, and informal understandings.
 
 17.2 **Amendments** — No amendment to this Agreement is valid unless made in writing and signed by both Parties.
 
