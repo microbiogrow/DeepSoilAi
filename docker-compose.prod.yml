@@ -33,7 +33,7 @@ services:
       # by filesystem-based API routes (e.g. /api/xylo/stream)
       - BACKEND_PORT=${BACKEND_PORT:-8000}
       - INTERNAL_BACKEND_API_URL=http://backend-prod:${BACKEND_PORT:-8000}
-      - XYLO_API_URL=http://backend-prod:${BACKEND_PORT:-8000}
+      - XYLO_API_URL=http://xylo-service:8100
       # PAT (classic, repo scope) for the /api/releases/* download proxy.
       # Add GITHUB_TOKEN=ghp_... to the .env file on the DigitalOcean server.
       - GITHUB_TOKEN=${GITHUB_TOKEN}
@@ -69,6 +69,39 @@ services:
       # Other variables (PORT, SUPABASE_URL, etc.) are loaded from .env
     ports:
       - "${BACKEND_PORT:-8000}:${BACKEND_PORT:-8000}"
+    networks:
+      - sharednet
+
+  # =============================================================================
+  # XYLO AI MICROSERVICE — LLM orchestration, chat history, evolution system
+  # =============================================================================
+  xylo-service:
+    image: ghcr.io/microbiogrow/mbgxylo:${XYLO_TAG:-prod}
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+    container_name: deepsoil_xylo_prod
+    restart: always
+    env_file:
+      - ./.env
+    environment:
+      - NODE_ENV=production
+      - PORT=8100
+      # URL for calling main backend (MCP relay, token ops, user entitlements)
+      - MAIN_BACKEND_URL=http://backend-prod:${BACKEND_PORT:-8000}
+      # Shared secret for service-to-service auth (must match INTERNAL_SERVICE_KEY in backend)
+      - INTERNAL_SERVICE_KEY=${INTERNAL_SERVICE_KEY}
+      - XYLO_DISABLE_OLLAMA=true
+      - XYLO_ENABLE_PROVIDER_FALLBACK=true
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8100/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      - backend-prod
+    # Port 8100 is only reachable within the Docker network (no host binding).
+    # The frontend Next.js proxy routes (/api/xylo/*) are the only external entry point.
     networks:
       - sharednet
 

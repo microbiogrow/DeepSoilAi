@@ -104,6 +104,7 @@ jobs:
             echo "Removing any stale named containers..."
             docker rm -f deepsoil_backend_prod 2>/dev/null || true
             docker rm -f deepsoil_frontend_prod 2>/dev/null || true
+            docker rm -f deepsoil_xylo_prod 2>/dev/null || true
             docker compose -f docker-compose.prod.yml up -d --remove-orphans
 
             echo "Waiting for services to stabilize..."
@@ -131,6 +132,14 @@ jobs:
               echo "Frontend container is not running"
               docker ps -a --filter 'name=deepsoil_frontend_prod' || true
               exit 1
+            fi
+
+            echo "Checking xylo health..."
+            if docker exec deepsoil_xylo_prod curl -sf http://localhost:8100/health >/dev/null 2>&1; then
+              echo "Xylo service is healthy"
+            else
+              echo "WARNING: Xylo health check failed (non-fatal — check logs):"
+              docker logs deepsoil_xylo_prod --tail 50 2>&1 || true
             fi
 
             if curl -sf "http://127.0.0.1:${BACKEND_PORT}/api/health" | grep -qi "healthy"; then
