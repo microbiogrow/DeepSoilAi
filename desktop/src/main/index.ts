@@ -1066,8 +1066,8 @@ function setupContentSecurityPolicy(): void {
     const headers: Record<string, string[]> = {
       ...details.responseHeaders,
       'Content-Security-Policy': [
-        `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: media:; media-src 'self' blob: media:; ` +
-        `connect-src 'self' http://localhost:5173 http://localhost:8000 http://localhost:8800 https://www.deepsoil.ai https://api.deepsoil.ai https://*.supabase.co wss://*.supabase.co https: ws: wss:;`
+        `default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://m.stripe.network blob:; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: media: https://*.stripe.com; media-src 'self' blob: media:; frame-src https://js.stripe.com https://hooks.stripe.com https://m.stripe.network; ` +
+        `connect-src 'self' http://localhost:5173 http://localhost:8000 http://localhost:8800 https://www.deepsoil.ai https://api.deepsoil.ai https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://r.stripe.com https://m.stripe.com https://m.stripe.network https: ws: wss:;`
       ]
     };
     // Dev CORS relaxor only for our API host to avoid duplicating headers on Supabase
