@@ -56,32 +56,31 @@ jobs:
           echo "Fallback checkout failed after ${ATTEMPTS} attempts"
           exit 1
 
-      - name: Copy docker-compose.staging.yml to staging server
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.STAGING_SSH_HOST }}
-          username: ${{ secrets.STAGING_SSH_USERNAME }}
-          key: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
-          port: 22
-          source: docker-compose.staging.yml
-          target: /var/www/deepsoil-staging/
-          strip_components: 0
+      - name: Copy and apply compose changes on staging server
+        env:
+          SSH_KEY: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.STAGING_SSH_HOST }}
+          SSH_USER: ${{ secrets.STAGING_SSH_USERNAME }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          KEY_FILE="$(mktemp)"
+          chmod 600 "$KEY_FILE"
+          printf '%s' "$SSH_KEY" > "$KEY_FILE"
 
-      - name: Apply compose changes on staging server
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.STAGING_SSH_HOST }}
-          username: ${{ secrets.STAGING_SSH_USERNAME }}
-          key: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
-          port: 22
-          script: |
+          SSH_OPTS="-i $KEY_FILE -o StrictHostKeyChecking=no -o BatchMode=yes -p 22"
+
+          echo "Copying docker-compose.staging.yml to server..."
+          scp $SSH_OPTS docker-compose.staging.yml "${SSH_USER}@${SSH_HOST}:/var/www/deepsoil-staging/docker-compose.staging.yml"
+
+          ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" bash -s << REMOTE
             set -e
             mkdir -p /var/www/deepsoil-staging
             cd /var/www/deepsoil-staging
 
             echo "Logging into GHCR..."
             docker logout ghcr.io || true
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u microbiogrow --password-stdin
+            echo "${GHCR_TOKEN}" | docker login ghcr.io -u microbiogrow --password-stdin
 
             echo "Pulling latest images..."
             docker compose -f docker-compose.staging.yml pull
@@ -97,9 +96,9 @@ jobs:
             sleep 10
 
             echo "Checking backend health..."
-            BACKEND_PORT="$(docker exec deepsoil_backend_staging sh -lc 'printf "%s" "${PORT:-8000}"' 2>/dev/null || true)"
-            BACKEND_PORT="${BACKEND_PORT:-8000}"
-            if docker exec deepsoil_backend_staging curl -sf "http://localhost:${BACKEND_PORT}/api/health" >/dev/null 2>&1; then
+            BACKEND_PORT="\$(docker exec deepsoil_backend_staging sh -lc 'printf "%s" "\${PORT:-8000}"' 2>/dev/null || true)"
+            BACKEND_PORT="\${BACKEND_PORT:-8000}"
+            if docker exec deepsoil_backend_staging curl -sf "http://localhost:\${BACKEND_PORT}/api/health" >/dev/null 2>&1; then
               echo "Backend is healthy"
             else
               echo "Backend health check failed. Showing last 100 log lines:"
@@ -111,3 +110,5 @@ jobs:
             docker image prune -f
 
             echo "Compose deployment complete"
+REMOTE
+          rm -f "$KEY_FILE"

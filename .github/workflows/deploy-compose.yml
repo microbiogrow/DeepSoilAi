@@ -67,32 +67,32 @@ jobs:
           echo "Fallback checkout failed after ${ATTEMPTS} attempts"
           exit 1
 
-      - name: Copy docker-compose.prod.yml to production server
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.PROD_SSH_HOST }}
-          username: ${{ secrets.PROD_SSH_USER }}
-          key: ${{ secrets.PROD_SSH_KEY }}
-          port: 22
-          source: docker-compose.prod.yml
-          target: /var/www/deepsoil-current/
-          strip_components: 0
+      - name: Copy and apply compose changes on production server
+        env:
+          SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
+          SSH_USER: ${{ secrets.PROD_SSH_USER }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          KEY_FILE="$(mktemp)"
+          chmod 600 "$KEY_FILE"
+          printf '%s' "$SSH_KEY" > "$KEY_FILE"
 
-      - name: Apply compose changes on production server
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.PROD_SSH_HOST }}
-          username: ${{ secrets.PROD_SSH_USER }}
-          key: ${{ secrets.PROD_SSH_KEY }}
-          port: 22
-          script: |
+          SSH_OPTS="-i $KEY_FILE -o StrictHostKeyChecking=no -o BatchMode=yes -p 22"
+
+          echo "Copying docker-compose.prod.yml to server..."
+          scp $SSH_OPTS docker-compose.prod.yml "${SSH_USER}@${SSH_HOST}:/var/www/deepsoil-current/docker-compose.prod.yml"
+
+          # Pass GHCR_TOKEN into the heredoc using a quoted variable outside single-quoted REMOTE.
+          # The unquoted << REMOTE expands $GHCR_TOKEN from the runner env before sending over SSH.
+          ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" bash -s << REMOTE
             set -e
             cd /var/www/deepsoil-current
 
             echo "Logging into GHCR..."
             docker logout ghcr.io || true
-             
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u microbiogrow --password-stdin
+            echo "${GHCR_TOKEN}" | docker login ghcr.io -u microbiogrow --password-stdin
 
             echo "Validating docker-compose.prod.yml before deployment..."
             docker compose -f docker-compose.prod.yml config -q
@@ -111,9 +111,9 @@ jobs:
             sleep 10
 
             echo "Checking backend health..."
-            BACKEND_PORT="$(docker exec deepsoil_backend_prod sh -lc 'printf "%s" "${PORT:-8000}"' 2>/dev/null || true)"
-            BACKEND_PORT="${BACKEND_PORT:-8000}"
-            if docker exec deepsoil_backend_prod curl -sf "http://localhost:${BACKEND_PORT}/api/health" >/dev/null 2>&1; then
+            BACKEND_PORT="\$(docker exec deepsoil_backend_prod sh -lc 'printf "%s" "\${PORT:-8000}"' 2>/dev/null || true)"
+            BACKEND_PORT="\${BACKEND_PORT:-8000}"
+            if docker exec deepsoil_backend_prod curl -sf "http://localhost:\${BACKEND_PORT}/api/health" >/dev/null 2>&1; then
               echo "Backend is healthy"
             else
               echo "Backend health check failed. Showing last 100 log lines:"
@@ -142,7 +142,7 @@ jobs:
               docker logs deepsoil_xylo_prod --tail 50 2>&1 || true
             fi
 
-            if curl -sf "http://127.0.0.1:${BACKEND_PORT}/api/health" | grep -qi "healthy"; then
+            if curl -sf "http://127.0.0.1:\${BACKEND_PORT}/api/health" | grep -qi "healthy"; then
               echo "Backend host-port health check passed"
             else
               echo "Backend host-port health check failed. Showing last 100 backend log lines:"
@@ -162,3 +162,5 @@ jobs:
             docker image prune -f
 
             echo "Compose deployment complete"
+REMOTE
+          rm -f "$KEY_FILE"
