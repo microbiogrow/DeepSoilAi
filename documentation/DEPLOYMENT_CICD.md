@@ -1,6 +1,6 @@
 # Deployment & CI/CD Architecture
 
-> **Last updated:** 2026-03-02
+> **Last updated:** 2026-04-12
 > **Status:** Authoritative — all deploy changes MUST be reflected here.
 
 ---
@@ -18,8 +18,10 @@
 9. [Updating Production](#updating-production)
 10. [Safety Guards & Validation](#safety-guards--validation)
 11. [Post-Mortem: March 2026 Outage](#post-mortem-march-2026-outage)
-12. [Required GitHub Secrets](#required-github-secrets)
+12. [Required Secrets](#required-secrets)
 13. [Emergency Recovery](#emergency-recovery)
+14. [Forgejo Self-Hosted Runner](#forgejo-self-hosted-runner)
+15. [Xylo Service (MBG_xylo)](#xylo-service-mbg_xylo)
 
 ---
 
@@ -389,44 +391,75 @@ The v1 binary path issue should have been fixed by switching from `docker-compos
 
 ---
 
-## Required GitHub Secrets
+## Required Secrets
 
-### Parent repo (DeepSoilAi)
+**Important (April 2026):** All repos run on the Forgejo self-hosted runner AND mirror to GitHub Actions.
+`GITHUB_TOKEN` is auto-provided by both systems but means different things:
+- On **GitHub Actions**: has `write:packages` scope → can push to GHCR automatically
+- On **Forgejo runner**: is a Forgejo token → **cannot** authenticate to `ghcr.io`
+
+All workflows use `${{ secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}` for GHCR login — Forgejo uses the PAT, GitHub falls back to its auto token. `GHCR_PAT` must be set in every Forgejo repo's secrets.
+
+### `GHCR_PAT` requirements (GitHub Personal Access Token)
+
+Create at `https://github.com/settings/tokens`. Required scopes:
+- `repo` (full)
+- `workflow`
+- `write:packages`
+
+Set in ALL FOUR Forgejo repos (same token value):
+- `http://localhost:3000/groot/DeepSoilAI/settings/secrets`
+- `http://localhost:3000/groot/DSAI_backend/settings/secrets`
+- `http://localhost:3000/groot/DSAI_Frontend/settings/secrets`
+- `http://localhost:3000/MBGAI.io/MBG_xylo/settings/secrets`
+
+### Parent repo (DeepSoilAI)
+
+| Secret | Forgejo | GitHub | Purpose |
+|--------|---------|--------|---------|
+| `PROD_SSH_HOST` | ✅ | ✅ | Production server IP |
+| `PROD_SSH_USER` | ✅ | ✅ | SSH username |
+| `PROD_SSH_KEY` | ✅ | ✅ | SSH private key |
+| `STAGING_SSH_HOST` | ✅ | ✅ | Staging server IP |
+| `STAGING_SSH_USERNAME` | ✅ | ✅ | Staging SSH username |
+| `STAGING_SSH_PRIVATE_KEY` | ✅ | ✅ | Staging SSH private key |
+| `GHCR_PAT` | ✅ required | optional | GHCR push auth on Forgejo runner |
+
+### Backend repo (DSAI_backend)
+
+| Secret | Forgejo | GitHub | Purpose |
+|--------|---------|--------|---------|
+| `SSH_HOST` | ✅ | ✅ | Production server IP |
+| `SSH_USERNAME` | ✅ | ✅ | SSH username |
+| `SSH_PRIVATE_KEY` | ✅ | ✅ | SSH private key |
+| `DO_SSH_PORT` | ✅ | ✅ | SSH port |
+| `SUPABASE_URL` | ✅ | ✅ | For smoke tests |
+| `SUPABASE_ANON_KEY` | ✅ | ✅ | For smoke tests |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | ✅ | For smoke tests |
+| `SMOKE_TEST_REFRESH_TOKEN` | optional | optional | Authenticated smoke tests |
+| `GHCR_PAT` | ✅ required | optional | GHCR push auth on Forgejo runner |
+
+### Frontend repo (DSAI_Frontend)
+
+| Secret | Forgejo | GitHub | Purpose |
+|--------|---------|--------|---------|
+| `SSH_HOST` | ✅ | ✅ | Production server IP |
+| `SSH_USERNAME` | ✅ | ✅ | SSH username |
+| `SSH_PRIVATE_KEY` | ✅ | ✅ | SSH private key |
+| `DO_SSH_PORT` | optional | optional | SSH port (defaults to 22) |
+| `NPM_TOKEN` | ✅ | ✅ | `@microbiogrow/ui` private package |
+| Various `NEXT_PUBLIC_*` | ✅ | ✅ | Build-time env vars (see workflow) |
+| `GHCR_PAT` | ✅ required | optional | GHCR push auth on Forgejo runner |
+
+### Xylo repo (MBG_xylo — Forgejo only, no GitHub mirror)
 
 | Secret | Purpose |
 |--------|---------|
-| `PROD_SSH_HOST` | Production server IP |
-| `PROD_SSH_USER` | SSH username |
-| `PROD_SSH_KEY` | SSH private key |
-| `STAGING_SSH_HOST` | Staging server IP |
-| `STAGING_SSH_USERNAME` | Staging SSH username |
-| `STAGING_SSH_PRIVATE_KEY` | Staging SSH private key |
-
-### Backend repo (deepsoilbackendv4)
-
-| Secret | Purpose |
-|--------|---------|
+| `GHCR_PAT` | Build + push `ghcr.io/microbiogrow/mbgxylo` |
 | `SSH_HOST` | Production server IP |
 | `SSH_USERNAME` | SSH username |
 | `SSH_PRIVATE_KEY` | SSH private key |
-| `DO_SSH_PORT` | SSH port |
-| `SUPABASE_URL` | For smoke tests |
-| `SUPABASE_ANON_KEY` | For smoke tests |
-| `SUPABASE_SERVICE_ROLE_KEY` | For smoke tests |
-| `SMOKE_TEST_REFRESH_TOKEN` | Optional: for authenticated smoke tests |
-
-### Frontend repo (DeepSoilFrontEndv4)
-
-| Secret | Purpose |
-|--------|---------|
-| `SSH_HOST` | Production server IP |
-| `SSH_USERNAME` | SSH username |
-| `SSH_PRIVATE_KEY` | SSH private key |
-| `DO_SSH_PORT` | SSH port (optional, defaults to 22) |
-| `NPM_TOKEN` | For `@microbiogrow/ui` private package |
-| Various `NEXT_PUBLIC_*` | Build-time env vars (see workflow) |
-
-No separate `GHCR_PAT` is needed — all repos use `GITHUB_TOKEN` for GHCR auth.
+| `DO_SSH_PORT` | SSH port (defaults to 22) |
 
 ---
 
@@ -464,3 +497,194 @@ curl -H "Authorization: token <PAT>" \
 sudo pm2 list
 curl http://localhost:3999/api/users/me
 ```
+
+---
+
+## Forgejo Self-Hosted Runner
+
+Added April 2026. All repos are hosted on a self-managed Forgejo instance at `localhost:3000` (Proxmox/Debian 12). Pushes mirror to GitHub but CI runs locally first.
+
+### Architecture
+
+```
+Developer pushes
+      ↓
+Forgejo (localhost:3000) — primary git server
+      ↓  (push mirror, "sync on commit")
+GitHub (github.com/microbiogrow/*) — backup + GitHub Actions also runs
+      ↓
+act_runner on Proxmox — picks up Forgejo jobs
+      ↓
+Builds Docker image on host → pushes to ghcr.io → SSHs to DigitalOcean droplet
+```
+
+Both Forgejo runner and GitHub Actions run the same workflow files (`.github/workflows/`). Forgejo reads `.github/workflows/` and `.gitea/workflows/` — both work. Whichever finishes first wins; the second run is idempotent.
+
+### Runner setup
+
+| Property | Value |
+|----------|-------|
+| Binary | `/usr/local/bin/act_runner` (v0.3.1) |
+| Config/registration | `/opt/act_runner/.runner` |
+| Systemd service | `act_runner.service` |
+| Working directory | `/opt/act_runner/` |
+| Runner name | `proxmox-runner` |
+| Label | `ubuntu-latest` (host execution — no Docker container) |
+| Forgejo URL | `http://localhost:3000` |
+| Parallelism | `maxParallel=1` — one job at a time across ALL repos |
+
+### Re-registering the runner
+
+If the runner loses its connection or you need to change labels:
+
+1. Get a fresh registration token: Forgejo UI → Site Administration → Actions → Runners → **Create new runner** (tokens are one-time use)
+2. Run from `/opt/act_runner/`:
+
+```bash
+systemctl stop act_runner
+
+act_runner register \
+  --instance http://localhost:3000 \
+  --token <FRESH_TOKEN_FROM_UI> \
+  --name proxmox-runner \
+  --labels "ubuntu-latest" \
+  --no-interactive
+
+systemctl start act_runner
+```
+
+3. Verify: `journalctl -u act_runner -n 5 --no-pager` — should show `labels: [ubuntu-latest], declare successfully`
+
+**Critical:** Run `act_runner register` from `/opt/act_runner/` (the service's WorkingDirectory). If you run it from another directory, the `.runner` file gets written there and the service uses the old registration.
+
+### Why `ubuntu-latest` without `docker://`
+
+The label `ubuntu-latest:docker://node:20-bullseye-slim` (the old config) ran each job inside a Docker container — that container has no Docker CLI, so `docker build` fails. Removing the `docker://` prefix maps `ubuntu-latest` to the host shell, where Docker is installed.
+
+### Why actions/checkout etc. work but appleboy/ssh-action doesn't
+
+Forgejo's action resolver (`code.forgejo.org`) mirrors popular actions:
+- ✅ `actions/checkout`, `actions/setup-node`
+- ✅ `docker/setup-buildx-action`, `docker/login-action`, `docker/build-push-action`, `docker/metadata-action`
+- ❌ `appleboy/ssh-action`, `appleboy/scp-action` — not mirrored, causes "repository not found"
+
+**Fix pattern** — replace any `appleboy/ssh-action` step with:
+
+```yaml
+- name: Deploy via SSH
+  env:
+    SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+    SSH_HOST: ${{ secrets.SSH_HOST }}
+    SSH_USER: ${{ secrets.SSH_USERNAME }}
+    GHCR_TOKEN: ${{ secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+  run: |
+    set -euo pipefail
+    KEY_FILE="$(mktemp)"
+    chmod 600 "$KEY_FILE"
+    printf '%s' "$SSH_KEY" > "$KEY_FILE"
+
+    SSH_OPTS="-i $KEY_FILE -o StrictHostKeyChecking=no -o BatchMode=yes -p 22"
+
+    ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" bash -s << REMOTE
+      set -e
+      # Remote commands here
+      # ${GHCR_TOKEN} expands (runner-side) — it's in the env block above
+      # Remote shell variables must be escaped: \${MY_VAR} and \$(command)
+    REMOTE
+    rm -f "$KEY_FILE"
+```
+
+### Heredoc escaping rules
+
+| Syntax | Behavior |
+|--------|----------|
+| `<< REMOTE` (unquoted) | Runner-side env vars like `${GHCR_TOKEN}` expand before SSH; remote vars must use `\${VAR}` |
+| `<< 'REMOTE'` (single-quoted) | Nothing expands — `${{ secrets.X }}` also doesn't expand (expressions run at parse time, not here) |
+| `${{ secrets.X }}` in heredoc | **Never works inside heredocs** — must be exposed via `env:` block and referenced as `${MY_ENV_VAR}` |
+
+### Monitoring the runner
+
+```bash
+# Live log feed
+journalctl -u act_runner -f
+
+# Check status
+systemctl status act_runner
+
+# Recent task history
+journalctl -u act_runner -n 50 --no-pager | grep task
+```
+
+---
+
+## Xylo Service (MBG_xylo)
+
+Added April 2026. Xylo AI/LLM functionality extracted from the monolith backend into an independent container.
+
+### Repo
+
+- Forgejo: `localhost:2222/MBGAI.io/MBG_xylo.git`
+- No GitHub mirror (Forgejo-only)
+- CI: `.gitea/workflows/deploy-xylo.yml`
+
+### Container
+
+| Property | Value |
+|----------|-------|
+| Image | `ghcr.io/microbiogrow/mbgxylo` |
+| Tags | `prod`, `sha-<short>` |
+| Port | `8100` (internal only, no host binding) |
+| Health check | `GET /health` |
+| Container name | `deepsoil_xylo_prod` |
+| Network | `shared-network` |
+
+### Deploy flow
+
+```
+Push to MBG_xylo/main
+      ↓
+Forgejo runner:
+  1. Checkout + build TypeScript
+  2. docker/setup-buildx-action
+  3. docker/login-action → ghcr.io (uses GHCR_PAT)
+  4. docker/build-push-action → ghcr.io/microbiogrow/mbgxylo:prod
+  5. Smoke test (local container, port 18100)
+  6. SSH to server → docker compose pull + up --no-deps xylo-service
+  7. Health check via docker exec curl http://localhost:8100/health
+```
+
+### Triggering a deploy
+
+The workflow triggers on any push to `main`. For a no-code trigger:
+
+```bash
+cd /opt/dev/repos/DSAI/MBG_xylo
+git commit --allow-empty -m "chore: trigger deploy"
+git push origin main
+```
+
+### Server env additions required
+
+Add to `/var/www/deepsoil-current/.env` before first deploy:
+
+```
+XYLO_TAG=prod
+INTERNAL_SERVICE_KEY=<same 32-byte hex value as in backend>
+```
+
+`INTERNAL_SERVICE_KEY` is a shared secret for service-to-service auth between xylo and the backend's `/internal/tokens/*` endpoints. Generate with `openssl rand -hex 32` and use the same value in both containers (both read from the shared `.env` file).
+
+### Manual xylo-only restart
+
+```bash
+ssh user@<server>
+cd /var/www/deepsoil-current
+docker compose -f docker-compose.prod.yml up -d --no-deps xylo-service
+docker logs deepsoil_xylo_prod --tail 50
+```
+
+### Port architecture addition
+
+| Service | Port | Container Name |
+|---------|------|---------------|
+| Xylo | 8100 (internal) | `deepsoil_xylo_prod` |
