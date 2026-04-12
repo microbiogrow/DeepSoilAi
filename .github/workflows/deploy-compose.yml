@@ -34,7 +34,7 @@ jobs:
       - name: Checkout repository
         id: checkout
         continue-on-error: true
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Fallback checkout with retry
         if: steps.checkout.outcome == 'failure'
@@ -68,6 +68,7 @@ jobs:
           exit 1
 
       - name: Copy and apply compose changes on production server
+        if: secrets.PROD_SSH_KEY != ''
         env:
           SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
           SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
