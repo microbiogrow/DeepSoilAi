@@ -67,7 +67,7 @@ jobs:
           KEY_FILE="$(mktemp)"
           trap 'rm -f "$KEY_FILE"' EXIT
           chmod 600 "$KEY_FILE"
-          printf '%s' "$SSH_KEY" > "$KEY_FILE"
+          printf '%s\n' "$SSH_KEY" > "$KEY_FILE"
 
           SSH_OPTS="-i $KEY_FILE -o StrictHostKeyChecking=no -o BatchMode=yes -p 22"
 
