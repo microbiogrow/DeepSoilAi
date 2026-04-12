@@ -65,6 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           KEY_FILE="$(mktemp)"
+          trap 'rm -f "$KEY_FILE"' EXIT
           chmod 600 "$KEY_FILE"
           printf '%s' "$SSH_KEY" > "$KEY_FILE"
 
@@ -111,4 +112,3 @@ jobs:
 
             echo "Compose deployment complete"
 REMOTE
-          rm -f "$KEY_FILE"
