@@ -20,7 +20,7 @@
 
 **and**
 
-**Wasswa Larry Ssebagala**, a Ugandan national, holder of [Passport / National ID] No. **[Document Number]**, residing at **[Address]**, Kigali, Republic of Rwanda (hereinafter referred to as the **"Appointee"** or **"Director"**)
+**Wasswa Larry Ssebagala**, a Rwandan national, holder of National ID No. **1199180204778146**, residing at **KIMIRONKO KK 15 Ave**, Kigali, Republic of Rwanda (hereinafter referred to as the **"Appointee"** or **"Director"**)
 
 MBG and the Appointee are each referred to herein individually as a **"Party"** and collectively as the **"Parties."**
 
@@ -106,7 +106,9 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 ## 6. Director's Fee
 
-6.1 In consideration of the Appointee's acceptance of appointment and the duties and obligations undertaken under this Agreement, MBG shall pay to the Appointee a **Director's Fee** of **USD $2,400 per year** (**USD $200 per month**), payable **quarterly in arrears** (i.e., USD $600 per quarter), within 15 days of the end of each calendar quarter.
+6.1 In consideration of the Appointee's acceptance of appointment and the duties and obligations undertaken under this Agreement, MBG shall pay to the Appointee a **Director's Fee** of **USD $3,000 per year** (**USD $250 per month**), payable **quarterly in arrears** (i.e., USD $750 per quarter), within 15 days of the end of each calendar quarter.
+
+6.1.1 **Revenue trigger.** The Director's Fee shall not accrue or become payable until the first full calendar month following the month in which MBG Ubuzima Ltd receives its first enterprise license payment from a Client. During the pre-revenue period, the Appointee's sole financial entitlement under this Agreement is the expense reimbursement provided in Clause 7.
 
 6.2 The Director's Fee is the sole remuneration payable to the Appointee in respect of the director appointment under this Agreement. It is expressly separate from and in addition to any compensation, fees, success fees, retainer payments, or services revenue to which the Appointee or Aqua-Matrix Ltd may be entitled under the separate Authorized Implementation Partner Agreement between MBG Ubuzima Ltd and Aqua-Matrix Ltd.
 
@@ -139,7 +141,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 - Client and prospect lists, contact details, and relationship intelligence;
 - Any other information designated as confidential by MBG.
 
-8.2 The Appointee agrees to keep all such confidential information strictly confidential and not to disclose it to any third party — including Aqua-Matrix Ltd, Mr Weir, or any other party — without prior written consent from MBG, except as required by Rwandan law or valid court order.
+8.2 The Appointee agrees to keep all such confidential information strictly confidential and not to disclose it to any third party — including Aqua-Matrix Ltd or any other party — without prior written consent from MBG, except as required by Rwandan law or valid court order.
 
 8.3 This confidentiality obligation shall survive the termination of this Agreement for a period of **five (5) years** from the date of termination.
 
@@ -221,7 +223,7 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 ## 14. Relationship with Aqua-Matrix Ltd Partner Agreement
 
-14.1 The Appointee's role under this Agreement is entirely separate from the role and compensation of Aqua-Matrix Ltd, the company owned by the Appointee and Mr Weir, under the Authorized Implementation Partner Agreement between MBG Ubuzima Ltd and Aqua-Matrix Ltd (the **"Partner Agreement"**).
+14.1 The Appointee's role under this Agreement is entirely separate from the role and compensation of Aqua-Matrix Ltd, the company of which the Appointee is the Named Principal, under the Authorized Implementation Partner Agreement between MBG Ubuzima Ltd and Aqua-Matrix Ltd (the **"Partner Agreement"**).
 
 14.2 Nothing in this Agreement affects, modifies, or supplements the financial terms, rights, or obligations under the Partner Agreement.
 
@@ -273,13 +275,13 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 Signature: ___________________________
 
-Name: ___________________________
+Name: James Alfred Schmidt
 
-Title: ___________________________
+Title: Managing Member, Micro Bio Grow LLC
 
 Date: ___________________________
 
-Address for notices: ___________________________
+Address for notices: 5 Timber Drive, Caldwell, NJ 07006
 
 ---
 
@@ -287,13 +289,13 @@ Address for notices: ___________________________
 
 Signature: ___________________________
 
-Full Legal Name: ___________________________
+Full Legal Name: Wasswa Larry Ssebagala
 
 Date: ___________________________
 
-Address for notices: ___________________________
+Address for notices: KIMIRONKO KK 15 Ave, Kigali, Rwanda
 
-Passport / ID Number: ___________________________
+Passport / ID Number: 1199180204778146
 
 ---
 

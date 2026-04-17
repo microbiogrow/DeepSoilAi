@@ -27,7 +27,6 @@
 
 | Scenario | Success fee | Services | Retainer (partial) | **Aqua-Matrix Year 1** |
 |---|---|---|---|---|
-| Paid Pilot — 1 district | $2,500 | $12,000 | — | **$14,500** |
 | Provincial — 1 province | $8,000 | $32,000 | $6,000 | **$46,000** |
 | **National — all Rwanda** | **$20,000** | **$59,000** | **$10,000** | **$89,000** |
 | National + MINAGRI | $50,000 | $80,000 | $25,000 | **$155,000** |

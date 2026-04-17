@@ -16,7 +16,7 @@ This Authorized Implementation Partner Agreement (this "Agreement") is entered i
 
 and
 
-**Aqua-Matrix Ltd**, a company duly incorporated under the laws of Rwanda with registration number **121341553** ("Partner"), whose named principals are Mr Wasswa Larry Ssebagala and Mr Marlon Weir (each a "Named Principal," collectively the "Named Principals").
+**Aqua-Matrix Ltd**, a company duly incorporated under the laws of Rwanda with registration number **121341553** ("Partner"), whose named principal is Mr Wasswa Larry Ssebagala (the "Named Principal").
 
 The Company and the Partner are each referred to herein as a "Party" and collectively as the "Parties."
 
@@ -70,7 +70,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **"Minimum Rate Card"** means the schedule of minimum service rates below which the Partner may not price implementation or support services to Clients, as set out in Schedule A.
 
-**"Named Principals"** means Mr Wasswa Larry Ssebagala and Mr Marlon Weir, each of whom must remain an active principal, director, or equivalent officer of Aqua-Matrix Ltd throughout the term of this Agreement.
+**"Named Principal"** means Mr Wasswa Larry Ssebagala, who must remain an active principal, director, or equivalent officer of Aqua-Matrix Ltd throughout the term of this Agreement.
 
 **"Non-Compete Period"** means the period commencing on the Effective Date and ending twenty-four (24) months following the termination or expiry of this Agreement.
 
@@ -108,9 +108,9 @@ In this Agreement, the following terms have the meanings set out below:
 
 ## ARTICLE 3 — NAMED PRINCIPALS
 
-**3.1 Requirement.** The Company's appointment of the Partner under this Agreement is personal to the Named Principals. Both Mr Wasswa Larry Ssebagala and Mr Marlon Weir must remain active Named Principals of Aqua-Matrix Ltd — as directors, shareholders, or equivalent active officers — at all times during the term of this Agreement.
+**3.1 Requirement.** The Company's appointment of the Partner under this Agreement is personal to the Named Principal. Mr Wasswa Larry Ssebagala must remain an active Named Principal of Aqua-Matrix Ltd — as director, shareholder, or equivalent active officer — at all times during the term of this Agreement.
 
-**3.2 Exit Event.** If either Named Principal ceases to be an active principal of Aqua-Matrix Ltd for any reason — including resignation, removal, incapacity, or death — the Company shall have the right, at its sole election, to:
+**3.2 Exit Event.** If the Named Principal ceases to be an active principal of Aqua-Matrix Ltd for any reason — including resignation, removal, incapacity, or death — the Company shall have the right, at its sole election, to:
 
 (a) renegotiate the terms of this Agreement with the remaining principals; or
 (b) terminate this Agreement on thirty (30) days' written notice.
@@ -672,7 +672,7 @@ Nothing in this DPA confers on the Partner any ownership rights, commercial righ
 
 **CLIENT REGISTRATION NOTICE**
 
-*To:* [Company designated contact email]
+*To:* code@mbgai.io
 
 | Field | Response |
 |---|---|

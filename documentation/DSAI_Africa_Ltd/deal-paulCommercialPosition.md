@@ -198,6 +198,8 @@ Your job at the RAB table is to negotiate an arrangement that is mutually benefi
 
 **On Government Relationships — Exclusivity and Authorized Representation:**
 
+Aqua-Matrix Ltd is the **exclusive** authorized implementation partner for MBG Ubuzima Ltd within Rwanda for the term of the Authorized Partner Agreement. MBG will not directly engage another implementation partner for Rwanda-based deployment of the DeepSoilAI platform during this period. MBG's right-of-first-refusal structure for EAC expansion countries remains separate and does not limit this Rwanda exclusivity.
+
 You are the authorized government representative for MBG Ubuzima Ltd in Rwanda. This means: (1) All conversations between MBG and Rwandan government bodies (RAB, RICA, MINAGRI, or any other ministry) related to the DeepSoilAI platform happen with your involvement or at your direction; (2) Any government body, institution, or prospect that you formally introduce to MBG is exclusively yours under the 24-month attribution window in the Success Fees section — you earn the success fee on any resulting deal; (3) If a government body approaches MBG directly without having been introduced by you, MBG defers that inquiry back to you as the authorized partner. This structure protects your government relationships and ensures all official conversations happen through a single, consistent channel managed by you.
 
 **Your financial recognition for the data work:**
