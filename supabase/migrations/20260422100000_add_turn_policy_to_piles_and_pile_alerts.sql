@@ -137,4 +137,4 @@ CREATE POLICY "Service role full access pile alerts"
 
 CREATE INDEX IF NOT EXISTS idx_piles_active_stages_eval
   ON public.piles (turn_policy_evaluated_at)
-  WHERE current_stage IN ('Active', 'Pre-Cook', 'Thermophilic', 'Mesophilic (Cooling)');
+  WHERE current_stage IN ('Prep', 'Active', 'Mature');
