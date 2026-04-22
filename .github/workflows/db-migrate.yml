@@ -112,6 +112,34 @@ jobs:
           supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
           echo "Project linked successfully"
 
+      - name: Repair orphaned remote migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        working-directory: supabase
+        run: |
+          # If a migration was applied directly to the remote DB (via dashboard or
+          # direct CLI) without a committed local file, `db push` will fail with
+          # "Remote migration versions not found in local migrations directory."
+          # This step detects those orphaned remote versions and marks them as
+          # reverted so the push can proceed.
+          echo "Scanning for remote migrations with no local .sql file..."
+          ORPHANS=$(supabase migration list --password "${{ secrets.SUPABASE_DB_PASSWORD }}" 2>&1 \
+            | grep -oE '[0-9]{14}' | sort -u)
+          REPAIRED=0
+          for version in $ORPHANS; do
+            if ! ls "migrations/${version}_"*.sql 2>/dev/null | grep -q .; then
+              echo "  Repairing remote-only migration: ${version}"
+              supabase migration repair --status reverted "${version}" \
+                --password "${{ secrets.SUPABASE_DB_PASSWORD }}"
+              REPAIRED=$((REPAIRED + 1))
+            fi
+          done
+          if [ "$REPAIRED" -eq 0 ]; then
+            echo "  No orphaned remote migrations found."
+          else
+            echo "  Repaired ${REPAIRED} orphaned migration(s)."
+          fi
+
       - name: List pending migrations
         working-directory: supabase
         run: |
