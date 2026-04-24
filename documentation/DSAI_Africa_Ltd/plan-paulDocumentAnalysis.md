@@ -285,18 +285,95 @@ These are different Kigali districts. Use the RDB-registered address in the agre
 
 ---
 
+---
+
+## Part XII — RICA Market Authorization Application (March 2026)
+
+**Status:** Submitted by Larry / Aqua-Matrix. MBG review complete April 24, 2026. Revised version to be submitted after MBG Ubuzima Ltd RDB registration.
+
+Larry submitted a formal Market Authorization Application to RICA (Rwanda Institute for Conservation Agriculture), Bugesera District, Eastern Province, dated March 2026. Submitted under Aqua-Matrix Ltd as "Authorised African Representative of DeepSoilAI (USA)." Signed by Wasswa Larry Ssebagala, General Manager. Contact details on document: xylo@deepsoil.ai and deepsoil.ai (MBG-owned assets — used correctly).
+
+### Strategic Positives
+
+| Finding | Assessment |
+|---|---|
+| Contact: xylo@deepsoil.ai / deepsoil.ai | MBG's own assets used — confirms alignment and control |
+| 3-phase regulatory pathway documented | Accurate: RICA review → RAB field trial → RICA commercial licence |
+| Timeline: 9–15 months to commercial licence | Aligns with MBG planning; updated estimate = early 2027 from March 2026 submission |
+| Pilot geography: Central + Eastern Province | Matches Larry's own Execution Plan; Eastern Province is MINAGRI drought priority |
+| Pricing tiers accurately described | $0 / $3 / $15 / Enterprise — matches MBG commercial position |
+| PSTA 5 alignment documented | Strong section — positions DeepSoilAI inside Rwanda's national agriculture strategy |
+| Data localization commitment | Consistent with MBG's data architecture position (Rwanda-hosted farmer data) |
+| Donor channels named | WFP, IFAD, USAID, GIZ — matches Larry's Execution Plan outreach targets |
+| Document quality | High. Demonstrates regulatory literacy and active government engagement. |
+
+### Issues Requiring Correction in Revised Filing
+
+**Issue 1 — MBG Ubuzima Ltd not named (Critical)**
+The application was filed before MBG Ubuzima Ltd was registered. The revised filing must name MBG Ubuzima Ltd as the principal Rwanda-registered technology deployment entity. Aqua-Matrix role should be described as "authorized local implementation partner" — not the applicant principal.
+- **Fix:** MBG Ubuzima Ltd listed as applicant / principal entity; Aqua-Matrix named as authorized implementation partner under MBG Ubuzima Ltd.
+- **Timing:** User registering MBG Ubuzima Ltd with RDB on April 24, 2026. Revised filing after registration number issued.
+
+**Issue 2 — "Authorised African Representative" scope (High)**
+Section 1 and cover page describe Aqua-Matrix as "Authorised African Representative" — language implying all 54 countries. MBG's agreed scope is Rwanda exclusivity with EAC right-of-first-refusal.
+- **Fix:** Replace with "Authorised Rwanda and East African Community Implementation Partner."
+
+**Issue 3 — Commercial licence timeline understated (Medium)**
+Section 8.4 estimates commercial licence by "late 2026." With March 2026 RICA submission and 9–15 month review window, realistic best case is Q1 2027. Filing a target of late 2026 risks credibility with RICA reviewers if the process runs on the normal timeline.
+- **Fix:** Update projected commercial licence target to early 2027. This is a conservative, credible commitment.
+
+**Issue 4 — Section 6.6 "owned by Rwanda" data language (High)**
+Direct quote from Larry's Section 6.6: "This database — owned by Rwanda, managed through its institutions." This framing attributes IP ownership to Rwanda, which conflicts with MBG's IP position. The data is hosted in Rwanda; MBG Ubuzima Ltd retains IP and licensing rights.
+- **Fix:** Replace with: "This national soil intelligence database is hosted within Rwanda's borders, accessible to government institutions under licensing terms, and managed with full regulatory transparency — supporting Rwanda's long-term agricultural data sovereignty."
+
+**Issue 5 — 500,000 farmers by 2030 commitment (Low)**
+Ambitious scale claim in a regulatory document. Acceptable if framed as an aspirational PSTA 5-aligned target. No action required unless RICA follows up asking for a binding deployment plan.
+
+### Revised Filing Plan
+
+| Action | Owner | Timing |
+|---|---|---|
+| MBG Ubuzima Ltd RDB registration | James (user) | April 24, 2026 |
+| Revised RICA application drafted | MBG / Larry collaboration | Within 2 weeks of RDB registration |
+| MBG Ubuzima RDB number added to revised filing | MBG | After registration |
+| Revised filing submitted to RICA | Aqua-Matrix (Larry) as implementation partner | After MBG Ubuzima registration confirmed |
+
+### Regulatory Timeline (Updated)
+
+| Milestone | Estimate | Notes |
+|---|---|---|
+| RICA application filed | March 2026 (done) | Initial filing by Aqua-Matrix; revised filing pending |
+| Revised RICA application filed | May 2026 | After MBG Ubuzima registration |
+| RICA review window | 9–15 months from submission | Clock may reset on revised filing |
+| RICA commercial licence issued | **Early 2027** | Updated from "late 2026" |
+| RAB enterprise license executed | Mid 2027 | 3–6 months post-RICA licence |
+| First RAB invoice | H2 2027 | Per realistic Execution Plan |
+
+---
+
 ## Part XI — Action Items
 
-Listed in priority order.
+Listed in priority order. Updated April 24, 2026.
 
-1. **Respond to NDA redline** — three pushback items (nationality, Marlon's role, "exclusive") + corrections (Section 5.2 name, phone number, address)
-2. **Confirm Larry's nationality** — ask for passport or NID card image
-3. **Marlon Weir / RDB** — either register Marlon as Aqua-Matrix director before Partner Agreement, or draft a Personal Guarantee for him
-4. **Confirm Aqua-Matrix activity codes** — Larry to confirm A0161 covers technology implementation or file amendment
-5. **Data hosting infrastructure** — MBG to determine Rwanda-compliant hosting solution before RICA application can be submitted (this is on MBG's critical path, not Larry's)
-6. **Phase 1 RAB license pricing** — confirm strategy to stay below RWF 50M threshold (~$38K) for direct procurement
-7. **Execution Plan numbers** — align internal financial projections to Execution Plan timeline (Month 24 = $60–120K), not Business Plan ($1.15M Year 1)
-8. **Await NDA return** (with our corrections incorporated) before moving to Partner Agreement negotiation
+### Completed
+1. ~~**Respond to NDA redline**~~ — Done. Changes incorporated; NDA executed by Larry.
+2. ~~**Confirm Larry's nationality**~~ — Resolved. Confirmed Rwandan (passport issued Gasabo). NDA and Director Agreement updated.
+
+### Active / Immediate
+3. **James to countersign NDA** — Larry has signed. James must sign and return the executed NDA to Larry. This is the immediate next step.
+4. **Register MBG Ubuzima Ltd with RDB** — User registering April 24, 2026. Once RDB number issued, all agreements and the RICA revised filing can be completed with the correct entity.
+5. **Build revised RICA application** — After MBG Ubuzima RDB registration. Add MBG Ubuzima as principal, fix scope language, fix data ownership language, update timeline to early 2027. Larry submits revised version.
+6. **Send Larry feedback report** — Acknowledge the RICA application, commend the quality, communicate MBG Ubuzima as principal entity, request revised filing after registration.
+
+### Pending
+7. **Marlon Weir / RDB** — Either register Marlon as Aqua-Matrix director before Partner Agreement, or draft a Personal Guarantee. Decision: James to engage Marlon directly; handle separately from Aqua-Matrix NDA.
+8. **Confirm Aqua-Matrix activity codes** — Larry to confirm A0161 covers technology implementation or file RDB amendment.
+9. **Data hosting infrastructure** — MBG to determine Rwanda-compliant hosting solution. This is on MBG's critical path. Options: AWS af-south-1 (Johannesburg, EAC-compliant designation), or Kigali local partner hosting.
+10. **Phase 1 RAB license pricing** — Confirm strategy to stay below RWF 50M (~$38K) for direct procurement in Year 1.
+11. **Partner Agreement** — Finalize and harden. Watch for Larry re-raising: territory (54 countries), duration (perpetual), client ownership on termination.
+12. **Director Agreement** — Finalize execution-ready version. Revenue-contingency clause confirmed.
+13. **Commercial letter** — Remove Paid Pilot row (RAB does not do paid pilots per Larry). Confirm data carve-out language. Confirm exclusivity section matches NDA.
+14. **Aqua-Matrix address discrepancy** — Confirm with Larry: RDB cert shows Remera, Gasabo; his NDA sig block shows 1 KN 78 St, NYARUGENGE. Which is current operating address?
 
 ---
 
