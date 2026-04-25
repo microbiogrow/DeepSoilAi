@@ -1,16 +1,16 @@
-# MBG — MBG Ubuzima Entity Structure
+# MBG — MicroBioGrow Ubuzima Ltd Entity Structure
 ### Internal Document — MBG / Micro Bio Grow LLC Eyes Only | March 2026
 
 ---
 
 ## Entity Name Decision
 
-**Recommended name: MBG Ubuzima Ltd**
+**Registered name: MicroBioGrow Ubuzima Ltd** (trading as **MBG Ubuzima**)
 
 | Option | Pros | Cons |
 |---|---|---|
-| MBG Ubuzima Ltd | Clean brand; government-facing; EAC-portable; matches product name RAB already knows | None significant |
-| MBG MBG Ubuzima Ltd | Shows parent company connection | Wordier; less professional in government contracts |
+| MicroBioGrow Ubuzima Ltd | Clean brand; government-facing; EAC-portable; matches product name RAB already knows | None significant |
+| Micro Bio Grow Ubuzima Ltd | Shows parent company connection | Wordier; less professional in government contracts |
 | Micro Bio Grow Africa Ltd | Reflects parent LLC directly | Disconnected from product brand; weaker for product sales |
 
 **Rule:** Larry and Marlon's services company (Company 2) must NOT contain the words "DeepSoilAI," "DSAI," or "Micro Bio Grow" in its registered name. This protects MBG's brand ownership and prevents confusion about who owns the product. Their company should carry a neutral or locally-branded name.
@@ -26,7 +26,7 @@ Micro Bio Grow LLC
         │
         │  100% ownership
         ▼
-MBG Ubuzima Ltd
+MicroBioGrow Ubuzima Ltd
 (Kigali, Rwanda — registered with RDB)
         │
         │  Authorized Implementation Partner Agreement (subcontract)
@@ -37,7 +37,7 @@ Aqua-Matrix Ltd
 
 ---
 
-## MBG Ubuzima Ltd — Registration Details
+## MicroBioGrow Ubuzima Ltd — Registration Details
 
 **Jurisdiction:** Republic of Rwanda
 **Registration body:** Rwanda Development Board (RDB) One-Stop Center
@@ -58,32 +58,32 @@ Aqua-Matrix Ltd
 ## Intercompany IP License Agreement
 
 **Licensor:** Micro Bio Grow LLC (USA)
-**Licensee:** MBG Ubuzima Ltd (Rwanda)
+**Licensee:** MicroBioGrow Ubuzima Ltd (Rwanda)
 **Scope:** Exclusive license to use, market, and sublicense the DeepSoilAI platform within the territory of Rwanda (and optionally, the East African Community upon written extension)
-**Duration:** Perpetual while MBG Ubuzima Ltd remains 100% owned by MBG LLC
+**Duration:** Perpetual while MicroBioGrow Ubuzima Ltd remains 100% owned by MBG LLC
 **Termination trigger:** Automatic termination if MBG LLC ownership of the subsidiary falls below 100%, or upon any attempted unauthorized transfer of shares
 **Royalty:** Intercompany royalty rate to be set for tax efficiency (consult with accountant; Rwanda-US treaty terms apply)
 **Governing law:** New Jersey, USA
 
 **Key protective clauses to include:**
-- All IP created or derived during operations of MBG Ubuzima Ltd vests exclusively in MBG LLC
-- MBG Ubuzima Ltd cannot sublicense beyond the Authorized Implementation Partner Agreement without MBG written approval
+- All IP created or derived during operations of MicroBioGrow Ubuzima Ltd vests exclusively in MBG LLC
+- MicroBioGrow Ubuzima Ltd cannot sublicense beyond the Authorized Implementation Partner Agreement without MBG written approval
 - MBG LLC retains full rights to terminate the license and wind down the subsidiary without court approval if wholly owned
 
 ---
 
 ## Director Appointment Agreement — Larry
 
-**Appointing party:** Micro Bio Grow LLC (acting as sole shareholder of MBG Ubuzima Ltd)
+**Appointing party:** Micro Bio Grow LLC (acting as sole shareholder of MicroBioGrow Ubuzima Ltd)
 **Appointee:** Larry [Last Name]
 **Title:** In-Country Representative / Country Director
 **Nature of role:** Local representative appointment to satisfy RDB registration and government procurement requirements — NOT an executive or decision-making authority role
 
 **Critical restrictions to include in the agreement:**
 
-1. **No authority to contract** — Larry cannot enter into any agreement, MOU, license, or commitment on behalf of MBG Ubuzima Ltd without prior written approval from MBG LLC
-2. **No financial authority** — Larry cannot open bank accounts, incur expenses, or make payments on behalf of MBG Ubuzima Ltd without written MBG authorization
-3. **No equity** — The appointment confers no equity, ownership interest, profit share, or claim on the assets of MBG Ubuzima Ltd
+1. **No authority to contract** — Larry cannot enter into any agreement, MOU, license, or commitment on behalf of MicroBioGrow Ubuzima Ltd without prior written approval from MBG LLC
+2. **No financial authority** — Larry cannot open bank accounts, incur expenses, or make payments on behalf of MicroBioGrow Ubuzima Ltd without written MBG authorization
+3. **No equity** — The appointment confers no equity, ownership interest, profit share, or claim on the assets of MicroBioGrow Ubuzima Ltd
 4. **Fiduciary duty to MBG** — Larry's duty as director runs to MBG LLC as sole shareholder; he cannot act against MBG's interests
 5. **Immediate removal right** — MBG LLC can remove and replace Larry as director at any time by written notice, without cause, without compensation
 6. **Confidentiality** — All proprietary information, pricing, contracts, and business plans of MBG / DeepSoilAI are confidential; cannot be shared outside the scope of the role
@@ -94,14 +94,14 @@ Aqua-Matrix Ltd
 
 ## Authorized Implementation Partner Agreement — Aqua-Matrix Ltd
 
-**Principal:** MBG Ubuzima Ltd (on behalf of MBG LLC)
+**Principal:** MicroBioGrow Ubuzima Ltd (on behalf of MBG LLC)
 **Partner:** Aqua-Matrix Ltd (RDB No. 121341553; owned by Larry & Marlon)
 **Scope:** Exclusive right to deliver implementation, training, onboarding, and field support services for DeepSoilAI deployments within Rwanda
 
 **Revenue structure:**
 - Success fee: [X]% of total contract value for government/institutional contracts directly facilitated by Partner
 - Services revenue: 100% retained by Aqua-Matrix Ltd for all billable implementation and training work
-- Annual support retainer: [X]% of each active client's annual license fee, paid quarterly by MBG Ubuzima Ltd to Aqua-Matrix Ltd
+- Annual support retainer: [X]% of each active client's annual license fee, paid quarterly by MicroBioGrow Ubuzima Ltd to Aqua-Matrix Ltd
 
 **Key protective clauses:**
 - Aqua-Matrix Ltd has NO rights to the DeepSoilAI platform, IP, source code, or data
@@ -109,7 +109,7 @@ Aqua-Matrix Ltd
 - Partner exclusivity within Rwanda territory is conditional on annual performance minimums (e.g., one active government renewal per year)
 - Both Larry AND Marlon must remain named principals; if either exits, MBG has the right to renegotiate or terminate the agreement
 - MBG retains the right to directly service any client if Partner underperforms or breaches the agreement
-- All client contracts are signed by MBG Ubuzima Ltd — not by Aqua-Matrix Ltd
+- All client contracts are signed by MicroBioGrow Ubuzima Ltd — not by Aqua-Matrix Ltd
 - Aqua-Matrix Ltd cannot contact RAB or other institutional clients regarding pricing, licensing terms, or contract renewal without MBG involvement
 
 ---
@@ -131,8 +131,8 @@ They should register under a neutral or locally-meaningful name. Suggested categ
 - Rwanda corporate tax rate: 30% on net profits
 - Rwanda withholding tax on dividends/royalties to foreign entities: 15% (standard); verify treaty rate with NJ
 - MBG LLC should establish a separate Stripe / payment account for Africa revenue tracking
-- Intercompany royalty payments from MBG Ubuzima Ltd to MBG LLC should be documented under the IP License Agreement and reviewed by an accountant familiar with both US LLC taxation and Rwandan corporate tax
-- **Mauritius Holdco option (for later):** If annual contract value exceeds $500K, inserting a Mauritius holding company between MBG LLC and MBG Ubuzima Ltd reduces withholding tax on royalties due to the Rwanda-Mauritius double tax treaty. Not worth the complexity at pilot stage.
+- Intercompany royalty payments from MicroBioGrow Ubuzima Ltd to MBG LLC should be documented under the IP License Agreement and reviewed by an accountant familiar with both US LLC taxation and Rwandan corporate tax
+- **Mauritius Holdco option (for later):** If annual contract value exceeds $500K, inserting a Mauritius holding company between MBG LLC and MicroBioGrow Ubuzima Ltd reduces withholding tax on royalties due to the Rwanda-Mauritius double tax treaty. Not worth the complexity at pilot stage.
 
 ---
 
@@ -145,9 +145,9 @@ They should register under a neutral or locally-meaningful name. Suggested categ
 | Draft Director Appointment Agreement for Larry | MBG / Counsel | Month 1 |
 | Draft Intercompany IP License Agreement | MBG / US Counsel | Month 1 |
 | Draft Authorized Implementation Partner Agreement | MBG / Counsel | Month 1 |
-| Register MBG Ubuzima Ltd with RDB | Counsel / MBG | Month 1 |
+| Register MicroBioGrow Ubuzima Ltd with RDB | Counsel / MBG | Month 1 |
 | Confirm Larry & Marlon have registered their services company | Larry + Marlon | Month 1 |
-| Set up Rwanda bank account for MBG Ubuzima Ltd | MBG / Counsel | Month 2 |
+| Set up Rwanda bank account for MicroBioGrow Ubuzima Ltd | MBG / Counsel | Month 2 |
 | Obtain international business / E&O insurance covering African operations | MBG | Before any RAB contract signing |
 
 ---

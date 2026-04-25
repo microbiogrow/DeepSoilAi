@@ -65,12 +65,12 @@ All payments described in this letter — success fees, annual support retainer,
 
 **Rate:** 10% of the first-year contract value.
 
-| Deal type | First-year value | Success fee |
-|---|---|---|
-| RAB Provincial License | $80,000 | $8,000 |
-| RAB National License | $200,000 | $20,000 |
-| RAB National + Multi-Department | $500,000 | $50,000 |
-| Second institutional client | $50,000 | $5,000 |
+| Deal type | Enrolled farms (est.) | First-year value | Success fee |
+|---|---|---|---|
+| RAB Provincial License | 10,000–30,000 | $150,000–$300,000 | $15,000–$30,000 |
+| RAB National License | 100,000+ | $500,000–$1,000,000 | $50,000–$100,000 |
+| RAB National + Multi-Department | 200,000+ | $1,000,000–$2,000,000 | $100,000–$200,000 |
+| Second institutional client | varies | $50,000–$150,000 | $5,000–$15,000 |
 
 **Paid:** Within 30 days of MBG receiving the client's first-year payment in full.
 
@@ -125,13 +125,14 @@ All rates above are minimums — Aqua-Matrix Ltd may bill higher where the clien
 
 **When it starts:** Month 7 of any active license (after the initial implementation phase is complete).
 
-**Rate:** 10% of the client's annual license fee. For clients with an annual license fee of $80,000 or more, a minimum retainer of $12,000 per year applies. No minimum floor applies below that threshold — the rate is 10% of the actual license fee.
+**Rate:** 10% of the client's annual license fee, with a minimum floor of $15,000 per year for any client with an annual license fee of $150,000 or more.
 
 | Active client | Annual license fee | Retainer earned per year |
 |---|---|---|
-| RAB National | $200,000 | $20,000 |
-| RAB + Second client ($50K) | $250,000 combined | $25,000 combined |
-| RAB + Two additional clients | $350,000 combined | $35,000 combined |
+| RAB Provincial (1–2 provinces) | $150,000–$300,000 | $15,000–$30,000 |
+| RAB National | $500,000–$1,000,000 | $50,000–$100,000 |
+| RAB National + second client ($100K) | $600,000–$1,100,000 combined | $60,000–$110,000 combined |
+| National + Multi-Department | $1,000,000–$2,000,000 | $100,000–$200,000 |
 
 Retainers stack. Each new client you maintain adds another retainer to the base. This is income that continues and grows without requiring a new deal to be closed.
 
@@ -141,16 +142,18 @@ Retainers stack. Each new client you maintain adds another retainer to the base.
 
 ## RAB Revenue Scenarios — What the Numbers Look Like
 
-RAB contracts typically progress in stages. The pathway from pilot to national is not a guarantee — it depends on the quality of the program you build and the relationships you maintain. But the economics at each stage are worth understanding clearly, because the scope you negotiate directly determines what you earn.
+There is no paid pilot phase. RAB evaluates the platform during the non-commercial validation trial (concurrent with the RICA review). Once RICA issues the commercial licence, RAB procures the platform as a production system — at whatever scope their programme mandate requires. The first commercial contract is the real contract. The difference between a provincial scope and a national mandate is the difference between a strong first year and a transformational one.
 
-| Scenario | RAB contract value | Your success fee | Your services (est. Year 1) | Your retainer (partial Year 1) | **Your total, Year 1** |
-|---|---|---|---|---|---|
-| Provincial License (1 province) | $80,000 | $8,000 | $32,000 | $6,000 | **~$46,000** |
-| National License (all Rwanda) | $200,000 | $20,000 | $69,000 | $10,000 | **~$99,000** |
-| National + Multi-Department (RAB + MINAGRI) | $500,000 | $50,000 | $95,000 | $25,000 | **~$170,000** |
-| Grant-funded national program (e.g., HBF $300K) | ~$150,000 license component | $15,000 | $80,000 | $7,500 | **~$103,000** |
+Pricing is anchored to enrolled farms per year, with a programme minimum. The per-farm model means the contract value scales directly with RAB’s deployment ambition — every additional district covered, every additional farmer enrolled, increases the contract value and your success fee proportionally.
 
-Trial and evaluation deployments are typically grant- or donor-funded proof-of-concept phases and do not generate platform licensing revenue. Any subsequent commercial deployment of the proven platform does generate success fees and retainer. The difference between a provincial scope and a national mandate is roughly $53,000 in your pocket in Year 1. The difference between national and a multi-department program is another $70,000 on top of that. This is why we want you at the table pushing for the broadest program RAB can commit to — not as a favour to MBG, but because the bigger the mandate, the more you earn.
+| Scenario | Enrolled farms (est.) | RAB contract value | Your success fee | Your services (est. Year 1) | Your retainer (Year 1 partial) | **Your total, Year 1** |
+|---|---|---|---|---|---|---|
+| Provincial scope (1–2 provinces) | 10,000–30,000 | $150,000–$300,000 | $15,000–$30,000 | $50,000–$70,000 | $7,500–15,000 | **~$73,000–$115,000** |
+| National licence (all Rwanda) | 100,000+ | $500,000–$1,000,000 | $50,000–$100,000 | $80,000–$120,000 | $25,000–50,000 | **~$155,000–$270,000** |
+| National + Multi-Department (RAB + MINAGRI + NAEB) | 200,000+ | $1,000,000–$2,000,000 | $100,000–$200,000 | $120,000–$150,000 | $50,000–$100,000 | **~$270,000–$450,000** |
+| Donor co-funded programme (USAID/WFP national) | 50,000–100,000 | $300,000–$600,000 (grant component) | $30,000–$60,000 | $80,000–$100,000 | $15,000–30,000 | **~$125,000–$190,000** |
+
+These are scenarios, not guarantees. Actual contract values depend on what scope RAB commits to and what their budget cycle supports. You know the RAB budget lines better than we do — that intelligence is part of what makes you the right partner for this. Push for the broadest programme RAB can commit to from the start. A national mandate from day one is the strongest outcome for both of us. If RAB wants to start provincial, that is still a strong opening contract — and national expansion is a natural Year 2 renewal conversation.
 
 **From Year 2 onward:** The retainer income continues and stacks. A national RAB contract generates $20,000/year in retainer income with no new deal required. Add a second institutional client and that becomes $32,000+. The success fees are one-time; the retainer is permanent income that grows as the program grows.
 
@@ -164,15 +167,14 @@ All figures above are Aqua-Matrix Ltd company income. Your personal income — t
 
 Separate from what Aqua-Matrix Ltd earns, you receive a personal monthly fee through your Director Appointment with MBG Ubuzima Ltd:
 
-| Phase | Monthly fee | Activation |
+| Level | Monthly fee | Activation |
 |---|---|---|
-| Base | $250/month | From the month following the first enterprise license payment received by MBG |
-| Scale | $400/month | When two enterprise license clients are active simultaneously |
-| Growth | $500/month | When three or more enterprise license clients are active simultaneously |
+| Base | $250/month | From the first full month after MBG Ubuzima Ltd receives its first enterprise license payment |
+| Scale | $400/month | From the first full month in which two or more enterprise license agreements are simultaneously active |
 
 This is your personal recurring income, paid monthly, separate from every dollar Aqua-Matrix Ltd earns.
 
-**Pre-revenue period:** During the 9–15 month RICA/RAB regulatory process before first revenue, MBG covers your pre-approved, documented business costs — government meeting travel, RICA-related logistics, field visits, and any other expenses directly related to advancing the program. Costs must be submitted for written pre-approval before being incurred; approved expenses are reimbursed within 7 business days of receipt submission. You are never personally out of pocket for pre-approved business costs incurred in this partnership. Pre-approved expenses MBG pays during the pre-revenue period are treated as a recoverable investment in the program: upon receipt of the first enterprise license payment, MBG recovers any outstanding pre-revenue expenses from the gross contract receipt before partner payments are calculated and distributed. Your success fee and all other payments are calculated on the remaining balance — they are not reduced or clawed back.
+**Pre-revenue period:** During the RICA/RAB regulatory process before first revenue, MBG covers your pre-approved, documented business costs — government meeting travel, RICA-related logistics, field visits, and any other expenses directly related to advancing the program. Total pre-revenue reimbursements are capped at **USD $6,000** across the full pre-revenue period; any amount beyond that cap requires MBG’s separate written approval for each additional expense. Costs must be submitted for written pre-approval before being incurred; approved expenses are reimbursed within 7 business days of receipt submission. You are never personally out of pocket for pre-approved business costs incurred in this partnership. Pre-approved expenses MBG pays during the pre-revenue period are treated as a recoverable investment in the program: upon receipt of the first enterprise license payment, MBG recovers any outstanding pre-revenue expenses from the gross contract receipt before partner payments are calculated and distributed. Your success fee and all other payments are calculated on the remaining balance — they are not reduced or clawed back.
 
 **RICA Preparation Milestone:** In recognition of the regulatory groundwork required before the first revenue arrives, MBG will make a payment of **$1,000** to you personally upon submission of a complete RICA application package. This is paid for work done, not as a future credit — it does not reduce any subsequent milestone or fee payment.
 
@@ -200,7 +202,7 @@ Your job at the RAB table is to negotiate an arrangement that is mutually benefi
 
 Aqua-Matrix Ltd is the **exclusive** authorized implementation partner for MBG Ubuzima Ltd within Rwanda for the term of the Authorized Partner Agreement. MBG will not directly engage another implementation partner for Rwanda-based deployment of the DeepSoilAI platform during this period. MBG's right-of-first-refusal structure for EAC expansion countries remains separate and does not limit this Rwanda exclusivity.
 
-You are the authorized government representative for MBG Ubuzima Ltd in Rwanda. This means: (1) All conversations between MBG and Rwandan government bodies (RAB, RICA, MINAGRI, or any other ministry) related to the DeepSoilAI platform happen with your involvement or at your direction; (2) Any government body, institution, or prospect that you formally introduce to MBG is exclusively yours under the 24-month attribution window in the Success Fees section — you earn the success fee on any resulting deal; (3) If a government body approaches MBG directly without having been introduced by you, MBG defers that inquiry back to you as the authorized partner. This structure protects your government relationships and ensures all official conversations happen through a single, consistent channel managed by you.
+You are the authorized government representative for MBG Ubuzima Ltd in Rwanda. This means: (1) All conversations between MBG and Rwandan government bodies (RAB, RICA, MINAGRI, or any other ministry) related to the DeepSoilAI platform happen with your involvement or at your direction; (2) Any government body, institution, or prospect that you formally introduce to MBG is exclusively yours under the **18-month attribution window** in the Success Fees section — you earn the success fee on any resulting deal; (3) If a government body approaches MBG directly without having been introduced by you, MBG defers that inquiry back to you as the authorized partner. This structure protects your government relationships and ensures all official conversations happen through a single, consistent channel managed by you.
 
 **Your financial recognition for the data work:**
 

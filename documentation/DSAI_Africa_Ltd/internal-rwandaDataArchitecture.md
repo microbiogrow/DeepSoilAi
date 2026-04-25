@@ -1,3 +1,7 @@
+> ⚠️ **SUPERSEDED** — This document has been superseded by [`plan-rwandaLayer1Build.prompt.md`](./plan-rwandaLayer1Build.prompt.md) (April 2026). Two architectural decisions in this document are incorrect: (1) Supabase `af-south-1` (Cape Town) does not satisfy Rwanda Law No. 058/2021 — different jurisdiction; (2) Aqua-Matrix does not hold Layer 1 DB credentials — they call the Layer 1 API. Refer to the new plan document for the current architecture.
+
+---
+
 # Rwanda Deployment — Data Architecture Requirement
 ### Internal Engineering Spec | Micro Bio Grow LLC | April 2026
 ### NOT FOR EXTERNAL DISTRIBUTION

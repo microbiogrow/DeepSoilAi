@@ -1,14 +1,7 @@
 # Director Appointment Agreement
 ## Micro Bio Grow LLC and Wasswa Larry Ssebagala
-### MBG Ubuzima Ltd — In-Country Representative
-### Draft Template | March 2026
-
----
-
-> **DRAFTING NOTE — FOR INTERNAL USE BEFORE SENDING:**
-> This is a working template. Items marked `[BRACKETED]` require completion before the document is executed. Rwandan counsel must review the final version before signature to confirm compliance with Rwandan company law, director registration requirements with the RDB, and Rwandan employment law as applicable. The governing law is set to New Jersey, USA (as MBG's seat), but Rwandan mandatory employment and company law protections will apply regardless — counsel should confirm this does not conflict with any mandatory Rwandan provision.
->
-...'s fee:** A nominal annual director's fee of $2,400 USD ($200/month) is recommended and included in this draft. The purpose is to (a) provide independent legal consideration for the restrictive covenants in this agreement, (b) acknowledge Mr Ssebagala's personal statutory liability as a named director under Rwandan company law, and (c) present a credible company structure to the RDB and government counterparties. This fee is separate from and in addition to any compensation earned by Mr Ssebagala through Aqua-Matrix Ltd. Adjust the amount if Rwandan counsel advises differently.
+### MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) — In-Country Representative
+### April 2026
 
 ---
 
@@ -16,7 +9,7 @@
 
 **This Director Appointment Agreement** (this **"Agreement"**) is entered into as of **[Date]** by and between:
 
-**Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, acting in its capacity as the sole shareholder of MBG Ubuzima Ltd, with its principal place of business at **5 Timber Drive, Caldwell, NJ 07006** (hereinafter referred to as **"MBG"** or the **"Company Shareholder"**)
+**Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, acting in its capacity as the sole shareholder of MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima), with its principal place of business at **5 Timber Drive, Caldwell, NJ 07006** (hereinafter referred to as **"MBG"** or the **"Company Shareholder"**)
 
 **and**
 
@@ -28,7 +21,7 @@ MBG and the Appointee are each referred to herein individually as a **"Party"** 
 
 ## RECITALS
 
-**WHEREAS,** MBG is the sole shareholder of MBG Ubuzima Ltd, a private limited company registered (or in the process of registration) in the Republic of Rwanda with the Rwanda Development Board (**"RDB"**), registration number **[RDB Registration Number]** (**"MBG Ubuzima"** or the **"Company"**);
+**WHEREAS,** MBG is the sole shareholder of MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima), a private limited company registered (or in the process of registration) in the Republic of Rwanda with the Rwanda Development Board (**"RDB"**), registration number **[RDB Registration Number]** (**"MBG Ubuzima"** or the **"Company"**);
 
 **WHEREAS,** Rwandan law and the Company's Articles of Association require the appointment of at least one named director who is available and accessible in-country;
 
@@ -106,7 +99,14 @@ The following limitations on the Appointee's authority apply absolutely and with
 
 ## 6. Director's Fee
 
-6.1 In consideration of the Appointee's acceptance of appointment and the duties and obligations undertaken under this Agreement, MBG shall pay to the Appointee a **Director's Fee** of **USD $3,000 per year** (**USD $250 per month**), payable **quarterly in arrears** (i.e., USD $750 per quarter), within 15 days of the end of each calendar quarter.
+6.1 In consideration of the Appointee's acceptance of appointment and the duties and obligations undertaken under this Agreement, MBG shall pay to the Appointee a **Director's Fee** at the applicable rate set out below, payable **quarterly in arrears** within 15 days of the end of each calendar quarter:
+
+| Level | Monthly Rate | Quarterly Payment | Activation Condition |
+|---|---|---|---|
+| Base | USD $250/month | USD $750 | From the first full calendar month following receipt of the first enterprise license payment by MBG Ubuzima Ltd |
+| Scale | USD $400/month | USD $1,200 | From the first full calendar month in which two or more enterprise license agreements are simultaneously active |
+
+The applicable rate shall be determined at the end of each calendar quarter based on the number of active enterprise license agreements during that quarter. A rate increase takes effect from the first day of the calendar month in which the higher activation condition is met. A rate decrease (if an active client is lost) takes effect from the first day of the calendar month following the month in which the activation condition is no longer met.
 
 6.1.1 **Revenue trigger.** The Director's Fee shall not accrue or become payable until the first full calendar month following the month in which MBG Ubuzima Ltd receives its first enterprise license payment from a Client. During the pre-revenue period, the Appointee's sole financial entitlement under this Agreement is the expense reimbursement provided in Clause 7.
 
@@ -125,6 +125,8 @@ The following limitations on the Appointee's authority apply absolutely and with
 7.1 MBG will reimburse the Appointee for reasonable, pre-approved out-of-pocket expenses incurred directly in the performance of the duties under this Agreement (for example, transport to attend a government meeting at MBG's request).
 
 7.2 All expense reimbursement requests must be submitted with receipts and approved in writing by MBG before reimbursement is made. MBG has no obligation to reimburse expenses that were not pre-approved or that are not supported by adequate documentation.
+
+7.2.1 **Pre-revenue aggregate cap.** Total expense reimbursements paid by MBG under this Clause 7 during the pre-revenue period (i.e., before the revenue trigger in Clause 6.1.1 is met) shall not exceed **USD $6,000** in aggregate across the full pre-revenue period, unless MBG expressly agrees in writing to a higher amount for a specific, identified expense. Once MBG has reimbursed USD $6,000 in pre-revenue expenses, no further reimbursement obligation accrues unless MBG provides written approval. This cap does not affect expense reimbursement obligations after the revenue trigger has been met.
 
 7.3 General overhead expenses of Aqua-Matrix Ltd (office, communications, local travel for Aqua-Matrix Ltd business) are not reimbursable under this Agreement.
 

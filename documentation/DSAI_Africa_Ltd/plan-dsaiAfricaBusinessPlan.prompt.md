@@ -115,27 +115,35 @@ Secure a Memorandum of Understanding (MOU) or Letter of Intent with the Rwanda A
 
 **Target:** MOU signed within 60 days.
 
-### Phase 1 — Paid Pilot (Months 2–6)
+### Phase 1 — RAB Validation Trial (Non-Commercial, concurrent with RICA review)
 
-A defined, paid pilot deployment within one province or department of the RAB. This gives the RAB a low-risk opportunity to evaluate the platform with real Rwandan soil samples and data, and gives MBG the opportunity to demonstrate the AI analysis capability in the specific context relevant to Rwanda.
+Following RICA submission, RAB conducts a supervised field validation of the DeepSoilAI platform under its own agronomic conditions. This is a regulatory evaluation — not a paid pilot. RAB does not pay for this phase. MBG and Aqua-Matrix absorb the deployment costs as part of market entry. The trial is the evidence base RAB needs before committing to a commercial program.
 
-**Pilot scope includes:**
-- Platform installation and configuration for the RAB pilot environment
+**Trial scope includes:**
+- Platform installation and configuration for the RAB trial environment
 - Onboarding and training for RAB technical and field staff
-- Live AI analysis demonstration using Rwandan soil samples
-- Compliance and certification module configured to RAB standards
-- Performance and outcome report at pilot conclusion
+- Live AI analysis using Rwandan soil samples from priority trial zones (Central Region + Eastern Province)
+- Compliance and certification module configured to draft RAB standards
+- Performance and outcome report delivered to RAB and RICA at trial conclusion
 
-**Target:** Pilot agreement signed at Month 2; pilot operational by Month 3; pilot report delivered by Month 6.
+**Cost to MBG:** Equipment, James Schmidt deployment, and Aqua-Matrix pre-approved trial expenses. No license revenue during this phase.
 
-### Phase 2 — National Enterprise License (Month 6 onwards)
+**Target:** Trial operational concurrent with RICA review period (March 2026 → early 2027). RICA commercial licence issued early 2027.
 
-Following a successful pilot conclusion and RAB evaluation, proceed to a national enterprise license covering the full scope of RAB departments, field offices, and registered laboratories.
+### Phase 2 — First Commercial Contract (Early 2027 onwards)
+
+Following RICA commercial licence issuance and RAB's review of trial outcomes, RAB procures the platform as a production system. RAB has already seen it work — this is not a follow-on pilot. The first commercial contract reflects actual deployment scope: provincial or national depending on RAB's programme mandate and budget cycle.
+
+**Provincial scope** (1–2 provinces, ~10,000–30,000 enrolled farms): Entry point if RAB's initial procurement is geographically scoped. Estimated first-year license: $150,000–$300,000.
+
+**National scope** (all 47 districts, 100,000+ enrolled farms): Full national mandate from day one. Estimated first-year license: $500,000–$2,000,000 depending on enrolled users, modules, and departments covered.
+
+Pricing is per-enrolled-farm, per-year, with a programme minimum. All client contracts are executed by MBG Ubuzima Ltd. Aqua-Matrix delivers implementation and training services under its separate services business.
 
 This phase activates:
-- Full multi-user national deployment with role-based access for all RAB user categories
-- National compliance program configuration
-- Dual certification system configured for both MBG BioBalanced and RAB National standards
+- Full multi-user deployment with role-based access for all RAB user categories (field officers, lab technicians, government monitors, compliance administrators)
+- National compliance programme configuration
+- Dual certification system: MBG BioBalanced standard + RAB National standard
 - Integration with RAB reporting workflows and national dashboard
 - Ongoing support and annual license renewal structure
 
@@ -178,22 +186,27 @@ Implementation, training, onboarding, and field support services billed by Aqua-
 
 The following scenarios are illustrative only and do not represent guaranteed outcomes. Actual contract values will be negotiated with each client.
 
-**Scenario A — Pilot Year (Rwanda, Pilot Phase Only)**
+**Scenario A — Provincial First Contract (Early 2027)**
+
+RAB begins with a defined geographic scope — 1–2 provinces, an estimated 10,000–30,000 enrolled farms under the programme.
 
 | Item | Estimated Value |
 |---|---|
-| RAB Pilot License Fee | $20,000–$30,000 |
-| Implementation & Training Services (Aqua-Matrix Ltd) | $15,000–$20,000 |
-| **Estimated Gross Activity** | **$35,000–$50,000** |
+| RAB Provincial License (Year 1) | $150,000–$300,000 |
+| Implementation & Training Services (Aqua-Matrix Ltd) | $40,000–$60,000 |
+| **Estimated Gross Activity** | **$190,000–$360,000** |
 
-**Scenario B — Year 1 Including National License Close**
+**Scenario B — National Mandate from First Contract**
+
+RAB procures a national programme covering all 47 districts from the outset. Based on enrolled farm count and department coverage.
 
 | Item | Estimated Value |
 |---|---|
-| RAB Pilot License Fee | $25,000 |
-| RAB National License (Year 1) | $175,000–$250,000 |
-| Implementation & Training Services (Aqua-Matrix Ltd) | $26,000–$39,000 |
-| **Estimated Gross Activity** | **$226,000–$314,000** |
+| RAB National License (Year 1) | $500,000–$2,000,000 |
+| Implementation & Training Services (Aqua-Matrix Ltd) | $80,000–$120,000 |
+| **Estimated Gross Activity** | **$580,000–$2,120,000** |
+
+*Note: The wide national range reflects the per-farm pricing model. At 100,000 enrolled farms at $5/farm/year = $500,000. At 500,000 enrolled farms (full PSTA 5 target) at $4/farm/year = $2,000,000. Actual pricing negotiated with RAB based on programme scope.*
 
 **Scenario C — Year 2, National Active + 1 Additional Client**
 
@@ -240,11 +253,8 @@ All data generated through the platform is managed in accordance with the terms 
 **Micro Bio Grow LLC — Technology and Operations**
 The MBG core team provides platform development, AI analysis engineering, cloud infrastructure, product management, and technical support for all MBG Ubuzima deployments.
 
-**Mr Larry Paul — In-Country Representative / Country Director**
-Mr Paul serves as the formal in-country representative of MBG Ubuzima Ltd and leads government relations and institutional engagement with the RAB and other Rwandan bodies.
-
-**Mr Marlon Weir — Business Development, Aqua-Matrix Ltd**
-Mr Weir leads business development and market expansion activities through Aqua-Matrix Ltd, focusing on identifying and qualifying new institutional clients across Rwanda and the broader EAC.
+**Mr Wasswa Larry Ssebagala (Larry) — In-Country Representative / Country Director**
+Mr Ssebagala serves as the formal in-country representative of MBG Ubuzima Ltd and leads government relations and institutional engagement with the RAB, RICA, MINAGRI, and other Rwandan bodies. He is also the Named Principal of Aqua-Matrix Ltd, MBG Ubuzima’s Authorized Implementation Partner.
 
 ---
 
@@ -252,17 +262,16 @@ Mr Weir leads business development and market expansion activities through Aqua-
 
 | Milestone | Target Date |
 |---|---|
-| MBG Ubuzima Ltd registered with RDB | Month 1 |
-| Aqua-Matrix Ltd — Weir formally added as director | Month 1 |
-| Formal agreements executed (Partner + Director) | Month 1 |
-| MOU with RAB signed | Month 2 |
-| RAB Pilot agreement finalized | Month 2–3 |
-| Pilot deployment operational | Month 3 |
-| AI analysis module production-ready | Month 4–5 |
-| Pilot performance report delivered to RAB | Month 6 |
-| National enterprise license agreement signed | Month 6–9 |
-| National deployment operational | Month 9–12 |
-| First EAC expansion market identified and approached | Month 12–18 |
+| MicroBioGrow Ubuzima Ltd registered with RDB | Month 1 (April 2026) |
+| Formal agreements executed (Partner + Director) | Month 1–2 |
+| RICA application revised and resubmitted (MBG Ubuzima as principal) | Month 2 (May 2026) |
+| MOU with RAB signed | Month 2–3 |
+| RAB validation trial operational | Month 3–4 |
+| AI analysis module production-ready for Rwandan soil conditions | Month 4–5 |
+| RICA commercial licence issued | Early 2027 (~Month 10–12) |
+| First commercial contract signed (RAB — provincial or national) | Early–Mid 2027 |
+| First commercial deployment operational | Mid 2027 |
+| First EAC expansion market identified and approached | Late 2027–2028 |
 
 ---
 

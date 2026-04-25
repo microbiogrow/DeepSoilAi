@@ -29,7 +29,7 @@ Paul also personally holds the **Country Director** title inside MBG Ubuzima Ltd
 
 > **This is Paul's monthly stipend.** When Paul asked for a personal monthly payment, this is the mechanism. It's framed as a Director's Fee tied to his formal title, which gives it legal structure and corporate legitimacy. It is the same thing as a personal stipend — just done properly.
 
-Current draft: **$200/month flat** (still a decision point — could stay flat or activate only after first deal closes)
+**Confirmed:** **$250/month** (Base), rising to **$400/month** when two or more enterprise license agreements are simultaneously active. Fee is revenue-triggered — does not accrue until the first full month after MBG Ubuzima receives its first enterprise license payment.
 
 ---
 
@@ -97,7 +97,7 @@ A typical RAB national implementation: **$30,000–$50,000 in services** billed 
 | Success Fee (10% of $200K) | Aqua-Matrix | $20,000 |
 | Implementation Services (estimated) | Aqua-Matrix | $35,000 |
 | Annual Retainer (starts Month 7, paid in H2) | Aqua-Matrix | ~$10,000 (half-year) |
-| Director's Fee (Paul personally, 12 months) | Paul | $2,400 |
+| Director's Fee (Paul personally, 12 months post-revenue) | Paul | $3,000 |
 | **Total to EAC + Paul** | | **~$67,400** |
 
 MBG receives: $200,000 in license revenue. MBG pays out: $20,000 Success Fee + $10,000 Retainer = **$30,000 out, $170,000 net.**

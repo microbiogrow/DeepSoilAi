@@ -1,11 +1,11 @@
 # Memorandum of Understanding
-## Rwanda Agricultural Board and MBG Ubuzima Ltd
+## Rwanda Agricultural Board and MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima)
 ### Draft Template | March 2026
 
 ---
 
 > **DRAFTING NOTE — FOR INTERNAL USE BEFORE SENDING:**
-> This is a working template. Items marked `[BRACKETED]` require confirmation before the document is presented to the RAB. This MOU is non-binding in its entirety. Its purpose is to establish a formal relationship, create a record of intent, and lay the groundwork for the Pilot Agreement. Rwandan counsel should review before signature.
+> This is a working template. Items marked `[BRACKETED]` require confirmation before the document is presented to the RAB. This MOU is non-binding in its entirety. Its purpose is to establish a formal relationship, create a record of intent, and lay the groundwork for the Validation Trial Agreement. Rwandan counsel should review before signature.
 >
 > **On the signing entity:** If MBG Ubuzima Ltd has not completed RDB registration at the time of signing, this MOU may be executed by Micro Bio Grow LLC directly, with a clause stating that all obligations will be novated to MBG Ubuzima Ltd upon registration. See Clause 10.
 
@@ -19,7 +19,7 @@
 
 **and**
 
-**MBG Ubuzima Ltd**, a private limited company registered / in the process of registration in the Republic of Rwanda under the Rwanda Development Board, wholly owned by Micro Bio Grow LLC, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, with its principal offices at [MBG Address] (hereinafter referred to as **"MBG Ubuzima"** or the **"Company"**)
+**MicroBioGrow Ubuzima Ltd** (trading as **MBG Ubuzima**), a private limited company registered / in the process of registration in the Republic of Rwanda under the Rwanda Development Board, wholly owned by Micro Bio Grow LLC, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, with its principal offices at [MBG Address] (hereinafter referred to as **"MBG Ubuzima"** or the **"Company"**)
 
 The RAB and MBG Ubuzima are each referred to herein individually as a **"Party"** and collectively as the **"Parties."**
 
@@ -35,7 +35,7 @@ The RAB and MBG Ubuzima are each referred to herein individually as a **"Party"*
 
 **WHEREAS,** the RAB recognizes the potential value of deploying modern digital tools to strengthen its soil health monitoring, compliance enforcement, and national certification infrastructure;
 
-**WHEREAS,** MBG Ubuzima wishes to enter into a formal dialogue with the RAB regarding the deployment of the DeepSoilAI platform in a supervised pilot program and, upon successful evaluation, a national enterprise license;
+**WHEREAS,** MBG Ubuzima wishes to enter into a formal dialogue with the RAB regarding the deployment of the DeepSoilAI platform through a supervised RAB Validation Trial (Non-Commercial) and, upon successful evaluation, a national enterprise license;
 
 **NOW, THEREFORE,** the Parties enter into this Memorandum of Understanding to record their shared intentions and to establish the framework for further formal discussion and agreement.
 
@@ -47,7 +47,7 @@ The purpose of this Memorandum of Understanding is to:
 
 1.1 Establish a formal framework for cooperation between the RAB and MBG Ubuzima in exploring the deployment of the DeepSoilAI platform for soil health monitoring, compliance management, and agricultural certification;
 
-1.2 Record the Parties' shared intention to negotiate and execute a formal Pilot Agreement for a scoped paid pilot deployment of the DeepSoilAI platform within [a defined RAB province/department];
+1.2 Record the Parties' shared intention to collaborate on a scoped RAB Validation Trial (Non-Commercial) of the DeepSoilAI platform within [a defined RAB province/department], with a view to negotiating a formal Validation Trial Agreement;
 
 1.3 Define a timeline and process for advancing from the intent expressed in this MOU to a binding commercial agreement.
 
@@ -64,7 +64,7 @@ The purpose of this Memorandum of Understanding is to:
 - (e) A centralized national dashboard for RAB oversight of soil health compliance by region, season, and producer type;
 - (f) Audit-ready reporting for the RAB's internal requirements and external reporting obligations.
 
-2.2 The specific scope of a pilot deployment, including the number of sites, user licenses, training schedule, and performance metrics, will be defined in the formal Pilot Agreement to be negotiated following this MOU.
+2.2 The specific scope of the RAB Validation Trial, including the number of sites, user licenses, training schedule, data collection protocols, and performance metrics, will be defined in a formal Validation Trial Agreement to be negotiated following this MOU.
 
 ---
 
@@ -73,16 +73,16 @@ The purpose of this Memorandum of Understanding is to:
 3.1 **RAB Commitments**
 The RAB agrees to:
 - (a) Designate a technical point of contact responsible for engaging with MBG Ubuzima on pilot scoping;
-- (b) Provide MBG Ubuzima with reasonable access to technical staff for the purpose of scoping the pilot deployment and understanding the RAB's operational requirements;
+- (b) Provide MBG Ubuzima with reasonable access to technical staff for the purpose of scoping the RAB Validation Trial and understanding the RAB's operational requirements;
 - (c) In good faith, evaluate the DeepSoilAI platform's suitability for the RAB's soil health and certification programs;
-- (d) Engage in timely negotiation of the formal Pilot Agreement.
+- (d) Engage in timely negotiation of the formal Validation Trial Agreement.
 
 3.2 **MBG Ubuzima Commitments**
 MBG Ubuzima agrees to:
 - (a) Provide the RAB with a demonstration of the DeepSoilAI platform, including its soil biology analysis, compliance enforcement, and certification issuance capabilities;
-- (b) Prepare a written Pilot Proposal outlining the proposed scope, timeline, deliverables, and commercial terms for the pilot program within [30] days of this MOU being signed;
+- (b) Prepare a written Validation Trial Proposal outlining the proposed scope, timeline, deliverables, and evaluation framework for the RAB Validation Trial within [30] days of this MOU being signed;
 - (c) Keep all information shared by the RAB for scoping purposes strictly confidential;
-- (d) Engage in good faith negotiation of the formal Pilot Agreement.
+- (d) Engage in good faith negotiation of the formal Validation Trial Agreement.
 
 ---
 
@@ -109,10 +109,10 @@ MBG Ubuzima agrees to:
 All data collected, generated, processed, or stored through the DeepSoilAI platform — including but not limited to sample records, analysis outputs, imagery, calibration data, system logs, usage patterns, aggregated datasets, and any data derived therefrom — shall remain the property of MBG Ubuzima Ltd and Micro Bio Grow LLC. MBG Ubuzima and Micro Bio Grow LLC shall have a perpetual, irrevocable, worldwide right to retain, process, and use all platform data for any purpose related to the operation, maintenance, improvement, and development of the DeepSoilAI platform and any related products, services, or technologies — including but not limited to: training, developing, and refining artificial intelligence and machine learning models (including large language models and computer vision systems); creating anonymized or aggregated datasets and derivative works; developing new features, products, and analytical capabilities; benchmarking and performance optimization; and any other lawful purpose in furtherance of MBG Ubuzima's and Micro Bio Grow LLC's business operations.
 
 5.2 **RAB Data Access**
-The RAB shall have full access to all data pertaining to farms, laboratories, field offices, and institutions operating within its mandate and registered under its programs on the platform. The RAB's access rights to this data shall be defined in full in the formal Pilot Agreement and any subsequent commercial agreements.
+The RAB shall have full access to all data pertaining to farms, laboratories, field offices, and institutions operating within its mandate and registered under its programs on the platform. The RAB's access rights to this data shall be defined in full in the formal Validation Trial Agreement and any subsequent commercial agreements.
 
 5.3 **Data Governance Framework**
-The Parties agree to negotiate a formal Data Governance and Access Framework as part of the Pilot Agreement. This framework will define data classification categories, access rights, retention periods, export rights, and the roles of each Party with respect to personal data and farm-level records.
+The Parties agree to negotiate a formal Data Governance and Access Framework as part of the Validation Trial Agreement. This framework will define data classification categories, access rights, retention periods, export rights, and the roles of each Party with respect to personal data and farm-level records.
 
 5.4 **Compliance with Rwandan Law**
 All data storage and processing activities under any agreement arising from this MOU shall comply with applicable Rwandan law, including Rwanda Law No. 058/2021 on Protection of Personal Data and Privacy, and any subsequent regulations issued thereunder. MBG Ubuzima shall designate a Data Protection Officer and implement appropriate data processing safeguards as required by law.
@@ -131,7 +131,7 @@ The RAB acknowledges and agrees that MBG Ubuzima and Micro Bio Grow LLC may use 
 
 6.2 The RAB's configuration of national thresholds and standards within the platform shall remain the intellectual property of the RAB. MBG Ubuzima shall have no right to publish or distribute the RAB's configured thresholds without the RAB's prior written approval.
 
-6.3 Any jointly developed materials, processes, or methodologies arising from the collaboration contemplated under this MOU shall be subject to a separate intellectual property agreement to be negotiated as part of the Pilot Agreement.
+6.3 Any jointly developed materials, processes, or methodologies arising from the collaboration contemplated under this MOU shall be subject to a separate intellectual property agreement to be negotiated as part of the Validation Trial Agreement.
 
 ---
 
@@ -149,7 +149,7 @@ The RAB acknowledges and agrees that MBG Ubuzima and Micro Bio Grow LLC may use 
 
 8.1 This Memorandum of Understanding is a statement of intent and does not constitute a legally binding contract between the Parties. Neither Party is obligated to proceed to a formal commercial agreement.
 
-8.2 No financial commitment is made by either Party under this MOU. All financial terms will be negotiated and agreed in the formal Pilot Agreement.
+8.2 No financial commitment is made by either Party under this MOU. All financial terms will be negotiated and agreed in the formal Validation Trial Agreement.
 
 8.3 This MOU does not create any legal obligation to purchase, deploy, or pay for the DeepSoilAI platform. Either Party may withdraw from further discussions at any time without liability.
 
@@ -165,9 +165,9 @@ The RAB acknowledges and agrees that MBG Ubuzima and Micro Bio Grow LLC may use 
 
 ## 10. Entity Registration
 
-10.1 If, at the date of this MOU, MBG Ubuzima Ltd has not completed its registration with the Rwanda Development Board, this MOU is entered into by **Micro Bio Grow LLC** on behalf of MBG Ubuzima Ltd (in formation).
+10.1 If, at the date of this MOU, MicroBioGrow Ubuzima Ltd has not completed its registration with the Rwanda Development Board, this MOU is entered into by **Micro Bio Grow LLC** on behalf of MicroBioGrow Ubuzima Ltd (in formation).
 
-10.2 Upon the completion of MBG Ubuzima Ltd's RDB registration, all rights and obligations under this MOU shall automatically transfer to and vest in MBG Ubuzima Ltd without further action by either Party.
+10.2 Upon the completion of MicroBioGrow Ubuzima Ltd's RDB registration, all rights and obligations under this MOU shall automatically transfer to and vest in MicroBioGrow Ubuzima Ltd without further action by either Party.
 
 ---
 
@@ -189,7 +189,7 @@ Rwanda Agricultural Board
 [Address]
 [Email]
 
-**For MBG Ubuzima Ltd / Micro Bio Grow LLC:**
+**For MicroBioGrow Ubuzima Ltd / Micro Bio Grow LLC:**
 [Name, Title]
 MBG Ubuzima Ltd / Micro Bio Grow LLC
 [Address]
@@ -221,8 +221,8 @@ Date: ___________________________
 
 ---
 
-**For and on behalf of MBG Ubuzima Ltd**
-*(or Micro Bio Grow LLC, acting on behalf of MBG Ubuzima Ltd in formation)*
+**For and on behalf of MicroBioGrow Ubuzima Ltd** (trading as MBG Ubuzima)
+*(or Micro Bio Grow LLC, acting on behalf of MicroBioGrow Ubuzima Ltd in formation)*
 
 Signature: ___________________________
 

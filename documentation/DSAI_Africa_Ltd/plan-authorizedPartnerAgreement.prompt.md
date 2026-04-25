@@ -1,6 +1,6 @@
 # AUTHORIZED IMPLEMENTATION PARTNER AGREEMENT
 
-**Between:** MBG Ubuzima Ltd and Aqua-Matrix Ltd
+**Between:** MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) and Aqua-Matrix Ltd
 
 **Effective Date:** [DATE]
 
@@ -12,7 +12,7 @@
 
 This Authorized Implementation Partner Agreement (this "Agreement") is entered into as of [DATE] (the "Effective Date") by and between:
 
-**MBG Ubuzima Ltd**, a company duly incorporated under the laws of Rwanda with registration number [RDB NUMBER] ("Company"), acting on behalf of and under authority from its sole shareholder, **Micro Bio Grow LLC**, a New Jersey limited liability company ("MBG");
+**MicroBioGrow Ubuzima Ltd** (trading as **MBG Ubuzima**), a company duly incorporated under the laws of Rwanda with registration number [RDB NUMBER] ("Company"), acting on behalf of and under authority from its sole shareholder, **Micro Bio Grow LLC**, a New Jersey limited liability company ("MBG");
 
 and
 
@@ -46,7 +46,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **"Aggregate Data"** means all data generated through use of the DeepSoilAI Platform that has been anonymized, de-identified, and aggregated such that no individual operator, farmer, or farm location can be identified, including without limitation provincial and national averages, seasonal trends, biological baselines, crop-type correlations and profiles, and imagery stripped of all identifying metadata.
 
-**"Attribution Window"** means the twenty-four (24) month period commencing on the date a Registered Client is formally registered with the Company, during which any Enterprise License closed with that Registered Client entitles the Partner to a Success Fee.
+**"Attribution Window"** means the **eighteen (18) month** period commencing on the date a Registered Client is formally registered with the Company, during which any Enterprise License closed with that Registered Client entitles the Partner to a Success Fee.
 
 **"Authorized Implementation Partner"** means the exclusive entity appointed by the Company to deliver implementation, training, onboarding, and field support services for DeepSoilAI Platform deployments within the Territory, as designated in this Agreement.
 
@@ -58,7 +58,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **"DeepSoilAI Platform"** has the meaning given in Recital A.
 
-**"Director Agreement"** means the Director Appointment Agreement between MBG and Mr Wasswa Larry Ssebagala governing Mr Ssebagala's role as In-Country Representative and director of MBG Ubuzima Ltd.
+**"Director Agreement"** means the Director Appointment Agreement between MBG and Mr Wasswa Larry Ssebagala governing Mr Ssebagala's role as In-Country Representative and director of MicroBioGrow Ubuzima Ltd.
 
 **"EAC"** means the East African Community and its member states, including Kenya, Uganda, Tanzania, Burundi, the Democratic Republic of Congo, and South Sudan.
 
@@ -133,7 +133,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **4.3 Payment Timing.** The Company shall pay any Success Fee owing to the Partner within thirty (30) days of the Company or MBG receiving the Client's first-year payment in full.
 
-**4.4 Attribution Window.** The Attribution Window commences on the date the relevant Registered Client is formally registered with the Company and expires twenty-four (24) months thereafter. Any Enterprise License executed with that Registered Client within the Attribution Window entitles the Partner to a Success Fee.
+**4.4 Attribution Window.** The Attribution Window commences on the date the relevant Registered Client is formally registered with the Company and expires **eighteen (18) months** thereafter. Any Enterprise License executed with that Registered Client within the Attribution Window entitles the Partner to a Success Fee.
 
 **4.5 Minimum Deal Size.** No Success Fee is payable in respect of any contract with a first-year value of less than USD $20,000.
 
@@ -143,15 +143,14 @@ In this Agreement, the following terms have the meanings set out below:
 
 **4.8 Renewal Facilitation Fee.** On a case-by-case basis, at the Company's sole discretion, the Company may pay the Partner a Renewal Facilitation Fee of up to five percent (5%) of the incremental value of an expanded renewal scope where the Partner has actively facilitated the negotiation and execution of that renewal. No Renewal Facilitation Fee shall be payable unless expressly agreed in writing by the Company before the renewal is executed.
 
-**4.9 Illustrative Examples.** The following examples are provided for reference only and do not constitute binding projections:
+**4.9 Illustrative Examples.** The following examples are provided for reference only and do not constitute binding projections. Actual contract values are determined by deployed scope and enrolled farm count, negotiated between MBG Ubuzima Ltd and the client.
 
-| Client Scenario | First-Year Contract Value | Success Fee (10%) |
-|---|---|---|
-| RAB Paid Pilot | USD $25,000 | USD $2,500 |
-| RAB Provincial License | USD $80,000 | USD $8,000 |
-| RAB National License | USD $200,000 | USD $20,000 |
-| RAB National + Multi-Department | USD $500,000 | USD $50,000 |
-| Second Institutional Client | USD $50,000 | USD $5,000 |
+| Client Scenario | Enrolled Farms (est.) | First-Year Contract Value | Success Fee (10%) |
+|---|---|---|---|
+| RAB Provincial License (1–2 provinces) | 10,000–30,000 | USD $150,000–$300,000 | USD $15,000–$30,000 |
+| RAB National License (all Rwanda) | 100,000+ | USD $500,000–$1,000,000 | USD $50,000–$100,000 |
+| RAB National + Multi-Department (RAB + MINAGRI + NAEB) | 200,000+ | USD $1,000,000–$2,000,000 | USD $100,000–$200,000 |
+| Second Institutional Client | varies | USD $50,000–$150,000 | USD $5,000–$15,000 |
 
 ---
 
@@ -190,10 +189,9 @@ In this Agreement, the following terms have the meanings set out below:
 
 | Client Scenario | Annual License Fee | Annual Retainer |
 |---|---|---|
-| RAB Pilot Phase | USD $25,000 | USD $12,000 (floor applied) |
-| RAB Provincial License | USD $80,000 | USD $12,000 (floor applied) |
-| RAB National License | USD $200,000 | USD $20,000 |
-| RAB National + Multi-Department | USD $500,000 | USD $50,000 |
+| RAB Provincial License | USD $150,000–$300,000 | USD $15,000–$30,000 |
+| RAB National License | USD $500,000–$1,000,000 | USD $50,000–$100,000 |
+| RAB National + Multi-Department | USD $1,000,000–$2,000,000 | USD $100,000–$200,000 |
 
 ---
 
@@ -529,7 +527,7 @@ In this Agreement, the following terms have the meanings set out below:
 (b) this Agreement has been duly authorized and constitutes a legal, valid, and binding obligation of the Partner, enforceable in accordance with its terms;
 (c) neither the execution of this Agreement nor the performance of the Partner's obligations conflicts with any other agreement, covenant, fiduciary duty, or obligation binding on the Partner or its Named Principals;
 (d) Aqua-Matrix Ltd is duly incorporated and in good standing under the laws of Rwanda (RDB Registration No. 121341553, registered 29 March 2023);
-(e) both Named Principals are active directors or principals of Aqua-Matrix Ltd as of the Effective Date; and
+(e) the Named Principal is an active director or principal of Aqua-Matrix Ltd as of the Effective Date; and
 (f) neither the Partner nor any Named Principal is subject to any legal disqualification from acting in a commercial capacity under Rwandan law;
 
 (g) neither the Partner nor any Named Principal has offered, promised, authorized, or paid any bribe, kickback, corrupt payment, or improper benefit to any government official, regulatory authority, or other person in connection with this Agreement or the activities contemplated herein, and neither the Partner nor any Named Principal will do so at any time during the term of this Agreement. The Partner and its Named Principals shall comply with all applicable anti-corruption and anti-bribery laws, including the United States Foreign Corrupt Practices Act (15 U.S.C. § 78dd-1 et seq.) to the extent applicable to MBG's operations and agents, and applicable Rwandan anti-corruption legislation. The Partner shall promptly notify MBG in writing within forty-eight (48) hours upon becoming aware of any actual or potential violation of this provision; and
@@ -576,15 +574,15 @@ MBG and the Company shall be named as additional insureds on the Partner's comme
 
 ## SIGNATURES
 
-**MBG Ubuzima Ltd**
+**MicroBioGrow Ubuzima Ltd** (trading as MBG Ubuzima)
 *(acting under authority of Micro Bio Grow LLC)*
 
 Signed: ___________________________
-Name: ___________________________
-Title: ___________________________
+Name: James Alfred Schmidt
+Title: Managing Member, Micro Bio Grow LLC (sole shareholder)
 Date: ___________________________
-Company Registration No.: ___________
-Address: ___________________________
+Company Registration No.: [RDB NUMBER]
+Address: 5 Timber Drive, Caldwell, NJ 07006
 
 ---
 
@@ -616,7 +614,7 @@ The following are the minimum rates below which the Partner may not price implem
 
 ## SCHEDULE B — DATA PROCESSING ADDENDUM
 
-This Data Processing Addendum ("DPA") forms part of the Authorized Implementation Partner Agreement between MBG Ubuzima Ltd (the "Company") and Aqua-Matrix Ltd (the "Partner"), and reflects the Parties' agreement regarding the processing of Personal Data in accordance with Rwanda's Law No. 058/2021 on Personal Data Protection.
+This Data Processing Addendum ("DPA") forms part of the Authorized Implementation Partner Agreement between MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) (the "Company") and Aqua-Matrix Ltd (the "Partner"), and reflects the Parties' agreement regarding the processing of Personal Data in accordance with Rwanda's Law No. 058/2021 on Personal Data Protection.
 
 ### B.1 Definitions
 
@@ -672,7 +670,7 @@ Nothing in this DPA confers on the Partner any ownership rights, commercial righ
 
 **CLIENT REGISTRATION NOTICE**
 
-*To:* code@mbgai.io
+*To:* xylo@deepsoil.ai
 
 | Field | Response |
 |---|---|
@@ -696,4 +694,4 @@ Date: ___________________________
 
 ---
 
-*This Agreement is confidential. It is prepared by Micro Bio Grow LLC for execution between MBG Ubuzima Ltd and Aqua-Matrix Ltd and is not intended for disclosure to any third party without MBG's prior written consent.*
+*This Agreement is confidential. It is prepared by Micro Bio Grow LLC for execution between MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) and Aqua-Matrix Ltd and is not intended for disclosure to any third party without MBG's prior written consent.*
