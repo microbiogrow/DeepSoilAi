@@ -46,11 +46,11 @@ A separate, Rwanda-hosted database instance containing all personally identifiab
 | `program_enrollment` | Which RAB contracts they are enrolled under |
 | `created_at` | Account creation timestamp |
 
-**Hosting:** Separate Supabase project scoped to an African region (currently `af-south-1` via AWS Cape Town is available on Supabase; watch for Rwanda/EAC region availability). Alternatively, a locally-hosted Postgres instance if RAB/RICA mandates in-country servers.
+**Hosting:** Rwanda in-country server only — self-managed Postgres in a Docker container (`layer1-postgres`), hosted on Liquid Telecom Rwanda, Kigali Data Centre (KDC), or Rwanda Online. Supabase `af-south-1` (AWS Cape Town, South Africa) does **NOT** satisfy Rwanda Law No. 058/2021 — Cape Town is a different jurisdiction and constitutes a cross-border transfer. No Supabase-hosted option meets the in-country requirement. See `plan-rwandaLayer1Build.prompt.md` for server specs and provider options.
 
-**Custodian:** Aqua-Matrix Ltd is the designated data custodian for this layer. Access controls must reflect this — Aqua-Matrix has read/write; MBG has no direct access. MBG can query aggregate program metrics only (counts, not records).
+**Custodian:** MicroBioGrow Ubuzima Ltd is the Data Controller for Layer 1. Aqua-Matrix Ltd is a Data Processor — they access Layer 1 exclusively through the Layer 1 API (authenticated by bearer token). Aqua-Matrix has **no direct database credentials** and cannot connect to Layer 1 Postgres. MBG's US backend also accesses Layer 1 exclusively via the API — no direct DB connection string exists outside the Rwanda server.
 
-**Backup and access policy:** Must be documented for the RICA dossier. Aqua-Matrix should be able to respond to any Subject Access Request, erasure request, or audit from RICA without routing through MBG.
+**Backup and access policy:** Must be documented for the RICA dossier. Data subject access requests (access, erasure, correction) are handled through the Layer 1 API by MicroBioGrow Ubuzima Ltd. Aqua-Matrix can trigger erasure requests via the API on a farmer's behalf but does not directly manipulate DB records.
 
 ---
 
@@ -63,7 +63,8 @@ All soil science data, AI analysis results, and program metrics flow to MBG's ex
 | `farmer_uuid` | Anonymous identifier — matches Layer 1 UUID but cannot be reversed without Layer 1 access |
 | `sample_id` | Unique soil sample identifier |
 | `submitted_at` | Timestamp |
-| `location_region` | District/sector level only — not GPS coordinates |
+| `gps_lat`, `gps_lng` | Exact GPS coordinates — scientifically required for soil biology spatial mapping; pseudonymized (linked only to `farmer_uuid`); use restricted to agricultural analysis by DPA |
+| `location_region` | District/sector level (administrative area) |
 | `soil_data` | Raw sample results |
 | `analysis_results` | AI output — organism profiles, health scores, recommendations |
 | `input_guidance` | Compost/biological input recommendations generated |
@@ -82,23 +83,22 @@ All soil science data, AI analysis results, and program metrics flow to MBG's ex
 
 ---
 
-### Layer 3 — Pseudonymization Middleware
+### Layer 3 — Pseudonymization Gateway (Layer 1 API)
 
-The bridge between Layer 1 and Layer 2. This is the critical engineering component.
+The bridge between Layer 1 and Layer 2. This role is fulfilled by the **Layer 1 API service** — not a separate middleware layer.
 
-**Function:** When a Rwandan user submits a soil sample or interacts with the platform:
+**Function:** When a Rwandan farmer is enrolled:
 
-1. App authenticates against Layer 1 (Rwanda identity store) — confirms the user is who they say they are
-2. App strips all PII fields before transmitting to Layer 2
-3. Only `farmer_uuid` + scientific payload crosses to MBG's Supabase
-4. Layer 1 never transmits to Layer 2 directly — the app is the only bridge, and it enforces the separation
+1. Aqua-Matrix agent or US backend calls `POST /v1/enroll` on the Layer 1 API with full farmer PII
+2. Layer 1 API writes PII to Layer 1 Postgres (Rwanda) and returns only `{farmer_uuid, location_uuid}`
+3. Caller receives UUIDs only — no PII is ever returned or stored outside Layer 1 Postgres
+4. US backend writes `farmer_uuid` + soil science data to Layer 2 Supabase (no PII fields)
 
-**Implementation options:**
-- A lightweight middleware service deployed in Rwanda (or at the app layer) that intercepts all Supabase writes and routes PII vs. scientific data to the correct instance
-- Row-level security (RLS) policies on Supabase preventing cross-instance data reads
-- Audit logging on all cross-instance data flows for RICA compliance reporting
+**Implementation:** Layer 1 API is a Node.js/Express service running as a Docker container (`layer1-api`) on the Rwanda server. It is the sole process with a connection string to Layer 1 Postgres. See `plan-rwandaLayer1Build.prompt.md` for full endpoint spec, request/response schema, and Docker Compose configuration.
 
-**The farmer_uuid must be generated in Layer 1 and treated as non-reversible from MBG's perspective.** MBG should not hold any key or lookup table that maps UUID back to identity. That mapping exists only in Layer 1, under Aqua-Matrix custody.
+**Audit logging:** All Layer 1 API requests are logged to a persistent file (timestamp, endpoint, API key identifier, response code) — provides the RICA audit trail without exposing PII in logs.
+
+**The farmer_uuid must be generated in Layer 1 and treated as non-reversible from MBG's perspective.** MBG should not hold any key or lookup table that maps UUID back to identity. That mapping exists only in Layer 1, under MicroBioGrow Ubuzima Ltd custody. Aqua-Matrix can look up or manage a farmer record by calling the Layer 1 API — they cannot query the DB directly.
 
 ---
 
@@ -112,7 +112,7 @@ The bridge between Layer 1 and Layer 2. This is the critical engineering compone
 
 4. **Carbon and EAC expansion:** Pseudonymized site-level data meets Verra and Gold Standard project requirements. Cross-border EAC expansion uses the same architecture pattern — each country gets a Layer 1 instance, Layer 2 aggregates scientifically across the region.
 
-5. **Aqua-Matrix as real custodian:** The Local Data Processing Agent designation in the Partner Agreement is not cosmetic. Aqua-Matrix actually holds and controls the keys to farmer identity in Rwanda. This is genuinely defensible in a government audit.
+5. **Aqua-Matrix as real Data Processor:** The Local Data Processing Agent designation in the Partner Agreement is not cosmetic. Aqua-Matrix has genuine operational access to farmer enrollment and data subject rights management — through the Layer 1 API. They can enroll farmers, add locations, and trigger erasure requests. MicroBioGrow Ubuzima Ltd holds the DB credentials and is the Data Controller. This is genuinely defensible in a government audit: a Rwanda-registered entity (MBG Ubuzima) is the Data Controller; a Rwanda-based company (Aqua-Matrix) is the named Data Processor with API-mediated access only; no PII leaves Rwanda.
 
 ---
 
@@ -120,7 +120,7 @@ The bridge between Layer 1 and Layer 2. This is the critical engineering compone
 
 | Milestone | Required by | Owner |
 |---|---|---|
-| Separate Rwanda Supabase project provisioned | Before first Rwandan user account created at program scale | Backend team |
+| Rwanda Layer 1 container stack provisioned (`layer1-postgres` + `layer1-api`) on Rwanda in-country server | Before first Rwandan user account created at program scale | Backend team |
 | Pseudonymization middleware spec finalized | Before pilot deployment | Backend team + architect |
 | Middleware built and tested | Before pilot goes live | Backend team |
 | RICA dossier data architecture section drafted | When Paul files RICA application | MBG + Paul jointly |
@@ -135,7 +135,7 @@ The bridge between Layer 1 and Layer 2. This is the critical engineering compone
 
 Paul does not need to understand the technical architecture in detail to use it with RAB and RICA. What he needs to be able to say:
 
-- "MBG has designed the Rwanda deployment so that farmer identity data stays in Rwanda under Aqua-Matrix custody"
+- "MBG has designed the Rwanda deployment so that farmer identity data stays in Rwanda under MicroBioGrow Ubuzima Ltd custody, with Aqua-Matrix as the authorized Data Processing Agent accessing it through a secure API"
 - "Only anonymized scientific data — with no names, contact details, or identifiers — is transmitted to MBG's systems"
 - "The personal data that could identify a Rwandan farmer never leaves Rwanda and is fully subject to Law No. 058/2021 as a locally-custodied dataset"
 - "MBG's technical team can provide a data flow diagram and architecture description for the RICA dossier"
