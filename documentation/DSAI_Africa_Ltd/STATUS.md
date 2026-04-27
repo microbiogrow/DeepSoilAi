@@ -10,7 +10,7 @@ MBG (Micro Bio Grow LLC, NJ USA) is establishing DeepSoilAI in Rwanda through a 
 | Entity | Status | Role |
 |---|---|---|
 | **MBG Ubuzima Ltd** | **Registration imminent (April 8–9, 2026)** | MBG's 100%-owned Rwandan operating entity; holds all government contracts |
-| **Aqua-Matrix Ltd** | Already registered (RDB No. 121341553, 29 March 2023) | Paul & Weir's independently owned company; exclusive Authorized Implementation Partner for Rwanda |
+| **Aqua-Matrix Ltd** | Already registered (RDB No. 121341553, 29 March 2023) | Aqua-Matrix Ltd's independently owned company; exclusive Authorized Implementation Partner for Rwanda |
 
 **Target first client:** Rwanda Agricultural Board (RAB) — national soil monitoring, compost certification, and agricultural compliance platform.
 
@@ -35,16 +35,30 @@ Paul submitted 44 pages of professional business development documentation (mark
 
 ---
 
-## Co-Principal — Marlon Weir
+## Co-Principal Status
 
-| Item | Status |
-|---|---|
-| Full legal name | Unknown — to confirm |
-| Role | Business development (Paul's stated co-principal) |
-| Status in Aqua-Matrix Ltd | **UNKNOWN — not confirmed as director** |
-| MBG requirement | Must be formally inside Aqua-Matrix Ltd (as director or officer) before Partner Agreement executes |
+As of April 2026, the Named Principal in the executed Partner Agreement is **Wasswa Larry Ssebagala only**. A second named principal is not a condition of the agreement as drafted. See `plan-weirEngagementStrategy.prompt.md` for historical notes.
 
-Named Principals clause in the Partner Agreement requires BOTH Paul and Weir to be formally inside the partner entity. Agreement cannot execute until Weir's status is confirmed. See `plan-weirEngagementStrategy.prompt.md` for contingency scenarios if Paul and Weir can't agree.
+---
+
+## Brand & Marketing — Pending Action
+
+**DeepSoilAI brand description needs to be updated across all marketing touchpoints.**
+
+The platform should be positioned as a comprehensive regenerative agriculture platform — not merely a soil analysis tool. Core brand pillars:
+- **Compost production management system** — end-to-end digital oversight of compost and biological amendment production cycles
+- **Biological analysis engine** — microscopy capture, organism detection, AI-powered measurement
+- **XyloDrone module** — spatial field intelligence
+- **Government compliance & certification** — national standards, threshold alerts, automated oversight dashboards
+- **Farmer training environment** — the more you use the system, the more sustainable your farm becomes; reduction of synthetic fertilizer and fossil-fuel input dependence
+- **The cycle:** compost → biology → analysis → GPS mapping → better inputs → better compost
+
+**Tagline:** *Brought to you from Micro Bio Grow ("MBG"). Put some know in your grow!*
+
+- [ ] Update DeepSoilAI.io landing page hero description
+- [ ] Update all marketing one-pagers and pitch decks
+- [ ] Update app onboarding copy
+- [ ] Review RAB one-pager for consistency (`plan-rabPlatformOnePager.prompt.md` is closest to current — review against new pillars)
 
 ---
 

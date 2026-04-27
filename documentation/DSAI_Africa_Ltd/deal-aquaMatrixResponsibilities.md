@@ -9,10 +9,9 @@
 ## Who This Covers
 
 **Aqua-Matrix Ltd** (RDB No. 121341553) — the company
-**Wasswa Larry Ssebagala** — Named Principal + Country Director of MBG Ubuzima Ltd
-**Marlon Weir** — Named Principal of Aqua-Matrix Ltd
+**Wasswa Larry Ssebagala** — Named Principal of Aqua-Matrix Ltd + Country Director of MBG Ubuzima Ltd
 
-Both Named Principals must remain active directors/officers of Aqua-Matrix Ltd at all times during the partnership. Any change in ownership, directorship, or principal status must be reported to MBG in writing within 5 business days.
+The Named Principal must remain an active director or officer of Aqua-Matrix Ltd at all times during the partnership. Any change in ownership, directorship, or principal status must be reported to MBG in writing within 5 business days.
 
 ---
 
@@ -40,7 +39,7 @@ Aqua-Matrix identifies, qualifies, and brings institutional clients to MBG Ubuzi
 | Responsibility | Detail |
 |---|---|
 | **Prospect identification** | Identify, qualify, and introduce prospective government and institutional clients |
-| **Client registration** | Formally register each prospect with MBG via Client Registration Form to secure 24-month Attribution Window and Success Fee entitlement |
+| **Client registration** | Formally register each prospect with MBG via Client Registration Form to secure 18-month Attribution Window and Success Fee entitlement |
 | **Pipeline management** | Maintain and update the active pipeline of Registered Clients |
 | **Deal facilitation** | Actively support closing of enterprise license agreements — push for broadest possible scope (multi-year, national, multi-department) |
 | **Activity reporting** | Report substantive, documented commercial activity on each Registered Client at least every 6 months (or risk de-registration) |

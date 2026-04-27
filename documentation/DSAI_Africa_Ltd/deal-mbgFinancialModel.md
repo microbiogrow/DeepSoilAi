@@ -26,15 +26,51 @@ Micro Bio Grow LLC (New Jersey, USA)
 
 All services revenue (implementation, training, field support) is billed directly by Aqua-Matrix Ltd to the client. MBG sees none of it and carries none of the cost.
 
+### Per-Farm Pricing
+
+MBG's license is priced per enrolled farm per year, paid by the institutional client (RAB or other agency) — not by the farmer. Farmers do not pay MBG directly. The client pays for access to the platform for its enrolled programme participants.
+
+**Rwanda farm base context:** Rwanda has approximately 1.5–2 million smallholder farm households (National Agricultural Survey; FAO). Average plot size: 0.5–0.75 hectares. All scenarios below represent partial penetration of this base.
+
+**Pricing range:**
+
+| Per-farm rate | Basis | Applicability |
+|---|---|---|
+| $5/farm/year | Conservative floor — entry-level institutional rate for a new programme with limited track record | RAB Validation Trial → first provincial contract |
+| $8/farm/year | Mid-range — appropriate once programme efficacy is demonstrated (yield data, farmer retention) | Renewal of provincial or first national contract |
+| $10/farm/year | Full institutional rate — justified by proven ROI, AI analysis depth, XyloDrone integration, RICA-compliant data architecture | National and multi-department contracts at scale |
+
+**Comparable benchmarks:** African digital agriculture platforms with institutional government clients typically charge $6–12/farm/year. The value proposition at $10 — AI-generated soil biology analysis, seasonal recommendations, programme reporting, RICA-compliant data handling, living soil map asset — is comfortably within the range RAB would pay per farm per year versus the cost of a single physical extension worker visit (~$15–25/visit).
+
+**Negotiating position:** Open at $8, floor at $5. Do not open at $10 in the initial RAB conversation — establish the relationship and demonstrate value at $5–8 during the validation trial and first provincial contract, then negotiate upward at renewal with outcome data.
+
 ### Revenue Scenarios
 
-| Scenario | Contract scope | First-year license revenue | Year 2+ (renewal, no success fee) |
-|---|---|---|---|
-| A — Provincial | 1–2 provinces, 10K–30K farms | $150,000–$300,000 | $150,000–$300,000 |
-| B — National | All Rwanda, 100K+ farms | $500,000–$1,000,000 | $500,000–$1,000,000 |
-| C — Multi-Department | RAB + MINAGRI + NAEB, 200K+ farms | $1,000,000–$2,000,000 | $1,000,000–$2,000,000 |
+| Scenario | Contract scope | Farms | Rate | First-year license revenue | Year 2+ renewal |
+|---|---|---|---|---|---|
+| A — Provincial (conservative) | 1–2 provinces | 10K–30K | $5/farm | $50,000–$150,000 | $50,000–$150,000 |
+| A — Provincial (mid) | 1–2 provinces | 10K–30K | $8/farm | $80,000–$240,000 | $80,000–$240,000 |
+| B — National (conservative) | All Rwanda | 100K+ | $5/farm | $500,000+ | $500,000+ |
+| B — National (mid) | All Rwanda | 100K+ | $8/farm | $800,000+ | $800,000+ |
+| C — Multi-Department | RAB + MINAGRI + NAEB | 200K+ | $8/farm | $1,600,000+ | $1,600,000+ |
+| C — Multi-Department (full rate) | RAB + MINAGRI + NAEB | 200K+ | $10/farm | $2,000,000+ | $2,000,000+ |
 
-*Pricing model: per-enrolled-farm per year, programme minimum applies. Exact per-farm rate negotiated with RAB. At $5/farm/year, 100K farms = $500K. At $4/farm/year, 500K farms = $2M.*
+### Long-Range Revenue Ceiling — Rwanda Alone
+
+| Penetration | Farms enrolled | Rate | Annual license revenue |
+|---|---|---|---|
+| 10% of Rwanda farm base | ~175,000 | $5/farm | ~$875,000/year |
+| 10% of Rwanda farm base | ~175,000 | $8/farm | ~$1,400,000/year |
+| 25% of Rwanda farm base | ~437,500 | $8/farm | ~$3,500,000/year |
+| 50% of Rwanda farm base | ~875,000 | $8/farm | ~$7,000,000/year |
+| 50% of Rwanda farm base | ~875,000 | $10/farm | ~$8,750,000/year |
+| Full national saturation (65%) | ~1,100,000 | $10/farm | ~$11,000,000/year |
+
+**Rwanda alone represents a $1M–$11M/year platform licensing opportunity depending on penetration and rate.** This is before any East African expansion (Uganda: ~4M farm households; Kenya: ~4.5M; Tanzania: ~5M).
+
+*These ceilings require multi-year programme growth, government policy continuity, and sustained Aqua-Matrix field operations. They are planning horizons, not Year 1 projections.*
+
+*Original scenario revenue notes: At $5/farm/year, 100K farms = $500K. At $8/farm/year, 200K farms = $1.6M. At $10/farm/year, 200K farms = $2M.*
 
 ---
 

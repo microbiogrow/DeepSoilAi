@@ -233,13 +233,15 @@ The applicable rate shall be determined at the end of each calendar quarter base
 
 14.4 In the event of conflict between the terms of this Agreement and the Partner Agreement, the terms most protective of MBG's IP, data rights, and control over MBG Ubuzima Ltd shall prevail.
 
+14.5 **Dual-Role Consent.** MBG acknowledges that as of the Effective Date, the Appointee simultaneously serves as Named Principal of Aqua-Matrix Ltd, MBG Ubuzima Ltd's Authorized Implementation Partner in Rwanda. MBG expressly consents to this dual role as a known, disclosed, and accepted arrangement. This consent does not limit the Appointee's ongoing obligations under Clause 5.2(c) — the Appointee must continue to disclose any actual or potential conflict of interest to MBG as it arises. Where any specific decision, engagement, or opportunity creates a direct conflict between the Appointee's duties as Country Director and the commercial interests of Aqua-Matrix Ltd, the Appointee shall prioritize the interests of MBG Ubuzima Ltd and seek written MBG guidance before proceeding.
+
 ---
 
 ## 15. Representations and Warranties
 
 15.1 The Appointee represents and warrants to MBG that:
 - (a) He/she has the full legal capacity to enter into this Agreement;
-- (b) No existing contractual obligation, restrictive covenant, fiduciary duty, or other commitment prevents or limits the Appointee's ability to perform his/her duties under this Agreement or to accept this appointment;
+- (b) Other than the Appointee's role as Named Principal of Aqua-Matrix Ltd, which is disclosed to and consented to by MBG pursuant to Clause 14.5, no existing contractual obligation, restrictive covenant, fiduciary duty, or other commitment prevents or limits the Appointee's ability to perform his/her duties under this Agreement or to accept this appointment;
 - (c) He/she will notify MBG promptly if any such obligation arises during the term of this Agreement;
 - (d) He/she is not subject to any legal disqualification from serving as a company director under Rwandan law.
 

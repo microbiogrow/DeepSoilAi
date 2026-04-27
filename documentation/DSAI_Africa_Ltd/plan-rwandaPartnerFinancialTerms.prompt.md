@@ -1,11 +1,11 @@
 # DeepSoilAI — Rwanda Partner Compensation Terms
-### Prepared for: Mr Paul & Mr Weir | Micro Bio Grow LLC | March 2026
+### Prepared for: Aqua-Matrix Ltd | Micro Bio Grow LLC | April 2026
 
 ---
 
 ## Overview
 
-This document outlines the proposed financial terms of the Authorized Implementation Partner Agreement between Micro Bio Grow LLC (MBG) and Aqua-Matrix Ltd owned by Mr Paul and Mr Weir.
+This document outlines the financial terms of the Authorized Implementation Partner Agreement between Micro Bio Grow LLC (MBG) and Aqua-Matrix Ltd.
 
 The compensation model is designed to reward performance. There are no caps, no ceilings, and no arbitrary limits on what Aqua-Matrix Ltd can earn. The more business you develop and sustain, the more you earn — and the income compounds over time as the client base grows.
 
@@ -204,19 +204,19 @@ No new success fee is payable on contract renewals with existing clients. The An
 
 ## Agreement Structure
 
-These financial terms will be incorporated into the formal **Authorized Implementation Partner Agreement** between MBG Ubuzima Ltd and Aqua-Matrix Ltd. That agreement will be drafted by MBG's legal team and shared for review and negotiation. The terms in this document represent MBG's opening position and are intended to form the basis of that agreement.
+These financial terms are incorporated into the **Authorized Implementation Partner Agreement** between MBG Ubuzima Ltd and Aqua-Matrix Ltd. The formal agreement has been prepared by MBG and is provided to Aqua-Matrix Ltd for review and execution concurrently with the Director Appointment Agreement and the Data Processing Agreement.
 
-Nothing in this document constitutes a binding commitment by either party until a formal agreement is signed.
+Nothing in this document constitutes a binding commitment by either party until the formal agreements are signed.
 
 ---
 
 ## What Happens Next
 
-1. Mr Paul and Mr Weir review these terms and raise any questions or proposed modifications
-2. MBG and Aqua-Matrix Ltd negotiate and agree on final figures
-3. Formal Partner Agreement is drafted and executed
+1. Aqua-Matrix Ltd reviews these terms and raises any questions or proposed modifications
+2. Formal Partner Agreement, Director Appointment Agreement, and Data Processing Agreement are executed
+3. RICA regulatory filing milestone begins
 4. Engagement begins
 
 ---
 
-*This document is confidential and prepared exclusively for Mr Paul and Mr Weir as prospective partners of Micro Bio Grow LLC. Not for further distribution.*
+*This document is confidential and prepared exclusively for Aqua-Matrix Ltd as Authorized Implementation Partner of Micro Bio Grow LLC. Not for further distribution.*

@@ -4,7 +4,7 @@
 
 **Effective Date:** [DATE]
 
-*March 2026 — Prepared by Micro Bio Grow LLC*
+*April 2026 — Prepared by Micro Bio Grow LLC*
 
 ---
 
@@ -26,11 +26,11 @@ The Company and the Partner are each referred to herein as a "Party" and collect
 
 **WHEREAS:**
 
-A. MBG is the owner of all intellectual property rights in and to the DeepSoilAI platform, including its desktop application, cloud infrastructure, AI analysis engine, web dashboard, mobile application, compliance and certification modules, and all associated software, data models, algorithms, and technology (collectively, the "DeepSoilAI Platform");
+A. MBG is the owner of all intellectual property rights in and to the DeepSoilAI platform — a comprehensive regenerative agriculture production, compliance, and biological intelligence system for governments, agricultural scientists, farmers, and producers — encompassing a digital compost and biological amendment production management system, field sample collection and microscopy infrastructure, AI-powered organism detection and measurement engine, XyloDrone spatial field intelligence module, government compliance monitoring and biological certification infrastructure, automated threshold-alert systems, farmer training and reporting environment, and all associated desktop applications, cloud infrastructure, web dashboard, mobile applications, compliance and certification modules, software, data models, algorithms, and technology (collectively, the "DeepSoilAI Platform");
 
 B. The Company is a Rwandan subsidiary, wholly owned (100%) by MBG, holding an exclusive license from MBG to use, market, and sublicense the DeepSoilAI Platform within Rwanda under an Intercompany IP License Agreement between MBG and the Company;
 
-C. The Partner is a Rwandan company owned and operated by the Named Principals, which has the local market knowledge, government relationships, and operational capability to deliver implementation and support services for DeepSoilAI deployments in Rwanda;
+C. The Partner is a Rwandan company owned and operated by the Named Principal, which has the local market knowledge, government relationships, and operational capability to deliver implementation and support services for DeepSoilAI deployments in Rwanda;
 
 D. The Company wishes to appoint the Partner as its exclusive Authorized Implementation Partner within Rwanda on the terms and conditions set out in this Agreement; and
 
@@ -119,6 +119,18 @@ In this Agreement, the following terms have the meanings set out below:
 
 **3.4 Change of Control.** Any sale, transfer, or assignment of a majority interest in Aqua-Matrix Ltd — or any change in its effective control — shall be treated as a Named Principal exit event under Article 3.2.
 
+**3.5 Dual-Role Acknowledgment and Conflict of Interest.** MBG acknowledges that as of the Effective Date, the Named Principal simultaneously holds the role of In-Country Representative and Country Director of MBG Ubuzima Ltd under a separate Director Appointment Agreement between MBG and the Named Principal. MBG consents to this dual role as a known, disclosed, and accepted arrangement, on the following conditions:
+
+(a) The Named Principal shall promptly disclose to MBG any specific business decision, engagement, negotiation, or opportunity that creates an actual or reasonably foreseeable conflict between his duties as Country Director of MBG Ubuzima Ltd and the commercial interests of Aqua-Matrix Ltd;
+
+(b) Absent MBG's written agreement on how to manage a specific conflict, the Named Principal shall prioritize the interests of MBG Ubuzima Ltd over the commercial interests of Aqua-Matrix Ltd in any matter where the two are in direct conflict;
+
+(c) The Named Principal shall not use the Country Director role, or any information obtained through it, to obtain any commercial or competitive advantage for Aqua-Matrix Ltd beyond what is expressly provided in this Agreement;
+
+(d) This acknowledgment shall be disclosed to RAB proactively by MBG in any MOU or Enterprise License with RAB where disclosure is appropriate or required. Neither MBG nor the Named Principal treats this as a prohibition; both treat it as a disclosure obligation.
+
+The existence of the dual role, as disclosed to and consented to by MBG herein, does not constitute a breach of this Agreement or the Director Appointment Agreement.
+
 ---
 
 ## ARTICLE 4 — SUCCESS FEES
@@ -147,7 +159,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 | Client Scenario | Enrolled Farms (est.) | First-Year Contract Value | Success Fee (10%) |
 |---|---|---|---|
-| RAB Provincial License (1–2 provinces) | 10,000–30,000 | USD $150,000–$300,000 | USD $15,000–$30,000 |
+| RAB Provincial License (1–2 provinces) | 10,000–30,000 | USD $50,000–$300,000 | USD $5,000–$30,000 |
 | RAB National License (all Rwanda) | 100,000+ | USD $500,000–$1,000,000 | USD $50,000–$100,000 |
 | RAB National + Multi-Department (RAB + MINAGRI + NAEB) | 200,000+ | USD $1,000,000–$2,000,000 | USD $100,000–$200,000 |
 | Second Institutional Client | varies | USD $50,000–$150,000 | USD $5,000–$15,000 |
@@ -189,7 +201,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 | Client Scenario | Annual License Fee | Annual Retainer |
 |---|---|---|
-| RAB Provincial License | USD $150,000–$300,000 | USD $15,000–$30,000 |
+| RAB Provincial License | USD $50,000–$300,000 | USD $5,000–$30,000 |
 | RAB National License | USD $500,000–$1,000,000 | USD $50,000–$100,000 |
 | RAB National + Multi-Department | USD $1,000,000–$2,000,000 | USD $100,000–$200,000 |
 
@@ -590,10 +602,10 @@ Address: 5 Timber Drive, Caldwell, NJ 07006
 *(RDB Registration No. 121341553)*
 
 Signed: ___________________________
-Name: ___________________________
-Title: ___________________________
+Name: Wasswa Larry Ssebagala
+Title: General Manager
 Date: ___________________________
-Address: ___________________________
+Address: Remera, Gasabo, Umujyi wa Kigali, Republic of Rwanda
 
 ---
 
@@ -614,51 +626,22 @@ The following are the minimum rates below which the Partner may not price implem
 
 ## SCHEDULE B — DATA PROCESSING ADDENDUM
 
-This Data Processing Addendum ("DPA") forms part of the Authorized Implementation Partner Agreement between MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) (the "Company") and Aqua-Matrix Ltd (the "Partner"), and reflects the Parties' agreement regarding the processing of Personal Data in accordance with Rwanda's Law No. 058/2021 on Personal Data Protection.
+> **The full standalone Data Processing Agreement is maintained as a separate document: `plan-aquaMatrixDPA.prompt.md`.** That document is the authoritative version and must be executed concurrently with this Agreement. The summary below is provided for reference only.
 
-### B.1 Definitions
+This Data Processing Addendum ("DPA") forms part of this Agreement and reflects the Parties' agreement regarding the processing of Personal Data in accordance with Rwanda's Law No. 058/2021 on Personal Data Protection. The complete terms are set out in the standalone Data Processing Agreement (`plan-aquaMatrixDPA.prompt.md`), which governs:
 
-"Personal Data" has the meaning given to it under Rwanda's Law No. 058/2021.
-"Data Controller" means MBG and the Company, which determine the purposes and means of processing.
-"Data Processor" means the Partner, which processes Personal Data on behalf of the Data Controller.
+- The Controller / Processor designation (MBG Ubuzima as Controller; Aqua-Matrix as Processor)
+- Authorized API endpoints and processing activities (farmer enrollment, location registration, erasure triggering)
+- Categories of Personal Data processed (name, National ID, phone, GPS coordinates)
+- Security obligations, device controls, and API bearer token management
+- 24-hour Personal Data Breach notification requirements
+- Sub-processor restrictions
+- Data retention, deletion, and post-termination certification obligations
+- Audit rights (annual + post-breach)
+- RICA registration obligations and cooperation
+- Farmer consent script (Annex 2 of the standalone DPA)
 
-### B.2 Categories of Data Accessible to the Partner
-
-The Partner may access only the following categories of Platform Data, and only to the extent necessary for the delivery of authorized support services:
-
-(a) User account information for Client personnel (name, email, role designation) — for onboarding and user management support purposes only;
-(b) Sample submission records associated with active Client accounts — for technical troubleshooting and training support purposes only; and
-(c) Compliance and certification status records — for client reporting support purposes only.
-
-The Partner has no right of access to Aggregate Data, AI model training data, cross-client analytics, or any data stored outside active Client support workflows.
-
-### B.3 Processing Obligations
-
-The Partner shall:
-
-(a) process Personal Data only on documented written instructions from MBG or the Company;
-(b) ensure that all personnel with access to Personal Data are bound by appropriate confidentiality obligations;
-(c) implement and maintain appropriate technical and organizational security measures to protect Personal Data against unauthorized access, disclosure, alteration, or destruction;
-(d) notify the Company without undue delay — and in any event within twenty-four (24) hours — upon becoming aware of any Personal Data breach or security incident;
-(e) not transfer Personal Data outside Rwanda or the EAC without MBG's prior written consent; and
-(f) not engage any sub-processor for the processing of Personal Data without MBG's prior written consent.
-
-### B.4 Audit Rights
-
-Upon reasonable prior written notice of not less than ten (10) business days, MBG and the Company may audit the Partner's data processing activities and security practices once per calendar year, or at any time following a Personal Data breach. The Partner shall cooperate fully with any such audit.
-
-### B.5 Data Return and Deletion
-
-Within fifteen (15) days of the termination or expiry of the Agreement, the Partner shall:
-
-(a) return to the Company all Personal Data (and copies thereof) in its possession or control; or
-(b) permanently delete all such data and provide MBG with written certification of deletion,
-
-as directed by MBG. The Partner may retain data only to the extent required by applicable Rwandan law, for the minimum period required, and subject to the confidentiality obligations of the Agreement.
-
-### B.6 No Personal Data Ownership
-
-Nothing in this DPA confers on the Partner any ownership rights, commercial rights, or independent right of use in respect of any Personal Data or Platform Data.
+The Partner acknowledges that it has read, understood, and agrees to be bound by the full terms of the standalone Data Processing Agreement as a condition of this Agreement.
 
 ---
 

@@ -19,7 +19,7 @@ Under Rwanda Law No. 058/2021 (modeled on GDPR), these two roles are legally dis
 
 ## 2. What Aqua-Matrix Actually Does (Operationally)
 
-Aqua-Matrix field agents use the DeepSoilAI app (or their own authorized app) to enroll Rwandan farmers in the RAB programme. Operationally, this means:
+Aqua-Matrix field agents use **MBG's DeepSoilAI app** to enroll Rwandan farmers in the RAB programme. Use of any other app or system for farmer enrollment is not permitted — all enrollment must go through MBG's platform so that PII is written to Layer 1 via MBG's API and nowhere else. Operationally, this means:
 
 ### 2.1 Farmer Enrollment
 - Field agent collects farmer's name, national ID, phone, GPS farm location in the field
@@ -133,7 +133,7 @@ If Aqua-Matrix stops operating, the **data pipeline stays live but the enrollmen
 | Document | Status |
 |---|---|
 | Partner Agreement (Aqua-Matrix / MBG Ubuzima) | Draft — clean, ready for Larry. Governs commercial relationship. |
-| Data Processing Agreement (Aqua-Matrix / MBG Ubuzima) | **NOT YET DRAFTED** — required before Rwanda programme goes live. Must be in place before any farmer PII is processed. This is a pre-launch blocker alongside the Layer 1 build itself. |
+| Data Processing Agreement (Aqua-Matrix / MBG Ubuzima) | **DRAFTED** — see `plan-aquaMatrixDPA.prompt.md`. Must be signed before any farmer PII is processed. Rwandan counsel review required before execution. |
 | IP Licensing Agreement (MBG LLC / MBG Ubuzima) | Not yet drafted — required before first enterprise contract. |
 
 The DPA between MBG Ubuzima and Aqua-Matrix is a separate document from the Partner Agreement. The Partner Agreement governs fees, exclusivity, and performance obligations. The DPA governs data handling. Both must be signed before farmer enrollment begins.

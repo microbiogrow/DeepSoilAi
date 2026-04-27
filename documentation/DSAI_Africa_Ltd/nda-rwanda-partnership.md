@@ -25,13 +25,13 @@ The MBG Parties and the Rwanda Parties are each referred to herein individually 
 
 ## RECITALS
 
-**WHEREAS,** MBG has developed a proprietary AI-powered soil microbiology analysis platform marketed under the brand name **DeepSoilAI** (the **"Platform"**), together with associated hardware, software, firmware, and proprietary business methods, all of which constitute valuable confidential and proprietary information and intellectual property owned exclusively by MBG;
+**WHEREAS,** MBG has developed a comprehensive regenerative agriculture platform marketed under the brand name **DeepSoilAI** (the **"Platform"**) — a production, compliance, and biological intelligence system for governments, agricultural scientists, farmers, and producers. The Platform encompasses a digital compost and biological amendment production management system; a field sample collection, microscopy capture, and AI-powered organism detection and measurement engine; the XyloDrone spatial field intelligence module; government compliance monitoring, biological certification management, and automated threshold-alert infrastructure; and a farmer-facing training and reporting environment designed to cultivate sustainable, regenerative agricultural practice and reduce dependence on synthetic fertilizers and fossil-fuel-derived inputs — together with all associated hardware, software, firmware, and proprietary business methods, all of which constitute valuable confidential and proprietary information and intellectual property owned exclusively by MBG;
 
 **WHEREAS,** MBG is exploring the establishment of a Rwandan subsidiary entity, MBG Ubuzima Ltd, through which to license the Platform to the Rwanda Agricultural Board (**"RAB"**) and other East African institutional clients;
 
-**WHEREAS,** Mr. Ssebagala is the prospective In-Country Representative and Director of MBG Ubuzima Ltd, a role which is the subject of a separate Director Appointment Agreement between the Parties to be executed concurrently or following this Agreement;
+**WHEREAS,** Mr. Ssebagala serves as the In-Country Representative and Country Director of MBG Ubuzima Ltd under a separate Director Appointment Agreement between the Parties executed concurrently with this Agreement;
 
-**WHEREAS,** Mr. Ssebagala is the Principal of Aqua-Matrix Ltd, which the Parties contemplate may serve as the authorized implementation partner for MBG Ubuzima Ltd's operations in Rwanda and the East African Community region, under a separate Authorized Implementation Partner Agreement to be negotiated between the Parties;
+**WHEREAS,** Mr. Ssebagala is the Named Principal of Aqua-Matrix Ltd, which serves as the authorized implementation partner for MBG Ubuzima Ltd's operations in Rwanda and the East African Community region under a separate Authorized Implementation Partner Agreement between the Parties executed concurrently with this Agreement;
 
 **WHEREAS,** in order to evaluate this potential partnership structure and negotiate the terms of any resulting agreements, the Parties must disclose to each other certain Confidential Information — including MBG's technology, business strategy, and financial projections, and the Rwanda Parties' government relationships, RAB contacts, local market intelligence, and operational network;
 
@@ -194,7 +194,7 @@ For a period of **twenty-four (24) months** after the termination of this Agreem
 **MICRO BIO GROW LLC**
 
 Signature: _____________________________ Date: ________________  
-Printed Name: James Alfred Schmidt  
+Printed Name: James Schmidt  
 Title: Managing Member  
 Address: 5 Timber Drive, Caldwell, NJ 07006  
 Email: code@mbgai.io  
