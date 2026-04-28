@@ -96,11 +96,13 @@ In this Agreement, the following terms have the meanings set out below:
 
 (a) develop and maintain government and institutional relationships within the Territory on behalf of the Company;
 (b) identify, qualify, and introduce prospective Clients to the Company;
-(c) deliver implementation, onboarding, training, and field support services to Clients following contract execution with the Company;
-(d) provide ongoing client success management and in-country support; and
+(c) deliver implementation, onboarding, and training services so that each user role on the DeepSoilAI Platform — including farmers, cooperative producers, laboratory technicians, agricultural extension workers, and regulator users — is able to operate the Platform independently in their own role on their own device;
+(d) provide ongoing client success management, Tier 1 in-country user support, and threshold-alert field response (dispatching field staff to specific farms when the Platform's threshold engine flags a compost, biological, or compliance issue, with the supervising regulator looped in on the Platform throughout); and
 (e) act as the Company's primary in-country liaison with government bodies, institutional stakeholders, and Clients.
 
-**2.3 Client Contracts.** All contracts with Clients — including pilot agreements, Enterprise Licenses, service agreements, and MOUs — shall be executed by the Company (or by MBG directly). The Partner is not authorized to execute any contract, MOU, or binding commitment with any Client on behalf of the Company or MBG. Any purported agreement entered into by the Partner without prior written authorization from MBG shall be void and shall not bind the Company or MBG.
+For the avoidance of doubt, the DeepSoilAI Platform is operated directly by the foregoing user roles on their own devices and within their own roles. The Partner's services under Articles 2.2(c) and 2.2(d) are services *around* that user community — onboarding, training, supervision, support, and field response — and do not include perpetual data entry on behalf of any user.
+
+**2.3 Client Contracts.** All contracts with Clients — including validation agreements, Enterprise Licenses, service agreements, and MOUs — shall be executed by the Company (or by MBG directly). The Partner is not authorized to execute any contract, MOU, or binding commitment with any Client on behalf of the Company or MBG. Any purported agreement entered into by the Partner without prior written authorization from MBG shall be void and shall not bind the Company or MBG.
 
 **2.4 Independent Contractor.** The Partner is an independent contractor. Nothing in this Agreement shall be construed to create an employment relationship, agency, joint venture, or partnership between the Parties. The Partner has no authority to make representations, warranties, or commitments on behalf of the Company or MBG except as expressly authorized in writing.
 
@@ -215,6 +217,12 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **7.3 Pre-Approval Required.** All expenses for which the Partner seeks reimbursement under Article 7.2 must be approved by the Company in writing before they are incurred. The Company shall not be liable for any expenses incurred without prior written approval.
 
+**7.4 RICA Application Milestone.** The Company shall pay the Partner a one-time milestone payment of USD $1,000 upon the Partner's submission of a complete RICA market authorisation application package for DeepSoilAI, provided the submitted package has been approved in writing by MBG before submission.
+
+**7.5 Data Localisation Dossier Milestone.** The Company shall pay the Partner a one-time milestone payment of USD $3,000 upon written acceptance by the relevant Rwandan authority of the DeepSoilAI data localisation and data processing dossier, provided the dossier has been approved in writing by MBG before submission and the acceptance is not conditioned on an unapproved change to the platform's data architecture, hosting commitments, pricing, or regulatory obligations.
+
+**7.6 Milestone Payment Timing.** Milestone payments under Articles 7.4 and 7.5 shall be paid within fifteen (15) business days after the applicable milestone condition is satisfied and documented to MBG's reasonable satisfaction. These milestone payments are separate from Success Fees, Services Revenue, Retainer payments, and reimbursed expenses.
+
 ---
 
 ## ARTICLE 8 — CURRENCY & TAX
@@ -273,9 +281,9 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 ## ARTICLE 12 — DATA OWNERSHIP & CLASSIFICATION
 
-**12.1 Platform Data Ownership.** All anonymized, aggregated, and de-identified data generated through the DeepSoilAI Platform — including regional averages, seasonal trends, biological baselines, crop-type correlations, imagery, operational records, and model training derivatives — is owned by and licensed exclusively to Micro Bio Grow LLC for all commercial purposes, including but not limited to the training, development, and improvement of artificial intelligence models, machine learning systems, large language models, and computer vision systems. Identifiable farm-level records remain private to the relevant farmer and the applicable government authority in accordance with Rwandan data protection law.
+**12.1 Platform Data Ownership.** All anonymized, aggregated, and de-identified data generated through the DeepSoilAI Platform — including regional averages, seasonal trends, biological baselines, crop-type correlations, imagery, operational records, Derivative Mapping Products (as defined in Article 12.2 Tier 5), and model training derivatives — is owned by and licensed exclusively to Micro Bio Grow LLC for all commercial purposes, including but not limited to the training, development, and improvement of artificial intelligence models, machine learning systems, large language models, and computer vision systems. Identifiable farm-level records remain private to the relevant farmer and the applicable government authority in accordance with Rwandan data protection law.
 
-**12.2 Data Tier Classification.** All Platform Data is classified into four tiers:
+**12.2 Data Tier Classification.** All Platform Data is classified into five tiers:
 
 | Tier | Category | Controlling Party |
 |---|---|---|
@@ -283,6 +291,7 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 | **Tier 2** | Anonymized Aggregate Data — data aggregated and de-identified so that no individual operator or farm can be identified | MBG — exclusive, irrevocable, perpetual commercial ownership and license |
 | **Tier 3** | Platform Performance & Usage Metadata — system logs, API call volumes, feature usage patterns, device telemetry | MBG — full ownership and commercial use |
 | **Tier 4** | Certification & Compliance Records — certified batch records, compliance audit logs, threshold event history as institutional records | Relevant government authority as institutional operator; MBG retains anonymized aggregate copies for model training and aggregate reporting |
+| **Tier 5** | **Derivative Mapping Products** — analytical and geospatial outputs generated by MBG from Platform data, including above-ground plant growth maps, below-ground soil biology maps (living soil biological maps), pest pressure intelligence, disease outbreak detection layers, and any successor or related geospatial intelligence products. These outputs are GPS-indexed and may, depending on resolution, be reasonably linkable to individual farms; they are therefore handled in accordance with the Data Protection Law and the Data Processing Agreement (Schedule B) where applicable | MBG — exclusive ownership of the products and underlying models; cross-border transfer and re-identification risk managed by the Company as Data Controller in accordance with the Data Protection Law |
 
 **12.3 MBG Data Ownership — Acknowledgment and Assignment.** The Partner acknowledges and agrees that:
 
@@ -316,10 +325,10 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 ## ARTICLE 13 — PARTNER AS DATA PROCESSING AGENT
 
-**13.1 Designation.** Under Rwanda's Law No. 058/2021 on Personal Data Protection, the Partner is hereby formally designated as MBG's Local Data Processing Agent in Rwanda. In this capacity:
+**13.1 Designation.** Under Rwanda's Law No. 058/2021 on Personal Data Protection, the Partner is hereby formally designated as the Company's Local Data Processing Agent in Rwanda. In this capacity:
 
-(a) MBG is the **Data Controller**, determining the purposes and means of processing Platform Data; and
-(b) the Partner is the **Data Processor**, processing data strictly on behalf of and under the written instructions of MBG.
+(a) the Company is the **Data Controller**, determining the purposes and means of processing Personal Data in Rwanda; and
+(b) the Partner is the **Data Processor**, processing Personal Data strictly on behalf of and under the written instructions of the Company.
 
 **13.2 Data Processing Addendum.** The terms of the Partner's data processing obligations are set out in the Data Processing Addendum (Schedule B), which forms an integral part of this Agreement.
 
@@ -638,7 +647,7 @@ This Data Processing Addendum ("DPA") forms part of this Agreement and reflects 
 - Sub-processor restrictions
 - Data retention, deletion, and post-termination certification obligations
 - Audit rights (annual + post-breach)
-- RICA registration obligations and cooperation
+- Data protection supervisory authority registration obligations and cooperation
 - Farmer consent script (Annex 2 of the standalone DPA)
 
 The Partner acknowledges that it has read, understood, and agrees to be bound by the full terms of the standalone Data Processing Agreement as a condition of this Agreement.

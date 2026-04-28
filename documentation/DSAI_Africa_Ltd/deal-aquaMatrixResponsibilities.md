@@ -15,6 +15,14 @@ The Named Principal must remain an active director or officer of Aqua-Matrix Ltd
 
 ---
 
+## Operating Model — Read This First
+
+The DeepSoilAI platform is used **directly by the people doing the work**: farmers and cooperative producers log their own compost piles, beds, and temperature readings on their own devices; lab technicians upload microscope imagery and review Xylo profiles themselves; RAB extension officers review the farms in their districts themselves; RICA, RAB, and NAEB regulators see the compliance picture themselves. Aqua-Matrix is the institution **around** that user community — getting each user role onboarded and self-sufficient on the platform, providing Tier 1 in-country support, dispatching field staff to specific farms when the platform's threshold engine flags a problem (with the supervising regulator looped in throughout), and acting as the compliance-facing institution for MBG Ubuzima in Rwanda.
+
+Aqua-Matrix is **not** the perpetual data-entry agent for enrolled farms. After onboarding, the farmer is the user. Aqua-Matrix's job from that point on is to make sure the farmer keeps succeeding, to respond when the platform flags a problem, and to be available when the farmer or their cooperative needs help. The full operational picture is set out in the Field Operations Guide (Part 2 — "The Operating Model In One Picture").
+
+---
+
 ## 1. Government Relations & Regulatory
 
 Aqua-Matrix is the single point of contact between MBG Ubuzima Ltd and all Rwandan government bodies.
@@ -77,11 +85,14 @@ Once MBG executes a client contract, Aqua-Matrix delivers the on-the-ground work
 
 ## 4. Client Success & Ongoing Support
 
-Aqua-Matrix keeps licensed clients operational, supported, and renewed.
+Aqua-Matrix keeps licensed clients operational, supported, and renewed — and keeps the user community on the platform actively using it.
 
 | Responsibility | Detail |
 |---|---|
 | **Ongoing client success management** | In-country support for each active enterprise client |
+| **Active-use supervision** | Monitor that enrolled farms, cooperatives, labs, and extension users are *actually using* the platform themselves; dispatch refresher visits where active-use rates drop |
+| **Tier 1 user support (in-country, in-Kinyarwanda)** | First-line support for farmers, cooperative producers, lab technicians, and RAB extension workers — app issues, account questions, refresher walkthroughs |
+| **Threshold-alert field response** | When the DeepSoilAI threshold engine fires an alert on a specific farm (failing pile, biology collapse, compliance breach), dispatch field staff to help the farmer correct course, with the supervising regulator looped in on the platform throughout. This is the field-response arm of the regulatory chain |
 | **Government client relationship management** | Monthly engagement per active contract |
 | **Performance Minimum** | Must maintain at least one active government or institutional Enterprise License in good standing per contract year (after the first 12 months) |
 | **Data-adjacent services** | May develop and sell customized soil health reporting, regional agricultural briefings, and analytical consultancy — retains 100% revenue |
@@ -91,11 +102,11 @@ Aqua-Matrix keeps licensed clients operational, supported, and renewed.
 
 ## 5. Data Processing
 
-Aqua-Matrix is MBG's formally designated **Local Data Processing Agent** under Rwanda's Law No. 058/2021.
+Aqua-Matrix is MBG Ubuzima's formally designated **Local Data Processing Agent** under Rwanda's Law No. 058/2021.
 
 | Obligation | Detail |
 |---|---|
-| **Process only on MBG's instructions** | All data processing strictly per MBG's documented written instructions |
+| **Process only on MBG Ubuzima's instructions** | All data processing strictly per MBG Ubuzima's documented written instructions |
 | **Purpose limitation** | May process Platform Data solely for delivering authorized support/implementation services |
 | **No independent data collection** | Prohibited from collecting, storing, or commercializing any Platform Data outside the DeepSoilAI Platform — no mobile forms, parallel databases, spreadsheets, or third-party apps |
 | **No sub-processing** | May not engage any third party to process Platform Data without MBG's prior written consent |
@@ -103,7 +114,7 @@ Aqua-Matrix is MBG's formally designated **Local Data Processing Agent** under R
 | **Security measures** | Implement and maintain appropriate technical and organizational security measures |
 | **Breach notification** | Notify MBG within 24 hours of any data breach or security incident |
 | **No cross-border transfer** | May not transfer Personal Data outside Rwanda or EAC without MBG's prior written consent |
-| **Limited access scope** | Access limited to: user account info (onboarding), sample submission records (troubleshooting/training), compliance/certification status (reporting). No access to Aggregate Data, AI model training data, or cross-client analytics |
+| **Limited access scope** | Access limited to: user account info (onboarding via the Layer 1 API), sample submission records (troubleshooting/training), compliance/certification status (reporting), and threshold-alert response notes recorded by field staff via the platform during dispatched interventions. Ongoing programme data — daily compost temperature readings, batch records, planting and harvest records, microscope imagery — is entered by the users themselves (farmers, cooperative producers, lab technicians) and is not handled by Aqua-Matrix. No access to Aggregate Data, AI model training data, or cross-client analytics |
 | **Record integrity** | May not alter, delete, or overwrite historical certification records, compliance audit logs, or sample analysis results. Minimum 7-year retention |
 | **Data return on termination** | Return or permanently delete all Personal Data within 15 days of termination; provide written certification |
 | **Audit cooperation** | Cooperate fully with MBG data processing audits (annual or anytime following a breach) |
@@ -150,10 +161,10 @@ These responsibilities belong to MBG. They are listed here for clarity.
 | **Platform development** | All software, AI analysis, cloud infrastructure, desktop, web dashboard, and mobile applications |
 | **Technology costs** | All hosting, infrastructure, and product development costs |
 | **IP and legal** | US-based legal, IP, and corporate infrastructure |
-| **Contract execution** | All client contracts — Enterprise Licenses, pilots, MOUs — executed by MBG Ubuzima or MBG directly |
+| **Contract execution** | All client contracts — validation agreements, Enterprise Licenses, service agreements, and MOUs — executed by MBG Ubuzima or MBG directly |
 | **Pricing authority** | All Enterprise License pricing set by MBG |
 | **Training (initial)** | James Schmidt provides full production and platform training to Larry at no cost |
-| **Data ownership** | MBG owns all Aggregate Data, AI models, and Platform Data. MBG is the Data Controller |
+| **Data ownership** | MBG owns Aggregate Data, AI models, Derivative Mapping Products (above/below-ground plant growth maps, soil biology maps, pest pressure layers, disease outbreak maps), and Platform IP. MBG Ubuzima is the Data Controller for Rwanda Personal Data and manages cross-border transfer and re-identification risk for GPS-indexed derivative outputs under Law No. 058/2021 |
 | **Carbon/sustainability rights** | MBG retains sole rights to all carbon credits, environmental markets, and sustainability project registrations based on Platform data |
 | **Pre-revenue business costs** | MBG covers pre-approved, documented costs (government meeting travel, RICA logistics, field visits) — reimbursed within 7 business days |
 | **IP indemnification** | MBG indemnifies Aqua-Matrix against third-party IP infringement claims related to the Platform |
@@ -184,10 +195,10 @@ For reference — full detail is in the commercial letter and Partner Agreement.
 | **Success Fee** | 10% of first-year Enterprise License value | Per deal, one-time |
 | **Services Revenue** | Direct billing to clients for implementation/training/support | 100% retained by Aqua-Matrix |
 | **Annual Support Retainer** | 10% of annual license fee (floor: $12K/year) per active client | Quarterly, starting Month 7 |
-| **Director's Fee** | Personal fee to Larry for Country Director role | $200/month ($2,400/year) |
+| **Director's Fee** | Personal fee to Larry for Country Director role | $250/month base rate after first enterprise license payment; $400/month scale rate once two or more enterprise licenses are active |
 | **RICA milestones** | $1,000 on application submission; $3,000 on RICA acceptance | One-time each |
 
-All payments from revenue actually received by MBG — no advances, no guarantees.
+Success Fees and Retainers are paid from revenue actually received by MBG or MBG Ubuzima. Approved expenses and RICA milestone payments are separate pre-revenue obligations and are payable when their documented approval or milestone conditions are satisfied.
 
 ---
 

@@ -19,14 +19,18 @@ Under Rwanda Law No. 058/2021 (modeled on GDPR), these two roles are legally dis
 
 ## 2. What Aqua-Matrix Actually Does (Operationally)
 
-Aqua-Matrix field agents use **MBG's DeepSoilAI app** to enroll Rwandan farmers in the RAB programme. Use of any other app or system for farmer enrollment is not permitted — all enrollment must go through MBG's platform so that PII is written to Layer 1 via MBG's API and nowhere else. Operationally, this means:
+Aqua-Matrix field agents use **MBG's DeepSoilAI app** to onboard farmers and other user roles onto the platform — helping each user install the app on their own device, create their own account, and complete enrollment under the agent's guidance. Use of any other app or system for enrollment is not permitted — all enrollment must go through MBG's platform so that PII is written to Layer 1 via MBG's API and nowhere else.
 
-### 2.1 Farmer Enrollment
-- Field agent collects farmer's name, national ID, phone, GPS farm location in the field
-- App calls `POST /v1/enroll` on MBG's Layer 1 API with that PII
+**Critical clarification on the operating model.** After onboarding, the user is the user. Farmers log their own compost temperature readings on the BioBalanced schedule; cooperative producers track their own batches; lab technicians upload their own microscope imagery; RAB extension workers and regulators review the platform themselves. Aqua-Matrix is *not* the perpetual data-entry agent for ongoing programme data — Aqua-Matrix's role from Day 2 onward is supervision, Tier 1 support, and threshold-alert field response (with the supervising regulator looped in on the platform throughout dispatched interventions). See `plan-aquaMatrixFieldOpsGuide.prompt.md` Part 2 for the full operating model.
+
+Operationally, the Data Processor activities Aqua-Matrix actually performs are:
+
+### 2.1 Farmer Onboarding (the moment of Personal Data submission)
+- Field agent meets the farmer at the farm, obtains consent, helps the farmer install DeepSoilAI on the farmer's own device, helps the farmer enter their own PII (name, national ID, phone, GPS) under the agent's guidance
+- The app calls `POST /v1/enroll` on MBG's Layer 1 API with that PII
 - Layer 1 API writes PII to Layer 1 Postgres (Rwanda) and returns `{farmer_uuid, location_uuid}`
-- App receives UUIDs only — no PII is returned or stored on the field agent device beyond the collection moment
-- Agent can confirm enrollment succeeded; they cannot retrieve or export the stored PII
+- The farmer's device retains the account login; the agent's device retains nothing about the farmer except the farmer reference code
+- Before the agent leaves, the farmer demonstrates that they can log a reading on their own (the Field Ops Guide treats this as the test of whether onboarding actually worked)
 
 ### 2.2 Adding Farm Locations
 - For existing enrolled farmers, agent can call `POST /v1/location` to register additional farm plots
@@ -86,7 +90,7 @@ Under the DPA (to be drafted between MicroBioGrow Ubuzima Ltd and Aqua-Matrix Lt
 
 | Obligation | What it requires of Aqua-Matrix |
 |---|---|
-| **Purpose limitation** | May only use Layer 1 API access to enroll farmers in the RAB programme. Cannot use it for any other purpose. |
+| **Purpose limitation** | May only use Layer 1 API access to (i) onboard farmers and other authorised users in the RAB programme, (ii) register additional farm locations for already-enrolled farmers, and (iii) trigger Data Subject erasure workflows. Cannot use it for any other purpose. Threshold-alert dispatch notes and Tier 1 support activity are recorded by Aqua-Matrix staff via authenticated platform sessions, not via the Layer 1 API directly. |
 | **Confidentiality** | Field agents who handle PII at the point of collection are bound to confidentiality. Aqua-Matrix must ensure its staff understand this. |
 | **Security** | Must keep the API bearer token secure. If compromised, must notify MBG Ubuzima immediately. |
 | **Sub-processor restriction** | Cannot engage a sub-processor (e.g., pass the API key to another company) without prior written consent from MBG Ubuzima. |
@@ -115,14 +119,16 @@ This is the correct answer to the question "does Aqua-Matrix control us?" — th
 
 ---
 
-## 7. The One Operational Dependency MBG Has on Aqua-Matrix
+## 7. The Operational Dependencies MBG Has on Aqua-Matrix
 
-Aqua-Matrix's API access being revoked does not block ongoing soil sample processing for already-enrolled farmers. But Aqua-Matrix field agents are currently the only mechanism for:
+Aqua-Matrix's API access being revoked does not interrupt platform use by already-onboarded farmers, cooperatives, labs, or extension workers — those users continue using the platform themselves on their own devices. But Aqua-Matrix is currently the only in-country mechanism for:
 
-- **Physical farmer enrollment** — getting out to farms, collecting PII, running the enrollment app
-- **Soil sample collection** — physically taking samples from farm plots for lab submission
+- **Onboarding new users onto the platform** — getting out to farms and cooperative sites, helping farmers and producers set up DeepSoilAI on their own devices, completing the first-pile walkthrough, confirming the user can use the platform independently
+- **Threshold-alert field response** — dispatching field staff when the platform flags a failing pile, biology collapse, or compliance breach on a specific farm (with the supervising regulator looped in on the platform throughout)
+- **Tier 1 in-country user support** — first-line support in Kinyarwanda for farmers, cooperative producers, lab technicians, and extension workers
+- **Sample-intake logistics where Aqua-Matrix runs an intake lab** — labelling, cold chain, courier, lab submission
 
-If Aqua-Matrix stops operating, the **data pipeline stays live but the enrollment funnel stops**. No new farmers get enrolled; no new samples are collected. This is a field operations dependency, not a technical/data control dependency.
+If Aqua-Matrix stops operating, the **platform stays live and existing users keep using it**, but the onboarding funnel and the field-response arm of the regulatory chain stop. No new farms get onboarded; threshold alerts have no in-country dispatch institution. This is a field operations dependency, not a technical/data control dependency.
 
 **Mitigation:** The Partner Agreement's exclusivity clause is time-limited and territory-scoped. MBG can engage a second field partner in any territory where Aqua-Matrix is not performing. The architecture supports multiple concurrent field partners — each with their own API key.
 

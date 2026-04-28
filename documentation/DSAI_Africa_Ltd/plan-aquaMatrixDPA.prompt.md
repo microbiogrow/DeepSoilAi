@@ -23,9 +23,9 @@ The Controller and the Processor are each referred to herein individually as a *
 
 ## RECITALS
 
-**WHEREAS,** the Controller is the Data Controller for Personal Data collected in connection with the DeepSoilAI platform programme operated in the Republic of Rwanda, and is registered with or in the process of registering with the Rwanda Information Society Authority (**"RICA"**) as a data controller under Rwanda's Law No. 058/2021 on the Protection of Personal Data and Privacy in Rwanda (the **"Data Protection Law"**);
+**WHEREAS,** the Controller is the Data Controller for Personal Data collected in connection with the DeepSoilAI platform programme operated in the Republic of Rwanda, and is registered with or in the process of registering with Rwanda's competent data protection supervisory authority (the **"Supervisory Authority"**) as a data controller under Rwanda's Law No. 058/2021 on the Protection of Personal Data and Privacy in Rwanda (the **"Data Protection Law"**);
 
-**WHEREAS,** the Processor has been appointed as the Controller's Authorized Implementation Partner in Rwanda under a separate Authorized Implementation Partner Agreement between the Parties (the **"Partner Agreement"**), and in that capacity will collect, submit, and handle Personal Data of farmers enrolled in the DeepSoilAI programme as a data processor acting solely on behalf of and under the instructions of the Controller;
+**WHEREAS,** the Processor has been appointed as the Controller's Authorized Implementation Partner in Rwanda under a separate Authorized Implementation Partner Agreement between the Parties (the **"Partner Agreement"**), and in that capacity will, on behalf of and under the instructions of the Controller, (i) onboard farmers and other Data Subjects onto the DeepSoilAI platform — assisting them in installing the platform on their own devices, creating their own accounts, and submitting their own enrollment data through the platform — (ii) submit Personal Data on behalf of Data Subjects via the Layer 1 API at the moment of onboarding where direct submission is not operationally possible, (iii) trigger Data Subject erasure workflows, and (iv) handle limited Personal Data incidental to threshold-alert field response and in-country support, all as further specified in this Agreement; the Parties acknowledge that ongoing programme data — including daily compost temperature readings, batch records, planting and harvest records, microscope imagery, and routine field activity — is entered by Data Subjects and other authorised platform users themselves and is not collected, retained, or handled by the Processor;
 
 **WHEREAS,** the Data Protection Law requires that where a data controller engages a data processor, the arrangement must be governed by a written contract that specifies the processor's obligations regarding the processing of personal data;
 
@@ -39,13 +39,13 @@ The Controller and the Processor are each referred to herein individually as a *
 
 **"Authorized Instructions"** means the written instructions issued by the Controller to the Processor from time to time specifying the processing activities the Processor is authorized to perform, as further described in Article 3.
 
-**"Data Protection Law"** means Rwanda's Law No. 058/2021 of 13 October 2021 on the Protection of Personal Data and Privacy in Rwanda, together with any implementing regulations, ministerial orders, or RICA guidance issued thereunder.
+**"Data Protection Law"** means Rwanda's Law No. 058/2021 of 13 October 2021 on the Protection of Personal Data and Privacy in Rwanda, together with any implementing regulations, ministerial orders, or Supervisory Authority guidance issued thereunder.
 
 **"Data Subject"** means an identified or identifiable natural person whose Personal Data is processed under this Agreement — principally, individual farmers enrolled in the RAB programme through the DeepSoilAI platform.
 
 **"DeepSoilAI Platform"** means the comprehensive regenerative agriculture production, compliance, and biological intelligence platform developed and owned by Micro Bio Grow LLC, including the Layer 1 API and farmer enrollment infrastructure, as described in the Partner Agreement.
 
-**"Layer 1 API"** means MBG's in-country Rwanda-hosted application programming interface through which the Processor submits Personal Data on behalf of the Controller, and which constitutes the sole authorized technical mechanism for Processor data handling under this Agreement.
+**"Layer 1 API"** means the Controller's in-country Rwanda-hosted application programming interface, operated with technical support from MBG, through which the Processor submits Personal Data on behalf of the Controller, and which constitutes the sole authorized technical mechanism for Processor data handling under this Agreement.
 
 **"Personal Data"** has the meaning given to it under the Data Protection Law — any information relating to an identified or identifiable natural person.
 
@@ -53,7 +53,7 @@ The Controller and the Processor are each referred to herein individually as a *
 
 **"Processing"** and **"Process"** have the meanings given to them under the Data Protection Law.
 
-**"RICA"** means the Rwanda Information Society Authority, the competent supervisory authority for data protection in the Republic of Rwanda.
+**"Supervisory Authority"** means Rwanda's competent supervisory authority for data protection matters under the Data Protection Law.
 
 **"Sub-Processor"** means any third party engaged by the Processor to process Personal Data on behalf of the Controller.
 
@@ -61,7 +61,7 @@ The Controller and the Processor are each referred to herein individually as a *
 
 ## ARTICLE 2 — ROLES AND SCOPE
 
-**2.1 Controller.** The Controller determines the purposes and means of processing Personal Data in connection with the DeepSoilAI platform programme. The Controller is the registered Data Controller for the programme in Rwanda and bears primary accountability to RICA for the lawful processing of Personal Data.
+**2.1 Controller.** The Controller determines the purposes and means of processing Personal Data in connection with the DeepSoilAI platform programme. The Controller is the registered Data Controller for the programme in Rwanda and bears primary accountability to the Supervisory Authority for the lawful processing of Personal Data.
 
 **2.2 Processor.** The Processor processes Personal Data solely on behalf of and under the written instructions of the Controller, in its capacity as the Controller's Authorized Implementation Partner. The Processor has no independent right to determine the purposes or means of processing Personal Data.
 
@@ -79,8 +79,12 @@ The Controller and the Processor are each referred to herein individually as a *
 |---|---|---|
 | Farmer enrollment in the RAB programme | `POST /v1/enroll` via Layer 1 API | Farmer full name, Rwanda National ID number, mobile phone number, GPS farm coordinates |
 | Additional farm plot registration | `POST /v1/location` via Layer 1 API | GPS farm plot coordinates linked to existing `farmer_uuid` |
-| Farmer data erasure request | `DELETE /v1/farmer/:farmer_uuid` via Layer 1 API | Reference to farmer UUID only; no PII held by Processor at time of erasure request |
+| Farmer data erasure request | `DELETE /v1/farmer/:farmer_uuid` via Layer 1 API | Reference to farmer UUID only; no PII held by Processor at time of erasure workflow request |
+| Threshold-alert field response notes | DeepSoilAI platform UI (authenticated Aqua-Matrix staff session) | Farm reference (`farmer_uuid` / `location_uuid`), alert reference, dispatch and resolution notes; no farmer PII re-collected by the Processor |
+| In-country Tier 1 user support | DeepSoilAI platform UI (authenticated Aqua-Matrix staff session); user-initiated contact channels | Farm reference and contact metadata necessary to assist the user; no farmer PII re-collected, exported, or stored outside the platform |
 | System availability check | `GET /health` via Layer 1 API | No Personal Data involved |
+
+**3.1.1 Direct-User Operating Model.** The Parties acknowledge that the DeepSoilAI platform is operated directly by Data Subjects and other authorised users — farmers and cooperative producers log their own compost piles, beds, and temperature readings on their own devices; lab technicians upload microscope imagery themselves; RAB extension workers review their districts themselves; regulators view the compliance picture themselves. Ongoing programme data is therefore not Personal Data collected, retained, or handled by the Processor. The Processor's processing activities are limited to those listed in Article 3.1 above.
 
 **3.2 No Additional Processing.** The Processor shall not process Personal Data for any purpose other than those listed in Article 3.1 without prior written authorization from the Controller. The Processor shall not use Personal Data for its own commercial purposes, marketing, research, or any purpose beyond the delivery of authorized programme services.
 
@@ -107,9 +111,20 @@ The Controller and the Processor are each referred to herein individually as a *
 **4.4 Data the Processor Does Not Access.** The Processor has no access to — and shall not attempt to access — the following:
 
 - Soil analysis data, biological lab results, or AI-generated outputs (Layer 2 data, held in MBG's US infrastructure)
+- Derivative Mapping Products (as defined in Article 4.5), including above-ground plant growth maps, below-ground soil biology maps, pest pressure intelligence, disease outbreak detection outputs, and living soil biological maps
 - Aggregate programme data, national or provincial metrics, or cross-client analytics
 - Farmer data records other than those enrolled by the Processor's own authorized field agents under its specific API key
 - Any data held in the Layer 1 PostgreSQL database directly — the Processor holds no database credentials; access is via the Layer 1 API only
+
+**4.5 Derivative Mapping Products.** The Parties acknowledge that the Controller and MBG intend to generate, from GPS-tagged farm enrollment data, soil samples, microscopy outputs, and aerial imagery collected through the DeepSoilAI Platform, a category of analytical products referred to as **"Derivative Mapping Products,"** including without limitation:
+
+- (a) above-ground plant growth and vegetation index maps;
+- (b) below-ground soil biology and microbial community maps ("living soil biological maps");
+- (c) pest pressure intelligence and forecasting layers;
+- (d) disease outbreak detection and risk maps; and
+- (e) any successor or related geospatial intelligence products derived from Platform data.
+
+Derivative Mapping Products are spatially indexed to GPS farm coordinates and, although intended to be pseudonymized or de-identified at the farmer level, may — alone or in combination with other reasonably available information — permit re-identification of individual farms or farmers. They are therefore treated as Personal-Data-derived outputs for the purposes of this Agreement and are subject to the cross-border transfer and Controller-obligation provisions of Article 11.
 
 ---
 
@@ -150,7 +165,7 @@ The Controller and the Processor are each referred to herein individually as a *
 - (b) Not respond to a Data Subject request on behalf of the Controller without the Controller's prior written authorization;
 - (c) Trigger farmer erasure requests via the app's designated deletion flow when directed by the Controller or by a farmer's confirmed request, and confirm completion to the Controller within five (5) business days.
 
-**6.7 Record of Processing.** The Processor shall maintain a written record of its processing activities under this Agreement, including the categories of data processed, the purposes of processing, and the technical security measures in place. This record shall be made available to the Controller or RICA upon request.
+**6.7 Record of Processing.** The Processor shall maintain a written record of its processing activities under this Agreement, including the categories of data processed, the purposes of processing, and the technical security measures in place. This record shall be made available to the Controller or the Supervisory Authority upon request.
 
 ---
 
@@ -195,9 +210,9 @@ The Controller and the Processor are each referred to herein individually as a *
 - (d) The likely consequences of the breach;
 - (e) The measures taken or proposed to address the breach and mitigate its effects.
 
-**9.3 Cooperation.** The Processor shall cooperate fully with the Controller in investigating, remedying, and reporting the breach to RICA and any affected Data Subjects, as required by the Data Protection Law.
+**9.3 Cooperation.** The Processor shall cooperate fully with the Controller in investigating, remedying, and reporting the breach to the Supervisory Authority and any affected Data Subjects, as required by the Data Protection Law.
 
-**9.4 RICA Reporting.** The Controller is responsible for notifying RICA of any Personal Data Breach as required by the Data Protection Law. The Processor shall provide all information and cooperation needed by the Controller to fulfil this obligation within the legally required timeframe.
+**9.4 Supervisory Authority Reporting.** The Controller is responsible for notifying the Supervisory Authority of any Personal Data Breach as required by the Data Protection Law. The Processor shall provide all information and cooperation needed by the Controller to fulfil this obligation within the legally required timeframe.
 
 ---
 
@@ -205,11 +220,11 @@ The Controller and the Processor are each referred to herein individually as a *
 
 **10.1 Annual Audit.** Upon not less than ten (10) business days' prior written notice, the Controller may audit the Processor's compliance with this Agreement once per calendar year.
 
-**10.2 Post-Breach Audit.** The Controller may conduct an unscheduled audit at any time following a suspected or confirmed Personal Data Breach, a RICA investigation, or a material breach of this Agreement.
+**10.2 Post-Breach Audit.** The Controller may conduct an unscheduled audit at any time following a suspected or confirmed Personal Data Breach, a Supervisory Authority investigation, or a material breach of this Agreement.
 
 **10.3 Scope.** Audits may include: review of the Processor's written records of processing activities; inspection of device security measures used by field agents; confirmation that no unauthorized copies of Personal Data are held; and interviews with field agent supervisors.
 
-**10.4 Cooperation.** The Processor shall provide the Controller and any RICA-appointed inspector with full and prompt access to all relevant records, personnel, and processes needed to conduct the audit.
+**10.4 Cooperation.** The Processor shall provide the Controller and any Supervisory Authority-appointed inspector with full and prompt access to all relevant records, personnel, and processes needed to conduct the audit.
 
 ---
 
@@ -219,7 +234,15 @@ The Controller and the Processor are each referred to herein individually as a *
 
 **11.2 In-Country Processing Only.** All processing of Personal Data by the Processor must occur within Rwanda. The Layer 1 API is hosted on in-country Rwanda infrastructure. Field agents must not access the DeepSoilAI app from outside Rwanda.
 
-**11.3 Layer 2 Clarification.** Soil science data, biological analysis outputs, GPS-tagged sample results, and all programme outputs generated by the DeepSoilAI platform (Layer 2) do not contain Personal Data. Layer 2 data is processed and stored by MBG LLC on US-based infrastructure. This Agreement does not govern Layer 2 data. The Processor has no access to Layer 2.
+**11.3 Layer 2 Clarification.** Soil science data, biological analysis outputs, sample results, and programme outputs generated by the DeepSoilAI platform (Layer 2) are intended to be pseudonymized or de-identified before transfer to MBG LLC's US-based infrastructure and should not include farmer names, national identification numbers, phone numbers, or other directly identifying fields. To the extent any Layer 2 data contains or can reasonably be linked to Personal Data, that data remains subject to the Controller's obligations under the Data Protection Law and may only be transferred or processed outside Rwanda in accordance with applicable cross-border transfer requirements. The Processor has no access to Layer 2.
+
+**11.4 Derivative Mapping Products — Cross-Border Treatment.** The Controller and MBG expressly disclose that the Derivative Mapping Products defined in Article 4.5 — including above-ground plant growth maps, below-ground soil biology maps, pest pressure intelligence, disease outbreak detection outputs, and living soil biological maps — are produced in part on MBG's US-based infrastructure from Rwanda-sourced inputs. Because these products are GPS-indexed and may be reasonably linkable to specific farms or Data Subjects, the Controller commits that:
+
+- (a) Direct identifiers (name, National ID, phone number) shall be stripped before any Layer 2 derivative processing occurs;
+- (b) GPS coordinates included in Derivative Mapping Products shall, where operationally feasible, be coarsened, perturbed, or aggregated to administrative units (e.g., sector or cell) for any output that leaves the Controller's controlled environment for third-party use, publication, or commercialization;
+- (c) Any cross-border transfer of Derivative Mapping Products that contains or could reasonably be linked to Personal Data shall be conducted in accordance with the cross-border transfer requirements of the Data Protection Law and any conditions imposed by the Supervisory Authority;
+- (d) The existence and nature of Derivative Mapping Products has been disclosed to the Supervisory Authority and to RICA and RAB as part of the Controller's regulatory submissions, in keeping with the Controller's principle of proactive transparency; and
+- (e) The Processor shall not generate, attempt to derive, or independently commercialize any Derivative Mapping Product, and shall promptly refer to the Controller any third-party request for such products.
 
 ---
 
@@ -243,21 +266,21 @@ The Controller and the Processor are each referred to herein individually as a *
 
 **13.1 Processor Liability.** The Processor shall be liable to the Controller for any loss, damage, regulatory fine, or enforcement action suffered by the Controller as a direct result of the Processor's breach of this Agreement or the Data Protection Law.
 
-**13.2 RICA Fines.** In the event RICA imposes a fine or penalty on the Controller arising from a breach attributable to the Processor's actions or omissions under this Agreement, the Processor shall indemnify the Controller for the full amount of that fine, subject to the Processor having had the opportunity to make representations before the fine was confirmed.
+**13.2 Supervisory Authority Fines.** In the event the Supervisory Authority imposes a fine or penalty on the Controller arising from a breach attributable to the Processor's actions or omissions under this Agreement, the Processor shall indemnify the Controller for the full amount of that fine, subject to the Processor having had the opportunity to make representations before the fine was confirmed.
 
 **13.3 Proportionality.** Where a breach is attributable to the actions of both Parties, liability shall be apportioned between the Parties in proportion to their respective degrees of responsibility.
 
 ---
 
-## ARTICLE 14 — RICA REGISTRATION AND COOPERATION
+## ARTICLE 14 — SUPERVISORY AUTHORITY REGISTRATION AND COOPERATION
 
-**14.1 Controller Registration.** The Controller is responsible for registering as a Data Controller with RICA and for maintaining that registration in good standing throughout the programme.
+**14.1 Controller Registration.** The Controller is responsible for registering as a Data Controller with the Supervisory Authority and for maintaining that registration in good standing throughout the programme.
 
-**14.2 Processor Registration.** The Processor shall determine, with the assistance of Rwandan counsel, whether it is required to register as a Data Processor with RICA in connection with its activities under this Agreement, and shall complete any such registration before farmer enrollment begins.
+**14.2 Processor Registration.** The Processor shall determine, with the assistance of Rwandan counsel, whether it is required to register as a Data Processor with the Supervisory Authority in connection with its activities under this Agreement, and shall complete any such registration before farmer enrollment begins.
 
-**14.3 RICA Cooperation.** Both Parties agree to cooperate fully with any RICA inspection, inquiry, or investigation relating to the processing of Personal Data under this Agreement, and to share with each other promptly any RICA correspondence that relates to the programme.
+**14.3 Supervisory Authority Cooperation.** Both Parties agree to cooperate fully with any Supervisory Authority inspection, inquiry, or investigation relating to the processing of Personal Data under this Agreement, and to share with each other promptly any Supervisory Authority correspondence that relates to the programme.
 
-**14.4 Dossier Support.** The Processor agrees to provide reasonable support to the Controller in preparing and submitting the data localization and data processing dossier required by RICA as part of the Controller's regulatory approval process, including confirming the Processor's role, the API-based processing mechanism, and the security measures described in this Agreement.
+**14.4 Dossier Support.** The Processor agrees to provide reasonable support to the Controller in preparing and submitting any data localization and data processing dossier required by the Supervisory Authority as part of the Controller's regulatory approval process, including confirming the Processor's role, the API-based processing mechanism, and the security measures described in this Agreement.
 
 ---
 
@@ -280,7 +303,7 @@ The Controller and the Processor are each referred to herein individually as a *
 
 **16.1 Governing Law.** This Agreement is governed by the laws of the Republic of Rwanda, except that the intellectual property and data ownership provisions in Article 2 and Article 11 shall also be subject to the laws of the State of New Jersey to the extent they concern MBG LLC's US-held assets.
 
-**16.2 Supervisory Authority.** The Parties acknowledge that RICA is the competent supervisory authority for purposes of the Data Protection Law and that this Agreement is subject to RICA's oversight.
+**16.2 Supervisory Authority.** The Parties acknowledge that this Agreement is subject to oversight by the Supervisory Authority to the extent required by the Data Protection Law.
 
 **16.3 Entire Agreement.** This Agreement, together with the Partner Agreement, constitutes the complete agreement between the Parties regarding the processing of Personal Data and supersedes all prior discussions, drafts, and representations on that subject.
 
@@ -302,7 +325,7 @@ The following Layer 1 API endpoints are authorized for use by the Processor unde
 |---|---|---|---|
 | `/v1/enroll` | POST | Enroll a new farmer in the programme | Name, National ID, phone number, GPS coordinates |
 | `/v1/location` | POST | Register an additional farm plot for an enrolled farmer | GPS coordinates; linked via `farmer_uuid` (non-personal) |
-| `/v1/farmer/:farmer_uuid` | DELETE | Trigger soft-delete erasure of a farmer's PII | `farmer_uuid` only (no PII submitted by Processor in this call) |
+| `/v1/farmer/:farmer_uuid` | DELETE | Trigger the farmer PII erasure workflow | `farmer_uuid` only (no PII submitted by Processor in this call) |
 | `/health` | GET | System availability check | None |
 
 **Response data:** All successful API responses return UUIDs only (`farmer_uuid`, `location_uuid`). No Personal Data is returned by the API to the Processor. The Processor shall not attempt to reconstruct or derive Personal Data from UUID values.
@@ -354,7 +377,7 @@ Email: code@mbgai.io
 
 Signature: _____________________________ Date: ________________
 Printed Name: Wasswa Larry Ssebagala
-Title: Director / Authorized Representative
+Title: General Manager
 RDB Registration No.: 121341553
 Address: Remera, Gasabo, Umujyi wa Kigali, Rwanda
 Email: plarry995@gmail.com

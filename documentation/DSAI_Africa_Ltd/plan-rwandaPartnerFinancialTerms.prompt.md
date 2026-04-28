@@ -1,11 +1,11 @@
 # DeepSoilAI — Rwanda Partner Compensation Terms
-### Prepared for: Aqua-Matrix Ltd | Micro Bio Grow LLC | April 2026
+### Prepared for: Aqua-Matrix Ltd | MBG Ubuzima Ltd | April 2026
 
 ---
 
 ## Overview
 
-This document outlines the financial terms of the Authorized Implementation Partner Agreement between Micro Bio Grow LLC (MBG) and Aqua-Matrix Ltd.
+This document outlines the financial terms of the Authorized Implementation Partner Agreement between MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) and Aqua-Matrix Ltd.
 
 The compensation model is designed to reward performance. There are no caps, no ceilings, and no arbitrary limits on what Aqua-Matrix Ltd can earn. The more business you develop and sustain, the more you earn — and the income compounds over time as the client base grows.
 
@@ -29,7 +29,6 @@ The success fee applies to the value of the first 12 months of the license agree
 
 | Contract Type | First-Year Value | Success Fee Earned |
 |---|---|---|
-| RAB Paid Pilot | $25,000 | $2,500 |
 | RAB Provincial License (Year 1) | $80,000 | $8,000 |
 | RAB National License (Year 1) | $200,000 | $20,000 |
 | RAB Full National + Multi-Dept (Year 1) | $500,000 | $50,000 |
@@ -80,16 +79,16 @@ Rates are in USD. Aqua-Matrix Ltd invoices clients directly, collects payment di
 
 ### Estimated Year 1 Services Revenue
 
-Based on a standard RAB pilot + national rollout timeline, a realistic estimate for first-year services activity:
+Based on a standard RAB validation-to-commercial rollout timeline, a realistic estimate for first-year services activity after commercial authorization:
 
 | Activity | Estimated Value |
 |---|---|
-| RAB pilot onboarding (3 sites, training, setup) | $12,000–$18,000 |
-| National rollout training (multi-department) | $8,000–$15,000 |
+| Initial commercial launch onboarding (3 sites, training, setup) | $12,000–$18,000 |
+| Provincial or national rollout training (multi-department) | $8,000–$15,000 |
 | Ongoing monthly client success (12 months × $500) | $6,000 |
 | **Estimated Year 1 Total** | **$26,000–$39,000** |
 
-These are conservative estimates. Actual services revenue will depend on the scope of the RAB engagement and the volume of field and training activity required.
+These are conservative estimates. Actual services revenue will depend on the scope of the first commercial RAB engagement and the volume of field and training activity required. The RAB validation phase is regulatory and non-commercial; it is not a revenue contract.
 
 ---
 
@@ -109,7 +108,6 @@ The floor ensures that even on smaller regional or departmental contracts, the r
 
 | Client | Annual License Fee | Retainer Earned (Annual) |
 |---|---|---|
-| RAB Pilot Phase (transitional) | $25,000 | $12,000 (floor applied) |
 | RAB Provincial License | $80,000 | $12,000 (floor applied) |
 | RAB National License | $200,000 | $20,000 |
 | RAB Full National + Multi-Dept | $500,000 | $50,000 |
@@ -138,15 +136,15 @@ This is **recurring income that requires no new deal to be closed** — it conti
 
 ## Income Summary — Year 1 Illustrative Scenario
 
-*Assumes: RAB Pilot (Phase 1) + RAB National License (Phase 2) secured within Year 1*
+*Assumes: RAB validation is completed and a RAB National License is secured within Year 1 of commercial authorization*
 
 | Income Source | Estimated Value |
 |---|---|
-| Success fee — RAB Pilot ($25K contract × 10%) | $2,500 |
 | Success fee — RAB National License ($200K Year 1 × 10%) | $20,000 |
 | Services revenue (onboarding, training, field support) | $26,000–$39,000 |
 | Annual Support Retainer (begins Month 7 — partial year ~6 months) | $10,000 |
-| **Year 1 Estimated Total** | **$58,500–$71,500** |
+| Regulatory milestone payments | $4,000 |
+| **Year 1 Estimated Total** | **$60,000–$73,000** |
 
 From Year 2 onwards, the success fee drops away (deal already won) but services and the full-year retainer remain, and new deals bring new success fees on top.
 
@@ -202,6 +200,19 @@ No new success fee is payable on contract renewals with existing clients. The An
 
 ---
 
+## Regulatory Milestone Payments
+
+Aqua-Matrix Ltd also earns two one-time RICA filing milestones under the formal Partner Agreement:
+
+| Milestone | Payment | Trigger |
+|---|---:|---|
+| RICA market authorisation application | USD $1,000 | Submission of a complete MBG-approved application package |
+| Data localisation and processing dossier | USD $3,000 | Written acceptance of the MBG-approved dossier by the relevant Rwandan authority |
+
+These payments are separate from Success Fees, Services Revenue, Annual Support Retainers, reimbursed expenses, and Larry's separate Director's Fee under the Director Appointment Agreement.
+
+---
+
 ## Agreement Structure
 
 These financial terms are incorporated into the **Authorized Implementation Partner Agreement** between MBG Ubuzima Ltd and Aqua-Matrix Ltd. The formal agreement has been prepared by MBG and is provided to Aqua-Matrix Ltd for review and execution concurrently with the Director Appointment Agreement and the Data Processing Agreement.
@@ -219,4 +230,4 @@ Nothing in this document constitutes a binding commitment by either party until 
 
 ---
 
-*This document is confidential and prepared exclusively for Aqua-Matrix Ltd as Authorized Implementation Partner of Micro Bio Grow LLC. Not for further distribution.*
+*This document is confidential and prepared exclusively for Aqua-Matrix Ltd as Authorized Implementation Partner of MBG Ubuzima Ltd. Not for further distribution.*
