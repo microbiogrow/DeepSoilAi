@@ -457,7 +457,7 @@ This is important to be clear on before the programme launches.
 
 ---
 
-## Part 7 — The Dual-Revenue Model: How to Explain It to RAB
+## Part 8 — The Dual-Revenue Model: How to Explain It to RAB
 
 When RAB asks (and they will ask) about the relationship between Aqua-Matrix and MBG, this is the straightforward answer:
 
@@ -475,7 +475,7 @@ When RAB asks (and they will ask) about the relationship between Aqua-Matrix and
 
 ---
 
-## Part 8 — Document Index
+## Part 9 — Document Index
 
 | Document | Purpose | Status |
 |---|---|---|
