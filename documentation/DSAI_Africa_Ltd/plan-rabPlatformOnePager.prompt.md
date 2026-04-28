@@ -67,9 +67,11 @@ A typical deployment follows three phases:
 
 | Phase | Description | Duration |
 |---|---|---|
-| Phase 1 — Paid Pilot | Scoped deployment in one province or RAB department; live data collection; performance reporting | 3–6 months |
-| Phase 2 — National Rollout | Full enterprise license across all relevant RAB departments and field offices | Beginning Month 6–9 |
-| Phase 3 — Expanded Certification | Additional certification tiers, export compliance integration, multi-year agreement | Year 2+ |
+| Phase 1 — RAB Validation Trial (Non-Commercial) | Scoped, supervised deployment in one province or RAB department under a formal Validation Trial Agreement; live data collection; technical and compliance evaluation; performance reporting to RAB | 3–6 months |
+| Phase 2 — National Enterprise Licence | Full enterprise licence across all relevant RAB departments and field offices, contingent on RICA market authorisation issuance and successful evaluation of the Validation Trial | Following Validation Trial completion and RICA licence issuance |
+| Phase 3 — Expanded Certification | Additional certification tiers, export compliance integration, and multi-year agreement renewal | Year 2+ |
+
+No Rwandan farmer is enrolled on the platform during the Validation Trial outside of the supervised, scoped sites agreed with the RAB, and no commercial enrolment occurs until RICA market authorisation is in place.
 
 ---
 
@@ -83,12 +85,12 @@ MBG has established a Rwanda in-country partner network and is actively pursuing
 
 ## Proposed First Step — Memorandum of Understanding
 
-MBG and its Rwanda team are ready to enter into a **non-binding Memorandum of Understanding** with the Rwanda Agricultural Board to formalize the basis for a pilot deployment conversation.
+MBG and its Rwanda team are ready to enter into a **non-binding Memorandum of Understanding** with the Rwanda Agricultural Board to formalize the basis for a Validation Trial and subsequent enterprise deployment conversation.
 
 The MOU would:
 - Establish the RAB and MBG Ubuzima Ltd as parties to a formal technology partnership dialogue
-- Define the scope and objectives of an intended paid pilot program
-- Set a timeline for moving to a formal Pilot Agreement
+- Define the scope and objectives of an intended **RAB Validation Trial (Non-Commercial)** of the DeepSoilAI platform
+- Set a timeline for moving to a formal Validation Trial Agreement and, upon successful evaluation, a national enterprise licence
 - Impose no financial commitment on the RAB
 
 We welcome the opportunity to present the platform directly to RAB technical staff and demonstrate its capabilities with real soil biology data.
