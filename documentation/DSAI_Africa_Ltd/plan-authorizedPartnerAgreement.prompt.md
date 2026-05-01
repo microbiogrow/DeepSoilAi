@@ -72,7 +72,7 @@ In this Agreement, the following terms have the meanings set out below:
 
 **"Named Principal"** means Mr Wasswa Larry Ssebagala, who must remain an active principal, director, or equivalent officer of Aqua-Matrix Ltd throughout the term of this Agreement.
 
-**"Non-Compete Period"** means the period commencing on the Effective Date and ending twenty-four (24) months following the termination or expiry of this Agreement.
+**"Non-Compete Period"** means the period commencing on the Effective Date and ending twelve (12) months following the termination or expiry of this Agreement.
 
 **"Pipeline"** means the list of Registered Clients in active commercial discussion with the Company, maintained by the Company and updated by the Partner.
 
@@ -141,17 +141,17 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 (a) the relevant Client was registered as a Registered Client before the contract was executed;
 (b) the contract was executed within the Attribution Window; and
-(c) the first-year contract value is not less than USD $20,000.
+(c) the first-year contract value is not less than USD $30,000.
 
 **4.2 Rate.** The Success Fee shall be ten percent (10%) of the first-year contract value of the Enterprise License. The Success Fee applies to the first contract year only and does not apply to any subsequent year of a multi-year license, nor to any renewal of an Enterprise License.
 
-**4.3 Payment Timing.** The Company shall pay any Success Fee owing to the Partner within thirty (30) days of the Company or MBG receiving the Client's first-year payment in full.
+**4.3 Payment Timing.** The Company shall pay any Success Fee owing to the Partner within ten (10) business days of the Company or MBG receiving the Client's first-year payment in full.
 
 **4.4 Attribution Window.** The Attribution Window commences on the date the relevant Registered Client is formally registered with the Company and expires **eighteen (18) months** thereafter. Any Enterprise License executed with that Registered Client within the Attribution Window entitles the Partner to a Success Fee.
 
-**4.5 Minimum Deal Size.** No Success Fee is payable in respect of any contract with a first-year value of less than USD $20,000.
+**4.5 Minimum Deal Size.** No Success Fee is payable in respect of any contract with a first-year value of less than USD $30,000.
 
-**4.6 Non-Circumvention.** If a Registered Client independently approaches MBG or the Company during the Attribution Window — without the Partner's involvement in that approach — and subsequently executes an Enterprise License, the Success Fee remains fully payable to the Partner as if the Partner had facilitated the approach.
+**4.6 Non-Circumvention.** If a Registered Client independently approaches MBG or the Company during the Attribution Window — without the Partner's involvement in that approach — and subsequently executes an Enterprise License, the Success Fee remains fully payable to the Partner as if the Partner had facilitated the approach. In addition, if MBG or the Company receives a direct approach from any entity in Rwanda that could reasonably qualify as a prospective Enterprise License client — whether or not that entity is a Registered Client at the time of the approach — MBG shall notify the Partner in writing within thirty (30) business days of that approach and shall formally engage the Partner in the pre-execution process before any Enterprise License is executed with that entity, provided that the Partner makes itself reasonably available to participate. The Partner shall not unreasonably withhold, delay, or condition its engagement. If the Partner fails to respond to MBG's notification or engagement request within ten (10) business days, MBG may proceed with the engagement without further engagement obligation under this Article 4.6, and the Success Fee entitlement (if any) shall be determined under Articles 4.1, 4.4, and 10. For the avoidance of doubt, this notification and engagement obligation does not prevent MBG or the Company from continuing preliminary conversations with the prospective client during that period; it requires only that the Partner be notified and given the opportunity to be engaged before contract execution.
 
 **4.7 No Renewal Success Fees.** No Success Fee is payable on any renewal, extension, or continuation of an Enterprise License, unless the renewal constitutes a new, separately contracted agreement with a materially expanded scope. Any Renewal Facilitation Fee is governed by Article 4.8 and is not a default entitlement.
 
@@ -165,6 +165,10 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 | RAB National License (all Rwanda) | 100,000+ | USD $500,000–$1,000,000 | USD $50,000–$100,000 |
 | RAB National + Multi-Department (RAB + MINAGRI + NAEB) | 200,000+ | USD $1,000,000–$2,000,000 | USD $100,000–$200,000 |
 | Second Institutional Client | varies | USD $50,000–$150,000 | USD $5,000–$15,000 |
+
+**4.10 Minimum Enterprise License Value.** The Company shall not execute any Enterprise License with any Client — regardless of the Partner's introduction, facilitation, or negotiation — where the first-year contract value is less than USD $30,000. This minimum applies to all Enterprise Licenses executed during the term of this Agreement, whether or not a Success Fee is payable in respect of that license. The Partner acknowledges that this minimum exists to protect the financial viability of the programme partnership — for both Parties — and agrees not to represent to any Client, whether in negotiation or otherwise, that the Company will accept a first-year contract value below USD $30,000. Any unauthorized representation that a sub-minimum contract value is acceptable is a material breach of Article 11.
+
+**4.11 Renewal Continuity.** For any Enterprise License in respect of which the Partner is the active Retainer holder under Article 6 at the time a renewal, extension, or expansion is being negotiated, the Company shall engage the Partner in the renewal process and shall not execute a renewal, extension, or expanded scope agreement with that Client without the Partner's formal involvement. Where the Partner actively participates in the facilitation and negotiation of a renewal or expansion under this Article 4.11, the Partner shall be entitled to a Renewal Facilitation Fee under Article 4.8, subject to the terms of that Article. The Company's obligation under this Article 4.11 is to engage and involve the Partner — it does not guarantee that a Renewal Facilitation Fee will be payable in any specific case, which remains subject to the terms of Article 4.8.
 
 ---
 
@@ -182,12 +186,15 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 ## ARTICLE 6 — ANNUAL SUPPORT RETAINER
 
-**6.1 Entitlement.** For each active Enterprise License with a Client, the Company shall pay the Partner an Annual Support Retainer ("Retainer") as compensation for the Partner's ongoing in-country support, client success management, and liaison services in respect of that Client.
+**6.1 Entitlement.** For each active Enterprise License with a Client, the Company shall pay the Partner an Annual Support Retainer ("Retainer") as compensation for the Partner's ongoing in-country support, client success management, and liaison services in respect of that Client. The Retainer is inclusive of all regulatory liaison, government relationship management, and compliance navigation activities carried out by the Partner in connection with the active Enterprise License. No separate milestone payment, advisory fee, or expense reimbursement shall be payable in respect of regulatory or government-facing activities that fall within this scope once the Retainer obligation has commenced.
 
-**6.2 Rate and Floor.** The Retainer shall be the greater of:
+**6.2 Rate and Floor.** The Retainer shall be calculated as follows:
 
-(a) ten percent (10%) of the Client's annual Enterprise License fee; or
-(b) USD $12,000 per year.
+(a) **For Enterprise Licenses with an annual license fee of USD $50,000 or more:** the greater of (i) ten percent (10%) of the Client's annual Enterprise License fee, or (ii) USD $12,000 per year.
+
+(b) **For Enterprise Licenses with an annual license fee below USD $50,000:** ten percent (10%) of the Client's annual Enterprise License fee, with no minimum floor.
+
+The USD $12,000 floor in sub-clause (a) exists to ensure a baseline level of compensation for ongoing in-country support on substantive deals. The proportional-only structure in sub-clause (b) recognises that on smaller deals, applying a fixed floor would render the deal commercially unworkable for both Parties.
 
 **6.3 Payment Schedule.** The Retainer shall be paid quarterly in four equal instalments. Each instalment is due within fifteen (15) days of the close of each calendar quarter.
 
@@ -199,13 +206,16 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **6.7 Multiple Clients.** The Retainer is calculated and paid separately for each active Enterprise License. Where the Partner is supporting multiple Clients simultaneously, the Retainer amounts stack accordingly.
 
-**6.8 Illustrative Examples.** The following examples are provided for reference only:
+**6.8 Illustrative Examples.** The following examples are provided for reference only and reflect the floor structure in Article 6.2:
 
 | Client Scenario | Annual License Fee | Annual Retainer |
 |---|---|---|
-| RAB Provincial License | USD $50,000–$300,000 | USD $5,000–$30,000 |
+| Sub-floor Provincial License (below $50K) | USD $30,000–$49,999 | USD $3,000–$4,999 (10% flat, no floor) |
+| Provincial License at or above floor | USD $50,000–$300,000 | USD $12,000–$30,000 (greater of 10% or $12,000 floor) |
 | RAB National License | USD $500,000–$1,000,000 | USD $50,000–$100,000 |
 | RAB National + Multi-Department | USD $1,000,000–$2,000,000 | USD $100,000–$200,000 |
+
+**6.9 Client Payment Condition.** The Retainer in respect of any Client shall only accrue and be payable while that Client is current on all amounts due under its Enterprise License. If a Client's license fee payment is overdue by more than sixty (60) days, Retainer accrual in respect of that Client shall automatically suspend from the sixty-first (61st) day of the arrears, regardless of whether the Company has issued formal arrears notice to the Client. The Company shall provide written notice of the suspension to the Partner within five (5) business days of the suspension taking effect. Suspension continues until the Client's account is brought fully current. Retainer amounts that were suspended during an arrears period shall not be owed retroactively once the Client resumes payment. This clause does not affect Retainer amounts that accrued and became payable before the arrears period commenced.
 
 ---
 
@@ -213,15 +223,35 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **7.1 Partner Expenses.** The Partner shall bear its own operating expenses, including travel within the Territory, office costs, communications, and all other costs associated with performing its obligations under this Agreement.
 
-**7.2 MBG-Initiated Events.** The Company shall reimburse the Partner for reasonable and pre-approved travel and accommodation expenses incurred by the Partner as a direct result of attending events initiated by MBG or the Company — such as joint Client demonstrations, product launches, or Company-organized training events.
+**7.2 MBG-Initiated Events.** The Company shall reimburse the Partner for reasonable and pre-approved travel and accommodation expenses incurred by the Partner as a direct result of attending events initiated by MBG or the Company — such as joint Client demonstrations, product launches, or Company-organized training events. Total reimbursements payable by the Company under this Article 7.2 shall not exceed USD $5,000 in aggregate per contract year without specific additional written approval from Micro Bio Grow LLC for any amount exceeding that threshold. Written approval of an individual expense does not constitute approval of an annual aggregate in excess of this cap.
 
 **7.3 Pre-Approval Required.** All expenses for which the Partner seeks reimbursement under Article 7.2 must be approved by the Company in writing before they are incurred. The Company shall not be liable for any expenses incurred without prior written approval.
 
 **7.4 RICA Application Milestone.** The Company shall pay the Partner a one-time milestone payment of USD $1,000 upon the Partner's submission of a complete RICA market authorisation application package for DeepSoilAI, provided the submitted package has been approved in writing by MBG before submission.
 
-**7.5 Data Localisation Dossier Milestone.** The Company shall pay the Partner a one-time milestone payment of USD $3,000 upon written acceptance by the relevant Rwandan authority of the DeepSoilAI data localisation and data processing dossier, provided the dossier has been approved in writing by MBG before submission and the acceptance is not conditioned on an unapproved change to the platform's data architecture, hosting commitments, pricing, or regulatory obligations.
+**7.5 RAB MOU Milestone.** The Company shall pay the Partner a one-time milestone payment of USD $2,000 upon the formal execution of a Memorandum of Understanding between MBG Ubuzima Ltd and the Rwanda Agriculture and Animal Resources Development Board (RAB) for the conduct of DeepSoilAI efficacy trials, provided that: (a) the MOU has been reviewed and approved in writing by MBG before execution; and (b) the MOU is not conditioned on any commitment by MBG or MBG Ubuzima Ltd that has not been expressly approved in writing by Micro Bio Grow LLC.
 
-**7.6 Milestone Payment Timing.** Milestone payments under Articles 7.4 and 7.5 shall be paid within fifteen (15) business days after the applicable milestone condition is satisfied and documented to MBG's reasonable satisfaction. These milestone payments are separate from Success Fees, Services Revenue, Retainer payments, and reimbursed expenses.
+**7.6 Data Localisation Dossier Milestone.** The Company shall pay the Partner a one-time milestone payment of USD $3,000 upon written acceptance by the relevant Rwandan authority of the DeepSoilAI data localisation and data processing dossier, provided the dossier has been approved in writing by MBG before submission and the acceptance is not conditioned on an unapproved change to the platform's data architecture, hosting commitments, pricing, or regulatory obligations.
+
+**7.7 DPO Registration Milestone.** The Company shall pay the Partner a one-time milestone payment of USD $500 upon formal confirmation in writing by the National Cyber Security Authority (NCSA) of MBG Ubuzima Ltd's registration with Rwanda's Data Protection and Privacy Office (DPO), provided that the Partner has actively facilitated the registration process and the confirmation is issued to MBG Ubuzima Ltd without conditions requiring unapproved changes to MBG's data processing or privacy practices.
+
+**7.8 Milestone Payment Timing.** Milestone payments under Articles 7.4, 7.5, 7.6, and 7.7 shall be paid within fifteen (15) business days after the applicable milestone condition is satisfied and documented to MBG's reasonable satisfaction. These milestone payments are separate from Success Fees, Services Revenue, Retainer payments, and reimbursed expenses.
+
+**7.9 Exhaustive Milestone List.** The milestone payments set out in Articles 7.4, 7.5, 7.6, and 7.7 are the only milestone payments to which the Partner is entitled under this Agreement. No additional milestone payments shall be payable — whether in respect of regulatory filings, government registrations, institutional signings, advisory services, or any other activity — unless expressly agreed in a written amendment to this Agreement signed by both Parties and countersigned by Micro Bio Grow LLC. The Partner's entitlement to expense reimbursement under Article 7.2 is not affected by this clause, provided all pre-approval requirements are met. The Deferred Operational Stipend payable under Article 7.10 is not a milestone payment for purposes of this Article 7.9 and is separately governed by Article 7.10.
+
+**7.10 Deferred Operational Stipend.** In recognition of the Named Principal's sustained pre-revenue operational commitment during the regulatory approval phase, the Company shall accrue a deferred operational stipend (the "Deferred Operational Stipend") at a rate of USD $400 per month, commencing from the Effective Date of this Agreement, subject to the following:
+
+(a) **Accrual Cap.** Total accrual shall not exceed USD $6,000, regardless of how many months elapse before the payment trigger in sub-clause (b) is met. Accrual ceases automatically once the cap is reached.
+
+(b) **Payment Trigger.** The full accrued Deferred Operational Stipend shall become payable as a single lump sum within thirty (30) days of the date on which cumulative Enterprise License fees received by MBG Ubuzima Ltd under this Agreement first exceed USD $40,000. No amount is payable before that threshold is reached.
+
+(c) **Forfeiture on Termination or Expiry.** Any accrued Deferred Operational Stipend not yet paid at the effective date of termination or expiry of this Agreement for any reason — including termination by either Party with or without cause — shall be immediately and automatically cancelled. No accrued Deferred Operational Stipend shall survive termination or expiry of this Agreement, and no amount shall be owed by the Company in respect of it.
+
+(d) **No Interest.** No interest shall accrue on any accrued but unpaid Deferred Operational Stipend during the deferral period.
+
+(e) **Not a Milestone Payment.** The Deferred Operational Stipend is not a milestone payment within the meaning of Article 7.9 and is not subject to the restrictions in that Article.
+
+(f) **Personal Obligation.** The Deferred Operational Stipend is a personal financial commitment payable to the Named Principal (Mr Wasswa Larry Ssebagala) in his personal capacity. It is not an asset of Aqua-Matrix Ltd, is not assignable or transferable, and does not survive the removal or withdrawal of the Named Principal under any provision of this Agreement or the Director Appointment Agreement.
 
 ---
 
@@ -271,11 +301,23 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **11.2 Licensing and Contractual Terms.** The Partner shall not negotiate or make any representation regarding the terms of any Enterprise License, MOU, or formal agreement between the Company and a Client without prior written MBG authorization.
 
-**11.3 Renewals.** The Partner shall not engage in substantive discussions with any Client regarding the renewal, extension, or expansion of an Enterprise License without the involvement of the Company and prior written MBG approval.
+**11.3 Renewals.** The Partner may engage in preliminary discussions with any Client regarding the renewal, extension, or expansion of an Enterprise License, provided that: (a) the Partner notifies the Company in writing within five (5) business days of any such discussion commencing; (b) the Partner does not commit to, propose, or represent any pricing, license terms, or expanded scope without prior written MBG authorization; and (c) MBG shall be involved in all substantive negotiation of renewal or expansion terms before any offer or representation is made to the Client.
 
 **11.4 Services Pricing.** Notwithstanding the above, the Partner may quote and agree pricing for implementation and support services within the scope of the Partner's services business, provided all rates comply with Schedule A.
 
 **11.5 No Unauthorized Representations.** The Partner shall not make any representation to any Client regarding MBG's commercial terms, product plans, strategic intentions, or financial commitments without prior written MBG approval.
+
+**11.6 Indicative Pricing Permission.** Notwithstanding Articles 11.1 and 11.2, the Partner may provide Clients with indicative, non-binding pricing ranges using the written Indicative Pricing Reference document provided by MBG from time to time (the "Indicative Pricing Reference"). The Indicative Pricing Reference sets out approved range language and deployment-scale parameters that the Partner is authorised to use in commercial conversations with prospective and active Clients. The Partner's use of the Indicative Pricing Reference is subject to the following conditions:
+
+(a) the Partner shall not quote any figure or range outside those specified in the then-current Indicative Pricing Reference;
+
+(b) the Partner shall not represent any indicative range as a binding offer, firm quote, or commitment by MBG or the Company;
+
+(c) the Partner shall include a clear caveat — whether oral or written, as appropriate to the context — that all pricing is indicative only and is subject to MBG's formal written confirmation before any contract is executed; and
+
+(d) the Partner shall promptly notify the Company in writing of any Client engagement in which the Indicative Pricing Reference was used, including the Client name, the indicative range discussed, and the approximate deployment scale referenced.
+
+MBG shall provide an initial Indicative Pricing Reference to the Partner within thirty (30) days of the Effective Date and shall provide updated versions within fifteen (15) business days of any change to MBG's approved pricing parameters. Failure by MBG to provide or update the Indicative Pricing Reference within these timeframes shall not constitute a breach of this Agreement; in the absence of a current Indicative Pricing Reference, the Partner's pricing communications with Clients shall remain governed by Articles 11.1 and 11.2. The Partner's use of the Indicative Pricing Reference strictly in accordance with this Article 11.6 does not constitute a breach of Articles 11.1 or 11.2.
 
 ---
 
@@ -356,6 +398,16 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **14.4 Field and Deployment Materials.** Any photographs, videos, sample imagery, or documentation produced by the Partner in the course of delivering services under this Agreement and relating to the DeepSoilAI Platform, Client deployments, or platform workflows shall be treated as work product assigned to MBG under Article 14.3.
 
+**14.5 Regulatory Authorisations and Licences.** Any market authorisation, operating licence, regulatory approval, or government permit obtained by the Partner — or in which the Partner is named as applicant, sponsor, co-applicant, or holder — in connection with the DeepSoilAI Platform or the Partner's obligations under this Agreement, including without limitation any authorisation issued by the Rwanda Institute for Conservation Agriculture (RICA), the Rwanda Agriculture and Animal Resources Development Board (RAB), or any other Rwandan governmental or regulatory authority, is held on trust for and on behalf of MBG Ubuzima Ltd as the Platform's Rwanda-registered operating entity. The Partner shall:
+
+(a) promptly notify MBG in writing of any regulatory authorisation, licence, or permit obtained, applied for, or placed at risk of suspension, revocation, or adverse condition in connection with the Platform;
+
+(b) upon written request by MBG — and in any event immediately and without condition upon the termination or expiry of this Agreement for any reason — execute all documents and take all steps reasonably required to effect the transfer, assignment, or novation of any such authorisation, licence, or permit to MBG Ubuzima Ltd or its nominee; and
+
+(c) take no action, and omit no action, that would place any such authorisation, licence, or permit at risk without MBG's prior written consent.
+
+For the avoidance of doubt, the Partner shall not use, hold, pledge, or leverage any regulatory authorisation, licence, or permit obtained in connection with the Platform as consideration, security, or a negotiating instrument in any dispute, claim, or commercial negotiation with MBG or any MBG affiliate. Any such use shall constitute a material breach of this Agreement entitling MBG to terminate immediately under Article 20.
+
 ---
 
 ## ARTICLE 15 — BRAND & NAMING RESTRICTIONS
@@ -372,7 +424,7 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 ## ARTICLE 16 — PERFORMANCE REQUIREMENTS
 
-**16.1 Performance Minimum.** As a condition of maintaining its exclusive appointment in the Territory under Article 9.1, the Partner must facilitate the maintenance of at least one active government or institutional Enterprise License in good standing per contract year after the first twelve (12) months of this Agreement (the "Performance Minimum").
+**16.1 Performance Minimum.** As a condition of maintaining its exclusive appointment in the Territory under Article 9.1, the Partner must facilitate the maintenance of at least one active government or institutional Enterprise License in good standing per contract year after the first twelve (12) months following the date on which RICA formally issues the regulatory authorisation required for commercial deployment of DeepSoilAI in Rwanda (the "Regulatory Start Date") (the "Performance Minimum"). An Enterprise License with a first-year value below USD $30,000 does not satisfy the Performance Minimum regardless of its active status. Notwithstanding the foregoing, if the Partner has not submitted a complete RICA market authorisation application package approved in writing by MBG within six (6) months of the Effective Date, the Regulatory Start Date shall be deemed to be the Effective Date for all purposes of this Article 16.
 
 **16.2 Performance Review.** The Company shall assess the Partner's compliance with the Performance Minimum at the end of each contract year. If the Partner fails to meet the Performance Minimum, the Company shall give the Partner ninety (90) days' written notice (the "Cure Period") to remedy the shortfall.
 
@@ -381,7 +433,13 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 (a) convert the Partner's appointment from exclusive to non-exclusive within the Territory; or
 (b) terminate this Agreement on thirty (30) days' written notice.
 
-**16.4 MBG Direct Service Right.** Without prejudice to Article 16.3, MBG and the Company retain the right to directly service any Client within the Territory if: (a) the Partner has materially breached this Agreement; or (b) the Partner is unable or unwilling to service a Client in a timely and competent manner. The Company shall notify the Partner before exercising this right except where a Client relationship is at immediate risk.
+**16.4 MBG Direct Service Right.** Without prejudice to Article 16.3, MBG and the Company retain the right to directly service any Client within the Territory in the following circumstances:
+
+(a) the Partner has materially breached this Agreement and the breach has not been remedied within any applicable cure period; or
+
+(b) the Partner is unable or unwilling to service a Client in a timely and competent manner.
+
+Before exercising this right under sub-clause (b), the Company shall: (i) provide the Partner with written notice identifying the specific concern and the Client affected; and (ii) allow the Partner a reasonable opportunity to respond and remedy the concern — not less than ten (10) business days where a Client relationship is at documented immediate risk, or thirty (30) days in all other cases. The Company may only exercise the direct service right under sub-clause (b) after that process has been exhausted without satisfactory resolution. Where a Client has issued a formal written notice of termination or default that requires a response within a period shorter than the notice periods above, the Company may take protective action proportionate to the documented urgency and shall notify the Partner in writing as soon as practicable thereafter.
 
 ---
 
@@ -408,15 +466,15 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **18.1 Restricted Activities.** During the Non-Compete Period, neither Aqua-Matrix Ltd nor any Named Principal shall, directly or indirectly:
 
-(a) serve as a director, officer, employee, advisor, partner, consultant, or investor in any company, project, venture, or initiative that develops, markets, sells, or operates software, AI tools, or technology platforms for soil analysis, soil biology measurement, or agricultural compliance monitoring that operates or seeks to operate in Rwanda or any EAC member state;
+(a) serve as a director, officer, employee, advisor, partner, consultant, or investor in any company, project, venture, or initiative that develops, markets, sells, or operates software, AI tools, or technology platforms for soil analysis, soil biology measurement, or agricultural compliance monitoring that operates or seeks to operate in the Territory (Rwanda); this restriction applies to Named Principals only to the extent that the activity directly utilises MBG Confidential Information or Client relationships developed under this Agreement;
 
-(b) solicit, encourage, or assist any current or prospective Client of the Company, the Company's affiliates, or MBG to adopt a competing soil analysis, soil biology, or agricultural compliance monitoring platform; or
+(b) solicit, encourage, or assist any Registered Client of the Company with an active Enterprise License at the time of termination to adopt a competing soil analysis, soil biology, or agricultural compliance monitoring platform; or
 
 (c) use Confidential Information obtained under this Agreement — or under the Director Agreement — to benefit any competing business or venture.
 
 **18.2 Reasonableness.** The Partner acknowledges that the geographic scope, duration, and subject matter of this restriction are reasonable given the Partner's access to MBG's proprietary technology knowledge, AI development programs, and Client relationships, the significant investment MBG has made in developing the Platform, and the limited and specific nature of the market in which the Platform operates.
 
-**18.3 Injunctive Relief.** The Partner acknowledges that a breach of this Article 18 would cause irreparable harm to MBG for which monetary damages would be inadequate. MBG reserves the right to seek injunctive or other equitable relief from any court of competent jurisdiction — without the requirement to post a bond or other security — in addition to any other remedies available at law or in equity.
+**18.3 Injunctive Relief.** Each Party acknowledges that a breach of this Article 18 could cause irreparable harm to the other Party for which monetary damages would be inadequate. Either Party reserves the right to seek injunctive or other equitable relief from any court of competent jurisdiction — without the requirement to post a bond or other security — in addition to any other remedies available at law or in equity. This right is mutual and is available to both MBG and the Partner on equivalent terms.
 
 ---
 
@@ -424,7 +482,7 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **19.1 Non-Solicitation of Personnel.** During the Non-Compete Period, neither Aqua-Matrix Ltd nor any Named Principal shall solicit, recruit, or encourage any employee, contractor, or agent of MBG, the Company, or any MBG affiliate to terminate their engagement or move to a competing business.
 
-**19.2 Non-Solicitation of Clients.** During the Non-Compete Period, neither Aqua-Matrix Ltd nor any Named Principal shall solicit any Client, government partner, or institutional relationship of the Company for the benefit of any competing business or venture.
+**19.2 Non-Solicitation of Clients.** During the Non-Compete Period, neither Aqua-Matrix Ltd nor any Named Principal shall solicit any Registered Client that held an active Enterprise License at the effective date of termination, for the purpose of transitioning that client to a competing soil analysis, soil biology, or agricultural compliance monitoring platform. This restriction does not prohibit the Partner or any Named Principal from engaging with Rwandan government institutions, agricultural agencies, or other bodies in any capacity that does not involve a competing platform.
 
 ---
 
@@ -445,7 +503,7 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 (c) either Named Principal ceases to be an active principal of Aqua-Matrix Ltd and the Partner fails to give the required notice within five (5) business days;
 (d) the Partner becomes insolvent, is placed into administration or receivership, or makes a general assignment for the benefit of creditors;
 (e) the Partner breaches its non-compete obligations under Article 18 or non-solicitation obligations under Article 19; or
-(f) the Partner makes any unauthorized pricing commitment or binding representation to a Client in breach of Article 11; or
+(f) the Partner makes a knowing, written, binding misrepresentation to a Client regarding pricing, commercial terms, or product capabilities, with knowledge that such representation was not authorized by MBG under Article 11; or
 
 (g) the Partner or any Named Principal violates the anti-corruption or sanctions representations under Article 25.1(g) or Article 25.1(h), or is found to have engaged in any bribery, kickback payment, corrupt conduct, or sanctions violation in connection with this Agreement or the activities of the Company in Rwanda.
 
@@ -457,7 +515,11 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **21.2 Pipeline Protection Window.** In respect of any Registered Client whose registration was completed before the effective date of termination: if that Client executes an Enterprise License within ninety (90) days following the effective date of termination (the "Pipeline Protection Window"), the applicable Success Fee shall remain payable to the Partner in full.
 
-**21.3 Retainer Wind-Down.** Retainer obligations in respect of active Enterprise Licenses shall continue for ninety (90) days following the effective date of termination, after which they shall cease.
+**21.3 Retainer Wind-Down.** Retainer obligations in respect of active Enterprise Licenses following the effective date of termination shall be treated as follows:
+
+(a) **Termination for cause or Partner-initiated termination:** Retainer obligations continue for ninety (90) days following the effective date of termination, after which they shall cease.
+
+(b) **No-cause termination by the Company (Article 20.3):** Retainer obligations in respect of each Enterprise License that was active at the effective date of termination shall continue until the earlier of: (i) the natural expiry or non-renewal of that Enterprise License; or (ii) six (6) months following the effective date of termination. The aggregate Retainer payable by the Company under this Article 21.3(b) across all active Enterprise Licenses shall not exceed USD $50,000. This provision does not apply where, at the time the Company issues notice of no-cause termination, the Partner has been given prior written notice of a material breach under Article 20.4 that remains uncured beyond the applicable cure period; in that case, sub-clause (a) above shall govern the wind-down. If the Partner disputes the existence or materiality of the alleged uncured breach, the wind-down treatment shall be determined under the dispute resolution procedure in Article 24, and amounts paid by the Company during the dispute on a provisional basis under sub-clause (a) shall be trued up by the prevailing Party once the dispute is resolved.
 
 **21.4 Return of Materials.** Within fifteen (15) days of the effective date of termination, the Partner shall return or permanently destroy (at MBG's election) all Confidential Information, MBG proprietary materials, Client data, and other Company or MBG materials in its possession or control, and shall confirm such return or destruction in writing.
 
@@ -467,9 +529,9 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **21.7 Client Transition.** The Partner shall cooperate fully with the Company in transitioning Client relationships, active support responsibilities, and engagement records to MBG, the Company, or any successor partner.
 
-**21.8 Director Agreement Cascade.** The Parties acknowledge that, pursuant to the Director Agreement between MBG and Mr Ssebagala, that agreement terminates automatically upon the termination of this Agreement unless otherwise agreed in writing by MBG.
+**21.8 Director Agreement Termination Right.** The Parties acknowledge that the termination or expiry of this Agreement for any reason gives MBG the right (but not the obligation) to terminate the Director Agreement between MBG and Mr Ssebagala by providing thirty (30) days' written notice to Mr Ssebagala. For the avoidance of doubt, the Director Agreement does not terminate automatically upon the termination of this Agreement; it continues unless and until MBG exercises this right or the Director Agreement is otherwise terminated in accordance with its own terms.
 
-**21.9 Surviving Provisions.** The following provisions survive the termination or expiry of this Agreement in accordance with their terms: Article 12 (Data Ownership, perpetual), Article 13 (data processing obligations through DPA completion), Article 14 (Intellectual Property, perpetual), Article 17 (Confidentiality, 5 years post-termination), Article 18 (Non-Compete, 24 months post-termination), Article 19 (Non-Solicitation, 24 months post-termination), Article 22 (Indemnification), Article 24 (Governing Law & Dispute Resolution), and all accrued payment obligations.
+**21.9 Surviving Provisions.** The following provisions survive the termination or expiry of this Agreement in accordance with their terms: Article 12 (Data Ownership, perpetual), Article 13 (data processing obligations through DPA completion), Article 14 (Intellectual Property, perpetual), Article 17 (Confidentiality, 5 years post-termination), Article 18 (Non-Compete, 12 months post-termination), Article 19 (Non-Solicitation, 12 months post-termination), Article 22 (Indemnification), Article 24 (Governing Law & Dispute Resolution), and all accrued payment obligations.
 
 ---
 
@@ -488,7 +550,7 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 (d) the Partner's violation of any applicable Rwandan law in the performance of its obligations under this Agreement;
 (e) any claim by a Client arising from the quality, standard, or outcome of services delivered by the Partner;
 (f) any fine, penalty, sanction, or enforcement action imposed on MBG or the Company by any Rwandan or other governmental or regulatory authority arising from acts or omissions of the Partner; or
-(g) the termination, non-renewal, or material diminishment of any Client Enterprise License directly and substantially caused by the Partner's breach of this Agreement, negligence, or persistent failure in service delivery.
+(g) the termination, non-renewal, or material diminishment of any Client Enterprise License directly and substantially caused by the Partner's breach of this Agreement, negligence, or persistent failure in service delivery. For the avoidance of doubt, this Article 22.2(g) does not apply where the termination, non-renewal, or diminishment of a Client relationship is caused, in whole or in material part, by MBG's or the Company's pricing decisions, commercial terms offered to the Client, or directions given to the Partner by MBG or the Company.
 
 **22.3 Liability Cap.**
 
@@ -496,7 +558,11 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 (b) **Cap on Partner Liability — General Claims.** The aggregate liability of the Partner to the Company and MBG for general claims under this Agreement — whether in contract, tort, or otherwise — shall not exceed the total fees received by the Partner from the Company in the twelve (12) months immediately preceding the event giving rise to the claim.
 
-(c) **No Cap — Partner's Key Breach Categories.** Notwithstanding Article 22.3(b), the Partner's aggregate liability to MBG and the Company shall be **uncapped** for any claim arising from: (i) any breach of the Partner's obligations under Article 12 (Data Ownership), Article 13 (Data Processing), or Article 14 (Intellectual Property); (ii) any breach of the Partner's confidentiality obligations under Article 17; (iii) any breach of the Partner's non-compete obligations under Article 18 or non-solicitation obligations under Article 19; (iv) wilful misconduct or fraud by the Partner or any Named Principal; or (v) unauthorized representation of the Platform or unauthorized pricing in breach of Article 11 or Article 15.
+(c) **Uncapped and Enhanced Cap — Partner's Key Breach Categories.** Notwithstanding Article 22.3(b):
+
+(i) The Partner's aggregate liability to MBG and the Company shall be **uncapped** for any claim arising from: wilful misconduct or fraud by the Partner or any Named Principal; or the intentional misappropriation of MBG's intellectual property or Platform Data (as distinct from inadvertent or negligent breach of Articles 12, 13, or 14).
+
+(ii) For all other claims arising from breach of the Partner's obligations under Article 12 (Data Ownership), Article 13 (Data Processing), Article 14 (Intellectual Property), Article 17 (Confidentiality), Article 18 (Non-Compete), Article 19 (Non-Solicitation), or unauthorized representation of the Platform or pricing in breach of Article 11 or Article 15 that do not meet the threshold in (i) above, the Partner's aggregate liability shall not exceed the greater of: (A) three times (3×) the total fees received by the Partner from the Company in the twelve (12) months immediately preceding the event giving rise to the claim; or (B) USD $100,000.
 
 **22.4 Exclusion of Consequential Damages.** Neither Party shall be liable to the other for any indirect, special, consequential, punitive, or incidental damages, including loss of profits or loss of business opportunity, however arising — except to the extent arising from:
 
@@ -520,23 +586,23 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **23.4 Independent Personal Obligations.** Mr Ssebagala's personal obligations under the Director Agreement — including his confidentiality obligations, non-compete obligations, and intellectual property assignment obligations — apply independently of and cumulatively with the obligations of Aqua-Matrix Ltd under this Agreement, and apply regardless of whether this Agreement is in force.
 
-**23.5 Conflict Resolution.** In the event of any conflict between the terms of this Agreement and the Director Agreement, the terms most protective of MBG's intellectual property rights, data rights, and control over MBG Ubuzima Ltd shall prevail.
+**23.5 Conflict Resolution.** In the event of any conflict between the terms of this Agreement and the Director Agreement regarding MBG's intellectual property rights, data rights, or control over the DeepSoilAI Platform or MBG Ubuzima Ltd, the terms most protective of those rights shall prevail. In all other conflicts between the two agreements, the more specific provision shall govern, and if specificity cannot be determined, the Parties shall negotiate in good faith to resolve the conflict.
 
-**23.6 Cascade on Termination.** The Parties acknowledge that the Director Agreement contains an automatic termination provision triggered by the termination or expiry of this Agreement. Such automatic termination of the Director Agreement shall not give rise to any additional payment obligations under this Agreement.
+**23.6 Termination Right on Partner Agreement Expiry.** The termination or expiry of this Agreement gives MBG the right (but not the obligation) to terminate the Director Agreement in accordance with Article 21.8. Such termination, if exercised, shall not give rise to any additional payment obligations under this Agreement.
 
 ---
 
 ## ARTICLE 24 — GOVERNING LAW & DISPUTE RESOLUTION
 
-**24.1 Governing Law.** This Agreement shall be governed by and construed in accordance with the laws of the State of New Jersey, United States of America, without regard to its conflict of laws principles, except to the extent that the mandatory provisions of Rwandan company law, Rwanda's Law No. 058/2021 on Personal Data Protection, or other applicable mandatory Rwandan law apply and cannot by law be excluded.
+**24.1 Governing Law.** This Agreement shall be governed by and construed in accordance with the laws of the Republic of Rwanda, without regard to its conflict of laws principles. The mandatory provisions of Rwandan company law, Rwanda's Law No. 058/2021 on Personal Data Protection, and all other applicable Rwandan mandatory law shall apply in full. Nothing in this Agreement affects the right of Micro Bio Grow LLC, as the owner of the DeepSoilAI Platform's intellectual property under United States law, to assert its rights under applicable United States federal intellectual property legislation in courts of competent jurisdiction.
 
 **24.2 Good Faith Negotiation.** In the event of any dispute, claim, or controversy arising out of or relating to this Agreement, the Parties shall first attempt to resolve the matter through good faith negotiation between senior representatives for a period of thirty (30) days following written notice of the dispute.
 
-**24.3 Arbitration.** If a dispute is not resolved through negotiation within the period specified in Article 24.2, the dispute shall be finally resolved by binding arbitration administered by JAMS under its International Arbitration Rules then in effect. The seat and legal place of arbitration shall be New York, New York, United States of America. The proceedings shall be conducted in the English language before a sole arbitrator (or, at either Party's election for claims exceeding USD $500,000, a panel of three arbitrators). The arbitral award shall be final and binding on both Parties and may be enforced in any court of competent jurisdiction, including the courts of Rwanda pursuant to Rwanda's implementation of the 1958 United Nations Convention on the Recognition and Enforcement of Foreign Arbitral Awards (New York Convention).
+**24.3 Arbitration.** If a dispute is not resolved through negotiation within the period specified in Article 24.2, the dispute shall be finally resolved by binding arbitration administered by the Kigali International Arbitration Centre (KIAC) under the KIAC Rules then in effect, or — if KIAC is not available to administer the matter — under the UNCITRAL Arbitration Rules then in effect. The seat and legal place of arbitration shall be Kigali, Republic of Rwanda. The proceedings shall be conducted in the English language before a sole arbitrator (or, at either Party's election for claims exceeding USD $500,000, a panel of three arbitrators). The arbitral award shall be final and binding on both Parties and may be enforced in any court of competent jurisdiction.
 
 **24.4 Injunctive Relief.** Notwithstanding Article 24.3, either Party may seek injunctive relief, specific performance, or other equitable remedies from a court of competent jurisdiction at any time — without first undergoing negotiation or arbitration and without any requirement to post a bond or other security.
 
-**24.5 MBG's Right to Court Proceedings.** Notwithstanding Articles 24.2 and 24.3, MBG and the Company may, at their sole election, bring any claim or proceeding directly before any court of competent jurisdiction — including the state or federal courts of New Jersey or New York — without first undergoing good-faith negotiation or arbitration, where such claim arises from or relates to: (a) a breach or threatened breach of Article 12 (Data Ownership), Article 13 (Data Processing), Article 14 (Intellectual Property), Article 15 (Brand & Naming), Article 17 (Confidentiality), Article 18 (Non-Compete), or Article 19 (Non-Solicitation); or (b) any matter for which MBG or the Company seeks injunctive, equitable, or emergency relief. The Partner irrevocably submits to the personal jurisdiction of the state and federal courts of New York and New Jersey for these purposes and waives any objection to venue or inconvenient forum in those courts.
+**24.5 MBG LLC US Intellectual Property Emergency Relief.** Notwithstanding Articles 24.2, 24.3, and 24.4, Micro Bio Grow LLC (as the US-registered owner of the DeepSoilAI Platform's intellectual property) may seek emergency injunctive relief or other equitable relief from any United States federal court of competent jurisdiction, without first undergoing good-faith negotiation or arbitration, solely for claims arising from the actual or threatened misappropriation of intellectual property rights owned by Micro Bio Grow LLC under United States federal intellectual property law. This right is personal to Micro Bio Grow LLC and does not extend to the Company (MBG Ubuzima Ltd) or to any dispute arising solely from the performance of this Agreement between the Parties in Rwanda.
 
 ---
 
@@ -559,11 +625,13 @@ The existence of the dual role, as disclosed to and consented to by MBG herein, 
 
 **25.3 Partner Insurance Obligations.** The Partner shall maintain, at its own expense, throughout the term of this Agreement and for two (2) years following its termination or expiry, the following minimum insurance coverage:
 
-(a) commercial general liability insurance with limits of not less than USD $1,000,000 per occurrence and USD $2,000,000 in the aggregate;
-(b) professional indemnity (errors and omissions) insurance with limits of not less than USD $500,000 per claim and USD $1,000,000 in the aggregate; and
+(a) commercial general liability insurance with limits of not less than USD $1,000,000 per occurrence and USD $2,000,000 in the aggregate, or the maximum limits available from a reputable insurer licensed in Rwanda where such US-standard limits are not commercially available in the Rwandan insurance market, subject to MBG's prior written approval of the alternative coverage;
+(b) professional indemnity (errors and omissions) insurance with limits of not less than USD $500,000 per claim and USD $1,000,000 in the aggregate, or the maximum limits available from a reputable insurer licensed in Rwanda where such limits are not commercially available, subject to MBG's prior written approval of the alternative coverage; and
 (c) any additional insurance required by applicable Rwandan law.
 
-MBG and the Company shall be named as additional insureds on the Partner's commercial general liability policy. Upon written request, the Partner shall provide certificates of insurance evidencing the above coverage within five (5) business days of such request. Failure to obtain or maintain the required insurance is a material breach of this Agreement.
+**Timing.** The obligation to maintain coverage at the levels specified in (a) and (b) above takes effect on the date the first Enterprise License is executed. Prior to that date, the Partner shall maintain commercially available basic liability coverage at levels to be agreed in writing between the Parties within thirty (30) days of the Effective Date, having regard to what is reasonably obtainable from a reputable insurer licensed in Rwanda at the pre-revenue stage of the partnership.
+
+MBG and the Company shall be named as additional insureds on the Partner's commercial general liability policy to the extent permitted under applicable Rwandan insurance law. Upon written request, the Partner shall provide certificates of insurance or equivalent documentation evidencing the above coverage within five (5) business days of such request. Failure to obtain or maintain the required insurance — or approved equivalent coverage — is a material breach of this Agreement.
 
 ---
 
@@ -621,6 +689,10 @@ Address: Remera, Gasabo, Umujyi wa Kigali, Republic of Rwanda
 ## SCHEDULE A — MINIMUM RATE CARD
 
 The following are the minimum rates below which the Partner may not price implementation and support services to Clients without prior written approval from MBG. All rates are denominated in USD. The rate card may be updated by MBG no more than once per calendar year with thirty (30) days' prior written notice.
+
+**Important:** These are minimum floors, not maximum ceilings. The Partner may charge Clients at any rate above these minimums and retains all margin above the floor.
+
+**Rate Card Review:** Within sixty (60) days of the Effective Date, the Parties shall conduct a joint review of Schedule A rates, taking into account the actual cost of service delivery in Rwanda's rural and peri-urban agricultural districts. Any agreed amendments from that review shall be recorded in a signed Schedule A amendment. The rates below are operative in the interim.
 
 | Service | Minimum Rate |
 |---|---|

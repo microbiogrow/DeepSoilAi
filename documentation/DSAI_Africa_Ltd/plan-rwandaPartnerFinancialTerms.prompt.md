@@ -48,7 +48,7 @@ For a success fee to be payable, the following conditions must be met:
 
 ### Payment Timing
 
-Success fees are paid **within 30 days of MBG receiving the client's first-year payment in full**. This protects both parties — MBG is not paying out before it has been paid, and Aqua-Matrix Ltd has a clear, predictable trigger date tied to a real payment event.
+Success fees are paid **within 15 business days of MBG receiving the client's first-year payment in full** (per Article 4.3 of the Authorized Implementation Partner Agreement). This protects both parties — MBG is not paying out before it has been paid, and Aqua-Matrix Ltd has a clear, predictable trigger date tied to a real payment event.
 
 ---
 
@@ -131,6 +131,7 @@ This is **recurring income that requires no new deal to be closed** — it conti
 - Each quarterly payment is due **within 15 days of the quarter close**
 - Retainer begins in **Month 7** of each active license (Months 1–6 are the active implementation and onboarding period, during which Aqua-Matrix Ltd earns through services revenue)
 - Retainer ceases **90 days after a client's license is terminated or not renewed**
+- Retainer **suspends** if the enterprise client is more than **60 days in arrears** on their license payment and an arrears notice has been formally issued — suspended amounts are not owed retroactively once the arrearage is cleared (per Article 6.9 of the Partner Agreement)
 
 ---
 
@@ -210,6 +211,24 @@ Aqua-Matrix Ltd also earns two one-time RICA filing milestones under the formal 
 | Data localisation and processing dossier | USD $3,000 | Written acceptance of the MBG-approved dossier by the relevant Rwandan authority |
 
 These payments are separate from Success Fees, Services Revenue, Annual Support Retainers, reimbursed expenses, and Larry's separate Director's Fee under the Director Appointment Agreement.
+
+---
+
+## MBG Internal Payment Calendar
+
+*This section is for MBG Ubuzima / MBG LLC internal reference only. It is not part of the partner-facing compensation terms.*
+
+MBG must track the following payment obligations to avoid accruing interest under Article 8.4 of the Partner Agreement (interest begins 30 days after the applicable due date).
+
+| Payment Type | Due Date | Interest Starts |
+|---|---|---|
+| Success fee | 15 business days after MBG receives client's first-year payment in full | 30 days after the 15-business-day due date |
+| Retainer (quarterly) | Within 15 days of quarter close | 30 days after the 15-day due date |
+| RICA milestone ($1,000) | 15 business days after MBG confirms complete submission | 30 days after the 15-business-day due date |
+| Data localisation milestone ($3,000) | 15 business days after written authority acceptance | 30 days after the 15-business-day due date |
+| Expense reimbursement | Within 30 days of pre-approved expense claim submission | 30 days after the 30-day due date |
+
+**Calendar discipline:** MBG LLC should calendar each payment trigger event the day it occurs and set a reminder at Day 10 (to allow time for wire transfer processing) and a hard deadline at Day 13 for international transfers. Banking delays do not extend the due date.
 
 ---
 

@@ -14,12 +14,17 @@
 The Rwanda Institute for Conservation Agriculture (RICA)
 Bugesera District, Eastern Province, Rwanda
 
-**Submitted by:**
-Aqua-Matrix Ltd
-Authorised Implementation Partner — MBG Ubuzima Ltd | DeepSoilAI (USA)
+**Applicant:**
+MicroBioGrow Ubuzima Ltd (trading as **MBG Ubuzima**)
+Rwanda Development Board Reg. No. REG-2026-559208 | Kigali, Rwanda
+Wholly-owned subsidiary of Micro Bio Grow LLC (New Jersey, USA)
+Contact: code@mbgai.io | deepsoil.ai
+
+**Submitted on behalf of Applicant by:**
+Aqua-Matrix Ltd — Authorised Implementation Partner, MBG Ubuzima Ltd
 RDB Registration No. 121341553 | Kigali, Rwanda
 General Manager: Wasswa Larry Ssebagala
-Contact: xylo@deepsoil.ai | deepsoil.ai
+Contact: xylo@deepsoil.ai
 
 **Date of Submission:** April 2026
 **Classification:** OFFICIAL — For Regulatory Review Purposes
@@ -30,7 +35,7 @@ Contact: xylo@deepsoil.ai | deepsoil.ai
 
 To the Leadership and Technical Staff of the Rwanda Institute for Conservation Agriculture (RICA),
 
-On behalf of Aqua-Matrix Ltd and MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) — the Rwanda-registered operating entity of the DeepSoilAI platform, developed under the Micro Bio Grow (MBG) brand in the United States of America — we present this Application for Market Authorisation with deep respect for the extraordinary work RICA has accomplished in championing conservation agriculture and soil health as pillars of Rwanda's agricultural transformation.
+On behalf of MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) — the Rwanda-registered operating entity and applicant — and Aqua-Matrix Ltd, the exclusive Authorised Implementation Partner for DeepSoilAI in Rwanda — we present this Application for Market Authorisation with deep respect for the extraordinary work RICA has accomplished in championing conservation agriculture and soil health as pillars of Rwanda's agricultural transformation.
 
 We are acutely aware that we are entering a country whose Government has demonstrated rare and commendable vision in placing soil intelligence at the heart of its national agricultural strategy. Rwanda's Fifth Strategic Plan for Agriculture Transformation (PSTA 5), launched in December 2024 with a total investment framework of RWF 6,622.6 billion (approximately USD 5.1 billion) over five years, is one of the most ambitious and thoughtfully structured agricultural roadmaps on the African continent. The Government's decision to establish RICA as a world-class centre of conservation agriculture excellence, its investments in the Rwanda Soil Information Service (RwaSIS), and its commitment through the Rwanda Agriculture and Animal Resources Development Board (RAB) to evidence-based agronomic practice — these are not incremental steps. They are acts of national leadership that deserve to be met with equally serious technological partnerships.
 
@@ -45,6 +50,11 @@ This document is our formal introduction. It explains in full who we are, what o
 We are grateful for RICA's time and consideration, and we look forward to the opportunity of serving Rwanda's farmers together.
 
 Respectfully submitted,
+
+James Alfred Schmidt
+Founder & Principal, Micro Bio Grow LLC
+Acting through MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima)
+Kigali, Rwanda — April 2026
 
 Wasswa Larry Ssebagala
 General Manager, Aqua-Matrix Ltd
@@ -75,7 +85,7 @@ This regulatory-infrastructure framing is the lens through which we ask RICA to 
 
 MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima), a private limited company registered in the Republic of Rwanda, is the Rwanda-registered operating entity and wholly-owned subsidiary of Micro Bio Grow LLC. MBG Ubuzima holds the platform's operating authority in Rwanda and the East African Community region and is the primary institutional counterparty for all government, regulatory, and enterprise engagements.
 
-Aqua-Matrix Ltd, a company registered in Rwanda under RDB Registration No. 121341553 and headquartered in Kigali, has been appointed as the exclusive Authorised Implementation Partner for DeepSoilAI in Rwanda, operating under the authority of MBG Ubuzima. Through this application, Aqua-Matrix Ltd respectfully requests RICA's authorisation to introduce DeepSoilAI into the Rwandan market, subject to such technical review and validation processes as RICA and the Rwanda Agriculture and Animal Resources Development Board (RAB) deem appropriate and necessary.
+Aqua-Matrix Ltd, a company registered in Rwanda under RDB Registration No. 121341553 and headquartered in Kigali, has been appointed as the exclusive Authorised Implementation Partner for DeepSoilAI in Rwanda, operating under the authority of MBG Ubuzima. Through this application, MBG Ubuzima Ltd respectfully requests RICA's authorisation to introduce DeepSoilAI into the Rwandan market, with Aqua-Matrix Ltd acting as exclusive Authorised Implementation Partner responsible for in-country deployment, onboarding, and field operations, subject to such technical review and validation processes as RICA and the Rwanda Agriculture and Animal Resources Development Board (RAB) deem appropriate and necessary.
 
 Rwanda stands at a decisive moment. As documented in PSTA 5, the country's agricultural system must evolve from generalised, region-wide input recommendations toward precision, farm-specific intelligence. Soil degradation, fertilizer inefficiency, limited farm-level data for monitoring and evaluation, and the growing pressures of climate change — particularly in Eastern Rwanda — represent challenges that Rwanda's Government has courageously identified and committed to addressing.
 
@@ -162,7 +172,7 @@ Before describing the modules in detail, we set out below — in keeping with ou
 
 **Two framing points before reading the table.** First, the **BioBalanced compost production system is the flagship of the platform and is live today.** It is the on-ramp by which Rwandan farmers will enter DeepSoilAI: a structured, easy-to-understand production environment in which a farmer who has completed a short BioBalanced training course can begin producing high-quality biological compost almost immediately, with the platform guiding feedstock selection, pile construction, temperature checkpoints, safety steps, and finish-quality assessment. Everything else in the platform — Xylo soil analysis, the regulatory layer, the reporting layer — exists to support and supervise that core production activity. If RICA reads only one row of the table below, it should be the BioBalanced row.
 
-Second, **the regulatory pathway in Section 8.1 takes 9–15 months from this submission to commercial licence issuance.** No Rwandan farmer will be enrolled on this platform until that licence is issued and the corresponding Phase 2 / Phase 3 technical conditions are satisfied. That window is meaningful: most of the items shown below as "Ready by Farmer Enrollment" are already substantially built, are on active engineering schedules, and will be delivered before the first Rwandan farmer record is created. We have given them their own status category rather than grouping them with the more speculative roadmap items, because we believe RICA is entitled to see the difference clearly.
+Second, **the regulatory pathway in Section 7.1 takes 9–15 months from this submission to commercial licence issuance.** No Rwandan farmer will be enrolled on this platform until that licence is issued and the corresponding Phase 2 / Phase 3 technical conditions are satisfied. That window is meaningful: most of the items shown below as "Ready by Farmer Enrollment" are already substantially built, are on active engineering schedules, and will be delivered before the first Rwandan farmer record is created. We have given them their own status category rather than grouping them with the more speculative roadmap items, because we believe RICA is entitled to see the difference clearly.
 
 ### 4.0 Platform Maturity Status — April 2026
 
@@ -186,7 +196,7 @@ Second, **the regulatory pathway in Section 8.1 takes 9–15 months from this su
 | Structured compliance report templates (export verification, subsidy disbursement, donor M&E, PSTA 5 progress) | **Ready by Farmer Enrollment** | Templates being defined now; full report generation will be shipped before farmer enrollment. |
 | Layer 2 pseudonymization pipeline (identifier stripping for cross-border processing) | **Ready by Farmer Enrollment** | Design complete; implementation underway. Will be operational before any Rwandan farmer enrollment — this is a hard precondition we will not cross. |
 | Compliance event log (time-stamped, GPS-linked, role-based access) | **Live** | Standard application database with role-based access controls. Cryptographically-anchored / append-only audit logging remains on the roadmap (separate row below) — we are not committing to deliver tamper-evident logging in this window. |
-| Rwanda-resident production hosting for personal data | **In Procurement — Ready by Farmer Enrollment** | Provider not yet selected. Selection and deployment are part of the Phase 1 / Phase 2 regulatory pathway, and Rwanda-resident hosting will be operational before any Rwandan farmer is enrolled. This is a hard precondition under our Section 8.2 commitment. |
+| Rwanda-resident production hosting for personal data | **In Procurement — Ready by Farmer Enrollment** | Provider not yet selected. Selection and deployment are part of the Phase 1 / Phase 2 regulatory pathway, and Rwanda-resident hosting will be operational before any Rwandan farmer is enrolled. This is a hard precondition under our Section 7.2 commitment. |
 | IoT compost thermometers (continuous telemetry) | **Roadmap** | Hardware not yet available. Intended for future deployment subject to funding and Rwanda procurement. Manual logging on the BioBalanced schedule covers the production workflow in the interim. |
 | Cryptographically-anchored / append-only audit log | **Roadmap** | Today's compliance event log is a role-controlled application database. Tamper-evident audit logging is a future enhancement, not a Farmer-Enrollment commitment. |
 | Pest pressure intelligence layer | **Roadmap** | Model not yet trained. Intended to be built around XyloDrone aerial video capture; depends on XyloDrone activation under Section 4.4. |
@@ -199,7 +209,7 @@ Second, **the regulatory pathway in Section 8.1 takes 9–15 months from this su
 - **Live** items are in production today and deployable to Rwandan users on the day of licence issuance. **Live — Flagship** marks the BioBalanced compost production system, which is the core capability around which the rest of the platform is organised.
 - **Live — Interim Implementation** denotes a capability that is fully operational today but with an imminent technical change "under the hood" that will not affect the operator experience.
 - **Beta** and **MVP Live — Beta Testing** items are built and undergoing controlled testing; they will reach Live status before farmer enrollment.
-- **Ready by Farmer Enrollment** is a firm engineering commitment: the capability is substantially built today, is on an active delivery schedule, and will be operational before the first Rwandan farmer record is created on the platform. Given the 9–15 month regulatory pathway in Section 8.1, the engineering window is more than sufficient. We disclose these items as not-yet-Live so RICA can hold us to that commitment.
+- **Ready by Farmer Enrollment** is a firm engineering commitment: the capability is substantially built today, is on an active delivery schedule, and will be operational before the first Rwandan farmer record is created on the platform. Given the 9–15 month regulatory pathway in Section 7.1, the engineering window is more than sufficient. We disclose these items as not-yet-Live so RICA can hold us to that commitment.
 - **In Procurement — Ready by Farmer Enrollment** combines an administrative procurement step (Rwanda-resident hosting provider selection) with the same Farmer-Enrollment delivery commitment.
 - **Roadmap** items are explicitly planned but not yet built and are *not* committed to the Farmer-Enrollment window; we make no commitment as to their availability under this application and will return to RICA to disclose progress as each item is delivered.
 
@@ -275,7 +285,7 @@ Xylo operates on the science of the soil food web — the intricate, interdepend
 - **Precision Fertilizer and Input Guidance:** Xylo's recommendations are grounded in the soil biology of each specific farm. They tell farmers precisely what amendments are needed in what quantity — eliminating the guesswork that results in both over-application and under-application of inputs across Rwanda's smallholder landscape.
 - **Improving Intelligence Over Time:** Every Xylo analysis is stored in the platform's database, building a longitudinal Rwanda-specific dataset. Active-learning calibration of the underlying biological model on Rwanda data is a roadmap capability conditional on selection of a Rwanda-resident inference host (see Platform Maturity Status, Section 4.0).
 - **Research Support for RICA:** RICA's graduates and RAB's field scientists gain access to farm-level biological soil data at a scale and resolution that was previously only achievable through expensive laboratory analysis — enabling research-grade soil insights at field-worker cost.
-- **Foundation for Living Soil Biological Maps:** Aggregated and de-identified Xylo analyses are the input layer for the **below-ground biological maps** that DeepSoilAI generates as a derivative analytical product (described further in Section 8.2). These maps are GPS-indexed and are treated by MBG Ubuzima Ltd as personal-data-derived outputs under Law No. 058/2021. We have chosen to disclose this product line at the outset of this application rather than at launch, in keeping with our commitment to full regulatory transparency.
+- **Foundation for Living Soil Biological Maps:** Aggregated and de-identified Xylo analyses are the input layer for the **below-ground biological maps** that DeepSoilAI generates as a derivative analytical product (described further in Section 7.2). These maps are GPS-indexed and are treated by MBG Ubuzima Ltd as personal-data-derived outputs under Law No. 058/2021. We have chosen to disclose this product line at the outset of this application rather than at launch, in keeping with our commitment to full regulatory transparency.
 
 **A Distributed Laboratory Network — Built to Match Rwanda's Reality**
 Xylo is designed to operate within a *distributed* laboratory network rather than a single centralised facility. The platform supports any sampling and microscopy site that meets a basic operational standard, regardless of where it sits in Rwanda's institutional landscape. We anticipate that, over time, Rwanda's Xylo laboratory network will include a mix of:
@@ -330,7 +340,7 @@ Until those conditions are met, the platform's spatial layer operates entirely o
 - **Programme Monitoring at Scale:** For government programmes and donor-funded interventions operating across thousands of hectares, XyloDrone is intended to provide a cost-effective, independently verifiable mechanism for monitoring land use change, conservation practice adoption, and landscape-level recovery.
 - **Climate Resilience Intelligence:** Spatial moisture distribution mapping is intended to support identification of drought-vulnerable zones within farms and landscapes, in support of Rwanda's Climate Smart Agriculture Investment Plan.
 - **PSTA 5 Conservation Agriculture Tracking:** Once activated, XyloDrone is intended to provide the spatial monitoring infrastructure that supports verification of conservation agriculture adoption at the 100,000-hectare scale envisaged by PSTA 5.
-- **Above-Ground Plant Growth, Pest, and Disease Intelligence (Future):** Combined with Xylo soil analyses and farm management records, aerial imagery would feed the family of derivative geospatial products that DeepSoilAI is designed to generate — including above-ground plant growth and vegetation maps, pest pressure forecasting layers, and disease outbreak early-warning maps. Because these products would be GPS-indexed and may be reasonably linkable to specific farms at high resolution, MBG Ubuzima Ltd discloses them in Section 8.2 of this application and treats them as personal-data-derived outputs under Law No. 058/2021. At launch, the same product family is fed primarily by ground-collected sampling, satellite imagery, and farm-management records; aerial inputs become available only after XyloDrone is activated in accordance with the conditions described above.
+- **Above-Ground Plant Growth, Pest, and Disease Intelligence (Future):** Combined with Xylo soil analyses and farm management records, aerial imagery would feed the family of derivative geospatial products that DeepSoilAI is designed to generate — including above-ground plant growth and vegetation maps, pest pressure forecasting layers, and disease outbreak early-warning maps. Because these products would be GPS-indexed and may be reasonably linkable to specific farms at high resolution, MBG Ubuzima Ltd discloses them in Section 7.2 of this application and treats them as personal-data-derived outputs under Law No. 058/2021. At launch, the same product family is fed primarily by ground-collected sampling, satellite imagery, and farm-management records; aerial inputs become available only after XyloDrone is activated in accordance with the conditions described above.
 
 ### 4.5 Module Five: Data, Reporting, and Dashboard Analytics
 
@@ -350,7 +360,7 @@ For government institutions, the dashboards provide aggregated views of soil hea
 **What This Module Does**
 This module is the connective tissue that turns DeepSoilAI from a farm advisory platform into a regulatory infrastructure for biological agricultural production. It draws continuously from the data generated by the four preceding modules — compost biology, farm management records, Xylo soil analyses, and field sampling and (where activated) XyloDrone aerial surveys — and evaluates that data against biological, agronomic, and compliance thresholds.
 
-**Status note (see also Section 4.0).** The threshold engine is **operational today** for compost biology, applying defaults derived from established soil food web protocols and firing email alerts at the user/operator level. Routing of those alerts into enterprise / regulator compliance dashboards, SMS and mobile push channels, the regulator dashboard, structured compliance report generation, and the regulator-configuration UI (with **compost pile thresholds prioritised first**) are all on engineering schedules to be operational **before the first Rwandan farmer is enrolled** — a window of 9–15 months that the regulatory pathway in Section 8.1 itself provides. The substantive enforcement logic (metric → threshold → alert → routing) exists today; what is being added is the regulator-facing administration surface that allows Rwanda's authorities to define the rules themselves rather than rely on platform defaults. Cryptographically-anchored / append-only audit logging is the one Module Six element that remains genuinely on the roadmap and is *not* committed to the Farmer-Enrollment window; today's compliance event log uses role-controlled application database storage.
+**Status note (see also Section 4.0).** The threshold engine is **operational today** for compost biology, applying defaults derived from established soil food web protocols and firing email alerts at the user/operator level. Routing of those alerts into enterprise / regulator compliance dashboards, SMS and mobile push channels, the regulator dashboard, structured compliance report generation, and the regulator-configuration UI (with **compost pile thresholds prioritised first**) are all on engineering schedules to be operational **before the first Rwandan farmer is enrolled** — a window of 9–15 months that the regulatory pathway in Section 7.1 itself provides. The substantive enforcement logic (metric → threshold → alert → routing) exists today; what is being added is the regulator-facing administration surface that allows Rwanda's authorities to define the rules themselves rather than rely on platform defaults. Cryptographically-anchored / append-only audit logging is the one Module Six element that remains genuinely on the roadmap and is *not* committed to the Farmer-Enrollment window; today's compliance event log uses role-controlled application database storage.
 
 When a biological indicator on an enrolled farm crosses an applicable threshold — for example, a compost pile failing to reach the thermophilic phase, temperature deviations indicative of pathogen risk, fungal-to-bacterial ratios outside conservation agriculture standards at finish, or soil microbial profiles outside healthy ranges — the platform automatically flags the event, time-stamps it, links it to the responsible farm and operator, and routes the alert to the appropriate recipient (today: the operator and supervising user; on completion of the in-development items: the supervising regulator and Aqua-Matrix field team).
 
@@ -376,24 +386,7 @@ Step 6: At the end of a defined certification period (season, quarter, programme
 
 ---
 
-## Section 5: Platform Access Tiers — Built for Every Scale
-
-DeepSoilAI is designed to serve users from individual smallholder farmers to national government institutions through a tiered access model. Each tier is calibrated to the needs and resources of its intended users, ensuring that no farmer is excluded from the platform's basic benefits while providing the depth and integration that institutional users require.
-
-| Plan | Monthly Fee | Best Suited For | Core Capabilities |
-|---|---|---|---|
-| Free | USD 0 | Individual Farmers | 10 plant records, 1 compost pile log, 3 soil samples, 1,000 AI analysis tokens — a complete introduction to biological soil management. |
-| Beginner | USD 3 | Smallholders & Small Cooperatives | Unlimited biosystems and farm records, desktop application access, pay-per-use Xylo AI analysis, up to 5 facility profiles. |
-| GroPro | USD 15 | Extension Officers & Agronomists | Run local soil analysis laboratory services, unlimited laboratory profiles, priority Xylo AI analysis queue, full reporting suite. |
-| Enterprise | Contact Sales | Government Institutions & Donors | Multi-laboratory oversight, compliance reporting tools, dedicated programme manager, national-scale dashboards. Enterprise/regulator alert routing, SMS/push notifications, structured compliance report generation, and the regulator-configuration UI are scheduled to be operational before Rwandan farmer enrollment (see Section 4.0); XyloDrone aerial survey access remains a future capability under the conditions described in Section 4.4. |
-
-The Free and Beginner tiers serve as the farmer-facing access layer — the on-ramp through which Rwanda's smallholder farming community will first encounter and engage with biological soil intelligence. The GroPro tier is designed for Rwanda's extension officers and field agronomists. The Enterprise tier is the primary product for institutional deployment across government, donors, and large agribusinesses.
-
-Farmer-level direct subscriptions, delivered via MTN MoMo and Airtel Money integration, will be introduced progressively as farmer confidence in the platform grows — beginning in Year 3 of deployment, once institutional adoption has demonstrated the platform's value at community level.
-
----
-
-## Section 6: The Broader Benefits of DeepSoilAI for Rwanda
+## Section 5: The Broader Benefits of DeepSoilAI for Rwanda
 
 Beyond the specific benefits of each module, DeepSoilAI delivers a set of systemic, transformative benefits to Rwanda's agricultural system as a whole. These are the outcomes that Rwanda's Government, RICA, and international partners will observe at the national level as the platform is deployed at scale.
 
@@ -415,7 +408,7 @@ Conservative estimates suggest that precision soil management of the kind DeepSo
 
 Rwanda is one of the most active recipients of international agricultural development funding in Sub-Saharan Africa. The presence of WFP, IFAD, the World Bank, USAID, GIZ, and many other major funders reflects the international community's confidence in Rwanda's governance and its agricultural transformation ambitions. However, donor programmes consistently identify the absence of rigorous, independently verifiable farm-level data as a major constraint on programme design, impact assessment, and continued funding.
 
-DeepSoilAI addresses this gap comprehensively. By generating digitally timestamped, GPS-linked, independently verifiable farm records across every enrolled farm in a programme, the platform provides the M&E evidence base that donors require — at a cost of USD 5–10 per farmer per year, well within standard M&E budget allocations. Programmes that can demonstrate impact with this level of rigour attract more funding, retain it for longer, and are more likely to be replicated across the region.
+DeepSoilAI addresses this gap comprehensively. By generating digitally timestamped, GPS-linked, independently verifiable farm records across every enrolled farm in a programme, the platform provides the M&E evidence base that donors require — at a cost of USD $10–12 per farmer per year under institutional licensing, well within standard M&E budget allocations. Programmes that can demonstrate impact with this level of rigour attract more funding, retain it for longer, and are more likely to be replicated across the region.
 
 ### 6.4 Restoring Rwanda's Soils for the Long Term
 
@@ -443,11 +436,11 @@ From this underlying data, DeepSoilAI is designed to produce a family of **deriv
 
 For MINAGRI, RAB, and RICA, these derivative products convert farm-level data into national-scale evidence: they enable subsidy decisions to be made on evidence, allow extension officers to be deployed against real-time pest and disease risk, and give Rwanda's research institutions a continuously-updated picture of the country's agricultural health. They are the kind of national agricultural intelligence asset that very few countries on the continent currently possess.
 
-Because these derivative products are GPS-indexed and could, at high resolution, be reasonably linkable to specific farms or farmers, MBG Ubuzima Ltd treats them as personal-data-derived outputs for the purposes of Rwanda Law No. 058/2021 and manages them under the data governance framework set out in Section 8.2 — a framework we have chosen to disclose proactively to RICA, RAB, and Rwanda's data protection supervisory authority before any such product is released.
+Because these derivative products are GPS-indexed and could, at high resolution, be reasonably linkable to specific farms or farmers, MBG Ubuzima Ltd treats them as personal-data-derived outputs for the purposes of Rwanda Law No. 058/2021 and manages them under the data governance framework set out in Section 7.2 — a framework we have chosen to disclose proactively to RICA, RAB, and Rwanda's data protection supervisory authority before any such product is released.
 
 ---
 
-## Section 7: Alignment with Rwanda's Policy and Institutional Framework
+## Section 6: Alignment with Rwanda's Policy and Institutional Framework
 
 DeepSoilAI is not designed as an external product being introduced into Rwanda's agricultural system. It is designed to be integrated into that system — to strengthen the institutions that Rwanda's Government has built, to accelerate the targets that Rwanda's strategies have set, and to provide the technological infrastructure that Rwanda's vision requires.
 
@@ -467,7 +460,7 @@ DeepSoilAI is not designed as an external product being introduced into Rwanda's
 
 ---
 
-## Section 8: Our Regulatory Pathway — Commitment to Compliance
+## Section 7: Our Regulatory Pathway — Commitment to Compliance
 
 Aqua-Matrix Ltd is fully committed to conducting DeepSoilAI's introduction to the Rwandan market through the complete, mandatory regulatory pathway established by Rwanda's agricultural authorities. We regard this process not as a bureaucratic requirement to be minimised, but as an opportunity to demonstrate the platform's genuine value under Rwandan agro-ecological conditions and to build the institutional trust that sustainable commercial relationships require.
 
@@ -511,7 +504,7 @@ Aqua-Matrix Ltd and MBG Ubuzima Ltd make the following commitments in the contex
 
 ---
 
-## Section 9: Intended Deployment Approach in Rwanda
+## Section 8: Intended Deployment Approach in Rwanda
 
 Subject to the successful completion of the regulatory process and the issuance of a market authorisation licence, Aqua-Matrix Ltd intends to deploy DeepSoilAI in Rwanda through a structured, phased approach designed to maximise impact while managing risk responsibly.
 
@@ -531,7 +524,7 @@ The longer-term ambition is for DeepSoilAI to become embedded in Rwanda's nation
 
 ---
 
-## Section 10: Conclusion — A Partnership for Rwanda's Agricultural Future
+## Section 9: Conclusion — A Partnership for Rwanda's Agricultural Future
 
 Rwanda's agricultural transformation story is one of the most compelling on the African continent. From the determined rebuilding of the late 1990s to the extraordinary institutional architecture of PSTA 5, from the establishment of RICA as a world-class conservation agriculture institution to the launch of the Rwanda Climate Smart Agriculture Investment Plan, Rwanda's Government has consistently demonstrated the vision, the commitment, and the institutional capacity to transform its agricultural system.
 
