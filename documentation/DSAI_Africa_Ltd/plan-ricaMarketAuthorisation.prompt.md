@@ -26,7 +26,7 @@ RDB Registration No. 121341553 | Kigali, Rwanda
 General Manager: Wasswa Larry Ssebagala
 Contact: xylo@deepsoil.ai
 
-**Date of Submission:** April 2026
+**Date of Submission:** May 2026
 **Classification:** OFFICIAL — For Regulatory Review Purposes
 
 ---
@@ -41,7 +41,7 @@ We are acutely aware that we are entering a country whose Government has demonst
 
 DeepSoilAI is precisely such a partnership. We are not arriving in Rwanda to sell a generic product to a passive market. We are arriving as committed partners to Rwanda's vision — bringing an AI-powered biological soil intelligence platform that directly operationalises the goals RICA, MINAGRI, and RAB have set for this country's agricultural future.
 
-We also wish to be direct with RICA about what kind of platform DeepSoilAI is. DeepSoilAI is not, at its core, not just an advisory app. It is a **regulatory infrastructure layer for biological agricultural production at scale** — a system designed to give Rwanda's agricultural authorities the technical capability to monitor biological production conditions continuously across thousands of farms, to flag emerging production problems at the biological level *before* they manifest as visible yield loss, pest outbreak, disease spread, or input failure, and to issue automated threshold alerts and certification records that RICA, RAB, MINAGRI, and NAEB can use as enforcement and accountability instruments. The benefits to individual farmers, extension officers, and donors flow from this regulatory substrate; they are not separate from it. We respectfully ask RICA to read this application with that framing in mind.
+We also wish to be direct with RICA about what kind of platform DeepSoilAI is. DeepSoilAI is not, at its core, just an advisory app. It is a **regulatory infrastructure layer for biological agricultural production at scale** — a system designed to give Rwanda's agricultural authorities the technical capability to monitor biological production conditions continuously across thousands of farms, to flag emerging production problems at the biological level *before* they manifest as visible yield loss, pest outbreak, disease spread, or input failure, and to issue automated threshold alerts and certification records that RICA, RAB, MINAGRI, and NAEB can use as enforcement and accountability instruments. The benefits to individual farmers, extension officers, and donors flow from this regulatory substrate; they are not separate from it. We respectfully ask RICA to read this application with that framing in mind.
 
 The simplest way to describe what DeepSoilAI does is this: we **teach** Rwandan farmers to produce healthy biological compost and liquid amendments using the BioBalanced methodology; we **supply the software platform that turns digital microscopy and laboratory testing into a biological verification layer** that can be operated by Rwandan cooperatives, laboratories, and extension services to confirm the biology of those amendments before they reach the field; and we **deliver the regulatory and compliance oversight layer** that lets RICA, RAB, and partner authorities see problems early enough to fix them. A failing compost pile in Rwanda today is typically discovered when the crop fails. Under DeepSoilAI, a failing compost pile is discovered weeks or months earlier — first through automated temperature-cycle deviations, then confirmed through microscopy — and Aqua-Matrix's Rwanda-based field team is dispatched to help the farmer correct course in coordination with the supervising regulator. The platform's purpose is to keep farmers succeeding. The regulatory consequence pathway — fines, programme suspension, subsidy clawback — exists for cases that warrant it, but the default response to a flagged event is field assistance, not penalty. Whether and how to enforce remains, in every case, a sovereign decision of Rwanda's authorities.
 
@@ -52,14 +52,14 @@ We are grateful for RICA's time and consideration, and we look forward to the op
 Respectfully submitted,
 
 James Alfred Schmidt
-Founder & Principal, Micro Bio Grow LLC
+Founder & Managing Member, Micro Bio Grow LLC
 Acting through MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima)
-Kigali, Rwanda — April 2026
+Kigali, Rwanda — May 2026
 
 Wasswa Larry Ssebagala
 General Manager, Aqua-Matrix Ltd
 Authorised Implementation Partner, MBG Ubuzima Ltd
-Kigali, Rwanda — April 2026
+Kigali, Rwanda — May 2026
 
 ---
 
@@ -174,7 +174,7 @@ Before describing the modules in detail, we set out below — in keeping with ou
 
 Second, **the regulatory pathway in Section 7.1 takes 9–15 months from this submission to commercial licence issuance.** No Rwandan farmer will be enrolled on this platform until that licence is issued and the corresponding Phase 2 / Phase 3 technical conditions are satisfied. That window is meaningful: most of the items shown below as "Ready by Farmer Enrollment" are already substantially built, are on active engineering schedules, and will be delivered before the first Rwandan farmer record is created. We have given them their own status category rather than grouping them with the more speculative roadmap items, because we believe RICA is entitled to see the difference clearly.
 
-### 4.0 Platform Maturity Status — April 2026
+### 4.0 Platform Maturity Status — May 2026
 
 | Capability | Status | Notes |
 |---|---|---|
@@ -390,7 +390,7 @@ Step 6: At the end of a defined certification period (season, quarter, programme
 
 Beyond the specific benefits of each module, DeepSoilAI delivers a set of systemic, transformative benefits to Rwanda's agricultural system as a whole. These are the outcomes that Rwanda's Government, RICA, and international partners will observe at the national level as the platform is deployed at scale.
 
-### 6.1 A Structural Transformation of Extension Service Delivery
+### 5.1 A Structural Transformation of Extension Service Delivery
 
 Rwanda's extension system is one of the country's most important agricultural assets. Its officers are trained, motivated, and connected to farming communities in ways that no digital tool can replicate. But the system operates under a fundamental constraint: the information available to extension officers is too generalised to produce the farm-specific outcomes that Rwanda needs.
 
@@ -398,31 +398,31 @@ DeepSoilAI removes this constraint. Equipped with the platform and a portable di
 
 This is the most important structural benefit DeepSoilAI delivers: it multiplies the impact of Rwanda's existing extension workforce without replacing it.
 
-### 6.2 Maximising the Return on Rwanda's Fertilizer Subsidy Investment
+### 5.2 Maximising the Return on Rwanda's Fertilizer Subsidy Investment
 
 The Rwandan Government's annual investment of approximately RWF 54.2 billion in fertilizer and seed subsidies is a profound expression of commitment to Rwanda's farmers. DeepSoilAI helps ensure that this investment reaches its full potential. When farmers know exactly what their soil's biological condition is — and therefore precisely what amendments it needs — they apply the right inputs in the right quantities at the right time. Fertilizer applied to a biologically healthy soil produces dramatically better yields than the same fertilizer applied to a depleted one.
 
 Conservative estimates suggest that precision soil management of the kind DeepSoilAI enables can reduce unnecessary fertilizer waste by 10–20%. Applied to Rwanda's subsidy programme, a 10% efficiency improvement would free approximately RWF 5.4 billion per year for redeployment to other agricultural priorities — more than the cost of a national platform licence. The platform effectively pays for itself through improved subsidy efficiency alone.
 
-### 6.3 Closing the Evidence Gap for International Donors
+### 5.3 Closing the Evidence Gap for International Donors
 
 Rwanda is one of the most active recipients of international agricultural development funding in Sub-Saharan Africa. The presence of WFP, IFAD, the World Bank, USAID, GIZ, and many other major funders reflects the international community's confidence in Rwanda's governance and its agricultural transformation ambitions. However, donor programmes consistently identify the absence of rigorous, independently verifiable farm-level data as a major constraint on programme design, impact assessment, and continued funding.
 
-DeepSoilAI addresses this gap comprehensively. By generating digitally timestamped, GPS-linked, independently verifiable farm records across every enrolled farm in a programme, the platform provides the M&E evidence base that donors require — at a cost of USD $10–12 per farmer per year under institutional licensing, well within standard M&E budget allocations. Programmes that can demonstrate impact with this level of rigour attract more funding, retain it for longer, and are more likely to be replicated across the region.
+DeepSoilAI addresses this gap comprehensively. By generating digitally timestamped, GPS-linked, independently verifiable farm records across every enrolled farm in a programme, the platform provides the M&E evidence base that donors require — at a per-farmer cost well within standard institutional M&E budget allocations. Programmes that can demonstrate impact with this level of rigour attract more funding, retain it for longer, and are more likely to be replicated across the region.
 
-### 6.4 Restoring Rwanda's Soils for the Long Term
+### 5.4 Restoring Rwanda's Soils for the Long Term
 
 The most important long-term benefit of DeepSoilAI is the most fundamental: it helps Rwanda's soils recover. A soil that is biologically rich retains more moisture, resists erosion more effectively, cycles nutrients more efficiently, produces higher and more consistent yields, and sequesters more carbon. These are not just agricultural benefits; they are climate adaptation benefits, food security benefits, and generational equity benefits.
 
 Every farm that uses DeepSoilAI's biological analysis to guide its management becomes, over seasons and years, a more productive, more resilient, more sustainable agricultural system. Multiply that by hundreds of thousands of farms across Rwanda, and the cumulative impact on the country's agricultural landscape, food security, and climate resilience is transformative — entirely consistent with the vision articulated in PSTA 5 and the Rwanda Climate Smart Agriculture Investment Plan.
 
-### 6.5 Strengthening Rwanda's Position in Premium Export Markets
+### 5.5 Strengthening Rwanda's Position in Premium Export Markets
 
 Rwanda's coffee, tea, and horticultural sectors compete in premium international markets where sustainability credentials are increasingly a purchasing requirement, not merely a preference. Buyers in Europe, North America, and Asia are demanding documented evidence that the products they purchase are grown on farms that actively manage soil health and environmental impact.
 
 DeepSoilAI gives Rwanda's exporters the digital documentation infrastructure to meet these requirements — producing automatically generated, independently verifiable records of soil health management, input application, and yield performance across every enrolled outgrower farm. This is a competitive advantage that can directly improve the prices Rwanda receives for its premium agricultural exports.
 
-### 6.6 Building Rwanda's National Soil and Landscape Intelligence Infrastructure
+### 5.6 Building Rwanda's National Soil and Landscape Intelligence Infrastructure
 
 Perhaps the most enduring benefit of deploying DeepSoilAI at national scale is the soil and landscape intelligence infrastructure it creates. As the platform accumulates biological soil data, aerial imagery, farm management records, and seasonal performance data from farms across Rwanda's thirty districts — across different agro-ecological zones, soil types, climate conditions, and crop systems — it builds a national agricultural data asset of a depth and granularity that Rwanda has never previously had.
 
@@ -462,9 +462,9 @@ DeepSoilAI is not designed as an external product being introduced into Rwanda's
 
 ## Section 7: Our Regulatory Pathway — Commitment to Compliance
 
-Aqua-Matrix Ltd is fully committed to conducting DeepSoilAI's introduction to the Rwandan market through the complete, mandatory regulatory pathway established by Rwanda's agricultural authorities. We regard this process not as a bureaucratic requirement to be minimised, but as an opportunity to demonstrate the platform's genuine value under Rwandan agro-ecological conditions and to build the institutional trust that sustainable commercial relationships require.
+MBG Ubuzima Ltd, with the full support and coordination of its Authorised Implementation Partner Aqua-Matrix Ltd, is fully committed to conducting DeepSoilAI's introduction to the Rwandan market through the complete, mandatory regulatory pathway established by Rwanda's agricultural authorities. We regard this process not as a bureaucratic requirement to be minimised, but as an opportunity to demonstrate the platform's genuine value under Rwandan agro-ecological conditions and to build the institutional trust that sustainable commercial relationships require.
 
-### 8.1 The Three-Phase Regulatory Process
+### 7.1 The Three-Phase Regulatory Process
 
 | Phase | Institution | Purpose | Expected Outcome |
 |---|---|---|---|
@@ -472,15 +472,15 @@ Aqua-Matrix Ltd is fully committed to conducting DeepSoilAI's introduction to th
 | Phase 2 | RAB (Rwanda Agriculture and Animal Resources Development Board) | Technical validation: Does the platform perform effectively under Rwanda's specific agro-ecological conditions, across diverse soil types and farming systems? | Technical efficacy report submitted to RICA for final review. |
 | Phase 3 (Final) | RICA | Review of RAB's technical findings and confirmation of compliance with all applicable regulatory requirements. | Market authorisation licence issued — commercial deployment in Rwanda authorised. |
 
-The total estimated timeline for this three-phase process is 9 to 15 months from initial RICA submission, positioning Aqua-Matrix Ltd to achieve a commercial licence by late 2026 or early 2027. We have structured our approach to ensure that every submission is thorough, complete, and reflective of the highest standard of professionalism.
+The total estimated timeline for this three-phase process is 9 to 15 months from initial RICA submission, positioning MBG Ubuzima Ltd to achieve a commercial licence by late 2026 or early 2027. We have structured our approach to ensure that every submission is thorough, complete, and reflective of the highest standard of professionalism.
 
-### 8.2 Our Commitments to RICA and RAB
+### 7.2 Our Commitments to RICA and RAB
 
-Aqua-Matrix Ltd and MBG Ubuzima Ltd make the following commitments in the context of this regulatory process and DeepSoilAI's broader introduction to Rwanda:
+MBG Ubuzima Ltd and Aqua-Matrix Ltd make the following commitments in the context of this regulatory process and DeepSoilAI's broader introduction to Rwanda:
 
 - **Data Governance and Localisation:** We commit to full compliance with Rwanda Law No. 058/2021 on the Protection of Personal Data and Privacy. Personal data collected from Rwandan farmers through the platform — including names, national identification numbers, contact details, and location information — is stored exclusively on servers located within Rwanda's jurisdiction. Non-personal soil science data, AI analysis outputs, and biological intelligence records are processed and stored on secure cloud infrastructure in the United States of America, consistent with applicable cross-border data transfer standards and MBG Ubuzima's obligations as Data Controller under Rwandan law. Full data architecture documentation will be provided to RICA and RAB upon request.
 
-- **Disclosure of Derivative Geospatial Products — Full Scope:** In the spirit of full regulatory transparency, and consistent with the descriptions provided in Sections 4.3, 4.4, and 6.6 of this application, MBG Ubuzima Ltd formally discloses to RICA, RAB, and Rwanda's competent data protection supervisory authority that the DeepSoilAI Platform is designed to generate, from Rwanda-sourced farm enrollment data, soil samples, microscopy results, aerial imagery, and seasonal observation data, the following category of derivative geospatial intelligence products (collectively, **"Derivative Mapping Products"**):
+- **Disclosure of Derivative Geospatial Products — Full Scope:** In the spirit of full regulatory transparency, and consistent with the descriptions provided in Sections 4.3, 4.4, and 5.6 of this application, MBG Ubuzima Ltd formally discloses to RICA, RAB, and Rwanda's competent data protection supervisory authority that the DeepSoilAI Platform is designed to generate, from Rwanda-sourced farm enrollment data, soil samples, microscopy results, aerial imagery, and seasonal observation data, the following category of derivative geospatial intelligence products (collectively, **"Derivative Mapping Products"**):
 
   - (i) **above-ground plant growth and vegetation maps;**
   - (ii) **below-ground soil biology and microbial community maps** ("living soil biological maps");
@@ -506,19 +506,19 @@ Aqua-Matrix Ltd and MBG Ubuzima Ltd make the following commitments in the contex
 
 ## Section 8: Intended Deployment Approach in Rwanda
 
-Subject to the successful completion of the regulatory process and the issuance of a market authorisation licence, Aqua-Matrix Ltd intends to deploy DeepSoilAI in Rwanda through a structured, phased approach designed to maximise impact while managing risk responsibly.
+Subject to the successful completion of the regulatory process and the issuance of a market authorisation licence, MBG Ubuzima Ltd, through its Authorised Implementation Partner Aqua-Matrix Ltd, intends to deploy DeepSoilAI in Rwanda through a structured, phased approach designed to maximise impact while managing risk responsibly.
 
-### 9.1 Phase One — Initial Commercial Launch (Upon Licence Issuance)
+### 8.1 Phase One — Initial Commercial Launch (Upon Licence Issuance)
 
 Following market authorisation, initial deployment will focus on two priority geographies: the Central Region and the Eastern Province. The Eastern Province is specifically prioritised because of its designation as a MINAGRI priority intervention zone for drought conditions and soil degradation — precisely the context in which DeepSoilAI's biological intelligence delivers the most immediate and measurable benefit.
 
 Launch sites will be selected in close consultation with RAB field officers and cooperative managers, ensuring that the farms onboarded in this phase represent the diversity of soil types, crop systems, and farming conditions that Rwanda's agricultural landscape encompasses. Enrolled farmers and extension officers will receive full platform training and ongoing technical support from Aqua-Matrix Ltd's field team.
 
-### 9.2 Phase Two — Institutional Partnership
+### 8.2 Phase Two — Institutional Partnership
 
-Building on the initial commercial launch, Aqua-Matrix Ltd and MBG Ubuzima will pursue institutional partnerships with MINAGRI, RAB, and NAEB for district-level and provincial-level platform licensing. Simultaneously, engagement with Rwanda's major international donor programmes — including WFP, IFAD, and USAID — will be pursued to embed DeepSoilAI within donor-funded agricultural programmes as an M&E intelligence tool.
+Building on the initial commercial launch, MBG Ubuzima Ltd and Aqua-Matrix Ltd will pursue institutional partnerships with MINAGRI, RAB, and NAEB for district-level and provincial-level platform licensing. Simultaneously, engagement with Rwanda's major international donor programmes — including WFP, IFAD, and USAID — will be pursued to embed DeepSoilAI within donor-funded agricultural programmes as an M&E intelligence tool.
 
-### 9.3 Phase Three — National Scale
+### 8.3 Phase Three — National Scale
 
 The longer-term ambition is for DeepSoilAI to become embedded in Rwanda's national agricultural extension infrastructure — used by every district extension officer, referenced in every MINAGRI soil health programme, and accessed by over 500,000 Rwandan farmers by 2030. This ambition is grounded in Rwanda's existing digital infrastructure, the Government's own PSTA 5 commitments, and the platform's demonstrated ability to deliver measurable, verifiable agricultural value.
 
@@ -536,19 +536,31 @@ We respectfully request RICA's review of this application and welcome the opport
 
 ---
 
-## Contact Information
+## Signatures
 
-**Aqua-Matrix Ltd** | Authorised Implementation Partner, MBG Ubuzima Ltd
-General Manager: Wasswa Larry Ssebagala
-RDB Registration No. 121341553 | Kigali, Rwanda
-Email: xylo@deepsoil.ai
-Website: deepsoil.ai
+**Submitted by — Primary Applicant:**
 
-**MicroBioGrow Ubuzima Ltd** (trading as MBG Ubuzima)
-Rwanda Operating Entity | DeepSoilAI Platform
-Email: code@mbgai.io
+Signed: _____________________________\
+**James Alfred Schmidt**\
+Founder & Managing Member, Micro Bio Grow LLC\
+Acting through MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima)\
+RDB Registration No. REG-2026-559208 | Kigali, Rwanda\
+code@mbgai.io | +1 (201) 247-5058\
+Date: May 2026
+
+**Coordinated and submitted by — Authorised Implementation Partner:**
+
+Signed: _____________________________\
+**Wasswa Larry Ssebagala**\
+General Manager, Aqua-Matrix Ltd\
+Authorised Implementation Partner, MBG Ubuzima Ltd\
+RDB Registration No. 121341553 | Kigali, Rwanda\
+xylo@deepsoil.ai\
+Date: May 2026
 
 ---
 
-*Submitted to the Rwanda Institute for Conservation Agriculture (RICA) | April 2026*
-*Aqua-Matrix Ltd | Authorised Implementation Partner of MBG Ubuzima Ltd | Kigali, Rwanda*
+*Submitted to the Rwanda Institute for Conservation Agriculture (RICA) | May 2026*
+*MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) | Kigali, Rwanda*
+*Supported by Aqua-Matrix Ltd — Authorised Implementation Partner*
+*deepsoil.ai*

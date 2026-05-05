@@ -6,6 +6,51 @@ This document records the issue-by-issue analysis of Larry's negotiation corresp
 
 ---
 
+## RICA Application Audit — Larry's Submitted Version (May 3, 2026)
+
+**Trigger:** Larry shared a copy of the RICA Market Authorisation Application he prepared and apparently submitted, dated "March 2026." MBG had not provided written approval of this specific version before submission, which has direct implications for the Art 7.4 milestone payment. Full diff performed against MBG's reference draft ([plan-ricaMarketAuthorisation.prompt.md](plan-ricaMarketAuthorisation.prompt.md)).
+
+### Critical Findings
+
+| ID | Issue | Agreement Impact | Status |
+|---|---|---|---|
+| **C1** | **Wrong regulatory body name on cover page.** Larry wrote "The Rwanda Inspectorate, Competition and Consumer Protection Authority (RICA)" — this is a different Rwandan agency. The correct body is "Rwanda Institute for Conservation Agriculture (RICA)." The Bugesera District address is correct, so the physical recipient is likely right, but the legal entity named is wrong. | Credibility risk; potential basis for RICA to request resubmission. | Open — must be corrected in any follow-up correspondence to RICA. |
+| **C2** | **Sole signatory — Larry only; no James Schmidt / MBG Ubuzima.** Our draft had dual signatures with MBG Ubuzima as primary applicant. Larry signed "on behalf of MicroBioGrow Ubuzima Ltd" but his own name and Aqua-Matrix Ltd are the named parties on the document. If RICA issues authorisation referencing Aqua-Matrix as applicant, **Art 14.5 leverage risk (H3) is partially activated.** Regulatory correspondence will flow to Aqua-Matrix first. | Art 14.5 — regulatory authorisations held on trust for MBG Ubuzima. H3 risk activated to degree RICA views Aqua-Matrix as principal. | Open — must be corrected before Phase 2/3; MBG Ubuzima should file a superseding letter of clarification asserting applicant status. |
+| **C3** | **March 2026 draft submitted; MBG written approval not confirmed.** Art 7.4 milestone ($1,000) requires "the submitted package has been approved in writing by MBG before submission." Larry submitted a draft that predates our April 2026 finalized version. | Art 7.4 — $1,000 milestone payment is **not yet earned** on this submission. MBG should confirm in writing whether written approval was given for the March version. | Needs confirmation from James — if no written approval was given, milestone is not payable on this submission. |
+
+### Major Findings
+
+| ID | Issue | Agreement Impact | Status |
+|---|---|---|---|
+| **M1** | **Commercial pricing tiers (Section 5) disclosed to a regulator.** Full subscription pricing (Free/$0, Beginner/$3, GroPro/$15, Enterprise/Contact Sales) included in the regulatory submission. Inappropriate for a regulatory audience; potentially anchors pricing expectations with the body that controls MBG's operating licence. Larry had no authority under Art 11 to present pricing to a third party without MBG authorization. | Art 11.1/11.5 — pricing authority rests with MBG; unauthorized representations to third parties. | Open — pricing section should be omitted from any resubmission or supplementary filing. |
+| **M2** | **Only 4 modules described; Modules 5 (XyloDrone) and 6 (Regulatory Compliance Engine) entirely absent.** The compliance/threshold-alert engine is the primary strategic differentiator for RICA. Without it, DeepSoilAI appears to be a generic farm management app. | Positioning degraded; RICA has no basis to evaluate the platform as regulatory infrastructure. | Open — corrected version must include all 6 modules. |
+| **M3** | **Regulatory infrastructure framing absent.** The "Teach / Test / Supervise" positioning, the "regulatory framework for biological agricultural production" framing, and the compliance engine description are entirely missing. This is the central argument for why RICA should approve and prioritize this application. | Material omission from strategic positioning. | Open — must be restored in any supplementary filing. |
+| **M4** | **Platform Maturity Status Table (Section 4.0) missing.** MBG committed to transparency on what is Live vs Roadmap. Without the status table, the application implicitly represents all capabilities as currently operational — which is not accurate and could be challenged during Phase 2 technical review. | Transparency commitment broken; potential misleading-claims issue if any described capability is found not to be live at trial. | Open — must be included in any resubmission or supplementary filing. |
+| **M5** | **Rwanda-resident hosting commitment not stated as a hard precondition.** Our version explicitly states: "Rwanda-resident hosting will be operational before any Rwandan farmer is enrolled. This is a hard precondition." Larry's version mentions data localisation only as an aspiration in Section 8. | Regulatory commitment gap; RICA cannot enforce this commitment without it being explicitly stated. | Open — must be restored. |
+
+### Medium Findings
+
+| ID | Issue | Status |
+|---|---|---|
+| **ME1** | Footer throughout (26 pages): "Authorised African Representative" → should be "Authorised Implementation Partner" | Open |
+| **ME2** | Section 3.2 claims Aqua-Matrix is exclusive partner "in Rwanda **and across Africa**" — agreement grants Rwanda exclusivity only | Open |
+| **ME3** | GDP figure: Larry's version uses 26% (Section 2.1); our reference uses 27% | Open |
+| **ME4** | Mobile app described as currently available; should note iOS in beta, not yet publicly live | Open |
+| **ME5** | BioBalanced "flagship and live today" emphasis absent — weakens RICA's first impression of immediate capability | Open |
+
+### Art 7.4 Milestone — Position
+
+The $1,000 RICA Application milestone is **not yet payable** on Larry's March 2026 submission unless James confirms in writing that MBG had approved that specific version before submission. The milestone language requires MBG-approved package, MBG-approval-before-submission. Larry's version was not the finalized MBG-approved document; it was an older draft with material omissions. MBG should neither confirm nor deny payability until James confirms whether written approval was given.
+
+### Response Actions and Status
+
+1. **James to confirm:** Was written approval of any version given to Larry before March submission? *(Pending confirmation from James.)*
+2. **Corrected application prepared (May 3, 2026):** [plan-ricaMarketAuthorisation.prompt.md](plan-ricaMarketAuthorisation.prompt.md) updated with all fixes — all 6 modules, maturity table, regulatory framing, correct signatory structure (James / MBG Ubuzima as primary applicant, Larry as supporting coordinator), submission date updated to May 2026, section numbering corrected, "Aqua-Matrix Ltd intends to deploy" language replaced with MBG Ubuzima as operating entity throughout.
+3. **Larry to submit the corrected version tomorrow (May 4, 2026)** — not his March draft. James should confirm in writing that this is the approved version.
+4. **Art 7.4 $1,000 milestone — NOT YET PAYABLE** on the March draft. If James confirms he is providing written approval of the corrected May 2026 version before Larry submits it tomorrow, the milestone becomes payable upon submission of that approved version.
+
+---
+
 ## Internal Review Pass — Post-Round-0 Tightening (April 30, 2026)
 
 **Trigger:** Internal full-pass review (see [internal-agreementReviewAndProfitAnalysis.md](internal-agreementReviewAndProfitAnalysis.md)) identified three vulnerabilities (V2, V6, plus the underlying V2 root cause — the deal floor) where the agreement's per-deal economics did not work for either Party.

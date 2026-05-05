@@ -1,6 +1,6 @@
 # DATA PROCESSING AGREEMENT
 ## MicroBioGrow Ubuzima Ltd (Data Controller) and Aqua-Matrix Ltd (Data Processor)
-### April 2026 | Kigali, Republic of Rwanda
+### May 2026 | Kigali, Republic of Rwanda
 ### Draft — For execution concurrently with the Authorized Implementation Partner Agreement
 
 > **Drafting note:** This agreement must be signed before any farmer Personal Data is processed by Aqua-Matrix Ltd field agents. It is a pre-launch blocker. Items marked `[BRACKETED]` require confirmation before execution. Rwandan counsel should review prior to signature.
@@ -9,9 +9,9 @@
 
 ## DATA PROCESSING AGREEMENT
 
-**This Data Processing Agreement** (this **"Agreement"**) is entered into as of **[Effective Date]** by and between:
+**This Data Processing Agreement** (this **"Agreement"**) is entered into as of **May 6, 2026** by and between:
 
-**MicroBioGrow Ubuzima Ltd** (trading as **MBG Ubuzima**), a private limited company registered in the Republic of Rwanda with the Rwanda Development Board, registration number **[RDB Registration Number]**, with its registered address at **[MBG Ubuzima Registered Address], Kigali, Republic of Rwanda**, acting as the local operating entity and wholly-owned subsidiary of **Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America, with its principal place of business at **5 Timber Drive, Caldwell, NJ 07006** (hereinafter referred to as the **"Controller"**);
+**MicroBioGrow Ubuzima Ltd** (trading as **MBG Ubuzima**), a private limited company registered in the Republic of Rwanda with the Rwanda Development Board, registration number **REG-2026-559208**, with its registered address at **KG 650 St, Kisimenti, Rukiri I, Remera, Gasabo, Umujyi wa Kigali, Rwanda**, acting as the local operating entity and wholly-owned subsidiary of **Micro Bio Grow LLC**, a Limited Liability Company organized under the laws of the State of New Jersey, United States of America (hereinafter referred to as the **"Controller"**);
 
 **and**
 
@@ -153,7 +153,8 @@ Derivative Mapping Products are spatially indexed to GPS farm coordinates and, a
 - (a) Securing the Layer 1 API bearer token against unauthorized access, disclosure, or theft — including password protection of any device on which the token is stored;
 - (b) Not sharing, transferring, or disclosing the API bearer token to any third party, sub-contractor, or agent without prior written consent from the Controller;
 - (c) Ensuring field devices used with the DeepSoilAI app are protected by a device lock/PIN and that the app requires authentication before use;
-- (d) Reporting lost or stolen devices containing the DeepSoilAI app or the API token to the Controller immediately and no later than one (1) hour of discovery.
+- (d) Reporting lost or stolen devices containing the DeepSoilAI app or the API token to the Controller immediately and no later than one (1) hour of discovery; and
+- (e) **Remote Wipe and Token Revocation on Device Loss.** Immediately upon reporting a lost or stolen device under sub-clause (d), the Processor shall: (i) request emergency bearer token revocation from the Controller by contacting code@mbgai.io and +1 201 247 5058 by WhatsApp simultaneously — the Controller shall revoke the token within two (2) hours of that request; (ii) remotely wipe the lost or stolen device using Android or iOS remote-wipe capability if technically available; and (iii) confirm to the Controller in writing within twenty-four (24) hours whether remote wipe was successfully completed or was not possible and the reason why. Where remote wipe was not possible and the device contained an active authenticated session in the DeepSoilAI app, the Controller shall treat the event as a suspected Personal Data Breach and the Processor shall comply with Article 9 accordingly. The Controller's obligation to revoke the token within two (2) hours is conditioned on the Processor having given timely notice under sub-clause (d); delay by the Processor in reporting does not delay the Processor's own obligations under this sub-clause (e) once reporting does occur.
 
 **6.4 Purpose Limitation.** The Processor shall process Personal Data solely for the purposes listed in Article 3.1. The Processor shall not combine farmer Personal Data with any data from its own systems or any third-party system for any purpose.
 
@@ -161,11 +162,29 @@ Derivative Mapping Products are spatially indexed to GPS farm coordinates and, a
 
 **6.6 Data Subject Rights.** The Processor shall:
 
-- (a) Promptly refer any Data Subject request (access, rectification, erasure, objection) to the Controller within two (2) business days of receipt;
-- (b) Not respond to a Data Subject request on behalf of the Controller without the Controller's prior written authorization;
-- (c) Trigger farmer erasure requests via the app's designated deletion flow when directed by the Controller or by a farmer's confirmed request, and confirm completion to the Controller within five (5) business days.
+- (a) **Referral to Controller.** Promptly refer any Data Subject request (access, rectification, erasure, objection, restriction, or portability) to the Controller within two (2) business days of receipt. Referral shall be made by email to code@mbgai.io and shall include: the nature of the request; the date received; any identifying information the Data Subject provided (e.g., name, phone number, farm location — not National ID unless the farmer has already provided it as part of the request); and the channel through which the request was received (in person, phone, WhatsApp, other).
 
-**6.7 Record of Processing.** The Processor shall maintain a written record of its processing activities under this Agreement, including the categories of data processed, the purposes of processing, and the technical security measures in place. This record shall be made available to the Controller or the Supervisory Authority upon request.
+- (b) **Interim Acknowledgment to Data Subject.** Upon receiving a Data Subject request, the Processor shall provide the farmer with a standard written or verbal acknowledgment — in the farmer's preferred language — confirming that the request has been received and will be passed to the programme operator (MicroBioGrow Ubuzima Ltd) for response. The Processor shall not tell the farmer when or how their request will be resolved, shall not promise any specific outcome, and shall not tell the farmer that their request has been refused or denied — all such communications are the Controller's responsibility.
+
+- (c) **Controller Response Obligation.** The Controller shall respond to referred Data Subject requests within fifteen (15) calendar days of receiving the Processor's referral, consistent with the response deadlines under the Data Protection Law. Where the Controller requires additional information from the Processor to respond, the Processor shall provide it within three (3) business days of the Controller's written request. The Controller shall notify the Processor of the outcome of each Data Subject request so that the Processor can, if the farmer follows up, direct them appropriately.
+
+- (d) **No Independent Response.** The Processor shall not respond to a Data Subject request on behalf of the Controller without the Controller's prior written authorization for that specific request. Where a farmer applies pressure for an immediate answer, the Processor's authorized response is limited to confirming receipt and providing the Controller's contact information (code@mbgai.io).
+
+- (e) **Erasure Requests.** Where a farmer requests deletion of their data — whether directly to the Processor in the field or by referral from the Controller — the Processor shall trigger the erasure workflow via the app's designated deletion flow (`DELETE /v1/farmer/:farmer_uuid`) when directed by the Controller, and shall confirm completion to the Controller within five (5) business days. The Processor shall not trigger a deletion workflow without the Controller's written direction, except where the farmer makes an unambiguous in-person demand and the Controller cannot be reached within twenty-four (24) hours, in which case the Processor may trigger the workflow and must immediately notify the Controller.
+
+**6.7 Government and Law Enforcement Data Requests.** Where any government authority, law enforcement body, court, regulatory agency, or public official — including the NCSA, Rwanda National Police, a Rwandan court, RAB (other than in its capacity as a programme Client), or any other authority — contacts the Processor with a demand, order, request, or inquiry for access to, disclosure of, or information about any Personal Data processed under this Agreement, the Processor shall:
+
+- (a) **Immediate Notification.** Notify the Controller immediately and in any event within four (4) hours of receiving the demand or request, by email to code@mbgai.io and by WhatsApp to +1 201 247 5058, providing a copy or description of the demand, the identity of the requesting authority, the stated legal basis for the demand, the data sought, and any response deadline specified in the demand;
+
+- (b) **No Voluntary Disclosure.** Not disclose any Personal Data in response to any government or law enforcement request without the Controller's prior written authorization, unless the Processor is legally prohibited from notifying the Controller and is under an immediately enforceable court order or statutory obligation that does not permit any delay. In that case, the Processor shall disclose only the minimum data strictly required by the order, shall notify the Controller as soon as it is legally permitted to do so, and shall preserve a record of what was disclosed, to whom, and on what legal basis;
+
+- (c) **Legal Challenge Support.** Where the Controller determines, on receiving the Processor's notification, that it wishes to challenge or seek judicial review of the government demand, the Processor shall provide all reasonable cooperation and shall not disclose data pending resolution of any such challenge to the extent it is legally able to withhold during that period;
+
+- (d) **Record.** Maintain a written log of all government and law enforcement data requests received — whether or not data was ultimately disclosed — and make that log available to the Controller on request and at each annual audit under Article 10; and
+
+- (e) **Supervisory Authority Requests.** For the avoidance of doubt, this Article 6.7 applies to demands from the NCSA in its capacity as Rwanda's data protection supervisory authority. The Controller is the primary point of contact for the NCSA in connection with this programme; where the NCSA contacts the Processor directly, the Processor shall notify the Controller under sub-clause (a) before responding and shall follow the Controller's instructions, except where an immediately enforceable legal order requires the Processor to respond directly without delay.
+
+**6.8 Record of Processing.** The Processor shall maintain a written record of its processing activities under this Agreement, including the categories of data processed, the purposes of processing, and the technical security measures in place. This record shall be made available to the Controller or the Supervisory Authority upon request.
 
 ---
 
@@ -364,11 +383,12 @@ The following Layer 1 API endpoints are authorized for use by the Processor unde
 
 **MICROBIOGROW UBUZIMA LTD** (Data Controller)
 
-Signature: _____________________________ Date: ________________
-Printed Name: _____________________________
-Title: Authorized Representative / Director
-RDB Registration No.: [RDB NUMBER]
-Address: [MBG Ubuzima Registered Address], Kigali, Rwanda
+Signature: _____________________________ Date: May 6, 2026
+Printed Name: James Alfred Schmidt
+Title: Managing Member, Micro Bio Grow LLC (sole shareholder of MicroBioGrow Ubuzima Ltd)
+RDB Registration No.: REG-2026-559208
+Address: KG 650 St, Kisimenti, Rukiri I, Remera, Gasabo, Umujyi wa Kigali, Rwanda
+Phone: +1 786-891-877
 Email: code@mbgai.io
 
 ---
@@ -386,4 +406,4 @@ Email: plarry995@gmail.com
 
 *This agreement is confidential. Prepared by Micro Bio Grow LLC for execution between MicroBioGrow Ubuzima Ltd and Aqua-Matrix Ltd. Not for distribution to any third party without MBG's prior written consent.*
 *For review by Lawrence G. Fridman Esq. and Rwandan counsel before execution.*
-*Draft Rev 1.0 — April 2026*
+*Draft Rev 2.0 — May 2026*
