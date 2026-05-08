@@ -1,5 +1,5 @@
 # Provisional Patent Application — Technical Description
-# XyloDrone™ Autonomous Soil Sample Collection System
+# XyloDrone™ Soil Sample Collection and Aerial Survey System
 
 **Assignee:** Micro Bio Grow LLC, a New Jersey limited liability company ("MBG LLC")
 **Inventor:** James Alfred Schmidt
@@ -10,13 +10,13 @@
 
 ## SECTION 1: TITLE OF THE INVENTION
 
-**Autonomous Unmanned Vehicle Soil Sample Collection System with GPS-Referenced Zone Management, Multi-Depth Subsurface Biological Mapping, and Integrated Cloud-Based Microscopy Analysis Pipeline**
+**Unmanned Vehicle Soil Sample Collection and Aerial Survey System with GPS-Referenced Zone Management, Dual-Mode Collection (Autonomous Mission and Manual Operator-Directed), Multi-Depth Subsurface Biological Mapping, and Integrated Cloud-Based Microscopy Analysis Pipeline**
 
 ---
 
 ## SECTION 2: FIELD OF THE INVENTION
 
-The present invention relates to agricultural soil biology sampling and analysis. More specifically, the invention concerns a system and method for autonomously collecting soil samples from agricultural fields using an unmanned aerial vehicle (UAV) or unmanned ground vehicle (UGV), managing sample collection via persistent GPS-referenced field zones that replace physical field markers, constructing three-dimensional subsurface biological maps from multi-depth collections analyzed through an automated microscopy and AI organism detection pipeline, and maintaining continuous longitudinal per-zone biological time-series records.
+The present invention relates to agricultural soil biology sampling and analysis. More specifically, the invention concerns a system and method for collecting soil samples from agricultural fields using an unmanned aerial vehicle (UAV) or unmanned ground vehicle (UGV) — operating either via autonomous pre-programmed mission execution or via manual operator-directed flight — managing sample collection via persistent GPS-referenced field zones that replace physical field markers, constructing three-dimensional subsurface biological maps from multi-depth collections analyzed through an automated microscopy and AI organism detection pipeline, and maintaining continuous longitudinal per-zone biological time-series records.
 
 ---
 
@@ -57,7 +57,7 @@ The invention provides:
 
 ## SECTION 4: SUMMARY OF THE INVENTION
 
-The XyloDrone system is an autonomous soil sample collection platform that integrates a UAV (or UGV variant) equipped with a soil coring payload, GPS-referenced zone management software hosted on the DeepSoilAI cloud platform, and a downstream automated microscopy analysis pipeline (the StagePilot system).
+The XyloDrone system is a soil sample collection platform supporting both autonomous pre-programmed missions and manual operator-directed collection. It integrates a UAV (or UGV variant) equipped with a soil coring payload, GPS-referenced zone management software hosted on the DeepSoilAI cloud platform, and a downstream automated microscopy analysis pipeline (the StagePilot system).
 
 MBG does not manufacture the UAV airframe. The XyloDrone product comprises:
 - The **soil sampling payload design** (coring mechanism, multi-chamber sample cartridge, per-collection barcode labeler);
@@ -168,6 +168,26 @@ The flight plan specifies:
 
 The Xylo AI agent can recommend an optimal flight plan that minimizes total flight distance while satisfying the collection protocol for all targeted zones, analogous to the serpentine scan pattern optimization used in StagePilot microscope grid scanning.
 
+### 5.4.1 Manual Operator-Directed Collection Mode
+
+In an alternative to pre-programmed mission execution, the system supports a **manual operator-directed collection mode** in which a human operator pilots the drone via remote controller or ground station interface to any location of interest selected in real time, without a pre-defined flight plan.
+
+**Manual mode operation sequence:**
+
+1. The operator flies the drone manually to a target location — which may include a surface anomaly observed during a concurrent aerial survey pass, a field area identified from altitude, a specific compost pile, or any point selected at the operator's discretion.
+2. Upon arrival at the target location, the operator initiates sample collection from the ground station interface or paired mobile application.
+3. The platform captures the drone's GPS coordinates at the moment of collection initiation, using the drone's onboard GPS receiver as the authoritative position record.
+4. The collection payload executes the coring sequence as described in §5.2, extracting a soil core at the operator-directed coordinates.
+5. The platform automatically creates a new persistent GPS-referenced zone record at the captured coordinates — or, if the drone's position falls within the boundary of an existing pre-defined zone, associates the sample with that existing zone record instead.
+6. A per-collection barcode is assigned for chain-of-custody continuity through laboratory processing. All subsequent steps (sample return, operator logging, laboratory intake, StagePilot analysis) are identical to pre-programmed mission mode.
+
+**Key advantages of manual mode:**
+- Enables reactive and opportunistic sampling: an operator observing above-ground stress indicators during a concurrent aerial survey can immediately collect a below-ground sample from the same location without prior planning.
+- Zone registration occurs at the moment of collection — no GPS pre-marking, platform pre-configuration, or flight plan preparation is required for the operator to obtain a traceable, laboratory-ready sample.
+- Manual mode collections feed the same GPS-indexed longitudinal zone records as pre-programmed missions: a location sampled manually for the first time is registered as a persistent zone and is automatically available for systematic re-sampling in future pre-programmed missions.
+
+**Hybrid operation:** Pre-programmed mission mode and manual collection mode are combinable within a single flight session. An operator may execute a pre-programmed systematic mission across all planned zones and subsequently pilot the drone manually to additional locations identified during the survey pass, adding opportunistic samples to the same batch with no workflow discontinuity.
+
 ### 5.5 Temporal Collection Tracking
 
 The platform maintains a complete per-zone collection history spanning all past, current, and scheduled future collections:
@@ -253,6 +273,28 @@ The UGV payload, GPS zone linkage, sample labeling, metadata recording, and clou
 
 When deployed alongside the Xylo Compostobot system (described in the companion Compostobot provisional patent), the XyloDrone serves as an automated sample collection mechanism for finished compost verification. When the Compostobot's compliance engine detects that a compost pile has reached ambient temperature return (signaling process completion), the Compostobot agent generates a sample collection request. If the pile location is accessible by UAV, the XyloDrone autonomously flies to the pile's GPS coordinates (registered during pile construction), collects a compost sample using its soil coring payload, and returns the sample to the laboratory with all pile and GPS metadata pre-linked. The sample then flows through the standard StagePilot analysis pipeline for microbial verification.
 
+### 5.12 Automated Docking Station and Closed-Loop Sample-to-Diagnosis Pipeline
+
+In the fully-automated embodiment, the XyloDrone operates in conjunction with a purpose-built autonomous docking station co-located with the operator's production or laboratory facility.
+
+**Docking station functions:**
+1. **Sample receipt.** Upon return from each collection waypoint, the drone docks at the station. The docking station receives the sample cartridge or individual sample chamber, identifies it by barcode, and confirms chain-of-custody against the pre-existing cloud collection record.
+2. **Slide preparation.** The station automatically prepares the wet mount or other microscopy slide from the received sample, using an integrated sample-processing unit (centrifuge, dilution, and mounting subsystems).
+3. **Microscopy routing.** The prepared slide is transferred to the integrated StagePilot system, which executes an automated scan session and delivers AI organism detection results. All results are linked automatically to the originating GPS zone record.
+4. **Drone readiness.** Following sample handoff, the station recharges the drone, replaces the sample cartridge with a clean unit, and queues the drone for the next collection mission — without requiring operator intervention between missions.
+
+**End-state operation:** In the fully-automated configuration, the operator instructs the Xylo AI agent to execute a sampling programme across a defined set of zones. The system then operates without further manual intervention: the drone departs, flies the mission, returns to the docking station after each collection, hands off the sample, reloads, and departs again. Slides are processed in parallel with ongoing collection missions. On completion of the programme, the cloud platform holds a complete biological diagnosis for every sampled zone and a GPS-indexed agronomic prescription automatically generated by the Xylo AI agent — without the operator having manually handled any sample at any stage.
+
+This end-state is a designed product direction and design intent disclosed for purposes of establishing priority; it is not a commercially available product as of the filing date of this provisional application.
+
+### 5.13 District-Scale Multi-Operator Deployment
+
+In a further embodiment, multiple XyloDrone units are deployed simultaneously across a district or landscape area by a coordinated team of operators. Each operator manages one or more drones through the platform's shared mission management interface. All collection records across the team flow into the same cloud account and zone management system, enabling a programme manager to view, direct, and analyse a district-wide biological sampling effort from a single dashboard in real time.
+
+**District-scale operational capability:** Two operators each managing one or two XyloDrone units can systematically map and sample large agricultural zones — collecting both above-ground aerial survey imagery and below-ground physical soil cores simultaneously at each sampled point — across dozens of farms and hundreds of GPS-tagged zones in a single session. The complete dataset flows into the platform automatically as each sample is logged and dispatched, producing a district-level biological map within hours of mission completion.
+
+This model is designed for deployment by implementation partner field teams operating under authority of an enterprise or government programme account — enabling national-scale biological monitoring at a cost structure that individual farm-level deployment cannot achieve.
+
 ---
 
 ## SECTION 6: CLAIMS OUTLINE
@@ -261,7 +303,7 @@ When deployed alongside the Xylo Compostobot system (described in the companion 
 
 ### Independent System Claims
 
-**System Claim 1 — UAV Soil Sample Collection System**: An autonomous soil sample collection system comprising: (i) an unmanned aerial vehicle equipped with a motorized soil coring mechanism, a multi-chamber sample cartridge, a per-collection barcode labeler, a GPS receiver, and a wireless communication module; (ii) a cloud-based platform configured to receive GPS collection metadata and associate collected samples with pre-defined persistent GPS-referenced collection zones; and (iii) a data linkage system connecting GPS field coordinates, zone identifiers, depth increments, collection timestamps, and subsequent laboratory analysis results in a single unified record per sample.
+**System Claim 1 — UAV Soil Sample Collection System**: A soil sample collection system comprising: (i) an unmanned aerial vehicle equipped with a motorized soil coring mechanism, a multi-chamber sample cartridge, a per-collection barcode labeler, a GPS receiver, and a wireless communication module; (ii) a cloud-based platform configured to receive GPS collection metadata and associate collected samples with persistent GPS-referenced collection zones; and (iii) a data linkage system connecting GPS field coordinates, zone identifiers, depth increments, collection timestamps, and subsequent laboratory analysis results in a single unified record per sample; wherein the system supports both autonomous pre-programmed mission execution and manual operator-directed collection in which GPS zone records are created or updated from the drone's real-time position at the moment of operator-initiated collection.
 
 **System Claim 2 — GPS Zone Replacement of Physical Markers**: The system of claim 1, wherein: (i) an operator pre-defines a plurality of persistent collection zones as GPS-bounded geographic areas in the cloud platform prior to any collection mission; (ii) the UAV executes a pre-programmed collection flight plan visiting zones without requiring physical markers, QR codes, or tags in the field; (iii) the GPS track serves as the authoritative zone identification record; and (iv) zone records persist indefinitely, enabling successive missions to append collection events generating a continuous longitudinal biological time-series per zone.
 
@@ -269,9 +311,9 @@ When deployed alongside the Xylo Compostobot system (described in the companion 
 
 ### Independent Method Claims
 
-**Method Claim 1 — Compaction-Free Biological Soil Assessment**: A method of biologically assessing agricultural soil comprising: (i) pre-defining persistent GPS-referenced collection zones in a cloud platform; (ii) deploying a UAV with soil coring payload to autonomously collect soil samples at zones with zero ground pressure at collection sites; (iii) associating each collected sample with its zone and depth via GPS metadata; (iv) analyzing prepared sample slides through automated microscopy and AI organism detection; and (v) constructing longitudinal per-zone biological time-series records from successive collection events.
+**Method Claim 1 — Compaction-Free Biological Soil Assessment**: A method of biologically assessing agricultural soil comprising: (i) maintaining persistent GPS-referenced collection zones in a cloud platform; (ii) deploying a UAV with soil coring payload to collect soil samples at zone locations with zero ground pressure at collection sites, via pre-programmed autonomous mission or manual operator-directed flight; (iii) associating each collected sample with its zone and depth via GPS metadata, including on-the-fly zone creation for manually directed collections; (iv) analyzing prepared sample slides through automated microscopy and AI organism detection; and (v) constructing longitudinal per-zone biological time-series records from successive collection events.
 
-**Method Claim 2 — Unified Field-to-Microscope Spatial Schema**: A method comprising: (i) defining collection zones using an alphanumeric or numeric coordinate schema; (ii) collecting samples at zone coordinates via autonomous UAV; (iii) analyzing samples on microscope slides using a grid coordinate system sharing the same spatial schema; and (iv) generating linked data records connecting field-scale zone coordinates, sample depth, microscope grid coordinates, focal depth, and AI organism detection in a single unified spatial schema from field scale to microscope scale.
+**Method Claim 2 — Unified Field-to-Microscope Spatial Schema**: A method comprising: (i) defining collection zones using an alphanumeric or numeric coordinate schema; (ii) collecting samples at zone coordinates via UAV in pre-programmed mission mode or operator-directed manual flight; (iii) analyzing samples on microscope slides using a grid coordinate system sharing the same spatial schema; and (iv) generating linked data records connecting field-scale zone coordinates, sample depth, microscope grid coordinates, focal depth, and AI organism detection in a single unified spatial schema from field scale to microscope scale.
 
 ### Software Claim
 
@@ -289,7 +331,7 @@ When deployed alongside the Xylo Compostobot system (described in the companion 
 
 ## SECTION 7: ABSTRACT
 
-An autonomous soil sample collection system employing an unmanned aerial vehicle (UAV) equipped with a motorized soil coring payload, multi-chamber sample cartridge, and GPS receiver for compaction-free collection of soil samples at pre-defined GPS-referenced field zones. Persistent GPS-referenced zones, managed through a cloud-based platform, replace static physical field markers as the primary sample identification mechanism. The UAV's GPS track serves as the authoritative zone identification record, and zone configurations persist indefinitely for longitudinal re-sampling. Multi-depth collection at each zone enables construction of three-dimensional subsurface biological maps combining horizontal spatial organism density heatmaps with depth-stratified vertical population profiles and temporal change overlays. AI predictive interpolation extends measured zone data to probabilistic full-field biological coverage maps. Collected samples flow through an automated microscopy pipeline (StagePilot) for AI organism detection and quantification, with all results linked to GPS zone records in a unified field-to-microscope spatial data schema. The system enables collection from steep terrain, wetlands, dense canopy, research plots, smallholder farms, and remote areas impractical for vehicle-based sampling, while eliminating the soil compaction that degrades biological representativeness of conventional vehicle-collected samples.
+A soil sample collection system employing an unmanned aerial vehicle (UAV) equipped with a motorized soil coring payload, multi-chamber sample cartridge, and GPS receiver for compaction-free collection of soil samples at GPS-referenced field zones. The system supports two collection modes: autonomous pre-programmed missions in which the drone executes a pre-loaded flight plan visiting predefined zones, and manual operator-directed collection in which the operator pilots the drone to any location of interest in real time and the platform captures GPS coordinates at the moment of collection, creating or updating a persistent zone record on the spot. Persistent GPS-referenced zones, managed through a cloud-based platform, replace static physical field markers as the primary sample identification mechanism. The UAV's GPS track serves as the authoritative zone identification record, and zone configurations persist indefinitely for longitudinal re-sampling. Multi-depth collection at each zone enables construction of three-dimensional subsurface biological maps combining horizontal spatial organism density heatmaps with depth-stratified vertical population profiles and temporal change overlays. AI predictive interpolation extends measured zone data to probabilistic full-field biological coverage maps. Collected samples flow through an automated microscopy pipeline (StagePilot) for AI organism detection and quantification, with all results linked to GPS zone records in a unified field-to-microscope spatial data schema. The system enables collection from steep terrain, wetlands, dense canopy, research plots, smallholder farms, and remote areas impractical for vehicle-based sampling, while eliminating the soil compaction that degrades biological representativeness of conventional vehicle-collected samples.
 
 ---
 

@@ -525,6 +525,119 @@ The Platform's relational database (PostgreSQL via Supabase) maintains the follo
 - `compliance_events` — Compliance event records with severity, status, evidence, and notification delivery records;
 - `plantings` — Garden bed planting records including `successional_stage TEXT` and `fungi_bacteria_ratio NUMERIC` columns that receive the B:F qualification output.
 
+### 5.11 Manual GPS-Tagged Field Sample Collection and Persistent QR-Zone Management
+
+#### 5.11.1 Overview
+
+The Platform implements a manual field sample collection workflow that creates persistent, GPS-referenced field zones using the operator's mobile device — establishing a durable spatial identity for each sampling location without any physical infrastructure in the field. This workflow is a distinct platform capability separate from any drone-based collection system; it operates on any GPS-capable mobile device and requires no specialized hardware beyond a sample collection tool.
+
+#### 5.11.2 Collection Workflow
+
+When an operator initiates a sample collection event in the DeepSoilAI mobile application:
+
+1. The application captures the device's GPS coordinates at the moment of collection initiation, recording latitude, longitude, and accuracy radius.
+2. The application records the collection timestamp, the responsible operator's authenticated platform identity, and the farm and bed the sample belongs to.
+3. The application generates a printable **sample QR code tag** — a unique identifier encoding the collection event ID, GPS coordinates, and a cloud record reference — that the operator can print on-site, affix to the physical sample container, and optionally stake or affix at the collection point itself to mark the location for future visits.
+4. The physical sample and its QR tag are transported to the appropriate laboratory in the network, where the tag is scanned to retrieve the pre-created digital record and confirm chain-of-custody before microscopy begins.
+
+#### 5.11.3 Persistent GPS Zone Records
+
+The first collection at any GPS location creates a persistent zone record in the Platform. Subsequent collections at the same GPS coordinates — within a configurable radius tolerance — are automatically linked to the existing zone record, appending a new collection event to its longitudinal history rather than creating a new record. This enables:
+
+- **Repeat sampling at the exact same location** across seasons and years, producing a continuous longitudinal biological time-series for that specific GPS point;
+- **Cross-season trend analysis** — the zone record presents successive biological analysis results in chronological order, enabling computation of organism population trends, treatment response curves, and seasonal biological variation;
+- **Regulator-readable location history** — a regulatory authority can inspect any GPS-tagged zone and view its complete biological history, all amendments applied to that location, and all remediation events, from a single unified record.
+
+The QR tag at the physical sample point serves as the spatial anchor: staked, marked, or affixed to a fixed feature at the collection point, it allows operators who return to the location on a future visit to identify it and enter the platform context before pulling the next sample — without relying on the operator's memory or handwritten field notes.
+
+#### 5.11.4 Chain-of-Custody Architecture
+
+The chain of custody for a manually collected sample is established at the moment of collection — before the sample leaves the field — through the combination of: GPS coordinates, timestamp, authenticated operator identity, and QR-encoded collection event ID. No manual data entry at the laboratory is required to establish this chain: the QR scan at laboratory intake retrieves the pre-existing collection record and confirms that the physical sample matches the digital record, eliminating the transcription error risk that characterizes handwritten field-note systems.
+
+### 5.12 Pile Biological Restriction Status and Recomposting Chain-of-Custody Workflow
+
+#### 5.12.1 Restriction Trigger and Status Transition
+
+When a biological analysis result on a compost pile's record returns a finding that indicates the pile is unsafe or unsuitable for field application — including but not limited to: anaerobic condition indicators (ciliate-dominant microbial community), pathogen-risk indicators, or failure to achieve minimum biological maturity thresholds — the Platform automatically transitions the pile's status to **Restricted**.
+
+The Restricted status transition:
+
+- Prevents the pile from being marked as finished, moved to an amendment application record, or cleared for field use in any workflow path within the Platform;
+- Creates a compliance event in the compliance event log, timestamped and permanently associated with the pile's digital record, identifying the specific biological finding that triggered the restriction;
+- Simultaneously alerts the producer, the enterprise operator (if applicable), the implementation partner field team, and — upon completion of the regulator-routing layer — the supervising regulatory authority, with the biological evidence attached to the alert.
+
+The Restricted status cannot be removed by the operator unilaterally. Clearance requires completion of the formal reprocessing and re-verification workflow described below.
+
+#### 5.12.2 Recomposting Audit Chain
+
+The remediation pathway for a Restricted pile is recomposting — the restricted material is used as a feedstock ingredient in a new pile, completing a full aerobic thermophilic cycle to restore a healthy microbial community. The Platform enforces a three-part audit chain for this pathway:
+
+1. **Permanent restriction record on the original pile.** The original pile's record is permanently marked **Restricted / Reprocessed** with the triggering biological finding attached. This record state cannot be altered, deleted, or overridden by any operator action. The pile's complete production history — from recipe through restriction finding — is preserved as an immutable audit record.
+
+2. **Source-ingredient audit link from original pile to new pile.** When the operator designates the restricted pile's material as a feedstock ingredient in a new pile recipe, the Platform creates a permanent, traceable link from the original pile's record to the new pile's record. This link is stored as a source-ingredient relationship in the data schema, establishing an unambiguous chain of custody from the failed amendment through the remediation cycle and into the new production event.
+
+3. **Enhanced-monitoring flag on the new pile.** The new pile automatically receives an enhanced-monitoring flag at the moment of creation when any of its feedstock ingredients are linked to a restricted source pile. The enhanced-monitoring flag imposes a mandatory additional biological sample pull and analysis as a condition for clearance — regardless of the new pile's temperature trajectory, production history, or operator-reported condition. A pile built from previously restricted material cannot be cleared for field application on temperature compliance alone; a full biological re-verification is required.
+
+#### 5.12.3 Novelty of the Three-Part Workflow
+
+No existing agricultural software platform implements a biological-finding-triggered pile restriction status, a source-ingredient audit link between a failed pile and its remediation pile, and an enhanced-monitoring flag requiring mandatory biological re-verification before clearance — as an integrated, software-enforced workflow. The combination closes the quality chain of custody at both ends: failed material cannot be directly applied, and remediated material cannot re-enter the supply chain without independent biological verification.
+
+### 5.13 Field-Area Biological Condition Geo-Tagging, Above-Ground Linkage, and Longitudinal Remediation Tracking
+
+#### 5.13.1 Persistent Biological Condition Flag
+
+When a soil sample collected from a GPS-tagged field location returns a biological condition finding — including anaerobic soil conditions (ciliate-dominant community), biological depletion below defined thresholds, or other flagged biological states — the Platform attaches a persistent biological condition flag to that location's zone record. The flag:
+
+- Persists across all subsequent samples pulled from the same QR-tagged location, ensuring that the biological history of the point is visible in all future collection events and analysis results for that zone;
+- Is visible to all authorised parties with access to the zone record, including the farm operator, the extension officer, the implementation partner field team, and the supervising regulator;
+- Changes state as remediation progresses — from Flagged through Active Remediation to Cleared — based on confirmed remediation actions and biological re-verification results.
+
+#### 5.13.2 Simultaneous Above-Ground Assessment Flag
+
+When a below-ground biological condition flag is set on a GPS-tagged field location, the Platform simultaneously flags the same area record for **above-ground plant health and pest pressure assessment**. The field agent assigned to the location logs structured above-ground observations in the same GPS-linked area record as the below-ground biological finding:
+
+- Crop stress indicators (leaf color, growth rate, visible symptoms);
+- Visible disease signs (lesions, mold, dieback, wilting patterns);
+- Pest species present and pressure level;
+- Drainage and structural land condition notes (ponding, erosion features, compaction evidence).
+
+The unified area record presents both the below-ground biological assessment and the above-ground field observations together for regulator review, documenting the direct soil-plant health connection at farm level in a single GPS-indexed record. No separate data entry or matching step is required — both layers are automatically bound to the same zone record by the triggering event.
+
+#### 5.13.3 Structured Remediation Plan Documentation
+
+For each flagged field area, the Platform generates a structured remediation plan record attached to the zone record. The remediation plan documents:
+
+- Recommended remediation actions (e.g., biologically active compost application, compost tea application, compost incorporation, cover crop establishment, reseeding);
+- Assigned responsible party and target completion date;
+- Actual application events as they are logged — what was applied, at what rate, on what date, by which operator;
+- Follow-up sample schedule: the Platform sequences mandatory re-sampling events against the remediation timeline, triggering sample-pull readiness prompts at defined intervals after remediation actions are logged.
+
+Each subsequent biological sample from the flagged location is appended to the zone record alongside the original finding, building a chronological biological recovery profile for that exact GPS point across seasons.
+
+#### 5.13.4 Supplemental Physical Data
+
+In addition to biological samples, field agents log supplemental physical observations against the same area record: soil compaction readings, moisture assessments, visible erosion or structural notes, and additional physical parameters relevant to biological remediation. These multi-dimensional records — combining biological analysis results, above-ground field observations, physical measurements, and remediation history at a single GPS-indexed point — constitute a longitudinal area condition record that regulatory authorities, donor programme monitors, and extension officers can use as a continuous evidence base for conservation agriculture practice verification.
+
+### 5.14 Pre-Construction Carbon-to-Nitrogen Safety Validation Gate
+
+#### 5.14.1 Overview
+
+The Platform's recipe builder implements a pre-construction carbon-to-nitrogen (C:N) ratio safety validation gate that evaluates the aggregate C:N ratio of a proposed compost pile recipe before any construction step is authorized. The gate operates as a hard workflow block — not an advisory alert — preventing the operator from proceeding to pile construction if the recipe's C:N ratio falls outside the safe range for aerobic thermophilic composting.
+
+#### 5.14.2 Mechanism
+
+The recipe builder maintains an ingredient database with per-ingredient C:N ratio data. As the operator assembles a proposed recipe — adding feedstock materials by type and quantity — the Platform computes the weighted aggregate C:N ratio of the planned ingredient blend in real time and displays it to the operator.
+
+When the operator attempts to advance from the recipe stage to the pile construction stage, the Platform evaluates the aggregate C:N ratio against defined safe-range thresholds:
+
+- **Within safe range** (approximately 25:1 to 40:1 for standard aerobic thermophilic composting): construction is authorized; the operator proceeds to the pile construction workflow.
+- **Below minimum C:N (nitrogen-rich)**: construction is blocked; the Platform displays an explanation that the recipe is too nitrogen-rich, identifies which ingredients are contributing excess nitrogen, and recommends adjustments (adding carbon-rich materials, reducing nitrogen-rich inputs). The operator cannot advance to construction until the recipe is adjusted into the safe range and re-validated.
+- **Above maximum C:N (carbon-rich)**: construction is blocked with a corresponding explanation that the recipe will fail to achieve adequate thermophilic heating, with ingredient adjustment recommendations.
+
+#### 5.14.3 Novelty of the Gate
+
+The C:N safety validation gate is structurally distinct from threshold-alert advisory systems. A temperature alert notifies an operator after a problem has materialized in a pile that already exists; the C:N gate prevents the most consequential category of compost production errors — nitrogen imbalance leading to overheating, ammonia production, and pathogen risk — before the pile is constructed. The gate is a workflow enforcement mechanism: no pile construction record can be created in the Platform for a recipe that has not passed C:N validation. This structural quality gate, enforced at the software level as a pre-construction workflow precondition rather than a post-event notification, addresses a class of production error that no prior agricultural platform system has prevented at the point of recipe design.
+
 ---
 
 ## SECTION 6: CLAIMS OUTLINE

@@ -43,7 +43,7 @@ The invention was conceived as a natural upstream extension of the DeepSoilAI bi
 
 ## 4. Title of Invention
 
-**Autonomous Unmanned Vehicle Soil Sample Collection System with GPS-Referenced Zone Management, Multi-Depth Subsurface Biological Mapping, and Integrated Cloud-Based Microscopy Analysis Pipeline**
+**Unmanned Vehicle Soil Sample Collection and Aerial Survey System with GPS-Referenced Zone Management, Dual-Mode Collection (Autonomous Mission and Manual Operator-Directed), Multi-Depth Subsurface Biological Mapping, and Integrated Cloud-Based Microscopy Analysis Pipeline**
 
 ---
 
@@ -91,6 +91,8 @@ The system integrates five innovations into a unified pipeline:
 7. **Longitudinal per-zone biological time-series**: Persistent zone records accumulating collection events over time create continuous biological monitoring records.
 
 8. **Integration with autonomous compost verification**: The XyloDrone serves as the sample collection mechanism triggered by the Compostobot's compliance engine upon pile completion — an autonomy-to-autonomy pipeline.
+
+9. **Manual operator-directed collection with on-the-fly GPS zone registration**: The system supports a manual flight mode in which the operator pilots the drone to any location in real time (no pre-defined flight plan required), initiates collection from the ground station, and the platform captures GPS coordinates at the moment of collection — automatically creating or updating a persistent GPS-referenced zone record on the spot. This enables reactive, opportunistic sampling during a concurrent aerial survey pass and allows pre-programmed mission mode and manual mode to be combined within a single flight session. No known soil sampling system provides this real-time GPS zone registration-at-collection capability.
 
 ---
 
