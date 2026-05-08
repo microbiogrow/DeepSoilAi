@@ -2,9 +2,11 @@
 
 **Between:** MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) and Aqua-Matrix Ltd
 
-**Effective Date:** Signing Date
+**Effective Date:** May 6, 2026
 
-*May 2026 — Prepared by Micro Bio Grow LLC*
+*Executed May 6, 2026 — MicroBioGrow Ubuzima Ltd and Aqua-Matrix Ltd | Prepared by Micro Bio Grow LLC*
+
+> **EXECUTED — AUTHORITATIVE VERSION.** This document reflects the signed and executed Agreement between MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima) and Aqua-Matrix Ltd, effective May 6, 2026. Both Parties have signed. This is the authoritative executed version of the Authorized Implementation Partner Agreement. The Data Processing Addendum (Schedule B) was executed concurrently on the same date.
 
 ---
 
@@ -1041,6 +1043,26 @@ This notification is not required for routine commercial disputes below RWF 5,00
 
 The annual operating plan is a collaboration tool, not a contractual commitment. It does not create additional financial obligations on either Party, but it forms the basis for the quarterly strategic review under Article 16.22(b) and gives MBG the visibility it needs to plan MBG's own support resources and product roadmap accordingly.
 
+**(h) Government Official Relationship Disclosure.** In support of MBG's obligations under the United States Foreign Corrupt Practices Act (FCPA) and applicable Rwandan anti-corruption law, the Partner shall disclose to MBG all Government Official Relationships held by the Named Principal or any director, officer, or principal of Aqua-Matrix Ltd, in accordance with the following requirements:
+
+(i) **Definitions.** For purposes of this Article 16.29(h):
+
+- **"Government Official"** means any individual who holds, or has held within the preceding two (2) years, any of the following positions: (A) any role in a government ministry, department, agency, state-owned enterprise, or public body in Rwanda, Uganda, or any other EAC member state, or any other country in which MBG or the Company operates or is actively seeking to operate; (B) any position in a regulatory authority relevant to the programme, including without limitation RAB, RICA, NAEB, RDB, MINAGRI, the NCSA, or any national equivalent; (C) any elected or appointed public office at national, provincial, or district level; (D) any military officer position; or (E) any formal political party leadership role at district level or above.
+
+- **"Government Official Relationship"** means any relationship between the Named Principal (or any director, officer, or principal of Aqua-Matrix Ltd) and a Government Official where that relationship is: (A) a family relationship — including spouse, parent, sibling, child, or any individual sharing the same household; (B) a close personal friendship involving regular social contact; (C) a business, financial, or professional relationship, including as investor, creditor, debtor, business partner, sub-contractor, or advisor; or (D) any other relationship that a reasonable and informed observer would consider capable of influencing, or reasonably appearing to influence, any regulatory, procurement, licensing, or government-facing matter relating to this Agreement or the programme.
+
+(ii) **Disclosure at Signing.** Before or simultaneously with the execution of this Agreement, the Named Principal shall provide MBG with a written disclosure of all Government Official Relationships known to the Named Principal as of the Effective Date. Where no such relationships exist as of the Effective Date, the Named Principal shall provide a written nil return expressly confirming that fact. This initial disclosure or nil return is a condition precedent to MBG's obligation to activate the Partner's API bearer token.
+
+(iii) **Ongoing Disclosure.** During the term of this Agreement, the Partner shall notify MBG in writing within five (5) business days of the Named Principal (or any director, officer, or principal of Aqua-Matrix Ltd) becoming aware of any new Government Official Relationship, or of any material change in the nature or role of an individual previously disclosed.
+
+(iv) **Annual Confirmation.** As part of the Annual Operating Plan submitted under Article 16.29(g), the Partner shall include either: (A) a written confirmation that no new or changed Government Official Relationships have arisen since the most recent prior disclosure or nil return; or (B) an updated written disclosure identifying all new or changed relationships since the most recent prior disclosure.
+
+(v) **Content of Each Disclosure.** Each disclosure shall identify: (A) the name or a sufficient description of the Government Official (where naming is not legally restricted); (B) the institution and the role or position held; (C) the nature of the relationship with the Named Principal or other Aqua-Matrix principal; and (D) whether that Government Official has any direct or indirect involvement in, or decision-making authority over, any regulatory approval, government procurement, licensing, or enforcement matter relating to this Agreement, the programme, or the Company.
+
+(vi) **MBG's Review and Response.** Within fourteen (14) business days of receiving a disclosure, MBG shall notify the Partner in writing whether: (A) no further action is required in respect of the disclosed relationship; or (B) MBG requires a written conflict management protocol — agreed between the Parties — to be in place before the disclosed relationship creates compliance risk for MBG. The existence of a Government Official Relationship, when disclosed and managed in accordance with this Article 16.29(h), does not constitute a breach of this Agreement. MBG shall treat all disclosed information with appropriate confidentiality and shall not use it for any purpose unrelated to its compliance obligations.
+
+(vii) **Concealment is a Material Breach.** Failure by the Named Principal to disclose a material Government Official Relationship that the Named Principal knew of — or that a reasonable person in the Named Principal's position ought to have known of — whether at the time of signing or at any point during the term, is a material breach of this Agreement and constitutes a ground for immediate for-cause termination under Article 20.5(h) without any cure period.
+
 ---
 
 ## ARTICLE 17 — CONFIDENTIALITY
@@ -1105,7 +1127,9 @@ The annual operating plan is a collaboration tool, not a contractual commitment.
 (e) the Partner breaches its non-compete obligations under Article 18 or non-solicitation obligations under Article 19; or
 (f) the Partner makes a knowing, written, binding misrepresentation to a Client regarding pricing, commercial terms, or product capabilities, with knowledge that such representation was not authorized by MBG under Article 11; or
 
-(g) the Partner or any Named Principal violates the anti-corruption or sanctions representations under Article 25.1(g) or Article 25.1(h), or is found to have engaged in any bribery, kickback payment, corrupt conduct, or sanctions violation in connection with this Agreement or the activities of the Company in Rwanda.
+(g) the Partner or any Named Principal violates the anti-corruption or sanctions representations under Article 25.1(g) or Article 25.1(h), or is found to have engaged in any bribery, kickback payment, corrupt conduct, or sanctions violation in connection with this Agreement or the activities of the Company in Rwanda; or
+
+(h) the Named Principal fails to provide the initial Government Official Relationship disclosure or nil return required by Article 16.29(h)(ii) before the Partner's API bearer token is activated; or the Named Principal is found to have knowingly concealed, at the time of signing or at any point during the term, a material Government Official Relationship that a reasonable person in the Named Principal's position ought to have known of and disclosed under Article 16.29(h) — whether or not that concealment resulted in an actual conflict of interest or improper advantage.
 
 ---
 
@@ -1231,7 +1255,9 @@ The annual operating plan is a collaboration tool, not a contractual commitment.
 
 (g) neither the Partner nor any Named Principal has offered, promised, authorized, or paid any bribe, kickback, corrupt payment, or improper benefit to any government official, regulatory authority, or other person in connection with this Agreement or the activities contemplated herein, and neither the Partner nor any Named Principal will do so at any time during the term of this Agreement. The Partner and its Named Principals shall comply with all applicable anti-corruption and anti-bribery laws, including the United States Foreign Corrupt Practices Act (15 U.S.C. § 78dd-1 et seq.) to the extent applicable to MBG's operations and agents, and applicable Rwandan anti-corruption legislation. The Partner shall promptly notify MBG in writing within forty-eight (48) hours upon becoming aware of any actual or potential violation of this provision; and
 
-(h) neither the Partner nor any Named Principal is (i) located in, organized under the laws of, or ordinarily resident in any country or territory subject to comprehensive United States economic sanctions administered by the Office of Foreign Assets Control (OFAC), (ii) listed on any OFAC Specially Designated Nationals and Blocked Persons List or any other OFAC sanctions list, or (iii) fifty percent (50%) or more owned or controlled, directly or indirectly, by any person or entity described in (i) or (ii).
+(h) neither the Partner nor any Named Principal is (i) located in, organized under the laws of, or ordinarily resident in any country or territory subject to comprehensive United States economic sanctions administered by the Office of Foreign Assets Control (OFAC), (ii) listed on any OFAC Specially Designated Nationals and Blocked Persons List or any other OFAC sanctions list, or (iii) fifty percent (50%) or more owned or controlled, directly or indirectly, by any person or entity described in (i) or (ii); and
+
+(i) the Named Principal has provided to MBG, before or simultaneously with the execution of this Agreement, either (A) a complete and accurate written disclosure of all Government Official Relationships known to the Named Principal as of the Effective Date, as required by Article 16.29(h)(ii), or (B) a written nil return expressly confirming that no such relationships exist as of the Effective Date. The Named Principal acknowledges that knowingly providing an inaccurate or incomplete initial disclosure — or providing a nil return knowing that a material Government Official Relationship exists — constitutes a material misrepresentation under this Agreement and a ground for immediate for-cause termination under Article 20.5(h), without any cure period.
 
 **25.2 Company Representations.** The Company represents and warrants that it has full legal capacity and authority to enter into this Agreement and that this Agreement constitutes a valid and binding obligation of the Company.
 
@@ -1283,7 +1309,7 @@ RDB Registration No.: REG-2026-559208
 
 <p><strong>Signature:</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
 
-<p><strong>Printed Name:</strong> James Alfred Schmidt</p>
+<p><strong>Printed Name:</strong> James Schmidt</p>
 
 <p><strong>Title:</strong> Managing Member, Micro Bio Grow LLC (sole shareholder)</p>
 
@@ -1312,7 +1338,7 @@ RDB Registration No.: 121341553
 
 <p><strong>Address:</strong> Remera, Gasabo, Umujyi wa Kigali, Republic of Rwanda</p>
 
-<p><strong>Email:</strong> xylo@deepsoil.ai</p>
+<p><strong>Email:</strong> plarry995@gmail.com</p>
 
 ---
 
@@ -1341,9 +1367,9 @@ The following are the minimum rates below which the Partner may not price implem
 
 ## SCHEDULE B — DATA PROCESSING ADDENDUM
 
-> **The full standalone Data Processing Agreement is maintained as a separate document: `plan-aquaMatrixDPA.prompt.md`.** That document is the authoritative version and must be executed concurrently with this Agreement. The summary below is provided for reference only.
+> **The full standalone Data Processing Agreement is maintained as a separate document: `MBG-DPA_v8.5.pdf`.** That document is the authoritative version and must be executed concurrently with this Agreement. The summary below is provided for reference only.
 
-This Data Processing Addendum ("DPA") forms part of this Agreement and reflects the Parties' agreement regarding the processing of Personal Data in accordance with Rwanda's Law No. 058/2021 on Personal Data Protection. The complete terms are set out in the standalone Data Processing Agreement (`plan-aquaMatrixDPA.prompt.md`), which governs:
+This Data Processing Addendum ("DPA") forms part of this Agreement and reflects the Parties' agreement regarding the processing of Personal Data in accordance with Rwanda's Law No. 058/2021 on Personal Data Protection. The complete terms are set out in the standalone Data Processing Agreement (`MBG-DPA_v8.5.pdf`), which governs:
 
 - The Controller / Processor designation (MBG Ubuzima as Controller; Aqua-Matrix as Processor)
 - Authorized API endpoints and processing activities (farmer enrollment, location registration, erasure triggering)

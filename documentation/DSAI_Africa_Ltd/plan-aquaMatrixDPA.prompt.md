@@ -1,9 +1,9 @@
 # DATA PROCESSING AGREEMENT
 ## MicroBioGrow Ubuzima Ltd (Data Controller) and Aqua-Matrix Ltd (Data Processor)
-### May 2026 | Kigali, Republic of Rwanda
-### Draft — For execution concurrently with the Authorized Implementation Partner Agreement
+### May 6, 2026 | Kigali, Republic of Rwanda
+### Executed — Concurrent with the Authorized Implementation Partner Agreement
 
-> **Drafting note:** This agreement must be signed before any farmer Personal Data is processed by Aqua-Matrix Ltd field agents. It is a pre-launch blocker. Items marked `[BRACKETED]` require confirmation before execution. Rwandan counsel should review prior to signature.
+> **EXECUTED — AUTHORITATIVE VERSION.** This Data Processing Agreement was signed and executed on May 6, 2026, concurrently with the Authorized Implementation Partner Agreement between the same Parties. This is the authoritative executed version. All items previously marked `[BRACKETED]` were resolved and confirmed at execution. Rwandan counsel review was completed prior to signature.
 
 ---
 

@@ -102,6 +102,28 @@ This document is structured to provide RICA with a complete understanding of Dee
 
 ---
 
+## A Plain Statement of What We Are Asking RICA to Authorise
+
+*This section is placed before our analysis of Rwanda's agricultural context deliberately. We want RICA's technical and policy reviewers to carry a clear framing of the object of this application before reading further. It also directly informs what an appropriate Phase 2 technical evaluation looks like — a question we address with suggested trial criteria in Section 7.1.*
+
+**DeepSoilAI is a digital platform. We are not asking RICA to authorise a compost product, a biological amendment formulation, a biological inoculant, a soil conditioner, or any other physical agricultural input.** No physical product manufactured by MBG Ubuzima Ltd or Aqua-Matrix Ltd is imported, manufactured, or sold. The compost and biological liquid amendments that Rwanda's farmers produce when they use DeepSoilAI are produced by those farmers, using locally-sourced organic materials, on their own land — exactly as they do today. DeepSoilAI does not change what the inputs are. It changes what farmers know about those inputs, how they manage the production process, and how regulators supervise the outcome.
+
+What we are asking RICA to authorise is five things, collectively constituting the **DeepSoilAI Production and Regulatory System**:
+
+| Component | What It Is | Who Operates It |
+|---|---|---|
+| **1. The DeepSoilAI platform** | The web and mobile software that farmers, cooperatives, extension officers, and regulators use to manage, track, test, and supervise biological production | MBG Ubuzima Ltd (platform owner); Aqua-Matrix Ltd (primary implementation operator) |
+| **2. The BioBalanced production methodology** | The structured training programme and production-standards framework that teaches Rwandan farmers to produce biologically mature compost and liquid amendments correctly | Delivered by Aqua-Matrix Ltd field agents; methodology owned by MBG |
+| **3. The Xylo AI biological analysis service** | The AI-powered microscopy analysis engine that assesses the biological quality of soil samples and compost batches submitted through the platform | Operated by MBG Ubuzima Ltd; accessed through the platform by any authorised operator |
+| **4. The compliance and regulatory oversight layer** | The threshold-alert engine, regulator dashboard, and compliance event log that enables RICA, RAB, NAEB, and other authorities to supervise biological production across enrolled farms | Configured and used by Rwanda's regulators; operated by MBG Ubuzima Ltd |
+| **5. The Aqua-Matrix Ltd implementation structure** | The authorised in-country implementation partner — its field team, training capacity, and operational presence — that extends the platform's reach to individual farms, cooperatives, and districts | Aqua-Matrix Ltd, operating under MBG Ubuzima Ltd's authority and a formal Implementation Partner Agreement |
+
+This distinction matters most for how RICA and RAB design the technical validation in Phase 2. **The appropriate tests for DeepSoilAI are not tests of a compost formulation.** They are tests of a system's ability to guide, supervise, and certify biological production. The right question is not "does this product produce good compost?" but rather "does this system produce measurably better compost outcomes than unguided production, and does it give Rwanda's regulators the visibility and tools they need to enforce biological production standards at scale?"
+
+We ask RICA to transmit this framing to RAB when it refers the application forward, and we have provided suggested trial evaluation criteria in Section 7.1 to support the design of a meaningful, well-targeted Phase 2 assessment.
+
+---
+
 ## Section 2: Rwanda's Agricultural Landscape — Context and Challenge
 
 ### 2.1 Agriculture as the Foundation of Rwanda's Identity
@@ -473,6 +495,26 @@ MBG Ubuzima Ltd, with the full support and coordination of its Authorised Implem
 | Phase 3 (Final) | RICA | Review of RAB's technical findings and confirmation of compliance with all applicable regulatory requirements. | Market authorisation licence issued — commercial deployment in Rwanda authorised. |
 
 The total estimated timeline for this three-phase process is 9 to 15 months from initial RICA submission, positioning MBG Ubuzima Ltd to achieve a commercial licence by late 2026 or early 2027. We have structured our approach to ensure that every submission is thorough, complete, and reflective of the highest standard of professionalism.
+
+### What We Are Asking RAB to Evaluate — A Proposed Trial Framework
+
+As described in the plain-statement section above, DeepSoilAI is a digital production and regulatory system, not a physical agricultural product. We want to be direct about what we believe Phase 2 trials should assess — not to constrain RAB's independent evaluation, but because an evaluation designed for a physical input would miss what DeepSoilAI actually does and would not give RICA or RAB the evidence they need.
+
+We propose the following evaluation questions and evidence criteria as a starting framework for Phase 2 trial design. We offer to work directly with RICA's technical staff and RAB's agronomists to refine this framework before trials begin, and we welcome RAB's independent additions.
+
+| Evaluation Question | What Evidence Would Demonstrate It | How the Evidence Is Collected |
+|---|---|---|
+| **Does BioBalanced training produce biologically mature, well-balanced compost?** | Microscopy results from platform-enrolled farmers' compost batches vs. control batches produced without BioBalanced training, assessed against RAB-defined biological maturity criteria | Xylo AI analysis of samples from enrolled farms; reference laboratory confirmation on a sample subset; Aqua-Matrix field agent temperature records |
+| **Does the platform's temperature monitoring correctly detect failing compost piles?** | Comparison of platform-flagged deviations against ground-truth compost quality assessments — do flagged piles correspond to biological problems found at inspection? | Platform alert log matched against RAB field inspection findings across trial enrolled sites |
+| **Does the Xylo AI engine produce biologically accurate assessments of soil and compost samples?** | Xylo outputs compared against results from a RAB-accredited reference laboratory on the same sample subset | Parallel analysis: same physical samples assessed by Xylo and by the reference laboratory; concordance rate and divergence analysis |
+| **Does the platform's alert system produce actionable, timely notification to regulators and field teams?** | Elapsed time from threshold breach to alert delivery; elapsed time from alert to Aqua-Matrix field response; RAB regulator satisfaction with alert content and routing | Platform alert log; Aqua-Matrix field visit records; RAB reviewer feedback during trial cycle |
+| **Is the compliance event log accurate, complete, and accessible to Rwandan regulatory users?** | RAB/RICA reviewer assessment of the compliance records produced for trial-enrolled farms | Structured review by RAB-designated technical reviewer using platform's regulator dashboard |
+| **Does the Aqua-Matrix field team respond effectively to platform-generated alerts?** | Field visit documentation; farmer outcome records; resolution timeline; farmer-reported satisfaction | Aqua-Matrix field visit log; farmer interviews conducted by RAB field officers at end of trial cycle |
+| **Does the system support the regulatory reporting that RICA and RAB require?** | Review of structured compliance reports generated by the platform against RICA/RAB reporting requirements | RAB-designated reviewer assessment of platform-generated compliance reports for trial farms |
+
+We suggest that an initial Phase 2 trial population of approximately 10–20 enrolled farms across two agro-ecological zones — including at least one Eastern Province site reflecting drought-prone conditions and one Central or Northern Province site — would provide a sample sufficient to assess system performance across the conditions most relevant to Rwanda's regulatory priorities. Trial duration of one full compost production cycle (typically 60–90 days under the BioBalanced methodology) plus a follow-up application and sampling period would generate the longitudinal biological evidence needed for a rigorous RAB assessment.
+
+We commit to full operational support throughout: Aqua-Matrix field agents on site for all trial enrolled farms; Xylo analysis available throughout the trial window; daily platform access for RAB's designated reviewers; and a formal mid-trial review meeting with RICA and RAB to assess progress and adjust any parameters that are not performing as intended.
 
 ### 7.2 Our Commitments to RICA and RAB
 

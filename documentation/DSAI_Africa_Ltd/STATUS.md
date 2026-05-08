@@ -1,5 +1,19 @@
 # MBG Ubuzima — Rwanda Deal Status
-### MBG Internal | Updated: April 7, 2026
+### MBG Internal | Updated: May 8, 2026
+
+---
+
+## ✅ EXECUTED AGREEMENTS — May 6, 2026
+
+| Document | Status | Execution Date | Parties |
+|---|---|---|---|
+| Authorized Implementation Partner Agreement | **EXECUTED** | May 6, 2026 | MicroBioGrow Ubuzima Ltd / Aqua-Matrix Ltd |
+| Data Processing Agreement (Schedule B to Partner Agreement) | **EXECUTED** | May 6, 2026 | MBG Ubuzima (Controller) / Aqua-Matrix Ltd (Processor) |
+| Government Official Relationship Disclosure Form (Exhibit 1) | **EXECUTED** | May 6, 2026 | Wasswa Larry Ssebagala / James Alfred Schmidt |
+
+**Next immediate action:** RICA Market Authorisation application — Larry to submit Monday, May 11, 2026. File: `plan-ricaMarketAuthorisation.prompt.md`
+
+---
 
 ---
 
