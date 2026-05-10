@@ -4,7 +4,7 @@
 **Title of Invention:** Integrated AI-Directed Regenerative Agriculture Platform with Autonomous Compost Production, Biological Quality Verification, Plant Successional Qualification, Liquid Amendment Production, and Multi-Standard Compliance Certification
 **Inventor:** James Alfred Schmidt
 **Assignee:** Micro Bio Grow LLC
-**Date:** March 12, 2026
+**Date:** May 10, 2026
 **Confidential — Attorney-Client Privileged — Work Product**
 
 > These descriptions are provided to guide preparation of formal patent drawings. All reference numerals are defined in the Reference Numeral Index at the end of this document. Figures may combine multiple reference numerals on a single drawing; each reference numeral referenced in a figure description must appear in the drawing.
@@ -472,8 +472,128 @@ Row of entity boxes connected to providers by bidirectional arrows:
 | 1235 | plantings entity (successional_stage, fungi_bacteria_ratio) |
 | 1236 | compliance_events entity |
 | 1237 | equipment_cleaning_log entity |
+| 1300 | Platform Vendor (MBG) configuration tier |
+| 1310 | Regulatory Authority configuration tier (Level 2) |
+| 1320 | Regulatory Administration Interface |
+| 1325 | Sovereign Threshold Table — active parameter set for jurisdiction |
+| 1330 | Enterprise Operator configuration tier (Level 3) |
+| 1340 | Producer (farm operator) — governed endpoint |
+| 1350 | Compliance Engine — Threshold Breach Detected |
+| 1351 | Operator alert delivery node |
+| 1352 | Implementation partner alert delivery node |
+| 1353 | Enterprise dashboard alert delivery node |
+| 1354 | Regulatory authority compliance dashboard alert delivery node |
+| 1400 | Layer 1 — Jurisdiction-Resident Database Infrastructure |
+| 1410 | Personal Identifier Store (Name, NID, contact details, GPS full-resolution) |
+| 1415 | Layer 1 Audit Log (pseudonymization event records) |
+| 1420 | API Gateway — Pseudonymization Precondition Enforcement Node |
+| 1425 | Pseudonymization Event Record |
+| 1430 | Pseudonymization Pipeline Engine |
+| 1431 | Step 1 — Personal Identifier Removal |
+| 1432 | Step 2 — GPS Coordinate Coarsening |
+| 1433 | Step 3 — Record Identifier Pseudonymous Token Substitution |
+| 1440 | De-identified Biological/Agronomic Payload |
+| 1450 | Cross-Border AI Inference Channel |
+| 1460 | AI Model Inference (cross-jurisdiction cloud infrastructure) |
+| 1470 | Training Dataset Selection Gate |
+| 1475 | De-identified Training Dataset |
+| 1480 | Cross-Border Model Training Channel |
+
+---
+
+## FIG. 6 — Regulator-Configurable Sovereignty Layer (Three-Tier Architecture Diagram)
+
+**Type:** Hierarchical architecture diagram with three vertical tiers and lateral simultaneous alert routing
+**Purpose:** Illustrate the three-level threshold configuration hierarchy and simultaneous multi-party alert routing architecture of §5.15.
+
+**Description:**
+FIG. 6 is organized as three stacked horizontal tiers with downward configuration arrows showing threshold delegation, and lateral simultaneous alert-routing arrows emanating from the compliance engine at the right side.
+
+**Tier 1 (top) — Platform Vendor:**
+Box 1300: "Platform Vendor (Micro Bio Grow LLC)" — Label: "Defines configurable threshold parameter types and system default values. Cannot override Level 2 sovereign configuration once established by a regulatory authority."
+
+Downward arrow labeled: "Framework + Defaults (superseded by Level 2 sovereign configuration where configured)"
+
+**Tier 2 (middle) — Regulatory Authority:**
+Box 1310: "Regulatory Authority (e.g., RICA / Rwanda Agriculture Board / NAEB)" — Label: "Designated governmental supervisory body. Accesses Regulatory Administration Interface directly without platform vendor participation."
+
+Box 1320 (sub-panel inside 1310): "Regulatory Administration Interface" — Enumerated fields:
+- "Biological & agronomic threshold values (pass/fail cutoffs)"
+- "Remediation windows (days from breach to escalation)"
+- "Breach actions (escalating automated consequences)"
+- "Alert routing (roles, programme offices, institutional recipients)"
+- "Self-service updates — no vendor involvement required"
+
+Box 1325: "Sovereign Threshold Table — Active Parameter Set for Jurisdiction" — Label: "Supersedes Level 1 defaults for all producers within this regulatory authority's jurisdiction. Multiple independent regulatory authorities may maintain separate profiles within the same platform instance, each governing only producers within their own jurisdictional scope."
+
+Downward arrow labeled: "Sovereign Thresholds Automatically Applied to All Producers in Jurisdiction"
+
+**Tier 3 (bottom) — Enterprise Operator and Producer:**
+Box 1330: "Enterprise Operator (cooperative / programme manager / implementation partner / certifier)" — Label: "Configures operational parameters within the bounds of the applicable Level 2 sovereign threshold set. No Level 3 configuration may modify, override, or circumvent any Level 2 regulatory threshold."
+
+Box 1340: "Producer (Farm Operator)" — Label: "Produces amendments under automated compliance monitoring governed by the applicable Level 2 sovereign threshold set."
+
+**Simultaneous Alert Routing (right side of diagram):**
+Box 1350: "Compliance Engine — Threshold Breach Detected" (central trigger node)
+
+Four simultaneous lateral arrows pointing right to:
+- Box 1351: "Farm Operator — immediate notification (plain-language breach explanation + required actions)"
+- Box 1352: "Implementation Partner Field Team — notification for field response coordination"
+- Box 1353: "Enterprise Operator Compliance Dashboard — compliance event with full evidence record"
+- Box 1354: "Regulatory Authority Compliance Dashboard — full biological evidence record (organism data, temperature history, sensor context) delivered without mediation"
+
+Label beneath all four delivery nodes: "All parties receive identical information at the same moment. No party in the notification chain has the ability to delay, filter, or suppress alerts destined for a higher level of the hierarchy."
+
+---
+
+## FIG. 7 — Layer 2 Pseudonymization Pipeline for Cross-Border AI Processing (Two-Layer Data Architecture Diagram)
+
+**Type:** Two-layer data architecture diagram with enforcement gate and dual downstream channels
+**Purpose:** Illustrate the storage-tier personal data residency enforcement and API gateway pseudonymization precondition for both AI inference and model training data as described in §5.16.
+
+**Description:**
+FIG. 7 is organized as a left-to-right data flow diagram with a shaded jurisdictional boundary on the left, a central enforcement gate, a pseudonymization pipeline below the gate, and two downstream output channels on the right.
+
+**Left — Layer 1 (Jurisdiction-Resident Infrastructure):**
+Shaded boundary box labeled: "Data Residency Boundary — no Layer 1 data exits this boundary under any platform workflow path"
+
+Inside boundary:
+- Box 1410: "Personal Identifier Store — Farmer Name, National ID, Contact Details, GPS Coordinates at Full Field-Level Resolution"
+- Box 1415: "Layer 1 Audit Log — pseudonymization event records, data subject access log"
+
+Rightward arrow exiting boundary (not carrying personal identifiers): "Biological & Agronomic Observation Data — de-identified candidate payload"
+
+**Center — API Gateway Enforcement Node:**
+Box 1420: "API Gateway — Pseudonymization Precondition Enforcement Node"
+Label: "Software-level workflow precondition. Cannot be bypassed by operator action or API call structure."
+
+Diamond decision node: "Confirmed pseudonymization event record present for this data payload?"
+- Branch "NO" → "REQUEST BLOCKED — pseudonymization pipeline must complete and record event before cross-border dispatch is permitted"
+- Branch "YES" → releases de-identified payload to downstream channels
+
+**Pseudonymization Pipeline (below enforcement node):**
+Box 1430: "Pseudonymization Pipeline Engine" — three sequential processing steps:
+- Box 1431: "Step 1 — Personal Identifier Removal (name, national ID, contact details stripped from payload)"
+- Box 1432: "Step 2 — GPS Coordinate Coarsening (field-level GPS precision → administrative unit centroid or configurable minimum privacy radius)"
+- Box 1433: "Step 3 — Record Identifier Substitution (row-level IDs replaced with longitudinally-coherent pseudonymous tokens that preserve zone time-series integrity without enabling data-subject re-identification)"
+
+Box 1425: "Pseudonymization Event Record written to Layer 1 Audit Log before payload is released to any downstream channel"
+
+**Right — Two Downstream Output Channels:**
+
+Channel A — AI Inference:
+Box 1440: "De-identified Biological/Agronomic Payload"
+Arrow → Box 1450: "Cross-Border AI Inference Channel"
+Arrow → Box 1460: "AI Model Inference (cross-jurisdiction cloud infrastructure)"
+
+Channel B — Model Training:
+Box 1470: "Training Dataset Selection Gate — same pseudonymization pipeline applies to training data selected for cross-border transmission"
+Arrow → Box 1475: "De-identified Training Dataset"
+Arrow → Box 1480: "Cross-Border Model Training Channel"
+
+Label beneath both channels: "The same pseudonymization pipeline governs both inference-time data transmission and training dataset pre-transmission treatment. No personally-attributable data appears in cross-border AI inference requests or cross-border training datasets under any platform workflow path."
 
 ---
 
 *This document is confidential and protected by attorney-client privilege and work product doctrine.*
-*Micro Bio Grow LLC — March 12, 2026*
+*Micro Bio Grow LLC — May 10, 2026*

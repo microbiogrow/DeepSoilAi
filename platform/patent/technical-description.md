@@ -4,7 +4,7 @@
 
 **Inventor:** James Alfred Schmidt
 **Assignee:** Micro Bio Grow LLC
-**Date:** March 12, 2026
+**Date:** May 10, 2026
 **Confidential — Attorney-Client Privileged — Work Product**
 
 > **Note:** This document is the primary technical specification for a standalone platform-level provisional patent application for the DeepSoilAI integrated platform. This platform provisional operates in strategic complement to three companion component-level provisionals: (1) StagePilot automated microscopy stage controller, (2) Xylo Compostobot AI-directed compost production system, and (3) XyloDrone autonomous soil sample collection system. The platform provisional captures novel innovations arising from the integration of these components into a unified agricultural intelligence system, including innovations that do not appear in any component filing: compost tea brewing and extract production, automated equipment cleaning, plant successional qualification from microbial B:F ratios, liquid amendment compliance certification, and end-to-end enterprise farm ecosystem orchestration.
@@ -57,6 +57,14 @@ No existing robotic system or agricultural platform integrates tea brewing, aera
 
 Enterprise clients purchasing biological amendments — organic farms seeking certification, sustainable agriculture programs, regulatory bodies in developing nations — require compliance-grade documentation establishing that amendments were produced to defined biological standards. Manual documentation is error-prone, non-standardized, and not compatible with digital regulatory workflows.
 
+### 3.5 The Regulatory Authority Configuration Gap
+
+Governmental regulatory authorities that mandate biological amendment quality standards for producer programmes — such as national agriculture boards and rural investment programme supervisors — have no existing software mechanism by which to embed their specific threshold requirements, remediation timelines, and breach escalation rules directly into the automated compliance monitoring systems used by producers operating within their jurisdiction. Existing agricultural compliance platforms define threshold parameters at the platform vendor level, making the regulatory authority dependent on the vendor to implement any standard change. No existing platform treats the regulatory authority as a structurally independent configuration principal — a sovereign body that sets the compliance rules under which the platform operates within that jurisdiction — without vendor mediation.
+
+### 3.6 The Cross-Border Agricultural Data Governance Gap
+
+AI-driven agricultural platforms that analyze biological data from multiple jurisdictions face a structural tension between the data volume required for effective AI inference and model training and the personal data protection requirements of jurisdictions in which the biological observation data is collected. No existing agricultural AI platform addresses this tension at the software architecture level. Existing approaches rely on operational data-handling policies — contractual commitments, access control lists, staff training — that are not enforced by the software as workflow preconditions. A policy-based approach cannot guarantee that personal identifiers are not transmitted in a cross-border context; only a software-enforced pseudonymization step that functions as a gateway precondition — not a policy — prevents personal identifier export under any operator workflow path, including model training dataset construction.
+
 ### 3.4 What the Invention Solves
 
 The DeepSoilAI integrated platform solves these problems by:
@@ -66,7 +74,11 @@ The DeepSoilAI integrated platform solves these problems by:
 3. Automating biological quality verification via the StagePilot microscopy system, with AI organism detection quantifying living organisms in both solid and liquid amendment samples;
 4. Computing B:F ratios from organism count data and mapping those ratios against a plant successional qualification scale to determine for which agricultural applications the amendment is suited;
 5. Generating verifiable compliance certification data — including complete process history, sensor logs, turn records, temperature profiles, and biological analysis results — for enterprise clients, regulatory bodies, and organic certification authorities;
-6. Delivering all of the above through a tiered cloud SaaS platform accessible to individual farmers, agricultural service labs, and enterprise/government operations.
+6. Delivering all of the above through a tiered cloud SaaS platform accessible to individual farmers, agricultural service labs, and enterprise/government operations;
+
+7. Providing a regulator-configurable sovereignty layer through which a designated governmental regulatory authority — not the platform vendor or platform operator — defines the compliance threshold values, remediation windows, breach actions, and alert routing rules applicable to all producers within that authority's jurisdiction, with simultaneous unmediated alert delivery to the regulatory authority's compliance dashboard at the moment of any threshold breach, independent of any operator action; and
+
+8. Enforcing a two-layer cross-jurisdictional data governance architecture in which personal identifiers are stored exclusively in jurisdiction-resident infrastructure and a software-level pseudonymization precondition at the API gateway strips all personal identifiers before any biological or agronomic data crosses a jurisdictional boundary for AI model inference or training — with no operator bypass pathway available under any platform workflow.
 
 ---
 
@@ -88,7 +100,11 @@ The DeepSoilAI integrated platform (hereinafter "the Platform") is a cloud-based
 
 **(g) A multi-tier cloud SaaS subscription platform** supporting individual farmers, agricultural labs, commercial service providers, and enterprise or government clients through defined feature tier access and a token-based AI credit consumption model;
 
-**(h) A cross-platform user interface suite** comprising a web application, a desktop application (Electron, with ToupCam microscope camera integration), and a mobile application (React Native), all accessing the unified cloud platform through a shared REST API.
+**(h) A cross-platform user interface suite** comprising a web application, a desktop application (Electron, with ToupCam microscope camera integration), and a mobile application (React Native), all accessing the unified cloud platform through a shared REST API;
+
+**(i) The Regulator-Configurable Sovereignty Layer**, a three-level threshold configuration architecture in which the supervising governmental regulatory authority occupies a structurally distinct Level 2 configuration tier — above platform operators and below only the platform vendor framework — and defines compliance threshold values, remediation windows, breach actions, and alert routing applicable to all producers within that authority's jurisdiction, with simultaneous unmediated breach alert delivery to the regulatory authority's compliance dashboard independently of any operator action; and
+
+**(j) The Layer 2 Pseudonymization Pipeline**, a two-tier cross-jurisdictional data governance architecture enforcing personal data residency at the database storage tier and automatic pseudonymization as a software-level workflow precondition at the API gateway — not a policy — before any biological or agronomic data is transmitted across a jurisdictional boundary for AI model inference or model training.
 
 ---
 
@@ -445,6 +461,16 @@ Upon successful completion of the full compliance pipeline — recipe recorded �
 
 This certificate is available for download by the producer and — for enterprise subscribers — simultaneously delivered to the enterprise client's compliance dashboard.
 
+#### 5.7.4 Distributed Micro-Laboratory Network Architecture
+
+The Platform implements a distributed laboratory network architecture in which biological sample processing may be conducted at any laboratory node in the network — from large district cooperative facilities and government-accredited laboratories down to individual home-based or farm-based micro-laboratories — without compromising sample chain-of-custody integrity or compliance-grade record association.
+
+The chain of custody for any sample is established at the field collection event, before the sample leaves the collection point (§5.11.4). When the physical sample arrives at any network laboratory — regardless of the laboratory's institutional affiliation, geographic location, or facility size — the receiving technician scans the QR tag affixed at collection to retrieve the pre-existing collection record. The laboratory's identity and the technician's authenticated platform identity are recorded against the sample record at intake. Microscopy media captured at that laboratory and the biological assessment logged by that technician are permanently bound to the sample's chain-of-custody record — identified by laboratory, technician, equipment, and timestamp — without requiring any additional data entry at the laboratory to establish this association.
+
+This architecture enables micro-laboratory operators — individuals running a compatible digital microscope from a single room at home or on-farm — to serve as fully compliant nodes in the network. Samples from neighboring farmers and cooperatives processed at a home micro-laboratory carry the same chain-of-custody integrity as samples processed at a district cooperative facility, because integrity derives from the collection-point QR record, not from the laboratory's institutional identity. Enterprise subscribers gain visibility into the full network of laboratories processing samples on behalf of their enrolled producers through the enterprise compliance dashboard, including per-laboratory sample intake confirmation, processing timeline, and analysis result submission status.
+
+No existing agricultural compliance platform establishes biological sample chain-of-custody integrity at the field collection event and maintains it independently of the receiving laboratory's institutional identity, thereby enabling individual micro-laboratory operators to function as compliant network nodes without specialized laboratory infrastructure.
+
 ### 5.8 SaaS Subscription Model and Token System
 
 #### 5.8.1 Subscription Tiers
@@ -638,6 +664,75 @@ When the operator attempts to advance from the recipe stage to the pile construc
 
 The C:N safety validation gate is structurally distinct from threshold-alert advisory systems. A temperature alert notifies an operator after a problem has materialized in a pile that already exists; the C:N gate prevents the most consequential category of compost production errors — nitrogen imbalance leading to overheating, ammonia production, and pathogen risk — before the pile is constructed. The gate is a workflow enforcement mechanism: no pile construction record can be created in the Platform for a recipe that has not passed C:N validation. This structural quality gate, enforced at the software level as a pre-construction workflow precondition rather than a post-event notification, addresses a class of production error that no prior agricultural platform system has prevented at the point of recipe design.
 
+### 5.15 Regulator-Configurable Sovereignty Layer
+
+#### 5.15.1 Overview
+
+The Platform implements a three-level threshold configuration architecture that places compliance rule-setting authority with the supervising governmental regulatory authority — not with the platform vendor or the platform operator. This structural separation of rule-setting authority from rule-execution authority is a novel architectural feature not present in any existing agricultural compliance software.
+
+#### 5.15.2 Three-Level Permission Architecture
+
+**Level 1 — Platform Vendor (MBG):** The platform vendor defines the software framework, the configurable threshold parameter types (temperature ranges, organism population thresholds, C:N ratio limits, alert timing windows, remediation period durations), and default values derived from established soil food web science. These defaults operate for all producers for whom no sovereign Level 2 configuration has been applied. The platform vendor cannot override a Level 2 configuration once set by a regulatory authority.
+
+**Level 2 — Regulatory Authority (RICA / RAB / NAEB / equivalent sovereign body):** The supervising governmental authority receives a dedicated regulatory administration interface within the Platform through which authorized regulatory staff may, without platform vendor involvement:
+
+- Define the specific biological, agronomic, compost, and spatial metrics applicable to producers within their regulatory jurisdiction;
+- Set pass/fail threshold values for each metric (e.g., minimum organism populations for compost certification, maximum sustained temperature durations before mandatory intervention, C:N ratio tolerances, minimum thermophilic cycle counts);
+- Configure remediation windows — the time period within which a threshold breach must be remediated before escalation to the next level of regulatory action;
+- Define breach actions — the automated and escalating consequences of unresolved breaches (escalating alert severity, production suspension flag, programme exclusion notification);
+- Configure alert routing — the specific regulatory roles, programme offices, and institutional recipients designated to receive each alert type and severity level;
+- Update any of the foregoing parameters at any time without requiring platform vendor participation in the rule change.
+
+Level 2 configuration supersedes Level 1 defaults for all producers operating under that regulatory authority's jurisdiction. Multiple independent regulatory authorities may maintain separate Level 2 configuration profiles within the same platform instance, each governing only producers within their own jurisdictional scope.
+
+**Level 3 — Enterprise Operator:** Enterprise operators (cooperatives, programme managers, implementation partners, certification bodies) configure operational parameters within the bounds of the applicable Level 2 sovereign threshold set. No Level 3 configuration can modify, override, or circumvent any Level 2 regulatory threshold.
+
+#### 5.15.3 Simultaneous Multi-Party Alert Routing
+
+When the compliance engine detects a threshold breach by any monitored producer, the Platform routes alerts simultaneously and without delay to all parties in the applicable notification chain:
+
+1. **The farm operator** — immediate notification with plain-language explanation of the breach and required actions;
+2. **The implementation partner field team** — notification for field response coordination;
+3. **The Level 3 enterprise operator** — compliance dashboard event with evidence record;
+4. **The Level 2 regulatory authority** — compliance event delivered to the regulator's compliance dashboard with the full biological evidence record (organism data, temperature history, sensor context) attached.
+
+All parties receive the same information at the same moment. No party in the notification chain has the ability to delay, filter, or suppress alerts destined for a higher level of the hierarchy. The regulatory authority's receipt of breach evidence is not mediated by the operator or the implementation partner.
+
+#### 5.15.4 Novelty
+
+No existing agricultural software platform implements a regulatory authority configuration layer — structurally distinct from both the vendor tier and the operator tier — in which a sovereign governmental body defines the compliance threshold rules that govern the platform's automated alert and certification workflows for all producers within that body's jurisdiction, and in which threshold breach alerts are simultaneously routed to all parties including the regulatory authority with identical evidence content and without any mediation by lower-hierarchy parties. This architecture transforms the platform from a vendor-defined advisory system into a sovereign regulatory infrastructure substrate carrying the delegated compliance authority of the governing body operating it.
+
+### 5.16 Layer 2 Pseudonymization Pipeline for Cross-Border AI Processing
+
+#### 5.16.1 Overview
+
+The Platform implements a two-layer data architecture for cross-jurisdictional AI model inference that enforces personal data residency requirements at the storage tier and identifier-stripping requirements at the transmission tier — both as software-enforced workflow preconditions rather than as operational policies.
+
+#### 5.16.2 Two-Layer Architecture
+
+**Layer 1 — Jurisdiction-Resident Personal Data Store:**
+Farmer personal identifiers — including full name, national identification number, contact details (mobile number, email address), and GPS coordinates at full field-level resolution — are stored exclusively in database infrastructure located within the jurisdiction in which the data was collected. Layer 1 data remains under the control of the registered Data Controller entity in that jurisdiction. No Layer 1 data leaves jurisdiction-resident infrastructure under any workflow path in the Platform; this constraint is enforced at the data storage tier rather than as a downstream access control.
+
+**Layer 2 — De-identified Cross-Border Biological/Agronomic Dataset:**
+Before any biological or agronomic observation data is transmitted to AI inference infrastructure in a different jurisdiction, the pseudonymization pipeline executes the following steps automatically and in sequence:
+
+1. **Identifier removal:** All direct personal identifiers (name, national ID, contact information, operator-attributed metadata) are removed from the outbound data payload;
+2. **Coordinate coarsening:** Farm-specific GPS coordinates are replaced with either (a) a precision-coarsened coordinate perturbation (configurable minimum accuracy radius, default ≥ 500 meters) or (b) an administrative unit centroid (sector or cell level), depending on the configured privacy tier — retaining ecological context (agro-ecological zone, soil type regional association) while eliminating field-level locatability;
+3. **Pseudonymous token substitution:** The farmer's persistent record identifier is replaced with a pseudonymous token generated per transmission session. The token preserves longitudinal coherence among biological records from the same zone (enabling time-series analysis of a sampling location without the farmer's identity) without enabling re-identification of the underlying data subject;
+4. **Pipeline completion record:** A pseudonymization event record is written to the Layer 1 audit log, identifying the data payload, the pipeline version executed, the timestamp of execution, and the destination jurisdiction — before the Layer 2 dataset is released to the cross-border transmission channel.
+
+#### 5.16.3 Enforcement as Software Precondition
+
+The pseudonymization pipeline is not an advisory control or a policy requirement — it is a hard workflow precondition enforced at the API gateway level. No AI inference request that includes jurisdiction-collected biological data can be dispatched to cross-border compute infrastructure without a completed pseudonymization event record for that data payload. This check is applied at dispatch time and cannot be bypassed through operator action, enterprise configuration change, or API call structure.
+
+#### 5.16.4 Application to AI Model Training Data
+
+The identical pseudonymization pipeline governs the treatment of biological observation data selected as training input for the custom Xylo computer vision model. When labeled biological images — microscopy photographs annotated with technician-logged organism observations — are selected for inclusion in a training dataset, the pipeline is applied before any training data is transmitted cross-border: personal identifiers are stripped, GPS coordinates are reduced to agro-ecological zone designation labels (not field-level points), and no farmer or operator attribution is preserved in the transmitted training dataset. The labeled training dataset is transmitted as de-identified biological image data with ecological context tags only.
+
+#### 5.16.5 Novelty
+
+No existing agricultural AI platform implements cross-jurisdictional data transmission as a software-enforced pseudonymization precondition applied simultaneously at both the AI inference tier and the AI model training data tier, with residency enforcement at the storage tier preventing Layer 1 data from leaving the jurisdiction of collection under any platform workflow path. The combination of storage-tier residency enforcement and transmission-tier pseudonymization precondition, both implemented as software workflow gates rather than operational policies, constitutes a novel cross-jurisdictional data governance architecture for agricultural AI systems operating across multiple regulatory jurisdictions.
+
 ---
 
 ## SECTION 6: CLAIMS OUTLINE
@@ -690,6 +785,17 @@ The C:N safety validation gate is structurally distinct from threshold-alert adv
 - applying machine learning models to the accumulated dataset to predict the bacterial-to-fungal biomass ratio achievable from proposed recipe parameters;
 - generating recipe adjustment recommendations to shift the predicted bacterial-to-fungal biomass ratio toward a target ratio specified for the intended agricultural application.
 
+**Platform Method Claim 4 — Regulator-Configurable Sovereignty Layer**: A method of implementing sovereign regulatory oversight in a cloud-based agricultural compliance platform comprising:
+- maintaining a three-level threshold configuration architecture comprising: (a) a platform vendor tier defining configurable threshold parameter types and default values; (b) a regulatory authority tier in which a governmental supervisory body configures compliance threshold values, remediation windows, breach actions, and alert routing through a dedicated regulatory administration interface without platform vendor involvement in the rule definition or update process; and (c) an operator tier in which operators configure parameters within the bounds of the regulatory authority's configured threshold set;
+- automatically applying the regulatory authority's configured threshold set to all producers operating within that authority's jurisdiction within the platform, superseding platform vendor defaults;
+- upon detection of a threshold breach by any monitored producer, simultaneously routing compliance alert notifications to: (a) the farm operator, (b) the implementation partner field team, (c) the enterprise operator compliance dashboard, and (d) the regulatory authority's compliance dashboard — delivering the same biological evidence record to all parties at the moment of breach detection without any party in the notification chain being able to suppress or delay alerts destined for a higher level of the hierarchy.
+
+**Platform Method Claim 5 — Layer 2 Pseudonymization Pipeline for Cross-Border AI Processing**: A method of managing cross-jurisdictional agricultural AI processing data governance comprising:
+- maintaining a first data tier storing personal identifiers of agricultural data subjects — including name, national identification, contact information, and field-level GPS coordinates — exclusively within database infrastructure located in the jurisdiction of data collection;
+- before transmitting any biological or agronomic observation data across a jurisdictional boundary for AI model inference, automatically executing a pseudonymization pipeline that: (a) removes all direct personal identifiers from the outbound data payload; (b) replaces field-level GPS coordinates with precision-coarsened coordinates or administrative unit centroids at a configurable minimum privacy radius; (c) substitutes record identifiers with pseudonymous tokens that preserve longitudinal coherence among zone records without enabling data-subject re-identification; and (d) writes a pseudonymization event record to the first-tier audit log before releasing the de-identified payload to the cross-border transmission channel;
+- enforcing, at the API gateway level, that no cross-border AI inference request is dispatched for jurisdiction-collected biological data without a confirmed pseudonymization event record for that data payload, as a software-level workflow precondition that cannot be bypassed by operator action or API call structure;
+- applying the same pseudonymization pipeline to biological observation data selected as AI model training input before transmission of any training dataset across jurisdictional boundaries.
+
 ### 6.3 System Claims — Component Integration
 
 **Integration Claim 1 — Unified Farm Orchestration**: A system for unified agricultural operations orchestration comprising an AI agent platform connected via a Model Context Protocol (MCP) internal server to a plurality of physical systems including at least one robotic amendment production platform and at least one automated microscopy and analysis system, wherein the AI agent issues action commands to the physical systems, receives sensor telemetry and analysis results from the physical systems, and generates compliance documentation from the aggregated production and analysis data.
@@ -700,9 +806,9 @@ The C:N safety validation gate is structurally distinct from threshold-alert adv
 
 ## SECTION 7: ABSTRACT
 
-An integrated AI-directed regenerative agriculture platform comprising a cloud-based AI orchestration agent (Xylo) that manages the complete biological amendment production and quality verification lifecycle for farms and agricultural service providers. The platform extends robotic compost production capabilities to include liquid amendments — aerated compost tea brewing and cold-press compost extract production — with automated timing, dissolved oxygen monitoring, microbial food metering, and a sanitation-gated equipment cleaning protocol between batches. Finished solid and liquid amendments are biologically verified through an automated microscopy and AI organism detection pipeline (StagePilot) that quantifies organism populations by taxonomic group. The resulting organism count data is processed by a Biological Qualification Engine that computes the bacterial-to-fungal biomass ratio (B:F ratio) and maps it against a multi-level plant successional application scale, generating use qualifications specifying which agricultural contexts each amendment batch is suited for. Production process records — recipe, sensor telemetry, compliance state transitions, turn history, temperature profiles, and biological analysis results — are aggregated into multi-standard compliance certificates. Enterprise subscribers receive compliance oversight dashboards with real-time monitoring of all managed producers, alert delivery for non-compliance events, and exportable certification documentation for regulatory submission. The platform is delivered through a multi-tier cloud SaaS subscription with a token-based AI credit system, accessible via web, desktop (Electron, farm-deployed with direct microscope camera integration), and mobile (React Native) client applications.
+An integrated AI-directed regenerative agriculture platform comprising a cloud-based AI orchestration agent (Xylo) that manages the complete biological amendment production and quality verification lifecycle for farms and agricultural service providers. The platform extends robotic compost production capabilities to include liquid amendments — aerated compost tea brewing and cold-press compost extract production — with automated timing, dissolved oxygen monitoring, microbial food metering, and a sanitation-gated equipment cleaning protocol between batches. Finished solid and liquid amendments are biologically verified through an automated microscopy and AI organism detection pipeline (StagePilot) that quantifies organism populations by taxonomic group. The resulting organism count data is processed by a Biological Qualification Engine that computes the bacterial-to-fungal biomass ratio (B:F ratio) and maps it against a multi-level plant successional application scale, generating use qualifications specifying which agricultural contexts each amendment batch is suited for. Production process records — recipe, sensor telemetry, compliance state transitions, turn history, temperature profiles, and biological analysis results — are aggregated into multi-standard compliance certificates. The platform implements a regulator-configurable sovereignty layer in which governmental regulatory authorities — not the platform vendor or operators — define compliance threshold values, remediation windows, breach actions, and alert routing through a dedicated regulatory administration interface; threshold alerts are simultaneously routed to the farm operator, implementation partner, and regulatory authority dashboard at the moment of breach detection with identical evidence content and without mediation by lower-hierarchy parties. A two-layer pseudonymization pipeline enforces personal data residency at the storage tier and automatic identifier-stripping before any biological or agronomic data crosses jurisdictional boundaries for AI inference or model training, implemented as software-enforced workflow preconditions at the API gateway rather than as operational policies. A distributed micro-laboratory network architecture enables biological sample processing at any compliant network node — from district cooperative facilities to individual home-based micro-laboratory operators — with chain-of-custody integrity established at field collection and maintained independently of the receiving laboratory's institutional identity. Enterprise subscribers receive compliance oversight dashboards with real-time monitoring of all managed producers, alert delivery for non-compliance events, and exportable certification documentation for regulatory submission. The platform is delivered through a multi-tier cloud SaaS subscription with a token-based AI credit system, accessible via web, desktop (Electron, farm-deployed with direct microscope camera integration), and mobile (React Native) client applications.
 
 ---
 
 *This document is confidential and protected by attorney-client privilege and work product doctrine.*
-*Micro Bio Grow LLC — March 12, 2026*
+*Micro Bio Grow LLC — May 10, 2026*

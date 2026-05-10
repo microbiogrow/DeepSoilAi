@@ -4,7 +4,7 @@
 **Title of Invention:** Integrated AI-Directed Regenerative Agriculture Platform with Autonomous Compost Production, Biological Quality Verification, Plant Successional Qualification, Liquid Amendment Production, and Multi-Standard Compliance Certification
 **Inventor:** James Alfred Schmidt
 **Assignee:** Micro Bio Grow LLC
-**Date:** March 12, 2026
+**Date:** May 10, 2026
 **Confidential — Attorney-Client Privileged — Work Product**
 
 > **Filing Context:** This invention disclosure supports a platform-level provisional patent application. Three companion component-level provisionals have been prepared for the same filing date: (1) StagePilot Automated Microscope Stage Controller, (2) Xylo Compostobot AI-Directed Compost Production System, and (3) XyloDrone Autonomous Soil Sample Collection System. This platform provisional captures the novel inventions that arise from the integration of these components into a unified system, including capabilities not present in any component filing individually.
@@ -66,7 +66,11 @@ No existing agricultural technology platform integrates all of the following cap
 3. **Biological quality verification** — automated microscopy scanning and AI organism detection applied to any of the five sample types (soil, compost, vermicast, compost tea brew, compost extract);
 4. **Plant successional qualification** — computing the bacterial-to-fungal biomass ratio from organism detection data and mapping it against a plant successional application scale to determine which agricultural applications the amendment is appropriate for;
 5. **Enterprise compliance certification** — generating verifiable compliance certificates that aggregate production process history, sensor telemetry, biological analysis results, and B:F qualification determination;
-6. **Unified AI orchestration** — connecting all of the above through a single AI agent operating via a Model Context Protocol server that provides the agent with structured access to all platform entities and actions.
+6. **Unified AI orchestration** — connecting all of the above through a single AI agent operating via a Model Context Protocol server that provides the agent with structured access to all platform entities and actions;
+
+7. **Regulatory authority control over compliance thresholds** — no existing agricultural software platform provides a governmental regulatory authority with direct, vendor-independent control over the compliance threshold values, remediation windows, and breach actions that govern automated enforcement for all producers within that authority's jurisdiction;
+
+8. **Cross-border biological data governance at the software layer** — no existing agricultural AI platform enforces personal data residency and pseudonymization as software-level preconditions at the API gateway, applicable to both AI inference and training data tiers simultaneously, with no policy-override pathway available to operators.
 
 ---
 
@@ -89,6 +93,12 @@ The Platform's key novel contributions include:
 5. **Multi-standard parallel compliance evaluation**: A single amendment production record is evaluated simultaneously against all applicable standards (BioBalanced, NOP Organic, RAB National, EU Organic, custom), with certificates generated per-standard and the most stringent requirement governing.
 
 6. **Enterprise compliance oversight**: Enterprise subscribers receive a compliance management dashboard providing real-time status of all managed producers, automated non-compliance alerts, and exportable certificates for regulatory submission.
+
+7. **Regulator-configurable sovereignty layer**: A designated governmental regulatory authority — not the platform vendor or the platform operator — defines compliance threshold values, remediation windows, breach actions, and alert routing through a dedicated regulatory administration interface; threshold breach alerts are simultaneously delivered to the farm operator, implementation partner, enterprise dashboard, and regulatory authority compliance dashboard at the moment of detection, without mediation or suppression by any lower-hierarchy party.
+
+8. **Layer 2 pseudonymization pipeline**: Personal identifiers and field-level GPS coordinates are stored exclusively in jurisdiction-resident infrastructure (Layer 1); before any biological or agronomic data crosses a jurisdictional boundary for AI inference or model training, an automated pipeline — enforced as a software-level precondition at the API gateway rather than as an operational policy — strips personal identifiers, coarsens GPS coordinates to administrative-unit precision, and substitutes pseudonymous tokens; no bypass pathway is available to any operator or API call structure.
+
+9. **Distributed micro-laboratory network with field-established chain of custody**: Biological sample chain-of-custody integrity is established at the field collection event — before the sample leaves the field — through a GPS-stamped, QR-encoded collection record; this integrity is maintained independently of the receiving laboratory's institutional identity, enabling individual home-based or farm-based micro-laboratory operators to serve as fully compliant network nodes without specialized laboratory infrastructure.
 
 ---
 
@@ -119,6 +129,10 @@ The following features of the Platform are believed to be novel and not disclose
 **5.11** A field-area geo-tagging system in which a below-ground biological condition finding on a GPS-tagged field location simultaneously triggers: (a) a persistent biological condition flag on the location's zone record that persists across all future collections from that point and changes state as remediation progresses; (b) an above-ground plant health and pest pressure assessment flag in the same GPS-linked area record, prompting a field agent to log structured above-ground observations bound automatically to the below-ground finding without separate matching; (c) a structured remediation plan record with assigned actions, responsible parties, and Platform-sequenced follow-up sample schedule; and (d) longitudinal stacking of all subsequent biological samples, physical observations, and remediation application events into a multi-dimensional area condition record — creating a unified below-ground/above-ground evidence record at a defined GPS point accessible to regulators, donor programme monitors, and extension officers.
 
 **5.12** A pre-construction compost recipe carbon-to-nitrogen (C:N) safety validation gate in which the Platform computes the weighted aggregate C:N ratio of a proposed ingredient blend in real time as the recipe is assembled and enforces a hard workflow block — not an advisory alert — preventing pile construction from being initiated until the recipe's C:N ratio is within the defined safe range for aerobic thermophilic composting; the gate being structurally distinct from threshold-alert systems in that no pile construction record can be created in the Platform for a recipe that has not passed C:N validation, addressing the most consequential category of compost production error (nitrogen imbalance leading to overheating, ammonia production, and pathogen risk) at the point of recipe design rather than after the pile exists.
+
+**5.13** A regulator-configurable sovereignty layer in which a designated governmental regulatory authority — not the platform vendor or the platform operator — defines, through a dedicated regulatory administration interface, the specific compliance threshold values, remediation windows, breach actions, and alert routing rules that govern the platform's automated compliance enforcement for all producers operating within that authority's jurisdiction; and wherein compliance alerts generated by the engine are simultaneously routed to the farm operator, the implementation partner, the enterprise operator dashboard, and the regulatory authority's compliance dashboard — delivering the same biological evidence record to all parties at the moment of breach detection, without any party in the notification chain being able to delay or suppress alerts destined for a higher level of the hierarchy, and without platform vendor involvement being required to update or change sovereign threshold rules once the regulatory authority configuration interface is established. No existing agricultural software platform places compliance threshold rule-setting authority with the supervising governmental authority as a structural architectural tier distinct from the vendor and operator tiers, with simultaneous unmediated alert delivery to the regulatory authority.
+
+**5.14** A two-layer cross-jurisdictional data governance architecture for agricultural AI processing in which: (a) personal identifiers — farmer identity, contact details, and field-level GPS coordinates — are stored exclusively in the jurisdiction of data collection at the database tier, with no Layer 1 data leaving jurisdiction-resident infrastructure under any workflow path in the Platform; (b) an automated pseudonymization pipeline — enforced as a software-level workflow precondition at the API gateway rather than as an operational policy — removes all direct personal identifiers, coarsens GPS coordinates to administrative-unit precision or configurable minimum accuracy radius, and replaces record identifiers with longitudinally-coherent pseudonymous tokens before any biological or agronomic data is transmitted across jurisdictional boundaries for AI model inference; and (c) the same pseudonymization pipeline governs the pre-transmission treatment of biological observation data selected as AI model training input, ensuring that no personally-attributable data appears in cross-border training datasets. No existing agricultural AI platform implements cross-border biological data transmission as a software-enforced pseudonymization precondition at both the inference and training data tiers, with storage-tier residency enforcement preventing personal identifier export under any platform workflow path.
 
 ---
 
@@ -187,9 +201,9 @@ I, James Alfred Schmidt, hereby declare that:
 
 **James Alfred Schmidt**
 *Signature:* _______________________
-*Date:* March 12, 2026
+*Date:* May 10, 2026
 
 ---
 
 *This document is confidential and protected by attorney-client privilege and work product doctrine.*
-*Micro Bio Grow LLC — March 12, 2026*
+*Micro Bio Grow LLC — May 10, 2026*
