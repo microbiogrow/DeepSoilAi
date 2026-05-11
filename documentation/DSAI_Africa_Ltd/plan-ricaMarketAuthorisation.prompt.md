@@ -24,7 +24,7 @@ Contact: code@mbgai.io | deepsoil.ai
 Aqua-Matrix Ltd — Authorised Implementation Partner, MBG Ubuzima Ltd
 RDB Registration No. 121341553 | Kigali, Rwanda
 General Manager: Wasswa Larry Ssebagala
-Contact: xylo@deepsoil.ai
+Contact: plarry995@gmail.com
 
 **Document Reference:** MBG-UBUZIMA-RICA-MA-001 | Rev 1.0
 **Date of Submission:** 11 May 2026
@@ -866,3 +866,5 @@ Signature: _______________________________
 ---
 
 *MBG-UBUZIMA-RICA-MA-001 | Rev 1.0 | 11 May 2026 | OFFICIAL — For Regulatory Review Purposes*
+
+*The DeepSoilAI platform is protected by intellectual property rights including United States Provisional Patent Application No. 64/062,261, filed May 11, 2026, covering the integrated multi-stakeholder regulatory compliance and biological amendment production intelligence platform. Additional provisional applications covering the StagePilot automated microscopy system, Compostobot AI-directed compost production system, and XyloDrone autonomous soil sample collection system are in preparation. DEEPSOILAI, XYLO, STAGEPILOT, COMPOSTOBOT, and XYLODRONE are trademarks of Micro Bio Grow LLC.*

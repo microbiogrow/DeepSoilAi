@@ -1,6 +1,51 @@
-# Email to Larry — RICA Application Corrections
+# Email to Larry — RICA Market Authorisation Transmittal (CURRENT)
 
-**Status:** READY TO SEND
+**Status:** ✅ SENT — 11 May 2026
+**Date:** 11 May 2026
+**From:** James Schmidt — code@mbgai.io
+**To:** Wasswa Larry Ssebagala — plarry995@gmail.com
+**Subject:** RICA Market Authorisation — Signed Application Ready for Submission
+**Attachments:** MBG-UBUZIMA-RICA-MA-001-Rev1.0 (DocuSeal-executed PDF) + Annexure A (MBG Ubuzima RDB Certificate)
+
+---
+
+## Email Body
+
+Hi Larry,
+
+I've signed the RICA Market Authorisation application through DocuSeal. You should receive (or may have already received) a DocuSeal notification with a link to add your co-signature on behalf of Aqua-Matrix Ltd.
+
+Once you've signed, please complete the following before submitting to RICA:
+
+1. **Annexure A — MBG Ubuzima RDB Certificate** (REG-2026-559208) — I'm attaching this to this email as a PDF. Include it with the submission.
+2. **Annexure B — Aqua-Matrix RDB Certificate** (No. 121341553) — you have this on your side. Include it with the submission.
+3. **Submit the complete package to RICA** — the fully executed PDF plus both RDB certificates. Use whatever submission method RICA requires (email, physical delivery to their Bugesera District office, or portal if available).
+4. **Send me the submission confirmation** — once RICA acknowledges receipt, please forward me that confirmation. Receipt of the confirmation triggers the Article 7.4 milestone payment of USD $1,000, which I will arrange promptly.
+
+A few points to observe on submission:
+
+- Submit this as a formal application from **MicroBioGrow Ubuzima Ltd (trading as MBG Ubuzima)**, submitted on behalf of MBG Ubuzima by Aqua-Matrix Ltd as Authorised Implementation Partner. The document makes this structure clear — if you include a cover note to RICA, please reflect the same structure there.
+- Do not amend the document content. If RICA has questions or requests any corrections, please loop me in before responding.
+- Annexures C through G are marked "Available on request" in the document — do not include them with the initial submission. They go out only if RICA specifically asks.
+
+The document is dated 11 May 2026 and includes the USPTO patent pending notice in the footer. Everything is in order.
+
+Thank you — let's get this filed.
+
+Best,
+James
+
+James Schmidt
+Managing Member, Micro Bio Grow LLC / MBG Ubuzima Ltd
+code@mbgai.io | 201.247.5058
+
+---
+
+---
+
+# Email to Larry — RICA Application Corrections (SUPERSEDED — May 3 draft)
+
+**Status:** SUPERSEDED by transmittal email above
 **Date:** May 3, 2026
 **From:** James Schmidt, Micro Bio Grow LLC
 **To:** Wasswa Larry Ssebagala, Aqua-Matrix Ltd

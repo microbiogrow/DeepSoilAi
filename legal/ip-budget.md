@@ -224,7 +224,8 @@ Includes: Scenario B + XYLODRONE + extra copyright groups
 | P-1 StagePilot provisional | ⬜ |  |  |  |
 | P-2 Compostobot provisional | ⬜ |  |  |  |
 | P-3 XyloDrone provisional | ⬜ |  |  |  |
-| P-4 Platform provisional | ⬜ |  |  |  |
+| P-4 Platform provisional | ✅ | 2026-05-11 | App # 64/062,261 · Customer # 232331 · Fee paid $65 micro-entity · Priority date LOCKED |
+| RICA Market Auth (MBG-UBUZIMA-RICA-MA-001) | ✅ Sent to Larry | 2026-05-11 | DocuSeal executed · Transmittal sent to plarry995@gmail.com · Awaiting Larry co-sign + RICA submission confirmation · Art 7.4 ($1,000) pending |
 | TM-1 XYLO | ⬜ |  |  |  |
 | TM-2 COMPOSTOBOT | ⬜ |  |  |  |
 | TM-3 STAGEPILOT | ⬜ |  |  |  |
@@ -243,4 +244,29 @@ If cash is constrained:
 1. Execute Scenario A DIY immediately to secure patent priority and two strongest marks.
 2. Add COMPOSTOBOT + core copyrights as funds permit (Scenario B DIY).
 3. Treat nonprovisionals as separate financing milestone; do not miss 12-month conversion deadlines.
+
+---
+
+## 12) Critical Deadlines Calendar
+
+| Deadline | Item | Action Required |
+|---|---|---|
+| **Tomorrow** | P-1, P-2, P-3 provisional filings | File via Patent Center — same flow as P-4; $160 each |
+| **2026-08-11** | RICA Quarterly Status Update #1 | Refresh §4.0 table — see `documentation/DSAI_Africa_Ltd/RICA_REPORTING_OBLIGATIONS.md` |
+| **2027-03-11** | P-4 non-provisional: begin attorney engagement | 60 days before hard deadline |
+| **2027-04-11** | P-4 non-provisional: must be in progress | 30 days before hard deadline |
+| **2027-05-11** | P-4 Platform non-provisional hard deadline | File before this date or lose priority |
+| **2027-05-11 (approx)** | P-1/P-2/P-3 non-provisional deadlines | 12 months from filing date — update after P-1/2/3 are filed |
+
+---
+
+## 13) Related Documentation
+
+| Document | Path | Purpose |
+|---|---|---|
+| Master Build Commitments | `documentation/MASTER_BUILD_COMMITMENTS.md` | Complete technical + regulatory build todo for all deal commitments (RICA, Partner Agreement, IP revenue features) |
+| PII Architecture Spec | `documentation/DSAI_Africa_Ltd/DATA_ARCHITECTURE_PII_SPEC.md` | Layer 2 pseudonymization + Rwanda-resident hosting implementation spec |
+| RICA Reporting Obligations | `documentation/DSAI_Africa_Ltd/RICA_REPORTING_OBLIGATIONS.md` | Quarterly reporting schedule, transition notification log, annexure readiness tracker, Art 7.4 payment log |
+| RICA Market Authorisation | `documentation/DSAI_Africa_Ltd/plan-ricaMarketAuthorisation.prompt.md` | Filed RICA application (DocuSeal-executed 2026-05-11; sent to Larry for co-signature) |
+| Filing Day Checklist | `legal/filing-day-checklist.md` | Step-by-step Patent Center filing procedure |
 
