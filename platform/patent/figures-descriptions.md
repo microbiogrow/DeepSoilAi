@@ -595,5 +595,373 @@ Label beneath both channels: "The same pseudonymization pipeline governs both in
 
 ---
 
+## FIG. 9 — Autonomous Turn Policy Engine and Non-Suppressible Safety Alert Architecture
+
+**Type:** Vertical process flow diagram with severity decision tree and dual notification dispatch paths
+**Purpose:** Illustrate the six-level severity model, two-level safety flag computation, pile alert audit trail, and the non-suppressible safety alert dispatch path as described in §5.18.
+
+**Description:**
+FIG. 8 is a top-to-bottom process flow with three main regions: (A) trigger and evaluation, (B) severity and safety flag computation, and (C) notification dispatch.
+
+**Region A — Evaluation Trigger:**
+Box 1510: "Temperature Reading Ingestion Event" (manual entry or IoT sensor polling)
+Arrow → Box 1515: "Turn Policy Evaluation Service Invoked (fire-and-forget)"
+Note: "Also invoked on: scheduled background sweep"
+
+**Region B — Turn Interval Lookup:**
+Box 1520: "Temperature-Band-to-Required-Interval Lookup"
+
+Table within Box 1520:
+| Temperature Range | Required Interval |
+|---|---|
+| 131–149°F | 72 hours |
+| 150–159°F | 48 hours |
+| 160–164°F | 24 hours |
+| 165–169°F | 12 hours → SAFETY FLAG: overheat-warning |
+| ≥170°F | Immediate → SAFETY FLAG: overheat-danger |
+
+**Region B — Severity Computation:**
+Box 1525: "Compute Turn Urgency Severity"
+
+Six-level severity diagram:
+- `ok` — within interval, no action required
+- `due-soon` — within final 25% of interval window
+- `due` — interval elapsed
+- `overdue` — significantly overdue
+- `warning` — temperature in safety band (165–169°F)
+- `danger` — temperature above danger threshold (≥170°F)
+
+Box 1530: "Persist to Pile Record: severity, safety_flag, next_turn_due_at, turn_policy_reason, evaluated_at"
+
+Box 1535: "Deduplication Check: unacknowledged alert of same kind already present for this pile?"
+- Branch "YES" → "No new alert inserted (suppress duplicate)"
+- Branch "NO" → Box 1540: "Insert `pile_alerts` record with pile-state snapshot"
+
+**Region C — Notification Dispatch:**
+Diamond decision node 1545: "Alert kind = SAFETY? (overheat-warning or overheat-danger)"
+
+Branch "NO" (informational alert):
+Box 1550: "Evaluate User Notification Preferences"
+Box 1552: "Dispatch to channels selected by user preferences (email, push)"
+
+Branch "YES" (safety alert):
+Box 1555: "BYPASS preference evaluation — non-suppressible dispatch path"
+Box 1557: "Dispatch to ALL notification channels regardless of preference settings"
+Label: "Structural software enforcement — no operator configuration or API parameter can prevent dispatch"
+
+Both branches converge at:
+Box 1560: "Notification dispatch complete — alert record acknowledged state = false until producer confirms action"
+
+---
+
+## FIG. 10 — Xylo AI Agent Evolution System and RAG Knowledge Base Architecture
+
+**Type:** Two-panel figure: left panel shows evolution progression diagram; right panel shows RAG ingestion and retrieval data flow.
+**Purpose:** Illustrate the six-stage knowledge-point-based AI agent evolution system and the personal agricultural RAG knowledge base pipeline as described in §5.22 and §5.23.
+
+**Description:**
+FIG. 9 is divided into two linked panels.
+
+**Left Panel — Xylo Evolution System:**
+
+Vertical progression stack with six named stages, each with knowledge point threshold:
+
+Box 1610: "Level 1 — Nascent Orb (0 KP) — initial state; core compliance guidance only"
+Arrow ↓ "1,000 KP accumulated"
+Box 1615: "Level 2 — Sprouting Core (1,000 KP) — expanded context awareness"
+Arrow ↓ "5,000 KP accumulated"
+Box 1620: "Level 3 — Crystalline Mind (5,000 KP) — deeper agronomic reasoning"
+Arrow ↓ "15,000 KP accumulated"
+Box 1625: "Level 4 — Data Weaver (15,000 KP) — cross-entity pattern recognition"
+Arrow ↓ "40,000 KP accumulated"
+Box 1630: "Level 5 — Knowledge Nexus (40,000 KP) — multi-season longitudinal analysis"
+Arrow ↓ "100,000 KP accumulated"
+Box 1635: "Level 6 — Insight Engine (100,000 KP) — full multi-stakeholder platform intelligence"
+
+KP Award Source:
+Box 1640: "Knowledge Point Award Engine" — inputs:
+- "1 KP per KB of document successfully ingested into personal RAG knowledge base"
+- "Platform engagement activities (biological analyses, compliance events)"
+Feedback arrow from KP Award Engine → evolution stage thresholds (advancing stage upon threshold crossing)
+
+**Right Panel — RAG Agricultural Knowledge Base Pipeline:**
+
+Ingestion path (top):
+Box 1650: "User Document Upload (soil reports, extension guides, pest references, field notes, amendment protocols)"
+Arrow → Box 1655: "Token-Aware Chunker (versioned CHUNKING_VERSION, configurable chunk size)"
+Arrow → Box 1657: "Image-to-Text Extractor (for documents containing images)"
+Arrow → Box 1660: "Embedding Model (OpenAI text-embedding-3-small or user-configured model)"
+Arrow → Box 1665: "User-Scoped Vector Store (PostgreSQL pgvector, chunk metadata, chunk version)"
+Arrow → Box 1670: "KP Award Engine (1 KP per KB ingested)" — feedback to evolution system (left panel)
+
+Retrieval path (bottom):
+Box 1675: "User Query to Xylo AI Agent"
+Arrow → Box 1678: "Query Embedding (same embedding model as ingestion)"
+Arrow → Box 1680: "Vector Similarity Search — user-scoped chunk store"
+Arrow → Box 1683: "Retrieved Relevant Chunks (grounding context)"
+Arrow → Box 1685: "RAG Prompt Construction (query + retrieved chunks)"
+Arrow → Box 1688: "Language Model (Anthropic or user-configured chat model)"
+Arrow → Box 1690: "Xylo Response — grounded in user's personal agricultural documentation"
+
+---
+
+## FIG. 11 — External Agentic Integration Layer: Published MCP Server and REST API Architecture
+
+**Type:** Three-panel integration architecture diagram: left panel shows external agent types; center panel shows the Platform's integration surface; right panel shows Platform data domains.
+**Purpose:** Illustrate the published MCP JSON-RPC 2.0 server and REST API external integration architecture as described in §5.25.
+
+**Description:**
+FIG. 11 is organized left-to-right with three zones separated by vertical boundaries.
+
+**Left Zone — External Agent Ecosystem:**
+
+Box 1710: "MCP-Compatible AI Agents"
+- Sub-box: "Anthropic Claude agent runtime"
+- Sub-box: "OpenAI agent tool-use interface"
+- Sub-box: "Custom enterprise AI orchestration"
+
+Box 1715: "REST-Compatible Agent Frameworks"
+- Sub-box: "LangChain / LlamaIndex"
+- Sub-box: "AutoGen / CrewAI"
+- Sub-box: "Government compliance monitoring systems"
+- Sub-box: "Open-source agricultural agents (FarmOS AI, etc.)"
+
+Both boxes connect rightward to the Platform integration surface.
+
+**Center Zone — Platform Integration Surface:**
+
+Box 1720: "Authentication Gate — Bearer Token"
+Label: "All external connections authenticated. Supabase RLS enforces data isolation per user/org."
+
+Two parallel paths below 1720:
+
+Path A — MCP JSON-RPC 2.0 Interface:
+Box 1725: "MCP Server — POST /api/mcp/request"
+Label: "JSON-RPC 2.0 envelope: {jsonrpc, method, params, id}"
+
+Three method types:
+- Box 1730: "`system/getCapabilities` — enumerate all providers and their resources/tools"
+- Box 1731: "`resources/getResource` — fetch live Platform data via deepsoil: URI"
+- Box 1732: "`tools/executeTool` — invoke Platform action via deepsoil: tool URI"
+
+URI routing:
+Box 1735: "URI Router — parses `deepsoil:/providerName/...` scheme"
+Four branches:
+- `deepsoil:/compostPiles/...` → CompostPile Provider
+- `deepsoil:/compostCookbook/...` → Cookbook Provider
+- `deepsoil:/gardens/...` → Garden Provider
+- `deepsoil:/samples/...` → Sample Provider
+
+Path B — REST API Interface:
+Box 1740: "REST API — conventional HTTP endpoints"
+Label: "All Platform entity types: GET/POST/PATCH/DELETE"
+Sub-items: "/api/piles, /api/samples, /api/gardens, /api/mcp/*, /api/xylo, /api/compaction, ..."
+
+**Right Zone — Platform Data Domains accessible to external agents:**
+
+Box 1750: "Compost Pile Domain"
+- Production state, temperature history, turn records, turn policy severity, pile_alerts
+
+Box 1755: "Recipe & Cookbook Domain"
+- cookbook_recipes, pile_builds, outcome rollups, ingredient lists
+
+Box 1760: "Garden & Biology Domain"
+- Garden beds, plant sets, plantings, BioSystems, biology observations, successional stage
+
+Box 1765: "Sample & Analysis Domain"
+- Biological samples, organism counts, B:F ratio, compliance certification records
+
+Box 1770: "Compaction & Physical Domain"
+- soil_compaction_readings, depth profiles, GPS-tagged physical condition records
+
+Label beneath right zone: "All data domains subject to same Row Level Security policies as internal Platform access. External agent reads and writes enforce the same user/org data isolation as Xylo internally."
+
+---
+
+## FIG. 12 — Cryptographically Verifiable Compliance Certificate: Hash Anchoring and Public Verification Flow
+
+FIG. 12 is a flow diagram organized top-to-bottom in three phases: Certificate Generation Phase, Certificate Issuance Phase, and Third-Party Verification Phase.
+
+### Certificate Generation Phase (top section)
+
+Box 1800: "Compliance State Machine — COMPLETED state reached"
+
+Arrow downward.
+
+Box 1805: "Platform assembles source data record"
+Sub-items:
+- "All temperature telemetry readings for this pile (complete sensor log)"
+- "All turn events with timestamps"
+- "All organism count results (by taxonomic group)"
+- "B:F ratio computation inputs and output"
+- "Compliance threshold values applied (BioBalanced / NOP / custom)"
+- "All compliance state machine transitions with timestamps"
+
+Arrow downward.
+
+Box 1810: "HASH COMPUTATION"
+Label: "SHA-256 deterministic hash of canonical serialization of source data record"
+Output: "certificate_hash (hex string)"
+
+Arrow downward to Box 1815.
+
+Box 1815: "DIGITAL SIGNATURE"
+Label: "Platform signs certificate_hash with Platform Certificate Signing Key (ECDSA)"
+Output: "certificate_signature"
+
+Two outputs from Box 1815, branching right and left.
+
+### Certificate Issuance Phase (middle section)
+
+Left branch → Box 1820: "Certificate record stored"
+- certificate_id (UUID)
+- certificate_hash
+- certificate_signature
+- signing_key_version
+- hash_timestamp
+- [all production summary fields]
+Status: IMMUTABLE — no field can be altered after issuance
+
+Right branch → Box 1825: "Certificate document rendered (PDF / digital)"
+Contents:
+- All compliance fields (amendment type, B:F ratio, standards satisfied, dates)
+- Certificate ID in human-readable form
+- **QR code** (Box 1828) encoding: `https://verify.deepsoilai.com/cert/{certificate_id}`
+- Signature block
+
+### Third-Party Verification Phase (bottom section)
+
+Box 1830: "Third Party (buyer, auditor, insurer, carbon registry)"
+- Scans QR code on physical or digital certificate
+
+Arrow downward labeled "HTTP GET /verify/cert/{certificate_id}"
+
+Box 1835: "Public Verification Endpoint (unauthenticated)"
+Label: "No account required — public read"
+
+Three verification branches from Box 1835:
+
+Branch A — Hash Match Check:
+Box 1840: "Recompute hash from stored source data"
+Box 1841: "Compare with stored certificate_hash"
+Two outcomes:
+- "MATCH → certificate is authentic and unmodified"
+- "MISMATCH → return TAMPERED status"
+
+Branch B — Certificate Existence Check:
+Box 1845: "Lookup certificate_id in database"
+Two outcomes:
+- "Found → proceed"
+- "Not found → return NOT_FOUND status"
+
+Branch C — Response Payload (no personal data):
+Box 1850: "Verification response returned to third party"
+Contents:
+- validity_status: VERIFIED | TAMPERED | NOT_FOUND
+- hash_match_confirmed: boolean
+- issuing_facility_name
+- issuing_facility_location (region/country, not street address)
+- amendment_type and batch_id
+- certification_standards_satisfied (array)
+- b_f_ratio_classification
+- successional_qualification_level
+- certificate_issue_date
+- [NO personal producer data, NO full production record]
+
+Cross-reference: Certificate generation anchors to §5.7 compliance certification pipeline. QR verification links §5.28 to §5.30 (Provenance Record contains certificate_hash) and §5.31 (Evidence Package export includes Platform signature attestation). See also System Claim 11 (§6.5).
+
+---
+
+## FIG. 13 — Living Soil Map: Multi-Producer De-identified Regional Biological Intelligence Pipeline
+
+FIG. 13 is a data flow diagram organized left-to-right in five stages.
+
+### Stage 1 — Multi-Producer Input (leftmost column)
+
+Three producer nodes shown:
+- Box 1900A: "Producer A — GPS-tagged biological samples"
+- Box 1900B: "Producer B — GPS-tagged biological samples"
+- Box 1900C: "Producer C — GPS-tagged biological samples"
+
+Each node shows: "organism counts, B:F ratio, collection GPS coordinates, collection date"
+
+All three connect via arrows to Stage 2.
+
+### Stage 2 — De-identification Gate (second column)
+
+Box 1910: "PSEUDONYMIZATION PIPELINE (§5.16)"
+Label: "Applied to every record before aggregation — no bypass pathway"
+
+Processing steps inside Box 1910:
+- Strip producer_id, farm name, contact details
+- Replace sample_id with pseudonymous token (longitudinally coherent within regional dataset)
+- Coarsen GPS coordinates to configurable minimum radius (minimum: administrative unit centroid)
+- Retain: date, biological measurements, coarsened zone reference
+
+Output: "De-identified observation records — no personally attributable fields"
+
+Box 1915 (warning/constraint marker): "⚠ De-identification Gate: No record with personal identifier or precise GPS passes this stage under any workflow path"
+
+### Stage 3 — Spatial Aggregation Engine (middle column)
+
+Box 1920: "Zone Assignment"
+Label: "Each de-identified observation assigned to administrative zone by coarsened GPS reference"
+Zones: District / Sector / Watershed / Custom administrative boundary
+
+Box 1925: "Spatial Interpolation"
+Methods:
+- "Kriging (for continuous B:F gradient surfaces)"
+- "Inverse distance weighting (for organism population density)"
+- "Spatial averaging (for zone-level composite health index)"
+
+Box 1930: "Zone-Level Biological Health Index computed"
+Output fields per zone:
+- b_f_ratio_mean, b_f_ratio_std_dev
+- organism_population_distribution (by functional group)
+- composite_soil_biology_health_score
+- sample_count (density of observations)
+- last_updated
+
+### Stage 4 — Temporal Accumulation (fourth column)
+
+Box 1935: "Zone Index Time Series"
+Label: "Zone-level indices accumulated across measurement periods"
+
+Box 1940: "Trend Detection"
+Outputs:
+- "RECOVERING — B:F ratio improving over N seasons"
+- "STABLE — index within normal variance"
+- "DEGRADING — index declining over N seasons"
+- "INSUFFICIENT DATA — fewer than minimum observations"
+
+### Stage 5 — Output Products (rightmost column)
+
+Box 1950: "LIVING SOIL MAP — Rendered Outputs"
+Three format paths:
+
+Path A — Choropleth Map:
+Box 1951: "Zone-colored map layer — biological health index by zone"
+"Zone color scale: degraded (red) → recovering (amber) → healthy (green)"
+
+Path B — Continuous Surface Map:
+Box 1952: "Kriged B:F gradient surface — continuous interpolated raster"
+"Exported as GeoTIFF or GeoJSON for GIS import"
+
+Path C — Temporal Trend Map:
+Box 1953: "Season-over-season trend layer — zone trajectory arrows"
+
+Box 1960: "Subscription Access Control"
+Tiers:
+- "National Authority tier — full country coverage"
+- "Donor Programme tier — project geography coverage"
+- "Research Institution tier — defined study area coverage"
+- "Precision Agriculture / Insurance tier — region-defined subscription"
+
+Label: "Living Soil Map is a commercially distinct data product — separate subscription from per-producer SaaS tier. No individual producer's data is identifiable in the output."
+
+Cross-reference: De-identification gate applies §5.16 pseudonymization pipeline. Spatial aggregation methodology described in §5.29. Subscription model governed by §5.3 (multi-tier SaaS). See also System Claim 12 (§6.5).
+
+---
+
 *This document is confidential and protected by attorney-client privilege and work product doctrine.*
 *Micro Bio Grow LLC — May 10, 2026*
