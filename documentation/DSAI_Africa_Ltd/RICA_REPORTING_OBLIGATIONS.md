@@ -3,7 +3,7 @@
 **Entity:** MicroBioGrow Ubuzima Ltd (RDB Reg. No. REG-2026-559208)  
 **Authorised Implementation Partner:** Aqua-Matrix Ltd (RDB Reg. No. 121341553)  
 **Submission date:** 2026-05-11  
-**Application ref:** MBG-UBUZIMA-RICA-MA-001  
+**Application ref:** MBG-UBUZIMA-RICCA-MA-001  
 **Commitment source:** RICA MA §4.0 Update Obligations; §7.2 Regulatory Compliance commitment  
 **Last updated:** 2026-05-11
 
@@ -47,7 +47,7 @@ To: RICA [formal contact once established]
 From: James Alfred Schmidt, MicroBioGrow Ubuzima Ltd
 Date: [date]
 Re: DeepSoilAI Platform — Capability Status Transition Notification
-Application Ref: MBG-UBUZIMA-RICA-MA-001
+Application Ref: MBG-UBUZIMA-RICCA-MA-001
 
 We write to notify RICA of the following platform capability status transition:
 
