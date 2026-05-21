@@ -1,8 +1,147 @@
 # Larry Negotiation Log — Internal Reference
-### Micro Bio Grow LLC | April 2026
+### Micro Bio Grow LLC | Updated May 19, 2026
 ### NOT FOR EXTERNAL DISTRIBUTION
 
 This document records the issue-by-issue analysis of Larry's negotiation correspondence, MBG's positions, and the disposition of each point. Update this document as each round is resolved.
+
+---
+
+## MAY 8–19, 2026 — Post-Execution Operational Period
+
+### Key Facts Established This Period
+
+| Fact | Source | Date | Significance |
+|---|---|---|---|
+| RICA application submitted May 11, 2026 | Larry / Patrick's email | May 11 | Art 7.4 submission condition met |
+| RICA referred application to MINAGRI | Patrick Hagumimana email (@rica.gov.rw) | ~May 14–16 | Regulatory pathway changed; T0 documentation incomplete at time |
+| Prof. Jean Bosco Hagwirineza meeting | Larry's WhatsApp + email | May 18 | Application corrected post-submission; confirms original package was not complete at submission |
+| Larry drafted VC letter with James's name as co-signatory without authorization | Larry's WhatsApp (letter shared) | May 18 | Art 2.3 breach — not yet formalized in writing |
+| Corrected application confirmed re-submitted to RICA | User confirmation | May 18–19 | Art 7.4 likely satisfied; Patrick's email constitutes Art 7.8 documentation |
+| Amendment No. 1 — draft only, unsigned | Internal | May 2026 | All obligations governed by original IPA only |
+| Escrow.com account created and verified | Internal | May 19 | MBG LLC, EIN-verified, Buyer role |
+
+---
+
+### Issue Log — May 2026 Operational Period
+
+#### Issue O1 — T0 Milestone Payment Demand
+
+**Larry's position:** RICA milestone has been hit. Needs $1,000 immediately to fund transport to Gashora for RICA meeting. Frames milestone payments as field operations funding mechanism.
+
+**MBG's analysis:**
+- Art 7.4 trigger is submission of a **complete** package, MBG pre-approved before submission
+- Original submission (March/May 3 version) was not the MBG-approved corrected version — had material omissions (see prior RICA audit)
+- However: corrected version was submitted ~May 11. Patrick's email from @rica.gov.rw confirms RICA received and internally reviewed it. This likely satisfies Art 7.4 submission condition.
+- Art 7.8 "documented to MBG's reasonable satisfaction" — Patrick's email is strong evidence; still need: (a) actual application file, (b) meeting record from Prof. Hagwirineza
+- Art 7.1: Partner bears own operating expenses including travel. Milestone payments are not field-ops advances.
+- **Conclusion:** T0 is likely legitimately owed once documentation package is delivered. Processing via escrow to establish precedent.
+
+**MBG's response:** Declined immediate payment. Established escrow mechanism. Sent documentation package requirements. Art 7.1 cited on field-ops funding framing.
+
+**Status:** PENDING — awaiting documentation package delivery via escrow process.
+
+---
+
+#### Issue O2 — Unauthorized VC Letter (Art. 2.3 Breach)
+
+**What happened:** Larry drafted a formal letter dated May 18, 2026 to the Vice Chancellor of Rwanda Institute for Conservation Agriculture (RICA) on Aqua-Matrix Ltd letterhead. The letter included James Alfred Schmidt's name and title as co-signatory. Letter had not been authorized by MBG. Larry sent via WhatsApp requesting "we sign and submit before end of today."
+
+**Critical problems with the letter:**
+1. James's name used as signatory without authorization — potential fraud/fabrication
+2. Stated "application is currently under Phase 1 review" — false; RICA referred to MINAGRI, no Phase 1 review exists, no Document Reference MBG-UBUZIMA-RICA-MA-001 formally accepted
+3. Made institutional commitments (offering presentations, exploring partnerships) in MBG Ubuzima's name without MBG pre-approval (Art 2.3)
+4. Aqua-Matrix letterhead, but James as co-signatory — misrepresents authority structure
+
+**IPA violations:**
+- Art 2.3: Partner cannot execute contracts/MOUs/commitments without prior written authorization from MBG. Any purported agreement is void.
+- Art 11.1/11.5: Unauthorized representations to third parties about regulatory status and commitments
+
+**MBG's response:** Told Larry via WhatsApp not to send. James taking over RICA Institute correspondence under MBG Ubuzima letterhead directly. Formal written Art 2.3 notice not yet sent — held as leverage.
+
+**Status:** OPEN. Formal breach notice not yet issued. Letter not sent. MBG drafting corrected letter under its own authority.
+
+---
+
+#### Issue O3 — "Milestones Fund Field Operations" Framing
+
+**Larry's position (from payment demand email):** "My plan has always been to fund my field operations directly from the milestone payments as they are earned... Asking me to absorb all costs while simultaneously withholding milestone payments tied to work already undertaken is not a sustainable position."
+
+**MBG's analysis:** This framing directly conflicts with Art 7.1 ("Partner shall bear its own operating expenses including travel"). Milestones are not field-ops advances. The Deferred Operational Stipend (Art 7.10) is the pre-revenue support mechanism, payable at $40K revenue threshold. MBG deliberately did not reference the stipend in written response to avoid inviting an advance request.
+
+**MBG's response:** Art 7.1 cited verbatim. Field operations expenses are Partner's responsibility under the agreement he signed. Milestone structure cannot be used as float.
+
+**Status:** CLOSED — MBG position stated on record in writing.
+
+---
+
+#### Issue O4 — Regulatory Process Explanation (RICA Correspondence-Based)
+
+**Larry's position:** Rwanda's RICA product registration process is correspondence-based. No formal case numbers issued at submission. Patrick's referral to MINAGRI is normal inter-institutional navigation, not a sign something went wrong.
+
+**MBG's assessment:** Larry's explanation of Rwanda's regulatory process is substantively correct. RICA does operate through correspondence rather than formal case-number receipts. Conceding this costs nothing because the Art 7.4 pre-approval condition and Art 7.8 reasonable-satisfaction standard still apply independently. The "complete package" argument (original submission had material omissions) remains the stronger gate.
+
+**Impact on documentation package:** Revised T0 requirements to be Rwanda-realistic: official domain email (@rica.gov.rw) confirming receipt = sufficient for item 2. Not requiring case numbers or letterhead receipts.
+
+**Status:** RESOLVED — documentation requirements calibrated accordingly.
+
+---
+
+#### Issue O5 — RICA Institute / Howard Buffett Foundation
+
+**Development:** Larry met Prof. Jean Bosco Hagwirineza at RICA Institute (academic, NOT RICA Inspectorate) on May 18. RICA Institute has a partnership with Howard Buffett Foundation. Larry flagged this as a prospect.
+
+**Strategic significance:**
+- RICA Institute is a legitimate institutional engagement opportunity
+- Howard Buffett Foundation partnership = potential grant-funded pilot pathway
+- NOT any existing IPA milestone (Art 7.5 names RAB specifically; RICA Institute MOU would not trigger Art 7.5)
+- Art 7.9 closes the milestone list — no new milestone for RICA Institute engagement without amendment
+- MBG taking direct control of this correspondence (James as MD, MBG Ubuzima)
+
+**Action:** James drafting corrected VC letter under MBG Ubuzima letterhead. Larry referenced as Implementation Partner. Howard Buffett Foundation — no outreach until MBG fully briefed.
+
+**Status:** IN PROGRESS — MBG taking direct control.
+
+---
+
+#### Issue O6 — Amendment No. 1 Status and Strategy
+
+**Current state:** Amendment drafted (see `plan-authorizedPartnerAgreement-amendment1.md`), not sent to Larry, not signed.
+
+**Amendment structure (if signed):**
+- Converts IPA milestones into escrow-based tranches: T0/A1/A2/B1/B2/C
+- T0: $1,000 (2 BD deposit / 1 BD release)
+- A1 (RAB MOU process): $1,000 doc-only
+- A2 (MOU Activation): $1,000 outcome-based
+- B1 (Data Loc process): $1,000 doc-only
+- B2 (Deployment Clearance): $2,000 outcome-based
+- C (DPO): $500 doc-only
+- Adds: Verification Agent, Activity Log, Clawback, Sunset Date, Abandonment definition
+
+**Why not sending yet:**
+- Amendment would obligate MBG to escrow structure (currently voluntary)
+- Want to renegotiate outcome-weighting and possibly convert B milestones to success-fee draws
+- Art 2.3 breach and regulatory uncertainty are leverage for renegotiation
+- Cannot condition Amendment signature on payment release (bad faith/duress risk)
+
+**Strategy:** Use IPA pre-approval gates to freeze A/B/C. Renegotiate Amendment as separate conversation framed as mutual benefit. Pay T0 cleanly via escrow to discharge that obligation and establish process precedent.
+
+---
+
+### IPA Control Map — As of May 19, 2026
+
+| MBG Control Right | Article | Current Use |
+|---|---|---|
+| Pre-approval of RICA package before submission | 7.4 | Applied — T0 approved (James drafted letter) |
+| Pre-approval of MOU text before execution | 7.5(a) | ACTIVE HOLD — not approved, pausing MOU track |
+| MOU cannot bind on unapproved commitments | 7.5(b) | Active |
+| Only MBG/Company executes contracts | 2.3 | Enforced — Larry's VC letter stopped |
+| Pre-approval of dossier before submission | 7.6 | ACTIVE HOLD — not approved, pausing dossier track |
+| "Reasonable satisfaction" documentation standard | 7.8 | Applied to T0 — documentation package required |
+| Closed milestone list | 7.9 | Active — RICA Institute engagement creates no new milestone |
+| Partner bears own operating costs | 7.1 | Cited in writing — field-ops funding argument rejected |
+| No-cause termination on 90 days' notice | 20.3 | In reserve — not using |
+| Stipend forfeits on any termination | 7.10(c) | Awareness — not disclosed to Larry |
+| Pricing authority exclusively MBG's | 11.1 | Active — unauthorized pricing reps in prior submission cited |
 
 ---
 

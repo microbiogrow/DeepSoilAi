@@ -1,5 +1,79 @@
 # MBG Ubuzima — Rwanda Deal Status
-### MBG Internal | Updated: May 8, 2026
+### MBG Internal | Updated: May 21, 2026
+
+---
+
+## CURRENT OPERATIONAL STATUS — May 19, 2026
+
+### IPA Milestone Tracker
+
+| Milestone | IPA Art. | Amount | Status | Notes |
+|---|---|---|---|---|
+| T0 — RICA MA Application | 7.4 | $1,000 | **PAID — COMPLETE** | Submission May 11. Documentation package received and reviewed. Escrow.com transaction funded and released. Escrow precedent established for all future milestones. |
+| A — RAB MOU | 7.5 | $2,000 | **NOT TRIGGERED** | MBG pre-approval not given. MOU drafting paused per MBG written instruction. Pathway unclear pending MINAGRI. |
+| B — Data Localisation Dossier | 7.6 | $3,000 | **NOT TRIGGERED** | MBG pre-approval not given. Submission paused per MBG written instruction. |
+| C — DPO Registration | 7.7 | $500 | **NOT TRIGGERED — ON HOLD** | Filing paused pending internal data architecture review. MBG instruction sent to Larry. |
+| Deferred Stipend | 7.10 | up to $6,000 | **ACCRUING — NOT PAYABLE** | $400/mo from May 6, 2026. Payable only when cumulative Enterprise License revenue > $40K. Forfeits on any termination. |
+
+### Amendment No. 1 Status
+- **DRAFT ONLY — UNSIGNED**
+- File: `plan-authorizedPartnerAgreement-amendment1.md`
+- Larry has NOT been asked to sign yet
+- All IPA protections and obligations derive from original IPA only
+- Amendment restructures milestones into escrow-based, outcome-weighted tranches — not yet binding
+
+### Escrow.com Setup — May 19, 2026
+- **Account:** Created and verified under Micro Bio Grow LLC (EIN, not SSN)
+- **T0 Transaction:** Being created today — see `escrow-tranche0-transaction-record.md`
+- **Structure:** MBG = Buyer (controls release), Larry = Seller, 14-day inspection period
+- **Funding:** ACH from MBG LLC business account — after Larry accepts transaction
+- **Release condition:** Documentation package reviewed and approved by MBG first; Larry marks Delivered only after MBG confirms receipt of complete package
+
+### Regulatory Track — Rwanda
+
+| Authority | Status | Notes |
+|---|---|---|
+| RICA (Inspectorate) | Referred to MINAGRI | Patrick Hagumimana (phagumimana@rica.gov.rw) referred application to MINAGRI CDO on grounds it exceeds RICA's mandate re: AI/digital infrastructure/data governance |
+| MINAGRI | Pending response | Patrick's referral sent to MINAGRI CDO. No response yet as of May 19. PSTA 5 digital agriculture agenda cited. |
+| RICA Institute (academic) | Contact made | Larry met with Prof. Jean Bosco Hagwirineza May 18 — substantive advisory meeting. Letter to Vice Chancellor being drafted by MBG directly. |
+| RAB | Not yet formally engaged | Pre-approval gate not given. Relationship groundwork only. |
+| NCSA/DPO | On hold | Filing paused per MBG instruction. |
+
+### Open Compliance Issues
+
+| Issue | Art. | Status | Action Required |
+|---|---|---|---|
+| Unauthorized letter — Larry drafted VC letter with James's name as co-signatory without authorization | 2.3 | **OPEN** | Formal written notice not yet sent. James taking over RICA Institute correspondence directly. |
+| Larry's "field ops funded by milestones" framing | 7.1 | **COUNTERED IN WRITING** | Response sent citing Art 7.1. Position established on record. |
+| "Phase 1 review" misrepresentation in VC letter | 11.1/11.5 | **OPEN** | Larry's draft VC letter stated false regulatory status. Letter not sent. James revising under MBG Ubuzima letterhead. |
+
+### Communications Sent — May 18–19, 2026
+
+| Date | To | Subject | Status |
+|---|---|---|---|
+| May 18 | Larry (email) | Tranche 0, MOU, Dossier & DPO — alignment under the IPA | Sent |
+| May 19 | Larry (email) | RE: RICA process & Tranche 0 | Sent |
+| May 19 | Larry (email) | Tranche 0 Payment — Escrow Setup & Documentation Package Requirements | **READY TO SEND** |
+| May 19 | Larry (WhatsApp) | Escrow & documentation package brief | **READY TO SEND** |
+| May 21 | Patrick Hagumimana (phagumimana@rica.gov.rw) | RE: Application for Market Authorisation — MBG DeepSoilAI \| MBG-UBUZIMA-RICA-MA-001 | **SENT** — James writing as MD MBG Ubuzima. Accepted RICA's determination. Clarified digital recipe builder vs. physical product. Requested formal MINAGRI referral note. CC'd Larry. |
+| TBD | RICA VC | Introduction letter — MBG Ubuzima | **PENDING** — James revising Larry's draft under MBG letterhead |
+
+### T0 Documentation Package Requirements
+Full spec: `escrow-tranche0-transaction-record.md`
+
+Summary — Larry must deliver as single PDF (`AquaMatrix-T0-DocPackage-[date].pdf`) to code@mbgai.io:
+1. Cover declaration (signed, dated, IPA reference)
+2. Section A: Final submitted application package (actual document)
+3. Section B: Patrick's email with full @rica.gov.rw headers visible
+4. Section C: Written meeting record from Prof. Hagwirineza meeting (May 18)
+
+### Key Strategic Posture — May 19, 2026
+- T0 ($1,000): Likely owed. Processing via escrow to establish documentation precedent.
+- A/B/C ($5,500): Frozen. MBG pre-approval veto holds all three. Not approving until MINAGRI pathway resolves and Amendment is renegotiated.
+- Amendment: Not sending for signature yet. Using IPA pre-approval gates as effective control.
+- Art 20.3 (termination): In back pocket. Not using now — 90-day window creates milestone-racing risk.
+- MINAGRI/RICA Institute track: MBG taking direct control. James engaging as MD of MBG Ubuzima personally.
+- Howard Buffett Foundation: Flagged by Larry at RICA Institute. Do not approach until fully briefed.
 
 ---
 
