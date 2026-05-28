@@ -1,5 +1,5 @@
 # Larry Negotiation Log — Internal Reference
-### Micro Bio Grow LLC | Updated May 19, 2026
+### Micro Bio Grow LLC | Updated May 28, 2026
 ### NOT FOR EXTERNAL DISTRIBUTION
 
 This document records the issue-by-issue analysis of Larry's negotiation correspondence, MBG's positions, and the disposition of each point. Update this document as each round is resolved.

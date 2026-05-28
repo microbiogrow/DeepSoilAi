@@ -1,9 +1,9 @@
 # MBG Ubuzima — Rwanda Deal Status
-### MBG Internal | Updated: May 21, 2026
+### MBG Internal | Updated: May 28, 2026
 
 ---
 
-## CURRENT OPERATIONAL STATUS — May 19, 2026
+## CURRENT OPERATIONAL STATUS — May 28, 2026
 
 ### IPA Milestone Tracker
 
@@ -34,7 +34,7 @@
 | Authority | Status | Notes |
 |---|---|---|
 | RICA (Inspectorate) | Referred to MINAGRI | Patrick Hagumimana (phagumimana@rica.gov.rw) referred application to MINAGRI CDO on grounds it exceeds RICA's mandate re: AI/digital infrastructure/data governance |
-| MINAGRI | Pending response | Patrick's referral sent to MINAGRI CDO. No response yet as of May 19. PSTA 5 digital agriculture agenda cited. |
+| MINAGRI | **FORMAL SUBMISSION IN PROGRESS** | RICA confirmed it already communicated referral directly to MINAGRI CDO before James's request. Cover letter (MBG-UBUZIMA-MINAGRI-001) and platform one-pager (Attachment A) drafted May 28. Addressed to Dr. Patrick Karangwa (Director General, Agriculture Modernisation), CC Dr. Olivier Kamana (Permanent Secretary). Awaiting Dr. Karangwa's email address before sending. |
 | RICA Institute (academic) | Contact made | Larry met with Prof. Jean Bosco Hagwirineza May 18 — substantive advisory meeting. Letter to Vice Chancellor being drafted by MBG directly. |
 | RAB | Not yet formally engaged | Pre-approval gate not given. Relationship groundwork only. |
 | NCSA/DPO | On hold | Filing paused per MBG instruction. |
@@ -47,15 +47,20 @@
 | Larry's "field ops funded by milestones" framing | 7.1 | **COUNTERED IN WRITING** | Response sent citing Art 7.1. Position established on record. |
 | "Phase 1 review" misrepresentation in VC letter | 11.1/11.5 | **OPEN** | Larry's draft VC letter stated false regulatory status. Letter not sent. James revising under MBG Ubuzima letterhead. |
 
-### Communications Sent — May 18–19, 2026
+### Communications Log
 
 | Date | To | Subject | Status |
 |---|---|---|---|
 | May 18 | Larry (email) | Tranche 0, MOU, Dossier & DPO — alignment under the IPA | Sent |
 | May 19 | Larry (email) | RE: RICA process & Tranche 0 | Sent |
-| May 19 | Larry (email) | Tranche 0 Payment — Escrow Setup & Documentation Package Requirements | **READY TO SEND** |
-| May 19 | Larry (WhatsApp) | Escrow & documentation package brief | **READY TO SEND** |
-| May 21 | Patrick Hagumimana (phagumimana@rica.gov.rw) | RE: Application for Market Authorisation — MBG DeepSoilAI \| MBG-UBUZIMA-RICA-MA-001 | **SENT** — James writing as MD MBG Ubuzima. Accepted RICA's determination. Clarified digital recipe builder vs. physical product. Requested formal MINAGRI referral note. CC'd Larry. |
+| May 19 | Larry (email) | Tranche 0 Payment — Escrow Setup & Documentation Package Requirements | Sent |
+| May 19 | Larry (WhatsApp) | Escrow & documentation package brief | Sent |
+| May 21 | Patrick Hagumimana (phagumimana@rica.gov.rw) | RE: Application for Market Authorisation — MBG DeepSoilAI \| MBG-UBUZIMA-RICA-MA-001 | **SENT** — James writing as MD MBG Ubuzima. Accepted RICA's determination. Clarified digital recipe builder vs. physical product. Requested formal MINAGRI referral note and CDO contact. Proposed video call with Larry and Patrick. |
+| May 21 | Patrick Hagumimana — RESPONSE RECEIVED | RE: Market Authorisation | RICA confirmed referral to MINAGRI CDO already sent. Encouraged prompt formal submission to MINAGRI. Separate referral note not necessary. |
+| May 21 | James → Patrick (reply) | RE: Market Authorisation | **SENT** — Acknowledged referral done. Confirmed MINAGRI submission in preparation. Asked for CDO name/contact. No response yet. |
+| May 21 | Larry (email) | Pause on regulatory work — waiting on MINAGRI | **SENT** — Instructed Larry to hold all work on MOU, data localisation, DPO until further notice. MINAGRI sequencing cited. |
+| May 22 | Larry → James (email, 2 parts) | MINAGRI intelligence report | RECEIVED — Full leadership structure, correct directorate identified (Agriculture Modernisation), contact hierarchy (Dr. Karangwa → Dr. Kamana CC), Digital Office sequencing warning, policy tailwinds (PSTA 5, Food Basket Sites, June 2025 Ag Tech Conference). Larry also proposed walking into MINAGRI Secretariats himself — NOT actioned. James leads MINAGRI engagement. |
+| May 28 | Dr. Patrick Karangwa / MINAGRI | Introduction — DeepSoilAI \| Digital Agricultural Infrastructure for PSTA 5 | **READY TO SEND** — Cover letter (MBG-UBUZIMA-MINAGRI-001) + one-pager (Attachment A) drafted. Awaiting Dr. Karangwa's email address. |
 | TBD | RICA VC | Introduction letter — MBG Ubuzima | **PENDING** — James revising Larry's draft under MBG letterhead |
 
 ### T0 Documentation Package Requirements
@@ -67,13 +72,30 @@ Summary — Larry must deliver as single PDF (`AquaMatrix-T0-DocPackage-[date].p
 3. Section B: Patrick's email with full @rica.gov.rw headers visible
 4. Section C: Written meeting record from Prof. Hagwirineza meeting (May 18)
 
-### Key Strategic Posture — May 19, 2026
-- T0 ($1,000): Likely owed. Processing via escrow to establish documentation precedent.
+### Key Strategic Posture — May 28, 2026
+- T0 ($1,000): **PAID AND COMPLETE.** Escrow precedent established.
 - A/B/C ($5,500): Frozen. MBG pre-approval veto holds all three. Not approving until MINAGRI pathway resolves and Amendment is renegotiated.
-- Amendment: Not sending for signature yet. Using IPA pre-approval gates as effective control.
+- Amendment: Not sending for signature yet. Larry has not been made aware of milestone trigger renegotiation plan. IPA pre-approval gates remain effective control in the interim.
+- MINAGRI: Primary active track. James submitting directly as MD of MBG Ubuzima. Larry's intelligence used but Larry is NOT engaging MINAGRI independently.
+- Digital Office (Martine Nezerwa): Do NOT engage until Agriculture Modernisation Directorate has responded. Premature engagement risks routing to technology evaluation track instead of policy alignment track.
 - Art 20.3 (termination): In back pocket. Not using now — 90-day window creates milestone-racing risk.
-- MINAGRI/RICA Institute track: MBG taking direct control. James engaging as MD of MBG Ubuzima personally.
-- Howard Buffett Foundation: Flagged by Larry at RICA Institute. Do not approach until fully briefed.
+- Art 2.3 breach notice (unauthorized VC letter): Still held as leverage. Not yet issued.
+- Howard Buffett Foundation: Do not approach until fully briefed.
+- RICA VC letter: Pending — James revising under MBG Ubuzima letterhead.
+
+### MINAGRI Submission Documents — May 28, 2026
+- **Cover Letter:** MBG-UBUZIMA-MINAGRI-001 — addressed to Dr. Patrick Karangwa, Director General Agriculture Modernisation. CC: Dr. Olivier Kamana, Permanent Secretary. Brief introduction, RICA referral cited, one-pager attached, meeting requested.
+- **Attachment A:** DeepSoilAI Platform Summary for MINAGRI Agriculture Modernisation Directorate — mandate alignment table, four headline benefits: (1) PSTA 5 infrastructure, (2) fertiliser subsidy efficiency, (3) extension officer amplification, (4) regulatory oversight of biological conservation agriculture production via compost system traceability.
+- **Still needed:** Dr. Karangwa's direct email address and Dr. Kamana's email.
+
+### MINAGRI Key Contacts (from Larry's intelligence, May 22)
+| Name | Title | Notes |
+|---|---|---|
+| Dr. Telesphore Ndabamenye | Minister, Agriculture and Animal Resources | PhD Soil Science, former DG of RAB — do not oversimplify the technical pitch |
+| Dr. Solange Uwituze | Minister of State | |
+| Dr. Olivier Kamana | Permanent Secretary | CC on all formal submissions |
+| Dr. Patrick Karangwa | Director General, Agriculture Modernisation | **Primary contact — first door to open** |
+| Martine Nezerwa | Chief Digital Officer | Engage only after Agriculture Modernisation has responded |
 
 ---
 
