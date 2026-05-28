@@ -127,6 +127,42 @@ This document records the issue-by-issue analysis of Larry's negotiation corresp
 
 ---
 
+## MAY 21–28, 2026 — MINAGRI Engagement Phase
+
+### Key Facts Established This Period
+
+| Fact | Source | Date | Significance |
+|---|---|---|---|
+| T0 escrow transaction completed | Internal | May 21 | $1,000 paid, documentation package accepted, escrow precedent established |
+| Patrick's second response received | phagumimana@rica.gov.rw | May 21 | RICA already sent referral to MINAGRI CDO before James requested it. Encouraged prompt formal MINAGRI submission. |
+| James replied to Patrick | code@mbgai.io | May 21 | Acknowledged referral done, confirmed MINAGRI submission in preparation, asked for CDO contact, proposed video call with Larry and Patrick |
+| Larry paused on all regulatory work | James email to Larry | May 21 | Formal written instruction to stop MOU, data localisation, DPO work pending MINAGRI sequencing |
+| Larry's MINAGRI intelligence report received | Larry email (2 parts) | May 22 | Correct contact identified (Dr. Karangwa), directorate confirmed (Agriculture Modernisation), Digital Office warning, strong PSTA 5 tailwinds documented |
+| MINAGRI cover letter drafted | Internal | May 28 | MBG-UBUZIMA-MINAGRI-001 — to Dr. Karangwa, CC Dr. Kamana. Ready to send. |
+| MINAGRI platform one-pager drafted | Internal | May 28 | Attachment A — 4 headline benefits including regulatory oversight of biological conservation agriculture production. Ready to send. |
+
+### Issue O7 — Larry Proposed Walking into MINAGRI Independently
+
+**What happened:** Larry's May 22 intelligence email ended with: "I will go to the Ministry to inform their Secretariats." Not a question — a statement of intent.
+
+**Problem:** James has instructed Larry to pause all regulatory work. Walking into MINAGRI unilaterally would be another Art 2.3 breach and could damage the first impression at the Ministry.
+
+**MBG's response:** James is leading the MINAGRI submission directly. Larry's intelligence was used to inform the letter (contacts, directorate, framing) but Larry has NOT been told to engage MINAGRI independently. No reply drafted correcting this yet — monitoring.
+
+**Status:** OPEN — watch for any indication Larry has made contact with MINAGRI.
+
+### Issue O8 — Amendment Renegotiation (Milestone Triggers)
+
+**Internal position established:** Current IPA milestones trigger on process events (filing, submission, NCSA confirmation) — not on outcomes. MBG's position is that risk of filings not producing commercial results should be shared. Amendment No. 1 restructures A2 and B2 as outcome-gated tranches (MOU Activation Milestone, Deployment Clearance Milestone).
+
+**Larry is not yet aware** that the milestone trigger structure is being renegotiated. The pause email used MINAGRI sequencing as the rationale — accurate, and does not signal the amendment intent.
+
+**Timing:** Raise amendment renegotiation after MINAGRI responds and the pathway is clearer. Frame as mutual benefit — amendment is what unlocks A/B/C, which are currently frozen indefinitely under MBG pre-approval gates.
+
+**Status:** PENDING — not yet raised with Larry.
+
+---
+
 ### IPA Control Map — As of May 19, 2026
 
 | MBG Control Right | Article | Current Use |
