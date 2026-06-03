@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- Required for Electron's V8 JavaScript JIT compiler under Hardened Runtime -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+
+    <!-- Required for Electron's memory regions that must be both writable and executable -->
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+
+    <!-- Required for loading native .node addons (toupcam, better-sqlite3, canvas, sharp)
+         which are compiled C++ modules that do not carry Apple code signatures themselves -->
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+
+    <!-- Required for DYLD_* environment variable injection used by some native modules -->
+    <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+    <true/>
+
+    <!-- Required for USB/UVC/ToupCam microscope camera access -->
+    <key>com.apple.security.device.camera</key>
+    <true/>
+
+    <!-- Required for outbound HTTP/HTTPS (Supabase sync, AI API calls, auto-update) -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+
+    <!-- Required for reading/writing soil sample files and local SQLite database -->
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+
+    <!-- Required for accessing the app's own data directory (SQLite, image cache) -->
+    <key>com.apple.security.files.downloads.read-write</key>
+    <true/>
+  </dict>
+</plist>

@@ -98,9 +98,14 @@ jobs:
           # Built-in GITHUB_TOKEN is sufficient to create releases on this repo.
           # electron-builder reads GH_TOKEN to authenticate with the GitHub API.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Skip Apple code-signing in CI (no certificates available).
-          # Users will see a Gatekeeper warning on first open; right-click → Open to bypass.
-          CSC_IDENTITY_AUTO_DISCOVERY: false
+          # Apple code-signing credentials (stored as GitHub repository secrets).
+          # Without these, macOS Gatekeeper shows "app is damaged and can't be opened".
+          # See desktop/docs/CODE_SIGNING_SETUP.md for how to obtain these values.
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           PUBLISH_MODE="${{ github.event.inputs.publish || 'always' }}"
           npx electron-builder --mac --publish "$PUBLISH_MODE"

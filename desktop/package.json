@@ -178,6 +178,11 @@
       "category": "public.app-category.science",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
+      "entitlements": "scripts/entitlements.mac.plist",
+      "entitlementsInherit": "scripts/entitlements.mac.plist",
+      "notarize": {
+        "teamId": "${env.APPLE_TEAM_ID}"
+      },
       "target": [
         {
           "target": "dmg",
