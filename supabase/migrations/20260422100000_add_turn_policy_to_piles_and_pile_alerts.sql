@@ -135,6 +135,9 @@ CREATE POLICY "Service role full access pile alerts"
 -- 5. Helper index: fast lookup of piles needing scheduled evaluation
 -- ─────────────────────────────────────────────────────────────────────────────
 
+-- Active composting stages per the canonical pile_stage enum. The values
+-- Thermophilic, Mesophilic, and Maturation are added to the enum by the
+-- preceding migration 20260422090000_align_pile_stage_enum.sql.
 CREATE INDEX IF NOT EXISTS idx_piles_active_stages_eval
   ON public.piles (turn_policy_evaluated_at)
-  WHERE current_stage IN ('Prep', 'Active', 'Cook', 'Maturation');
+  WHERE current_stage IN ('Prep', 'Active', 'Thermophilic', 'Mesophilic', 'Maturation');
