@@ -96,7 +96,7 @@ const App: React.FC = () => {
         const anyWindow: any = window as any;
 
         // Fetch user's labs
-        const labsResponse = await anyWindow?.electronAPI?.apiFetch?.('/labs');
+        const labsResponse = await anyWindow?.electronAPI?.apiFetch?.('/api/labs');
         if (!labsResponse?.ok || !labsResponse?.body) {
           console.warn('[App] Failed to fetch labs:', labsResponse);
           return;
@@ -132,7 +132,9 @@ const App: React.FC = () => {
 
   const RequireAuth: React.FC<{ children: React.ReactElement }> = ({ children }) => {
     const loc = useLocation();
-    if (!authToken) {
+    // Also check localStorage directly to avoid race with auth:state IPC broadcast
+    const effectiveToken = authToken || (typeof window !== 'undefined' ? window.localStorage.getItem('authToken') : null);
+    if (!effectiveToken) {
       return <Navigate to="/login" replace state={{ from: loc }} />;
     }
     return children;

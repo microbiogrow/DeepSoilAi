@@ -19,13 +19,6 @@ import { DatabaseServiceInterface } from './services/database-interface';
 import TenantDatabaseManager, { TenantContext } from './services/tenant-database-manager';
 import { AutoUpdaterService } from './services/auto-updater';
 import { initCloudSync, updateAuthToken, updateApiKey } from './services/cloudSync.js';
-// Supabase client for main-process auth (avoids renderer CORS)
-let SupabaseMainClient: any = null;
-try {
-  SupabaseMainClient = require('@supabase/supabase-js');
-} catch (e) {
-  console.warn('Supabase client not available in main process:', (e as Error).message);
-}
 
 // Create single, shared instances of our services
 const storageService = new StorageService();
@@ -384,18 +377,19 @@ async function loadPersistedRefreshToken(): Promise<string | null> {
 
 async function refreshAuthTokenWithRefreshToken(refreshToken: string, reason: 'startup' | 'timer' | 'manual'): Promise<{ ok: boolean; token?: string; error?: string }> {
   try {
-    if (!SupabaseMainClient) return { ok: false, error: 'Supabase client not loaded' };
-    const { url, anonKey } = resolveSupabaseEnv();
-    if (!url || !anonKey) return { ok: false, error: 'Supabase env missing' };
-
-    const client = SupabaseMainClient.createClient(url, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false }
+    const apiBase = resolveApiBase().replace(/\/$/, '');
+    const resp = await fetch(`${apiBase}/api/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
     });
-    const { data, error } = await client.auth.refreshSession({ refresh_token: refreshToken });
-    if (error) return { ok: false, error: error.message };
-
-    const newToken = data?.session?.access_token || null;
-    const newRefresh = data?.session?.refresh_token || null;
+    if (!resp.ok) {
+      const body = await resp.json().catch(() => ({}));
+      return { ok: false, error: body?.message || body?.details || `HTTP ${resp.status}` };
+    }
+    const session = await resp.json();
+    const newToken = session?.access_token || null;
+    const newRefresh = session?.refresh_token || null;
     if (!newToken) return { ok: false, error: 'No access token in refresh response' };
 
     AUTH_TOKEN = newToken;
@@ -515,14 +509,11 @@ function getDeviceFingerprint(): string {
 
 async function resolveActiveUserId(): Promise<string|null> {
   try {
-    if (AUTH_TOKEN && SupabaseMainClient) {
-      const { url, anonKey } = resolveSupabaseEnv();
-      if (url && anonKey) {
-        const client = SupabaseMainClient.createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-        const { data, error } = await client.auth.getUser(AUTH_TOKEN);
-        if (!error && data?.user?.id) {
-          return data.user.id as string;
-        }
+    if (AUTH_TOKEN) {
+      const parts = AUTH_TOKEN.split('.');
+      if (parts.length === 3) {
+        const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+        return payload.sub || null;
       }
     }
   } catch {}
@@ -2086,17 +2077,14 @@ function setupIpcHandlers(): void {
 
   async function processOutboxBatch() {
     try {
-      // Resolve active user id from Supabase token if available
+      // Resolve active user id from JWT (self-contained, no network call)
       let activeUserId: string | null = null;
       try {
-        if (AUTH_TOKEN && SupabaseMainClient) {
-          const { url, anonKey } = resolveSupabaseEnv();
-          if (url && anonKey) {
-            const client = SupabaseMainClient.createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-            const { data, error } = await client.auth.getUser(AUTH_TOKEN);
-            if (!error && data?.user?.id) {
-              activeUserId = data.user.id;
-            }
+        if (AUTH_TOKEN) {
+          const parts = AUTH_TOKEN.split('.');
+          if (parts.length === 3) {
+            const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+            activeUserId = payload.sub || null;
           }
         }
       } catch {
@@ -2151,13 +2139,10 @@ function setupIpcHandlers(): void {
       if (AUTH_TOKEN) {
         let email: string | null = null;
         try {
-          if (SupabaseMainClient) {
-            const { url, anonKey } = resolveSupabaseEnv();
-            if (url && anonKey) {
-              const client = SupabaseMainClient.createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-              const { data } = await client.auth.getUser(AUTH_TOKEN);
-              email = (data?.user?.email as string) || null;
-            }
+          const parts = AUTH_TOKEN.split('.');
+          if (parts.length === 3) {
+            const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+            email = payload.email || null;
           }
         } catch {
           // ignore user lookup errors
@@ -3194,18 +3179,22 @@ function setupIpcHandlers(): void {
     }
   });
 
-  // Supabase email/password sign-in via main process (avoid renderer CORS)
-  ipcMain.handle('supabase:sign-in-password', async (_event, params: { email: string; password: string; url: string; anonKey: string }) => {
+  // Email/password sign-in via backend auth proxy (avoids asar module resolution issues)
+  ipcMain.handle('supabase:sign-in-password', async (_event, params: { email: string; password: string; url?: string; anonKey?: string }) => {
     try {
-      if (!SupabaseMainClient) throw new Error('Supabase client not loaded');
-      const { email, password, url, anonKey } = params;
-      const client = SupabaseMainClient.createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { data, error } = await client.auth.signInWithPassword({ email, password });
-      if (error) {
-        return { ok: false, error: error.message };
+      const { email, password } = params;
+      const apiBase = resolveApiBase().replace(/\/$/, '');
+      const resp = await fetch(`${apiBase}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        return { ok: false, error: body?.message || body?.details || `HTTP ${resp.status}` };
       }
-      const token = data?.session?.access_token || null;
-      const refreshToken = data?.session?.refresh_token || null;
+      const token = body?.access_token || null;
+      const refreshToken = body?.refresh_token || null;
       if (refreshToken) {
         REFRESH_TOKEN = refreshToken;
         await persistRefreshToken(refreshToken);
@@ -3216,16 +3205,24 @@ function setupIpcHandlers(): void {
     }
   });
 
-  // Supabase getUser via main process (accepts optional JWT)
+  // Get user via JWT decode (no network call needed — token is self-contained)
   ipcMain.handle('supabase:get-user', async (_event, token?: string) => {
     try {
-      if (!SupabaseMainClient) throw new Error('Supabase client not loaded');
-      const { url, anonKey } = resolveSupabaseEnv();
-      if (!url || !anonKey) throw new Error('Supabase env missing');
-      const client = SupabaseMainClient.createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { data, error } = await client.auth.getUser(token);
-      if (error) return { ok: false, error: error.message };
-      return { ok: true, user: data.user || null };
+      const t = token || AUTH_TOKEN;
+      if (!t) return { ok: true, user: null };
+      const parts = t.split('.');
+      if (parts.length !== 3) return { ok: false, error: 'Invalid token format' };
+      const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+      return {
+        ok: true,
+        user: payload.sub ? {
+          id: payload.sub,
+          email: payload.email || null,
+          role: payload.role || null,
+          app_metadata: payload.app_metadata || {},
+          user_metadata: payload.user_metadata || {},
+        } : null,
+      };
     } catch (err) {
       return { ok: false, error: (err as Error).message };
     }

@@ -12,16 +12,17 @@ export async function login(email: string, password: string): Promise<LoginRespo
   const env: any = (import.meta as any)?.env || (anyWindow?.__appEnv) || {};
   const url = env?.VITE_SUPABASE_URL as string | undefined;
   const anon = env?.VITE_SUPABASE_ANON_KEY as string | undefined;
-  if (anyWindow?.electronAPI?.supabaseSignInPassword && url && anon) {
+  // Try IPC bridge — main process resolves its own env if url/anon are missing
+  if (anyWindow?.electronAPI?.supabaseSignInPassword) {
     const r = await anyWindow.electronAPI.supabaseSignInPassword(email, password, url, anon);
     if (r?.ok && r?.token) {
       return { token: r.token };
     }
     // Fall through to renderer client if main-process call fails
     if (r?.error) {
-      // If the error is from Supabase, retain message context; else proceed
       // eslint-disable-next-line no-console
       console.warn('Main-process sign-in failed:', r.error);
+      throw new Error(`Login failed: ${r.error}`);
     }
   }
   const supabase = getSupabase();

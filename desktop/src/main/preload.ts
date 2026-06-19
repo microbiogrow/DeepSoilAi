@@ -164,7 +164,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Cloud uploads
   uploadCloudFile: (bucket: string, path: string, filePath: string) => ipcRenderer.invoke('cloud:upload-file', { bucket, path, filePath }),
   uploadMediaById: (mediaId: string) => ipcRenderer.invoke('cloud:upload-media-by-id', mediaId),
-  supabaseSignInPassword: (email: string, password: string, url: string, anonKey: string) => ipcRenderer.invoke('supabase:sign-in-password', { email, password, url, anonKey }),
+  supabaseSignInPassword: (email: string, password: string, url?: string, anonKey?: string) => ipcRenderer.invoke('supabase:sign-in-password', { email, password, url, anonKey }),
   getSupabaseUser: (token?: string) => ipcRenderer.invoke('supabase:get-user', token),
   onOAuthCallback: (callback: (url: string) => void) => {
     ipcRenderer.on('oauth:callback', (_event, url: string) => callback(url));

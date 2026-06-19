@@ -120,6 +120,11 @@
     ],
     "extraResources": [
       {
+        "from": ".",
+        "to": ".",
+        "filter": [".env.local"]
+      },
+      {
         "from": "native/toupcam-addon/build/Release",
         "to": "native/toupcam-addon/build/Release",
         "filter": [
@@ -232,11 +237,6 @@
         }
       ]
     },
-    "publish": {
-      "provider": "github",
-      "owner": "microbiogrow",
-      "repo": "DeepSoilAI",
-      "releaseType": "release"
-    }
+    "publish": []
   }
 }
