@@ -38,17 +38,17 @@ function cursorStorageKey(): string {
 }
 
 export async function fetchDelta(params: { since?: string; cursor?: string; limit?: number } = {}): Promise<DeltaResponse> {
-  const search = new URLSearchParams();
-  if (params.since) search.set('since', params.since);
-  if (params.cursor) search.set('cursor', params.cursor);
-  if (params.limit) search.set('limit', String(params.limit));
-  const path = `/sync/delta?${search.toString()}`;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const anyWindow: any = window as any;
   if (anyWindow?.electronAPI?.apiFetch) {
-    const r = await anyWindow.electronAPI.apiFetch(path);
+    const body: Record<string, any> = { limit: params.limit || 100 };
+    if (params.since) body.since = params.since;
+    if (params.cursor) body.cursor = params.cursor;
+    const r = await anyWindow.electronAPI.apiFetch('/api/v1/sync/delta', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
     if (!r?.ok) {
-      // Extract detailed error info from response body
       const errorCode = r?.body?.error?.code || r?.body?.error || '';
       const errorMsg = r?.body?.error?.message || r?.body?.message || '';
       const detail = errorCode ? `${errorCode}: ${errorMsg}` : errorMsg;
@@ -56,9 +56,12 @@ export async function fetchDelta(params: { since?: string; cursor?: string; limi
     }
     return r.body as DeltaResponse;
   }
-  // Fallback to direct fetch in environments without preload bridge
-  const url = `${getApiBase()}${path}`;
-  const res = await fetch(url, { method: 'GET' });
+  const url = `${getApiBase()}/sync/delta`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ since: params.since, cursor: params.cursor, limit: params.limit || 100 }),
+  });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     throw new Error(`Delta fetch failed: ${res.status}${text ? ` — ${text}` : ''}`);

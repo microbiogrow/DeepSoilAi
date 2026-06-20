@@ -117,6 +117,7 @@ export function useSyncService(): [SyncState, SyncActions] {
   // --- Core sync: pull delta + flush outbox ---
   const syncNow = useCallback(async () => {
     if (syncInProgress.current) return;
+    if (!syncUserIdRef.current) return; // Don't sync before auth token is set
     syncInProgress.current = true;
     setLastError(null);
     let retryAfterRefresh = false;
@@ -278,12 +279,12 @@ export function useSyncService(): [SyncState, SyncActions] {
       // Do initial sync if we haven't synced recently
       const lastSync = localStorage.getItem(getSyncedAtKey());
       const stale = !lastSync || (Date.now() - new Date(lastSync).getTime()) > AUTOSYNC_INTERVAL_MS;
-      if (stale) {
+      if (stale && syncUserIdRef.current) {
         syncNow();
       }
 
       autoSyncTimer.current = setInterval(() => {
-        if (cloudStatus === 'connected') {
+        if (cloudStatus === 'connected' && syncUserIdRef.current) {
           syncNow();
         }
       }, AUTOSYNC_INTERVAL_MS);

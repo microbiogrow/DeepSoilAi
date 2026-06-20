@@ -2142,7 +2142,7 @@ function setupIpcHandlers(): void {
           const parts = AUTH_TOKEN.split('.');
           if (parts.length === 3) {
             const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-            email = payload.email || null;
+            email = payload.email || payload.user_metadata?.email || null;
           }
         } catch {
           // ignore user lookup errors
@@ -3213,11 +3213,12 @@ function setupIpcHandlers(): void {
       const parts = t.split('.');
       if (parts.length !== 3) return { ok: false, error: 'Invalid token format' };
       const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+      const email = payload.email || payload.user_metadata?.email || null;
       return {
         ok: true,
         user: payload.sub ? {
           id: payload.sub,
-          email: payload.email || null,
+          email,
           role: payload.role || null,
           app_metadata: payload.app_metadata || {},
           user_metadata: payload.user_metadata || {},
