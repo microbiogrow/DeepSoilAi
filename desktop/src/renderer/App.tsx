@@ -13,6 +13,7 @@ import Login from './pages/Login';
 import MonitoringWorkflow from './pages/MonitoringWorkflow';
 import Workspace from './pages/Workspace';
 import LabQueue from './pages/LabQueue';
+import { getSupabase } from './services/supabase';
 import { startHeartbeat, stopHeartbeat } from './services/heartbeatService';
 
 /**
@@ -25,6 +26,21 @@ const App: React.FC = () => {
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const anyWindow: any = window as any;
+
+    const bridgeSession = (token: string | null) => {
+      try {
+        if (token) {
+          window.localStorage.setItem('authToken', token);
+          anyWindow?.electronAPI?.setAuthToken?.(token);
+          setAuthToken(token);
+        } else {
+          window.localStorage.removeItem('authToken');
+          anyWindow?.electronAPI?.setAuthToken?.('');
+          setAuthToken(null);
+        }
+      } catch {}
+    };
+
     // Subscribe to auth state broadcasts for reactive routing
     anyWindow?.electronAPI?.onAuthState?.((info: { status: 'signed-in'|'signed-out'; token?: string|null }) => {
       try {
@@ -36,6 +52,23 @@ const App: React.FC = () => {
         }
       } catch {}
     });
+
+    let unsubscribe: (() => void) | undefined;
+    try {
+      const supabase = getSupabase();
+      supabase.auth.getSession().then(({ data }) => {
+        const token = data.session?.access_token || null;
+        if (token) bridgeSession(token);
+      }).catch(() => {});
+      const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_OUT') bridgeSession(null);
+        else if (session?.access_token) bridgeSession(session.access_token);
+      });
+      unsubscribe = () => { try { sub?.subscription?.unsubscribe?.(); } catch {} };
+    } catch {
+      // Supabase env missing - fallback to main-process token recovery below.
+    }
+
     // Recover token from main process on mount to avoid unexpected redirects
     anyWindow?.electronAPI?.getAuthToken?.().then((r: { token?: string|null }) => {
       const t = r?.token || null;
@@ -44,6 +77,8 @@ const App: React.FC = () => {
         setAuthToken(t);
       }
     }).catch(() => {});
+
+    return () => { if (unsubscribe) unsubscribe(); };
   }, []);
 
   // Initialize lab context and heartbeat when authenticated
