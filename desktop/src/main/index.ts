@@ -1921,153 +1921,130 @@ function setupIpcHandlers(): void {
       });
       const deleted = pending.filter((p: any) => p.op === 'deleted').map((p: any) => ({ id: p.entity_id, type: p.type, deletedAt: p.updated_at, version: p.version ?? 1, user_id: activeUserId || null }));
 
-      const buildSyncHeaders = (mode: 'jwt' | 'apiKey' | 'none'): Record<string, string> => {
+      const buildSyncHeaders = (mode: 'jwt' | 'apiKey' | 'farmKey', farmKey?: string): Record<string, string> => {
         const h: Record<string, string> = { 'Content-Type': 'application/json', 'X-Device-ID': getDeviceFingerprint() };
         if (mode === 'jwt' && AUTH_TOKEN) {
           h['Authorization'] = `Bearer ${AUTH_TOKEN}`;
         } else if (mode === 'apiKey' && API_KEY) {
           h['X-API-Key'] = API_KEY;
           h['Authorization'] = `ApiKey ${API_KEY}`;
+        } else if (mode === 'farmKey' && farmKey) {
+          h['X-API-Key'] = farmKey;
+          h['Authorization'] = `ApiKey ${farmKey}`;
         }
         return h;
       };
 
-      const authModes: Array<'jwt' | 'apiKey' | 'none'> = [];
-      if (AUTH_TOKEN) authModes.push('jwt');
-      if (API_KEY) authModes.push('apiKey');
-      if (authModes.length === 0) authModes.push('none');
+      // Determine auth strategy per item: if item has a farm_id with a known connection
+      // that has autoSubmit=true, AND the lab has no connected farms with autoSubmit on, 
+      // skip auto-sync. Items without farm_id use lab JWT/API key.
+      // Strategy: group by farm, send one batch per farm.
 
-      let resp: Response | null = null;
-      let authModeUsed: 'jwt' | 'apiKey' | 'none' = authModes[0];
-      for (const mode of authModes) {
-        authModeUsed = mode;
-        const candidateResp = await fetch(`${API_BASE}/sync/changes`, {
-          method: 'POST',
-          headers: buildSyncHeaders(mode),
-          body: JSON.stringify({ created, updated, deleted })
-        });
+      const defaultAuthModes: Array<'jwt' | 'apiKey'> = [];
+      if (AUTH_TOKEN) defaultAuthModes.push('jwt');
+      if (API_KEY) defaultAuthModes.push('apiKey');
 
-        // If this auth mode fails auth and we have another mode, try the next one.
-        if ((candidateResp.status === 401 || candidateResp.status === 403) && mode !== authModes[authModes.length - 1]) {
-          console.warn(`⚠️ Outbox worker (${tenantKey}): auth failed with ${mode}, retrying with fallback auth mode`);
-          continue;
-        }
+      // Separate items into farm-key groups and default group
+      const itemToFarmKey = new Map<string, { key: string; connId: string }>();
+      const defaultItems: any[] = [];
+      const farmGroupItems = new Map<string, any[]>();
 
-        resp = candidateResp;
-        break;
-      }
-
-      if (!resp) {
-        throw new Error('No response from /sync/changes after auth attempts');
-      }
-
-      if (resp.status === 200) {
-        // Parse response to extract accepted counts and any entity updates
-        const body = await resp.json().catch(() => ({ accepted: { created: 0, updated: 0, deleted: 0 }, message: 'OK' }));
-        const acceptedCounts = body.accepted || { created: 0, updated: 0, deleted: 0 };
-        console.log(`✅ Outbox worker (${tenantKey}): accepted ${acceptedCounts.created} created, ${acceptedCounts.updated} updated, ${acceptedCounts.deleted} deleted (auth: ${authModeUsed})`);
-
-        const acceptedCreatedIds = new Set<string>((body.accepted?.created || []).map((id: unknown) => String(id)));
-        const acceptedUpdatedIds = new Set<string>((body.accepted?.updated || []).map((id: unknown) => String(id)));
-        const acceptedDeletedIds = new Set<string>((body.accepted?.deleted || []).map((id: unknown) => String(id)));
-
-        const acceptedOutboxRows = pending.filter((p: any) => {
-          const entityId = String(p.entity_id);
-          if (p.op === 'created') return acceptedCreatedIds.has(entityId);
-          if (p.op === 'updated') return acceptedUpdatedIds.has(entityId);
-          if (p.op === 'deleted') return acceptedDeletedIds.has(entityId);
-          return false;
-        });
-
-        const unacceptedOutboxRows = pending.filter((p: any) => !acceptedOutboxRows.some((a: any) => a.id === p.id));
-        
-        // If server returns detailed entity updates (future enhancement), apply them
-        if (body.entities && Array.isArray(body.entities)) {
-          for (const entity of body.entities) {
-            try {
-              if (entity.type === 'sample' && entity.id && entity.version) {
-                // Update local sample with server-assigned version
-                const existing = await service.getSample(entity.id);
-                if (existing) {
-                  await service.updateSample(entity.id, {
-                    version: entity.version,
-                    sync_status: 'synced',
-                    last_synced_at: new Date().toISOString()
-                  });
-                }
-              }
-              // Add similar handlers for slide/frame/media when needed
-            } catch (updateErr) {
-              console.warn(`⚠️ Failed to apply server entity update for ${entity.type} ${entity.id}:`, updateErr);
+      for (const p of pending) {
+        const farmId = p.payload?.farm_id;
+        if (farmId) {
+          const conn = FarmConnections.getConnectionByOwner(farmId);
+          if (conn && conn.apiKey) {
+            // Only auto-sync if autoSubmit is true
+            if (!conn.autoSubmit) {
+              // Skip — hold for manual send
+              continue;
             }
+            const key = conn.apiKey;
+            itemToFarmKey.set(p.entity_id, { key, connId: conn.id });
+            if (!farmGroupItems.has(key)) farmGroupItems.set(key, []);
+            farmGroupItems.get(key)!.push(p);
+            continue;
           }
         }
-        
-        if (acceptedOutboxRows.length > 0) {
-          await service.markOutboxResult(acceptedOutboxRows.map((p: any) => p.id), 'sent');
-        }
+        // No farm context — use default auth
+        defaultItems.push(p);
+      }
 
-        if (unacceptedOutboxRows.length > 0) {
-          for (const row of unacceptedOutboxRows) {
-            // keep pending for retry, but annotate error for visibility
+      if (defaultAuthModes.length === 0 && farmGroupItems.size === 0) {
+        return; // no auth available, no farm keys — can't send anything
+      }
+
+      // Collate into groups
+      const groups: Array<{ label: string; items: any[]; authMode: 'jwt' | 'apiKey' | 'farmKey'; farmKey?: string }> = [];
+      if (defaultItems.length > 0) {
+        groups.push({ label: 'default', items: defaultItems, authMode: defaultAuthModes[0] || 'apiKey' });
+      }
+      for (const [key, items] of farmGroupItems) {
+        groups.push({ label: `farm-key:${key.slice(0,12)}`, items, authMode: 'farmKey', farmKey: key });
+      }
+
+      let totalAccepted = 0;
+      let totalUnaccepted = 0;
+
+      for (const group of groups) {
+        const groupItems = group.items;
+        if (groupItems.length === 0) continue;
+
+        const gCreated = groupItems.filter((p: any) => p.op === 'created').map((p: any) => {
+          const data = { ...(p.payload || {}) };
+          if (activeUserId && !data.user_id) data.user_id = activeUserId;
+          return { id: p.entity_id, type: p.type, updatedAt: p.updated_at, version: p.version ?? 1, data };
+        });
+        const gUpdated = groupItems.filter((p: any) => p.op === 'updated').map((p: any) => {
+          const data = { ...(p.payload || {}) };
+          if (activeUserId && !data.user_id) data.user_id = activeUserId;
+          return { id: p.entity_id, type: p.type, updatedAt: p.updated_at, version: p.version ?? 1, data };
+        });
+        const gDeleted = groupItems.filter((p: any) => p.op === 'deleted').map((p: any) => ({ id: p.entity_id, type: p.type, deletedAt: p.updated_at, version: p.version ?? 1, user_id: activeUserId || null }));
+
+        const headers = buildSyncHeaders(group.authMode, group.farmKey);
+        const resp = await fetch(`${API_BASE}/sync/changes`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ created: gCreated, updated: gUpdated, deleted: gDeleted }),
+        });
+
+        if (resp.status === 200) {
+          const body = await resp.json().catch(() => ({ accepted: { created: 0, updated: 0, deleted: 0 }, message: 'OK' }));
+          const acc = body.accepted || { created: 0, updated: 0, deleted: 0 };
+          const acceptedIds = new Set<string>([...(acc.created || []), ...(acc.updated || []), ...(acc.deleted || [])].map(String));
+          const acceptedRows = groupItems.filter((p: any) => acceptedIds.has(String(p.entity_id)));
+          const unacceptedRows = groupItems.filter((p: any) => !acceptedIds.has(String(p.entity_id)));
+
+          if (acceptedRows.length > 0) {
+            await service.markOutboxResult(acceptedRows.map((p: any) => p.id), 'sent');
+            // Increment sample count on farm connection
+            if (group.farmKey) {
+              for (const p of acceptedRows) {
+                if (p.type === 'sample') {
+                  const info = itemToFarmKey.get(p.entity_id);
+                  if (info) FarmConnections.incrementSampleCount(info.connId);
+                }
+              }
+            }
+          }
+          for (const row of unacceptedRows) {
             await service.markOutboxResult([row.id], 'error', 'SYNC_NOT_ACCEPTED_BY_SERVER');
             await service.retryOutboxItem(row.id);
           }
-          console.warn(`⚠️ Outbox worker (${tenantKey}): ${unacceptedOutboxRows.length} item(s) not accepted by server; kept for retry`);
+          totalAccepted += acceptedRows.length;
+          totalUnaccepted += unacceptedRows.length;
+          console.log(`🛰️ Outbox ${group.label}: accepted ${acceptedRows.length}, unaccepted ${unacceptedRows.length} (auth: ${group.authMode})`);
+        } else {
+          const text = await resp.text().slice(0, 200);
+          await service.markOutboxResult(groupItems.map((p: any) => p.id), 'error', `HTTP ${resp.status}: ${text}`);
+          totalUnaccepted += groupItems.length;
+          console.warn(`⚠️ Outbox ${group.label}: failed with ${resp.status}`);
         }
-
-        await service.incrementMetric?.('successes', acceptedOutboxRows.length);
-        await service.appendMetricsRun?.({ ts: new Date().toISOString(), batch_size: pending.length, status: unacceptedOutboxRows.length > 0 ? 'partial' : 'ok', attempts: 1, successes: acceptedOutboxRows.length, conflicts: 0, errors: unacceptedOutboxRows.length, auth_errors: 0 });
-      } else if (resp.status === 409) {
-        const body = await resp.json().catch(() => ({ message: 'Conflict' }));
-        const conflicts = body.conflicts || [];
-        await service.markOutboxResult(pending.map((p: any) => p.id), 'conflict', body.message || 'Conflict');
-        for (const c of conflicts) {
-          await service.addConflict(c.type, c.id, c.clientVersion ?? null, c.serverVersion ?? null, c.message || 'STALE_WRITE', c.clientData || null);
-        }
-        await service.incrementMetric?.('conflicts', conflicts.length || pending.length);
-        await service.appendMetricsRun?.({ ts: new Date().toISOString(), batch_size: pending.length, status: 'conflict', attempts: 1, successes: 0, conflicts: conflicts.length || pending.length, errors: 0, auth_errors: 0 });
-      } else if (resp.status === 401 || resp.status === 403) {
-        const text = await resp.text();
-        await service.markOutboxResult(pending.map((p: any) => p.id), 'error', `AUTH_REQUIRED ${resp.status} (${authModeUsed}): ${text}`);
-        await service.incrementMetric?.('auth_errors', 1);
-        await service.appendMetricsRun?.({ ts: new Date().toISOString(), batch_size: pending.length, status: 'auth', attempts: 1, successes: 0, conflicts: 0, errors: 0, auth_errors: 1 });
-        try {
-          const windows = BrowserWindow.getAllWindows();
-          windows.forEach(win => {
-            win.webContents.send('auth:required', { status: resp.status, message: 'Authentication required for sync writes' });
-          });
-        } catch (broadcastErr) {
-          console.warn('⚠️ Failed to broadcast auth:required:', broadcastErr);
-        }
-      } else if (resp.status === 402 || resp.status === 429) {
-        // Quota exceeded or rate limited
-        const body = await resp.json().catch(() => ({ error: 'QUOTA_EXCEEDED' }));
-        const errorMsg = body.error === 'QUOTA_EXCEEDED' 
-          ? `Free tier limited to ${body.max_allowed || 3} samples. Upgrade for unlimited samples.`
-          : body.message || 'Rate limit exceeded';
-        await service.markOutboxResult(pending.map((p: any) => p.id), 'error', errorMsg);
-        await service.incrementMetric?.('errors', 1);
-        try {
-          const windows = BrowserWindow.getAllWindows();
-          windows.forEach(win => {
-            win.webContents.send('sync:quota-exceeded', { 
-              error: body.error,
-              message: errorMsg,
-              currentCount: body.current_count,
-              maxAllowed: body.max_allowed,
-              upgradeUrl: body.upgrade_url || 'https://deepsoilai.com/pricing'
-            });
-          });
-        } catch (broadcastErr) {
-          console.warn('⚠️ Failed to broadcast quota error:', broadcastErr);
-        }
-      } else {
-        const text = await resp.text();
-        await service.markOutboxResult(pending.map((p: any) => p.id), 'error', `HTTP ${resp.status}: ${text}`);
-        await service.incrementMetric?.('errors', 1);
-        await service.appendMetricsRun?.({ ts: new Date().toISOString(), batch_size: pending.length, status: 'error', attempts: 1, successes: 0, conflicts: 0, errors: 1, auth_errors: 0 });
       }
+
+      await service.incrementMetric?.('successes', totalAccepted);
+      await service.appendMetricsRun?.({ ts: new Date().toISOString(), batch_size: pending.length, status: totalUnaccepted > 0 ? 'partial' : 'ok', attempts: 1, successes: totalAccepted, conflicts: 0, errors: totalUnaccepted, auth_errors: 0 });
       await service.setLastOutboxRun?.();
     } catch (err) {
       console.error(`Outbox worker error (${tenantKey}):`, err);

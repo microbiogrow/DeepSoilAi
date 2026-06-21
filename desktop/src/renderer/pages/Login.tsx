@@ -355,6 +355,25 @@ const Login: React.FC = () => {
         </div>
       </form>
 
+      {/* Skip sign-in — enter API-key-only mode for lab use */}
+      <div className="mt-4 pt-4 border-t" style={{ borderColor: theme.colors.border.primary }}>
+        <p className="text-xs mb-2" style={{ color: theme.colors.text.secondary }}>
+          Running as a lab? You don&apos;t need to sign in. Add farm API keys in Settings.
+        </p>
+        <button
+          type="button"
+          className="px-4 py-2 rounded text-sm w-full"
+          style={{ backgroundColor: theme.colors.surface.primary, border: `1px solid ${theme.colors.border.primary}`, color: theme.colors.text.primary }}
+          onClick={() => {
+            logEvent('skip-signin');
+            const from = (location.state as any)?.from?.pathname || '/';
+            navigate(from, { replace: true });
+          }}
+        >
+          Skip for now — Use Farm Keys
+        </button>
+      </div>
+
       <div className="mt-3 text-sm" style={{ color: theme.colors.text.secondary }}>
         Status: <span className="font-medium" style={{ color: theme.colors.text.primary }}>{status || (token ? 'Signed in' : 'Not signed in')}</span>
         {oauthStatus && <div className="mt-1 text-xs" style={{ color: theme.colors.text.secondary }}>{oauthStatus}</div>}

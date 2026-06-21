@@ -14,6 +14,7 @@ interface FarmConnection {
   verifiedAt: string;
   createdAt: string;
   activeSampleCount: number;
+  autoSubmit: boolean;
 }
 
 const SCOPE_LABELS: Record<string, string> = {
@@ -85,14 +86,38 @@ const ConnectedFarms: React.FC = () => {
     }
   };
 
+  const toggleAutoSubmit = async (id: string, current: boolean) => {
+    try {
+      const res = await api().updateFarmConnection?.(id, { autoSubmit: !current });
+      if (res?.ok) loadConnections();
+    } catch { /* ignore */ }
+  };
+
+  const handleSendNow = async (id: string, label: string) => {
+    if (!confirm(`Manually send all pending samples and media for "${label}" to the cloud?`)) return;
+    setStatus(`Sending data for ${label}...`);
+    try {
+      await api().flushOutboxNow?.();
+      setStatus(`Send requested for ${label}.`);
+      setTimeout(() => setStatus(''), 3000);
+    } catch (e: unknown) {
+      setStatus(`Error: ${(e as Error).message}`);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      {/* ── Connected Farms List ── */}
+      {/* ── Header ── */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-base font-semibold" style={{ color: theme.colors.text.primary }}>
-            Connected Farms ({connections.length})
-          </h3>
+          <div>
+            <h3 className="text-base font-semibold" style={{ color: theme.colors.text.primary }}>
+              Connected Farms ({connections.length})
+            </h3>
+            <p className="text-xs mt-0.5" style={{ color: theme.colors.text.secondary }}>
+              Paste farmer API keys here. Samples are routed to the correct farm for results delivery.
+            </p>
+          </div>
           {!isAdding && connections.length < 50 && (
             <button
               type="button"
@@ -104,11 +129,53 @@ const ConnectedFarms: React.FC = () => {
             </button>
           )}
         </div>
-        <p className="text-xs mb-3" style={{ color: theme.colors.text.secondary }}>
-          Paste an API key from a farmer to connect. Your lab can service multiple
-          farms — samples are automatically routed to the correct farm account.
-        </p>
 
+        {/* ── Add Farm Form ── */}
+        {isAdding && (
+          <div className="mb-4 p-4 rounded border" style={{ borderColor: '#f59e0b', backgroundColor: '#fffbeb' }}>
+            <h4 className="text-sm font-semibold mb-2" style={{ color: '#92400e' }}>
+              Connect New Farm
+            </h4>
+            <div className="space-y-2">
+              <input
+                type="text"
+                value={newLabel}
+                onChange={(e) => setNewLabel(e.target.value)}
+                placeholder="Farm name (e.g. Green Acres)"
+                className="w-full px-3 py-2 rounded border text-sm"
+                style={{ borderColor: '#d97706', backgroundColor: '#fff', color: '#000' }}
+              />
+              <input
+                type="text"
+                value={newKey}
+                onChange={(e) => setNewKey(e.target.value)}
+                placeholder="Paste farmer's API key (dsa_k_live_...)"
+                className="w-full px-3 py-2 rounded border text-sm font-mono"
+                style={{ borderColor: '#d97706', backgroundColor: '#fff', color: '#000' }}
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className="px-4 py-2 rounded text-sm"
+                  style={{ backgroundColor: '#d97706', color: '#fff' }}
+                >
+                  Verify & Connect
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setIsAdding(false); setNewLabel(''); setNewKey(''); }}
+                  className="px-4 py-2 rounded border text-sm"
+                  style={{ borderColor: '#d1d5db', color: '#6b7280' }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Connection List ── */}
         {loading ? (
           <div className="text-xs" style={{ color: theme.colors.text.secondary }}>Loading...</div>
         ) : connections.length === 0 ? (
@@ -138,6 +205,7 @@ const ConnectedFarms: React.FC = () => {
                 className="p-3 rounded border"
                 style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.secondary }}
               >
+                {/* Row 1: Name + actions */}
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="font-medium text-sm" style={{ color: theme.colors.text.primary }}>
@@ -156,12 +224,13 @@ const ConnectedFarms: React.FC = () => {
                     Remove
                   </button>
                 </div>
+
+                {/* Row 2: Key + stats */}
                 <div className="mt-1 text-xs" style={{ color: theme.colors.text.secondary }}>
-                  Key: {conn.apiKey.slice(0, 12)}...{conn.apiKey.slice(-8)} &middot;
-                  Samples: {conn.activeSampleCount} &middot;
-                  Added: {new Date(conn.createdAt).toLocaleDateString()}
-                  {conn.verifiedAt && ` · Verified: ${new Date(conn.verifiedAt).toLocaleDateString()}`}
+                  Key: {conn.apiKey.slice(0, 12)}...{conn.apiKey.slice(-8)} · Samples: {conn.activeSampleCount} · Added: {new Date(conn.createdAt).toLocaleDateString()}
                 </div>
+
+                {/* Row 3: Scopes */}
                 <div className="mt-1 flex flex-wrap gap-1">
                   {conn.scopes.map((s: string) => (
                     <span
@@ -173,56 +242,35 @@ const ConnectedFarms: React.FC = () => {
                     </span>
                   ))}
                 </div>
+
+                {/* Row 4: Auto-submit toggle + Send Now */}
+                <div className="mt-2 flex items-center gap-3">
+                  <label className="flex items-center gap-1.5 text-xs cursor-pointer" style={{ color: theme.colors.text.secondary }}>
+                    <input
+                      type="checkbox"
+                      checked={conn.autoSubmit}
+                      onChange={() => toggleAutoSubmit(conn.id, conn.autoSubmit)}
+                      className="h-3.5 w-3.5"
+                    />
+                    Auto-submit
+                  </label>
+                  <span className="text-xs" style={{ color: theme.colors.text.secondary }}>
+                    {conn.autoSubmit ? 'Samples sync automatically' : 'Manual send only'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleSendNow(conn.id, conn.farmLabel)}
+                    className="px-2 py-1 rounded border text-xs font-medium"
+                    style={{ borderColor: theme.colors.border.primary, color: theme.colors.text.primary }}
+                  >
+                    Send to Cloud
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         )}
       </div>
-
-      {/* ── Add Farm Form ── */}
-      {isAdding && (
-        <div className="p-4 rounded border" style={{ borderColor: '#f59e0b', backgroundColor: '#fffbeb' }}>
-          <h4 className="text-sm font-semibold mb-2" style={{ color: '#92400e' }}>
-            Connect New Farm
-          </h4>
-          <div className="space-y-2">
-            <input
-              type="text"
-              value={newLabel}
-              onChange={(e) => setNewLabel(e.target.value)}
-              placeholder="Farm name (e.g. Green Acres)"
-              className="w-full px-3 py-2 rounded border text-sm"
-              style={{ borderColor: '#d97706', backgroundColor: '#fff', color: '#000' }}
-            />
-            <input
-              type="text"
-              value={newKey}
-              onChange={(e) => setNewKey(e.target.value)}
-              placeholder="Paste farmer's API key (dsa_k_live_...)"
-              className="w-full px-3 py-2 rounded border text-sm font-mono"
-              style={{ borderColor: '#d97706', backgroundColor: '#fff', color: '#000' }}
-            />
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleAdd}
-                className="px-4 py-2 rounded text-sm"
-                style={{ backgroundColor: '#d97706', color: '#fff' }}
-              >
-                Verify & Connect
-              </button>
-              <button
-                type="button"
-                onClick={() => { setIsAdding(false); setNewLabel(''); setNewKey(''); }}
-                className="px-4 py-2 rounded border text-sm"
-                style={{ borderColor: '#d1d5db', color: '#6b7280' }}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {status && (
         <div

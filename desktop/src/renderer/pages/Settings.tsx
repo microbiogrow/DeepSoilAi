@@ -300,19 +300,18 @@ const Settings: React.FC = () => {
                 API Keys &amp; Farm Connections
               </h2>
               <p className="mb-6 text-sm" style={{ color: theme.colors.text.secondary }}>
-                Manage API keys and farm connections. Farmers generate keys to share with labs.
-                Labs connect to multiple farms by entering their keys.
+                Farmers generate keys on the cloud web app and share them with labs.
+                Labs add farmers&apos; keys here to route samples to the correct account.
               </p>
 
-              {/* Two-column layout: My Keys | Connected Farms */}
+              {/* Two-column: Lab Key (read-only) | Connected Farms (add/manage) */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="p-4 rounded border" style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.secondary }}>
                   <h3 className="text-base font-semibold mb-3" style={{ color: theme.colors.text.primary }}>
-                    🔑 Your Keys (Generate &amp; Share)
+                    🔑 Your Keys
                   </h3>
                   <p className="text-xs mb-3" style={{ color: theme.colors.text.secondary }}>
-                    Generate API keys to give to labs or partners. Each key has limited scopes
-                    and can be revoked at any time.
+                    Keys generated on the cloud web app. Manage and revoke here.
                   </p>
                   <ApiKeyManager />
                 </div>

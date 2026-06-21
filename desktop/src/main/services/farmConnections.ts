@@ -22,6 +22,7 @@ export interface FarmConnection {
   verifiedAt: string; // ISO timestamp of last verification
   createdAt: string; // when this connection was added
   activeSampleCount: number; // rough counter of samples routed through this key
+  autoSubmit: boolean; // auto-sync samples? (default false — manual send only)
 }
 
 interface ConnectionStoreData {
@@ -88,13 +89,14 @@ export function getConnectionByKey(apiKey: string): FarmConnection | undefined {
   return load().connections.find((c) => c.apiKey === apiKey);
 }
 
-export function addConnection(conn: Omit<FarmConnection, 'id' | 'createdAt' | 'activeSampleCount'>): FarmConnection {
+export function addConnection(conn: Omit<FarmConnection, 'id' | 'createdAt' | 'activeSampleCount' | 'autoSubmit'> & { autoSubmit?: boolean }): FarmConnection {
   const data = load();
   const newConn: FarmConnection = {
     ...conn,
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
     activeSampleCount: 0,
+    autoSubmit: conn.autoSubmit ?? false, // default OFF — manual sends only
   };
   data.connections.push(newConn);
   save(data);
@@ -110,7 +112,7 @@ export function removeConnection(id: string): boolean {
   return true;
 }
 
-export function updateConnection(id: string, patch: Partial<Pick<FarmConnection, 'farmLabel' | 'scopes' | 'verifiedAt'>>): FarmConnection | null {
+export function updateConnection(id: string, patch: Partial<Pick<FarmConnection, 'farmLabel' | 'scopes' | 'verifiedAt' | 'autoSubmit'>>): FarmConnection | null {
   const data = load();
   const conn = data.connections.find((c) => c.id === id);
   if (!conn) return null;
