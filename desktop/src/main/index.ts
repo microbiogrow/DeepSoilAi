@@ -2036,7 +2036,7 @@ function setupIpcHandlers(): void {
           totalUnaccepted += unacceptedRows.length;
           console.log(`🛰️ Outbox ${group.label}: accepted ${acceptedRows.length}, unaccepted ${unacceptedRows.length} (auth: ${group.authMode})`);
         } else {
-          const text = await resp.text().slice(0, 200);
+          const text = (await resp.text()).slice(0, 200);
           await service.markOutboxResult(groupItems.map((p: any) => p.id), 'error', `HTTP ${resp.status}: ${text}`);
           totalUnaccepted += groupItems.length;
           console.warn(`⚠️ Outbox ${group.label}: failed with ${resp.status}`);
