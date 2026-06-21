@@ -4,10 +4,11 @@ import CameraSettingsComponent from '../components/CameraSettings';
 import StorageSettings from '../components/StorageSettings';
 import EquipmentSettingsPanel from '../components/EquipmentSettingsPanel';
 import AccountPanel from '../components/AccountPanel';
+import ApiKeyManager from '../components/ApiKeyManager';
 
 const Settings: React.FC = () => {
   const { theme, toggleTheme, themeName } = useTheme();
-  const [activeTab, setActiveTab] = useState<'camera' | 'general' | 'storage'>('camera');
+  const [activeTab, setActiveTab] = useState<'camera' | 'general' | 'storage' | 'api-keys'>('camera');
   const [microscopeSettings, setMicroscopeSettings] = useState<any>({});
   const anyWindow = window as any;
   const [apiKeyPresent, setApiKeyPresent] = useState<boolean>(false);
@@ -33,6 +34,7 @@ const Settings: React.FC = () => {
     { id: 'camera', label: 'Camera', icon: '📷' },
     { id: 'general', label: 'General', icon: '⚙️' },
     { id: 'storage', label: 'Storage', icon: '💾' },
+    { id: 'api-keys', label: 'API Keys', icon: '🔑' },
   ];
 
   return (
@@ -289,6 +291,19 @@ const Settings: React.FC = () => {
 
           {activeTab === 'storage' && (
             <StorageSettings />
+          )}
+
+          {activeTab === 'api-keys' && (
+            <div>
+              <h2 className="text-xl font-semibold mb-4" style={{ color: theme.colors.text.primary }}>
+                API Keys
+              </h2>
+              <p className="mb-6 text-sm" style={{ color: theme.colors.text.secondary }}>
+                Generate API keys to let labs or partners connect to your account
+                securely. Keys have limited scopes and can be revoked anytime.
+              </p>
+              <ApiKeyManager />
+            </div>
           )}
         </div>
       </div>

@@ -161,6 +161,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   removeApiKey: () => ipcRenderer.invoke('api:remove-key'),
   getApiBase: () => ipcRenderer.invoke('api:get-base'),
   apiFetch: (path: string, options?: { method?: string; headers?: Record<string,string>; body?: string }) => ipcRenderer.invoke('api:fetch', path, options),
+  // API Key management (user-facing, generates dsa_k_* keys for lab/farm connections)
+  generateApiKey: (params?: { label?: string; scopes?: string[]; expiresInDays?: number }) => ipcRenderer.invoke('api-keys:generate', params || {}),
+  listApiKeys: () => ipcRenderer.invoke('api-keys:list'),
+  revokeApiKey: (keyId: string) => ipcRenderer.invoke('api-keys:revoke', keyId),
+  verifyApiKey: (apiKey: string) => ipcRenderer.invoke('api-keys:verify', apiKey),
   // Cloud uploads
   uploadCloudFile: (bucket: string, path: string, filePath: string) => ipcRenderer.invoke('cloud:upload-file', { bucket, path, filePath }),
   uploadMediaById: (mediaId: string) => ipcRenderer.invoke('cloud:upload-media-by-id', mediaId),

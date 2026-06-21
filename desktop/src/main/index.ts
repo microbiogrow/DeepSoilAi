@@ -3265,6 +3265,89 @@ function setupIpcHandlers(): void {
       throw error;
     }
   });
+  // ── API Key Management IPC Handlers ──────────────────────────────────────
+
+  // Generate a new API key for the authenticated user
+  ipcMain.handle('api-keys:generate', async (_event, params: { label?: string; scopes?: string[]; expiresInDays?: number }) => {
+    try {
+      const token = AUTH_TOKEN;
+      if (!token) return { ok: false, error: 'Not authenticated' };
+      const base = resolveApiBase().replace(/\/$/, '');
+      const resp = await fetch(`${base}/api/keys/generate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(params),
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        return { ok: false, error: body?.message || body?.error || `HTTP ${resp.status}` };
+      }
+      return { ok: true, key: body };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message };
+    }
+  });
+
+  // List all API keys for the authenticated user
+  ipcMain.handle('api-keys:list', async () => {
+    try {
+      const token = AUTH_TOKEN;
+      if (!token) return { ok: false, error: 'Not authenticated', keys: [] };
+      const base = resolveApiBase().replace(/\/$/, '');
+      const resp = await fetch(`${base}/api/keys`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        return { ok: false, error: body?.error || `HTTP ${resp.status}`, keys: [] };
+      }
+      return { ok: true, keys: body.keys || [] };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message, keys: [] };
+    }
+  });
+
+  // Revoke (delete) an API key
+  ipcMain.handle('api-keys:revoke', async (_event, keyId: string) => {
+    try {
+      const token = AUTH_TOKEN;
+      if (!token) return { ok: false, error: 'Not authenticated' };
+      const base = resolveApiBase().replace(/\/$/, '');
+      const resp = await fetch(`${base}/api/keys/${keyId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        return { ok: false, error: body?.message || body?.error || `HTTP ${resp.status}` };
+      }
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message };
+    }
+  });
+
+  // Verify an API key (public — no auth required; used when connecting to another user's key)
+  ipcMain.handle('api-keys:verify', async (_event, apiKey: string) => {
+    try {
+      const base = resolveApiBase().replace(/\/$/, '');
+      const resp = await fetch(`${base}/api/keys/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: apiKey }),
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        return { ok: false, error: body?.message || body?.error || `HTTP ${resp.status}` };
+      }
+      return { ok: true, info: body };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message };
+    }
+  });
 }
 
 /**
