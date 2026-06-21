@@ -522,14 +522,17 @@ async function resolveActiveUserId(): Promise<string|null> {
 }
 
 // Internal helper to perform cloud upload of a local file for a given bucket/path
-async function performCloudUpload(bucket: string, destPath: string, filePath: string): Promise<{ ok: boolean; path?: string; error?: string }>{
+async function performCloudUpload(bucket: string, destPath: string, filePath: string, farmKey?: string): Promise<{ ok: boolean; path?: string; error?: string }>{
   try {
     const fileStat = await fs.promises.stat(filePath);
     const expectedSizeBytes = Math.max(0, Number(fileStat.size || 0));
     const base = resolveApiBase().replace(/\/$/, '');
     const authHeaders: Record<string,string> = {};
-    // Prefer scoped API key for storage uploads when available; JWT remains fallback
-    if (API_KEY) {
+    // Prefer farm-specific API key for media uploads (routes to sample owner's account)
+    if (farmKey) {
+      authHeaders['X-API-Key'] = farmKey;
+      authHeaders['Authorization'] = `ApiKey ${farmKey}`;
+    } else if (API_KEY) {
       authHeaders['X-API-Key'] = API_KEY;
       authHeaders['Authorization'] = `ApiKey ${API_KEY}`;
     } else if (AUTH_TOKEN) {
@@ -641,12 +644,16 @@ async function linkUploadedMedia(params: {
   gridPosition?: string | null;
   depthLevel?: number | null;
   mediaNumber?: number | null;
+  farmKey?: string;
 }): Promise<{ ok: boolean; error?: string }>{
   try {
     const base = resolveApiBase().replace(/\/$/, '');
     const authHeaders: Record<string,string> = {};
-    // Prefer scoped API key for media linking when available; JWT remains fallback
-    if (API_KEY) {
+    // Prefer farm-specific API key for media linking (routes to sample owner's account)
+    if (params.farmKey) {
+      authHeaders['X-API-Key'] = params.farmKey;
+      authHeaders['Authorization'] = `ApiKey ${params.farmKey}`;
+    } else if (API_KEY) {
       authHeaders['X-API-Key'] = API_KEY;
       authHeaders['Authorization'] = `ApiKey ${API_KEY}`;
     } else if (AUTH_TOKEN) {
@@ -1469,10 +1476,19 @@ function setupIpcHandlers(): void {
       const bucket = resolveMediaBucket();
       const userId = await resolveActiveUserId();
       const cloudPath = buildCloudMediaPath({ filename: created.filename, sampleId: created.sampleId, slideId: created.slideId, gridPosition: created.gridPosition, depthLevel: created.depthLevel }, userId);
+      // Resolve farm key from sample context so media goes to the sample OWNER's account
+      let farmKey: string | undefined;
+      try {
+        const sample = await databaseService.getSample(created.sampleId);
+        if (sample && (sample as any).farm_id) {
+          const conn = FarmConnections.getConnectionByOwner((sample as any).farm_id);
+          if (conn) farmKey = conn.apiKey;
+        }
+      } catch { /* best-effort */ }
       // Automatic background upload to cloud
       try {
         const destPath = cloudPath;
-        const res = await performCloudUpload(bucket, destPath, created.filePath);
+        const res = await performCloudUpload(bucket, destPath, created.filePath, farmKey);
         const windows = BrowserWindow.getAllWindows();
         windows.forEach(win => {
           win.webContents.send('media:upload-status', { id: created.id, ok: res.ok, path: res.path || destPath, error: res.error || null });
@@ -1491,7 +1507,8 @@ function setupIpcHandlers(): void {
             slideId: created.slideId,
             gridPosition: created.gridPosition,
             depthLevel: created.depthLevel,
-            mediaNumber: created.mediaNumber
+            mediaNumber: created.mediaNumber,
+            farmKey,
           });
           const windows2 = BrowserWindow.getAllWindows();
           windows2.forEach(win => {
@@ -1547,7 +1564,16 @@ function setupIpcHandlers(): void {
       const bucket = resolveMediaBucket();
       const userId = await resolveActiveUserId();
       const destPath = buildCloudMediaPath({ filename: media.filename, sampleId: media.sampleId, slideId: media.slideId, gridPosition: media.gridPosition, depthLevel: media.depthLevel }, userId);
-      const res = await performCloudUpload(bucket, destPath, media.filePath);
+      // Resolve farm key from sample context
+      let farmKey: string | undefined;
+      try {
+        const sample = await databaseService.getSample(media.sampleId);
+        if (sample && (sample as any).farm_id) {
+          const conn = FarmConnections.getConnectionByOwner((sample as any).farm_id);
+          if (conn) farmKey = conn.apiKey;
+        }
+      } catch { /* best-effort */ }
+      const res = await performCloudUpload(bucket, destPath, media.filePath, farmKey);
       if (res.ok) {
         await linkUploadedMedia({
           bucket,
@@ -1561,7 +1587,8 @@ function setupIpcHandlers(): void {
           slideId: media.slideId,
           gridPosition: media.gridPosition,
           depthLevel: media.depthLevel,
-          mediaNumber: media.mediaNumber
+          mediaNumber: media.mediaNumber,
+          farmKey,
         });
       }
       return res;

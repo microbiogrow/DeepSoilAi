@@ -132,8 +132,11 @@ const ConnectedFarms: React.FC = () => {
 
         {/* ── Add Farm Form ── */}
         {isAdding && (
-          <div className="mb-4 p-4 rounded border" style={{ borderColor: '#f59e0b', backgroundColor: '#fffbeb' }}>
-            <h4 className="text-sm font-semibold mb-2" style={{ color: '#92400e' }}>
+          <div className="mb-4 p-4 rounded border" style={{
+            borderColor: theme.colors.border.primary,
+            backgroundColor: theme.colors.surface.secondary,
+          }}>
+            <h4 className="text-sm font-semibold mb-2" style={{ color: theme.colors.text.primary }}>
               Connect New Farm
             </h4>
             <div className="space-y-2">
@@ -143,7 +146,7 @@ const ConnectedFarms: React.FC = () => {
                 onChange={(e) => setNewLabel(e.target.value)}
                 placeholder="Farm name (e.g. Green Acres)"
                 className="w-full px-3 py-2 rounded border text-sm"
-                style={{ borderColor: '#d97706', backgroundColor: '#fff', color: '#000' }}
+                style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary }}
               />
               <input
                 type="text"
@@ -151,14 +154,14 @@ const ConnectedFarms: React.FC = () => {
                 onChange={(e) => setNewKey(e.target.value)}
                 placeholder="Paste farmer's API key (dsa_k_live_...)"
                 className="w-full px-3 py-2 rounded border text-sm font-mono"
-                style={{ borderColor: '#d97706', backgroundColor: '#fff', color: '#000' }}
+                style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary }}
               />
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleAdd}
                   className="px-4 py-2 rounded text-sm"
-                  style={{ backgroundColor: '#d97706', color: '#fff' }}
+                  style={{ backgroundColor: theme.colors.primary, color: '#fff' }}
                 >
                   Verify & Connect
                 </button>
@@ -166,7 +169,7 @@ const ConnectedFarms: React.FC = () => {
                   type="button"
                   onClick={() => { setIsAdding(false); setNewLabel(''); setNewKey(''); }}
                   className="px-4 py-2 rounded border text-sm"
-                  style={{ borderColor: '#d1d5db', color: '#6b7280' }}
+                  style={{ borderColor: theme.colors.border.primary, color: theme.colors.text.primary }}
                 >
                   Cancel
                 </button>
