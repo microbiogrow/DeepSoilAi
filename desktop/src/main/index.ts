@@ -2999,7 +2999,9 @@ function setupIpcHandlers(): void {
   });
 
   // Generic API fetch proxy (adds Authorization and uses API_BASE)
-  ipcMain.handle('api:fetch', async (_event, path: string, options?: { method?: string; headers?: Record<string,string>; body?: string }) => {
+  // Supports per-farm API key routing via options.farmId — when set,
+  // sync/storage requests use the farm's key instead of the lab's own JWT.
+  ipcMain.handle('api:fetch', async (_event, path: string, options?: { method?: string; headers?: Record<string,string>; body?: string; farmId?: string }) => {
     try {
       const base = resolveApiBase().replace(/\/$/, '');
       const url = path.startsWith('http') ? path : `${base}${path.startsWith('/') ? '' : '/'}${path}`;
@@ -3007,7 +3009,7 @@ function setupIpcHandlers(): void {
         'Content-Type': 'application/json',
         ...(options?.headers || {})
       };
-      let authMode: 'api-key'|'jwt'|'none' = 'none';
+      let authMode: 'api-key'|'farm-key'|'jwt'|'none' = 'none';
       let preferApiKeyForRoute = false;
       let isSyncRoute = false;
       try {
@@ -3016,10 +3018,36 @@ function setupIpcHandlers(): void {
         preferApiKeyForRoute = /\/storage\//.test(p) || /\/media\/link$/.test(p) || /\/monitor\//.test(p);
         isSyncRoute = /\/sync\//.test(p);
       } catch {}
-      
-      // For sync routes: try JWT first, fallback to API key if JWT fails with 403 INVALID_TOKEN
+
+      // Resolve farm-specific API key if a farmId was passed
+      let resolveFarmKey = () => {
+        const fid = options?.farmId;
+        if (!fid) return null;
+        const conn = FarmConnections.getConnection(fid);
+        return conn?.apiKey || null;
+      };
+
+      // ── Strategy 1: Per-farm API key (lab syncing Farmer A's data) ──
+      const farmKey = resolveFarmKey();
+      if (farmKey) {
+        headers['X-API-Key'] = farmKey;
+        headers['Authorization'] = `ApiKey ${farmKey}`;
+        authMode = 'farm-key';
+        const resp = await fetch(url, {
+          method: options?.method || 'GET',
+          headers,
+          body: options?.body
+        });
+        const contentType = resp.headers.get('content-type') || '';
+        const body = contentType.includes('application/json') ? await resp.json().catch(() => null) : await resp.text();
+        if (resp.ok) {
+          FarmConnections.incrementSampleCount(options!.farmId!);
+        }
+        return { ok: resp.ok, status: resp.status, url, body, auth: authMode };
+      }
+
+      // ── Strategy 2: Lab's own JWT (authenticated as lab user) ──
       if (isSyncRoute && AUTH_TOKEN && API_KEY) {
-        // Try JWT first
         headers['Authorization'] = `Bearer ${AUTH_TOKEN}`;
         authMode = 'jwt';
         const resp = await fetch(url, {
@@ -3029,7 +3057,6 @@ function setupIpcHandlers(): void {
         });
         const contentType = resp.headers.get('content-type') || '';
         const body = contentType.includes('application/json') ? await resp.json().catch(() => null) : await resp.text();
-        
         // If JWT fails with 403 INVALID_TOKEN, retry with API key
         if (resp.status === 403 && (body?.error?.code === 'INVALID_TOKEN' || body?.error === 'INVALID_TOKEN')) {
           console.warn(`⚠️ JWT auth rejected for ${path}, retrying with API key`);
@@ -3045,7 +3072,6 @@ function setupIpcHandlers(): void {
           const retryBody = retryContentType.includes('application/json') ? await retryResp.json().catch(() => null) : await retryResp.text();
           return { ok: retryResp.ok, status: retryResp.status, url, body: retryBody, auth: 'api-key' };
         }
-        
         return { ok: resp.ok, status: resp.status, url, body, auth: authMode };
       }
       

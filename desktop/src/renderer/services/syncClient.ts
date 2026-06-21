@@ -37,17 +37,20 @@ function cursorStorageKey(): string {
   return currentSyncUserId ? `sync:lastCursor:${currentSyncUserId}` : 'sync:lastCursor';
 }
 
-export async function fetchDelta(params: { since?: string; cursor?: string; limit?: number } = {}): Promise<DeltaResponse> {
+export async function fetchDelta(params: { since?: string; cursor?: string; limit?: number; farmId?: string } = {}): Promise<DeltaResponse> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const anyWindow: any = window as any;
   if (anyWindow?.electronAPI?.apiFetch) {
     const body: Record<string, any> = { limit: params.limit || 100 };
     if (params.since) body.since = params.since;
     if (params.cursor) body.cursor = params.cursor;
-    const r = await anyWindow.electronAPI.apiFetch('/api/v1/sync/delta', {
+    const fetchOpts: any = {
       method: 'POST',
       body: JSON.stringify(body),
-    });
+    };
+    // Route through the farm's API key if a farm is selected
+    if (params.farmId) fetchOpts.farmId = params.farmId;
+    const r = await anyWindow.electronAPI.apiFetch('/api/v1/sync/delta', fetchOpts);
     if (!r?.ok) {
       const errorCode = r?.body?.error?.code || r?.body?.error || '';
       const errorMsg = r?.body?.error?.message || r?.body?.message || '';
