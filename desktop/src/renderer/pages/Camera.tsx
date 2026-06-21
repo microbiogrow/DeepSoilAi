@@ -584,16 +584,32 @@ const Camera: React.FC = () => {
 
     window.electronAPI.onCameraUpdate(handleCameraUpdate);
     
-    // Refresh camera status when page becomes visible (e.g., navigating from Settings)
+    // Refresh camera state when page becomes visible — lightweight sync only, no auto-start
     const handleVisibilityChange = () => {
       if (!document.hidden) {
-        initCamera();
+        checkCameraStatus().then((status) => {
+          if (status) {
+            setIsConnected(status.isConnected);
+            setCurrentCamera(status.currentCamera);
+            setIsPreviewActive(status.isPreviewActive);
+            if (!status.isConnected) setError('Camera disconnected.');
+            else setError(null);
+          }
+        }).catch(() => {});
       }
     };
     
-    // Also refresh when window gains focus
+    // Lightweight state sync on window focus — don't run full init (avoids races with heartbeat)
     const handleFocus = () => {
-      initCamera();
+      checkCameraStatus().then((status) => {
+        if (status) {
+          setIsConnected(status.isConnected);
+          setCurrentCamera(status.currentCamera);
+          setIsPreviewActive(status.isPreviewActive);
+          if (!status.isConnected) setError('Camera disconnected.');
+          else setError(null);
+        }
+      }).catch(() => {});
     };
     
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -1506,8 +1522,18 @@ const Camera: React.FC = () => {
           // Now proceed with the video element we have, honoring engine preference with graceful fallback
           const tryWebApi = async () => {
             if (!videoElement) throw new Error('Video element not available for WebAPI');
+            // The main process native driver may already hold the camera.
+            // Stop the main-process preview so WebAPI can claim the device.
+            await window.electronAPI.stopCameraPreview();
+            await new Promise(r => setTimeout(r, 300)); // let driver release
             console.log('Attempting to get real camera stream via Web API...');
-            await setupRealCameraStream(videoElement!, streamInfo);
+            try {
+              await setupRealCameraStream(videoElement!, streamInfo);
+            } catch (webApiErr) {
+              // If WebAPI fails, restart the main-process preview for retry by other engines
+              try { await window.electronAPI.startCameraPreview(); } catch {}
+              throw webApiErr;
+            }
           };
           const tryNative = async () => {
             if (!videoElement) throw new Error('Video element not available for Native');

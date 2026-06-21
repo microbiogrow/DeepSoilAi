@@ -223,6 +223,16 @@ export default class MockCameraService {
     };
   }
 
+  // ── Aliases for IPC handler compatibility ──
+  // IPC handlers call getStatus/connectToCamera/startCameraPreview/stopCameraPreview,
+  // but MockCameraService uses getCameraStatus/connectCamera/startPreview/stopPreview.
+  // These wrappers ensure the mock works if the real driver fails and falls back.
+
+  getStatus(): any { return this.getCameraStatus(); }
+  async connectToCamera(cameraId: string): Promise<boolean> { return this.connectCamera(cameraId); }
+  async startCameraPreview(): Promise<boolean> { return this.startPreview(); }
+  async stopCameraPreview(): Promise<boolean> { return this.stopPreview(); }
+
   /**
    * Get camera settings
    * Used by the main process to get camera settings for the API

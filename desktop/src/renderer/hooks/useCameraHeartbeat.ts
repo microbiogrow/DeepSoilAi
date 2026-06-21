@@ -107,14 +107,18 @@ export function useCameraHeartbeat(options: HeartbeatOptions) {
           // Give a short window to resume
           await new Promise(res => setTimeout(res, 1000));
 
-          // If still stalled, attempt a backend restart (single attempt per cooldown)
+          // If still stalled, request backend restart.
+          // The Camera page's handleCameraUpdate will see isPreviewActive=true and
+          // trigger its startPreview() orchestration (canvas, video, etc.).
           const stillStalled = Date.now() - lastFrameTimeRef.current > stallThresholdMs;
           if (stillStalled) {
             onRecoveryStatus?.('🛠️ Heartbeat: restarting preview (backend)…');
             try {
-              await window.electronAPI.stopCameraPreview();
+              await window.electronAPI?.stopCameraPreview?.();
               await new Promise(res => setTimeout(res, 500));
-              await window.electronAPI.startCameraPreview();
+              await window.electronAPI?.startCameraPreview?.();
+              // reset frame timer so we don't immediately re-detect stall
+              lastFrameTimeRef.current = Date.now();
               onRecoveryStatus?.('✅ Heartbeat: preview restart requested');
             } catch (restartErr) {
               console.error('Heartbeat: error during backend restart:', restartErr);
