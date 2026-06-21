@@ -48,68 +48,69 @@ function listDmgs() {
   return entries.filter((f) => f.toLowerCase().endsWith('.dmg')).map((f) => join(releaseDir, f));
 }
 
-/** Run notarytool submit --wait once. Returns { transient, accepted, id, raw }. */
-function submitOnce(dmgPath) {
-  const result = spawnSync(
-    'xcrun',
-    [
-      'notarytool',
-      'submit',
-      dmgPath,
-      '--apple-id',
-      APPLE_ID,
-      '--password',
-      APPLE_PASSWORD,
-      '--team-id',
-      APPLE_TEAM_ID,
-      '--output-format',
-      'json',
-      '--wait',
-    ],
-    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
-  );
+const POLL_INTERVAL_MS = 30_000;   // check Apple every 30s
+const POLL_TOTAL_TIMEOUT_MS = 600_000; // give up after 10 min per submission
 
-  const stdout = (result.stdout || '').trim();
-  const stderr = (result.stderr || '').trim();
-  const raw = stdout || stderr;
+function runNotarytool(args, timeoutMs = 120_000) {
+  return spawnSync('xcrun', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: timeoutMs });
+}
 
+/** Submit a DMG (no --wait). Returns { submitted, submissionId, raw }. */
+function submitDmg(dmgPath) {
+  const result = runNotarytool([
+    'notarytool', 'submit', dmgPath,
+    '--apple-id', APPLE_ID,
+    '--password', APPLE_PASSWORD,
+    '--team-id', APPLE_TEAM_ID,
+    '--output-format', 'json',
+  ]);
+
+  const raw = (result.stdout || result.stderr || '').trim();
   let parsed = null;
-  try {
-    parsed = JSON.parse(stdout);
-  } catch {
-    // Apple sometimes returns "Error: HTTP ..." plain text on transient
-    // failures; treat any non-JSON / non-zero exit as transient and retry.
-    return { transient: true, accepted: false, id: null, raw };
-  }
+  try { parsed = JSON.parse(result.stdout || ''); } catch { /* not JSON */ }
 
-  const status = parsed.status;
-  if (status === 'Accepted') {
-    return { transient: false, accepted: true, id: parsed.id, raw };
+  if (parsed && parsed.id) {
+    return { submitted: true, submissionId: parsed.id, raw };
   }
-  if (status === 'Invalid' || status === 'Rejected') {
-    return { transient: false, accepted: false, id: parsed.id, raw };
+  return { submitted: false, submissionId: null, raw };
+}
+
+/** Poll notarytool info until Accepted/Invalid/Rejected or timeout. */
+async function pollUntilResolved(submissionId) {
+  const start = Date.now();
+  while (Date.now() - start < POLL_TOTAL_TIMEOUT_MS) {
+    await sleep(POLL_INTERVAL_MS);
+    const result = runNotarytool([
+      'notarytool', 'info', submissionId,
+      '--apple-id', APPLE_ID,
+      '--password', APPLE_PASSWORD,
+      '--team-id', APPLE_TEAM_ID,
+      '--output-format', 'json',
+    ]);
+
+    const raw = (result.stdout || result.stderr || '').trim();
+    let parsed = null;
+    try { parsed = JSON.parse(result.stdout || ''); } catch { continue; }
+
+    if (!parsed || !parsed.status) continue;
+
+    const status = parsed.status;
+    if (status === 'Accepted') return { accepted: true, id: submissionId, raw };
+    if (status === 'Invalid' || status === 'Rejected') return { accepted: false, id: submissionId, raw };
+    // Still "In Progress" — poll again next interval.
   }
-  // Unknown / "In Progress" / timeout — retry.
-  return { transient: true, accepted: false, id: parsed.id, raw };
+  // Timed out — treat as transient so caller can retry.
+  return { accepted: false, id: submissionId, raw: 'poll timeout', transient: true };
 }
 
 function printNotaryLog(submissionId) {
   if (!submissionId) return;
-  const res = spawnSync(
-    'xcrun',
-    [
-      'notarytool',
-      'log',
-      submissionId,
-      '--apple-id',
-      APPLE_ID,
-      '--password',
-      APPLE_PASSWORD,
-      '--team-id',
-      APPLE_TEAM_ID,
-    ],
-    { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
-  );
+  const res = runNotarytool([
+    'notarytool', 'log', submissionId,
+    '--apple-id', APPLE_ID,
+    '--password', APPLE_PASSWORD,
+    '--team-id', APPLE_TEAM_ID,
+  ]);
   if (res.stdout) console.log(res.stdout);
   if (res.stderr) console.error(res.stderr);
 }
@@ -128,24 +129,37 @@ function staple(dmgPath) {
 async function notarizeDmg(dmgPath) {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     log(`submitting ${dmgPath} (attempt ${attempt}/${MAX_ATTEMPTS})`);
-    const outcome = submitOnce(dmgPath);
+    const submitResult = submitDmg(dmgPath);
 
-    if (outcome.accepted) {
-      log(`accepted (id=${outcome.id}); stapling...`);
+    if (!submitResult.submitted) {
+      log(`submit failed: ${submitResult.raw.split('\n')[0]}`);
+      if (attempt < MAX_ATTEMPTS) {
+        log(`retrying in ${RETRY_DELAY_MS / 1000}s...`);
+        await sleep(RETRY_DELAY_MS);
+      }
+      continue;
+    }
+
+    log(`submitted (id=${submitResult.submissionId}); polling up to ${POLL_TOTAL_TIMEOUT_MS / 1000}s...`);
+    const pollResult = await pollUntilResolved(submitResult.submissionId);
+
+    if (pollResult.accepted) {
+      log(`accepted (id=${pollResult.id}); stapling...`);
       if (!staple(dmgPath)) return false;
       log(`stapled OK: ${dmgPath}`);
       return true;
     }
 
-    if (!outcome.transient) {
-      log(`notarization rejected for ${dmgPath} (id=${outcome.id})`);
-      printNotaryLog(outcome.id);
+    if (!pollResult.transient) {
+      // Permanent rejection — don't retry, just log and fail.
+      log(`notarization rejected for ${dmgPath} (id=${pollResult.id})`);
+      printNotaryLog(pollResult.id);
       return false;
     }
 
-    log(`transient failure: ${outcome.raw.split('\n')[0]}`);
+    log(`poll timed out for ${dmgPath} (id=${pollResult.id})`);
     if (attempt < MAX_ATTEMPTS) {
-      log(`retrying in ${RETRY_DELAY_MS / 1000}s...`);
+      log(`resubmitting in ${RETRY_DELAY_MS / 1000}s...`);
       await sleep(RETRY_DELAY_MS);
     }
   }
