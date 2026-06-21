@@ -16,9 +16,10 @@
     "rebuild-native": "node ./scripts/rebuild-native.js",
     "setup:mac": "bash ./scripts/setup-macos.sh",
     "dev:setup": "bash ./scripts/setup-macos.sh && npm run rebuild-native",
-    "build:mac": "npm run build && npm run rebuild-native && electron-builder --mac",
+    "notarize:mac": "node ./scripts/notarize-mac.mjs",
+    "build:mac": "npm run build && npm run rebuild-native && electron-builder --mac && npm run notarize:mac",
     "build:win": "npm run build && npm run rebuild-native && electron-builder --win",
-    "build:all": "npm run build && npm run rebuild-native && electron-builder --mac --win",
+    "build:all": "npm run build && npm run rebuild-native && electron-builder --mac --win && npm run notarize:mac",
     "package": "NODE_ENV=production ./scripts/two-step-package.sh",
     "package:safe": "./scripts/safe-build-and-package.sh",
     "release": "./scripts/simple-release.sh",
@@ -185,9 +186,7 @@
       "gatekeeperAssess": false,
       "entitlements": "scripts/entitlements.mac.plist",
       "entitlementsInherit": "scripts/entitlements.mac.plist",
-      "notarize": {
-        "teamId": "${env.APPLE_TEAM_ID}"
-      },
+      "notarize": false,
       "target": [
         {
           "target": "dmg",
