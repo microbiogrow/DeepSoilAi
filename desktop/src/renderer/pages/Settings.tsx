@@ -5,6 +5,7 @@ import StorageSettings from '../components/StorageSettings';
 import EquipmentSettingsPanel from '../components/EquipmentSettingsPanel';
 import AccountPanel from '../components/AccountPanel';
 import ApiKeyManager from '../components/ApiKeyManager';
+import ConnectedFarms from '../components/ConnectedFarms';
 
 const Settings: React.FC = () => {
   const { theme, toggleTheme, themeName } = useTheme();
@@ -296,13 +297,32 @@ const Settings: React.FC = () => {
           {activeTab === 'api-keys' && (
             <div>
               <h2 className="text-xl font-semibold mb-4" style={{ color: theme.colors.text.primary }}>
-                API Keys
+                API Keys &amp; Farm Connections
               </h2>
               <p className="mb-6 text-sm" style={{ color: theme.colors.text.secondary }}>
-                Generate API keys to let labs or partners connect to your account
-                securely. Keys have limited scopes and can be revoked anytime.
+                Manage API keys and farm connections. Farmers generate keys to share with labs.
+                Labs connect to multiple farms by entering their keys.
               </p>
-              <ApiKeyManager />
+
+              {/* Two-column layout: My Keys | Connected Farms */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="p-4 rounded border" style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.secondary }}>
+                  <h3 className="text-base font-semibold mb-3" style={{ color: theme.colors.text.primary }}>
+                    🔑 Your Keys (Generate &amp; Share)
+                  </h3>
+                  <p className="text-xs mb-3" style={{ color: theme.colors.text.secondary }}>
+                    Generate API keys to give to labs or partners. Each key has limited scopes
+                    and can be revoked at any time.
+                  </p>
+                  <ApiKeyManager />
+                </div>
+                <div className="p-4 rounded border" style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.secondary }}>
+                  <h3 className="text-base font-semibold mb-3" style={{ color: theme.colors.text.primary }}>
+                    🌾 Connected Farms
+                  </h3>
+                  <ConnectedFarms />
+                </div>
+              </div>
             </div>
           )}
         </div>

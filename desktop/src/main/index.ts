@@ -19,6 +19,7 @@ import { DatabaseServiceInterface } from './services/database-interface';
 import TenantDatabaseManager, { TenantContext } from './services/tenant-database-manager';
 import { AutoUpdaterService } from './services/auto-updater';
 import { initCloudSync, updateAuthToken, updateApiKey } from './services/cloudSync.js';
+import * as FarmConnections from './services/farmConnections.js';
 
 // Create single, shared instances of our services
 const storageService = new StorageService();
@@ -3344,6 +3345,102 @@ function setupIpcHandlers(): void {
         return { ok: false, error: body?.message || body?.error || `HTTP ${resp.status}` };
       }
       return { ok: true, info: body };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message };
+    }
+  });
+
+  // ── Multi-Farm Connection IPC Handlers ──────────────────────────────────
+
+  // List all connected farms
+  ipcMain.handle('farm-connections:list', async () => {
+    try {
+      const connections = FarmConnections.getConnections();
+      return { ok: true, connections };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message, connections: [] };
+    }
+  });
+
+  // Add a new farm connection (verify key, then store locally)
+  ipcMain.handle('farm-connections:add', async (_event, params: { farmLabel: string; apiKey: string }) => {
+    try {
+      const { farmLabel, apiKey } = params;
+      if (!apiKey || !farmLabel) return { ok: false, error: 'farmLabel and apiKey are required' };
+
+      // Verify the key against the backend
+      const base = resolveApiBase().replace(/\/$/, '');
+      const verifyResp = await fetch(`${base}/api/keys/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: apiKey }),
+      });
+      const verifyBody = await verifyResp.json().catch(() => ({}));
+      if (!verifyResp.ok || !verifyBody.ok) {
+        return { ok: false, error: verifyBody?.message || verifyBody?.error || 'Invalid API key' };
+      }
+
+      // Store locally (plaintext key lives only on this machine)
+      const conn = FarmConnections.addConnection({
+        farmLabel,
+        ownerEmail: verifyBody.ownerEmail || verifyBody.ownerId,
+        ownerId: verifyBody.ownerId,
+        apiKey,
+        scopes: verifyBody.scopes || [],
+        verifiedAt: new Date().toISOString(),
+      });
+
+      return { ok: true, connection: conn };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message };
+    }
+  });
+
+  // Remove a farm connection
+  ipcMain.handle('farm-connections:remove', async (_event, id: string) => {
+    try {
+      const removed = FarmConnections.removeConnection(id);
+      return { ok: removed, error: removed ? undefined : 'Connection not found' };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message };
+    }
+  });
+
+  // Get a specific connection (used by sync to look up the key for a sample)
+  ipcMain.handle('farm-connections:get', async (_event, id: string) => {
+    try {
+      const conn = FarmConnections.getConnection(id);
+      return { ok: true, connection: conn || null };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message, connection: null };
+    }
+  });
+
+  // Get connection by owner ID (used when a sample is tagged with farmer's user ID)
+  ipcMain.handle('farm-connections:get-by-owner', async (_event, ownerId: string) => {
+    try {
+      const conn = FarmConnections.getConnectionByOwner(ownerId);
+      return { ok: true, connection: conn || null };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message, connection: null };
+    }
+  });
+
+  // Update a connection's label
+  ipcMain.handle('farm-connections:update', async (_event, params: { id: string; farmLabel?: string }) => {
+    try {
+      const conn = FarmConnections.updateConnection(params.id, { farmLabel: params.farmLabel });
+      return { ok: true, connection: conn };
+    } catch (err) {
+      return { ok: false, error: (err as Error).message };
+    }
+  });
+
+  // Increment sample count for a connection (called when sync routes a sample)
+  ipcMain.handle('farm-connections:increment-sample', async (_event, id: string) => {
+    try {
+      FarmConnections.incrementSampleCount(id);
+      return { ok: true };
     } catch (err) {
       return { ok: false, error: (err as Error).message };
     }

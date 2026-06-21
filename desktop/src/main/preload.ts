@@ -166,6 +166,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   listApiKeys: () => ipcRenderer.invoke('api-keys:list'),
   revokeApiKey: (keyId: string) => ipcRenderer.invoke('api-keys:revoke', keyId),
   verifyApiKey: (apiKey: string) => ipcRenderer.invoke('api-keys:verify', apiKey),
+  // Multi-Farm Connections (lab desktop connects to multiple farmer accounts)
+  listFarmConnections: () => ipcRenderer.invoke('farm-connections:list'),
+  addFarmConnection: (params: { farmLabel: string; apiKey: string }) => ipcRenderer.invoke('farm-connections:add', params),
+  removeFarmConnection: (id: string) => ipcRenderer.invoke('farm-connections:remove', id),
+  getFarmConnection: (id: string) => ipcRenderer.invoke('farm-connections:get', id),
+  getFarmConnectionByOwner: (ownerId: string) => ipcRenderer.invoke('farm-connections:get-by-owner', ownerId),
+  updateFarmConnection: (params: { id: string; farmLabel?: string }) => ipcRenderer.invoke('farm-connections:update', params),
   // Cloud uploads
   uploadCloudFile: (bucket: string, path: string, filePath: string) => ipcRenderer.invoke('cloud:upload-file', { bucket, path, filePath }),
   uploadMediaById: (mediaId: string) => ipcRenderer.invoke('cloud:upload-media-by-id', mediaId),
