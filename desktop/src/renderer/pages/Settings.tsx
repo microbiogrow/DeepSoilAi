@@ -110,86 +110,6 @@ const Settings: React.FC = () => {
               <h2 className="text-xl font-semibold" style={{ color: theme.colors.text.primary }}>
                 General Settings
               </h2>
-              {/* Cloud API Key */}
-              <div 
-                className="p-4 rounded-lg border"
-                style={{ 
-                  backgroundColor: theme.colors.surface.secondary,
-                  borderColor: theme.colors.border.primary
-                }}
-              >
-                <h3 className="text-lg font-medium mb-2" style={{ color: theme.colors.text.primary }}>
-                  Cloud API Key
-                </h3>
-                <p className="text-sm mb-3" style={{ color: theme.colors.text.secondary }}>
-                  Use a provisioned key to authorize cloud sync. Stored securely in macOS Keychain. Status: {apiKeyPresent ? 'present' : 'none'}
-                </p>
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="text"
-                    value={apiKeyInput}
-                    onChange={(e) => setApiKeyInput(e.target.value)}
-                    placeholder="Enter API key (e.g., dsa_pk_live_...)"
-                    className="flex-1 rounded border px-3 py-2"
-                    style={{ borderColor: theme.colors.border.primary, color: theme.colors.text.primary, backgroundColor: theme.colors.surface.primary }}
-                  />
-                  <button
-                    onClick={async () => {
-                      setApiKeyStatus('');
-                      const key = apiKeyInput.trim();
-                      if (!key) { setApiKeyStatus('Please enter a key'); return; }
-                      try {
-                        if (anyWindow?.electronAPI?.storeApiKey && anyWindow?.electronAPI?.setApiKey) {
-                          const r = await anyWindow.electronAPI.storeApiKey(key);
-                          if (r?.ok) {
-                            await anyWindow.electronAPI.setApiKey(key);
-                            setApiKeyPresent(true);
-                            setApiKeyStatus('Key stored');
-                          } else {
-                            setApiKeyStatus(r?.error || 'Failed to store');
-                          }
-                        } else {
-                          setApiKeyStatus('Bridge unavailable');
-                        }
-                      } catch (e: any) {
-                        setApiKeyStatus(e?.message || 'Error storing key');
-                      }
-                    }}
-                    className="px-4 py-2 rounded bg-blue-600 text-white"
-                  >
-                    Save
-                  </button>
-                  <button
-                    onClick={async () => {
-                      setApiKeyStatus('');
-                      try {
-                        if (anyWindow?.electronAPI?.removeApiKey) {
-                          const r = await anyWindow.electronAPI.removeApiKey();
-                          if (r?.ok) {
-                            setApiKeyPresent(false);
-                            setApiKeyStatus('Key removed');
-                          } else {
-                            setApiKeyStatus(r?.error || 'Failed to remove');
-                          }
-                        } else {
-                          setApiKeyStatus('Bridge unavailable');
-                        }
-                      } catch (e: any) {
-                        setApiKeyStatus(e?.message || 'Error removing key');
-                      }
-                    }}
-                    className="px-4 py-2 rounded bg-gray-200"
-                    style={{ color: theme.colors.text.primary }}
-                  >
-                    Remove
-                  </button>
-                </div>
-                {apiKeyStatus && (
-                  <p className="text-xs mt-2" style={{ color: theme.colors.text.secondary }}>
-                    {apiKeyStatus}
-                  </p>
-                )}
-              </div>
               {/* Account Management */}
               <div 
                 className="p-4 rounded-lg border"
@@ -300,9 +220,98 @@ const Settings: React.FC = () => {
                 API Keys &amp; Farm Connections
               </h2>
               <p className="mb-6 text-sm" style={{ color: theme.colors.text.secondary }}>
-                Farmers generate keys on the cloud web app and share them with labs.
-                Labs add farmers&apos; keys here to route samples to the correct account.
+                Manage all API keys in one place: your lab&apos;s cloud sync authorization, your personal API keys, and connected farmer accounts.
               </p>
+
+              {/* Lab Cloud Sync Key */}
+              <div 
+                className="p-4 rounded-lg border mb-6"
+                style={{ 
+                  backgroundColor: theme.colors.surface.secondary,
+                  borderColor: theme.colors.border.primary
+                }}
+              >
+                <h3 className="text-lg font-medium mb-2" style={{ color: theme.colors.text.primary }}>
+                  🏢 Lab Cloud Sync Key
+                </h3>
+                <p className="text-sm mb-3" style={{ color: theme.colors.text.secondary }}>
+                  A provisioned key that authorizes this desktop app to sync with the cloud backend.
+                  Stored securely in macOS Keychain.
+                  <span className="ml-2 px-1.5 py-0.5 rounded text-xs font-medium" style={{
+                    backgroundColor: apiKeyPresent ? '#dcfce7' : '#fee2e2',
+                    color: apiKeyPresent ? '#166534' : '#991b1b',
+                  }}>
+                    {apiKeyPresent ? '✓ Configured' : '✗ Not set'}
+                  </span>
+                </p>
+                <div className="flex items-center space-x-3">
+                  <input
+                    type="password"
+                    value={apiKeyInput}
+                    onChange={(e) => setApiKeyInput(e.target.value)}
+                    placeholder={apiKeyPresent ? '•••••••••••••••• (key is set)' : 'Enter API key (e.g., dsa_pk_live_...)'}
+                    className="flex-1 rounded border px-3 py-2"
+                    style={{ borderColor: theme.colors.border.primary, color: theme.colors.text.primary, backgroundColor: theme.colors.surface.primary }}
+                  />
+                  <button
+                    onClick={async () => {
+                      setApiKeyStatus('');
+                      const key = apiKeyInput.trim();
+                      if (!key) { setApiKeyStatus('Please enter a key'); return; }
+                      try {
+                        if (anyWindow?.electronAPI?.storeApiKey && anyWindow?.electronAPI?.setApiKey) {
+                          const r = await anyWindow.electronAPI.storeApiKey(key);
+                          if (r?.ok) {
+                            await anyWindow.electronAPI.setApiKey(key);
+                            setApiKeyPresent(true);
+                            setApiKeyInput('');
+                            setApiKeyStatus('Key stored');
+                          } else {
+                            setApiKeyStatus(r?.error || 'Failed to store');
+                          }
+                        } else {
+                          setApiKeyStatus('Bridge unavailable');
+                        }
+                      } catch (e: any) {
+                        setApiKeyStatus(e?.message || 'Error storing key');
+                      }
+                    }}
+                    className="px-4 py-2 rounded bg-blue-600 text-white text-sm font-medium"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={async () => {
+                      setApiKeyStatus('');
+                      try {
+                        if (anyWindow?.electronAPI?.removeApiKey) {
+                          const r = await anyWindow.electronAPI.removeApiKey();
+                          if (r?.ok) {
+                            setApiKeyPresent(false);
+                            setApiKeyInput('');
+                            setApiKeyStatus('Key removed');
+                          } else {
+                            setApiKeyStatus(r?.error || 'Failed to remove');
+                          }
+                        } else {
+                          setApiKeyStatus('Bridge unavailable');
+                        }
+                      } catch (e: any) {
+                        setApiKeyStatus(e?.message || 'Error removing key');
+                      }
+                    }}
+                    className="px-4 py-2 rounded border text-sm"
+                    style={{ color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+                  >
+                    Remove
+                  </button>
+                </div>
+                {apiKeyStatus && (
+                  <p className="text-xs mt-2" style={{ color: theme.colors.text.secondary }}>
+                    {apiKeyStatus}
+                  </p>
+                )}
+              </div>
 
               {/* Two-column: Lab Key (read-only) | Connected Farms (add/manage) */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
