@@ -8,7 +8,7 @@ import AboutDialog from './AboutDialog';
 import UpdateNotification from './common/UpdateNotification';
 import SyncNotifications from './SyncNotifications';
 import mbgLogo from '../assets/images/MBG_vector.svg';
-import { getSupabase } from '../services/supabase';
+import { getApiKeyIdentity, onApiKeyIdentityChange } from '../services/apiKeyIdentity';
 
 /**
  * Compact sync status widget for the sidebar
@@ -151,64 +151,51 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [apiKeyPresent, setApiKeyPresent] = useState<boolean>(false);
+  const [labName, setLabName] = useState<string | null>(null);
   const [farmDropdownOpen, setFarmDropdownOpen] = useState(false);
 
   useEffect(() => {
-    // Subscribe to auth state for instant updates
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const anyWindow: any = window as any;
-    const unsubscribe = anyWindow?.electronAPI?.onAuthState?.((info: { status: 'signed-in'|'signed-out'; email?: string|null; token?: string|null }) => {
-      try {
-        if (info.status === 'signed-in') {
-          if (info.email) setUserEmail(info.email);
-          else if (info.token) {
-            anyWindow?.electronAPI?.getSupabaseUser?.(info.token).then((res: any) => {
-              if (res?.ok && res.user) setUserEmail(res.user.email || null);
-            }).catch(() => {});
-          } else {
-            const supabase = getSupabase();
-            supabase.auth.getUser().then(({ data }) => setUserEmail(data.user?.email || null)).catch(() => {});
-          }
-        } else {
-          setUserEmail(null);
-          // Check if API key is still present for display
-          anyWindow?.electronAPI?.getApiKeyPresent?.().then((r: any) => {
-            setApiKeyPresent(Boolean(r?.keyPresent));
-          }).catch(() => {});
-        }
-      } catch {}
-    });
 
-    const refreshUser = async () => {
+    const refreshIdentity = async () => {
       try {
-        // Check API key presence for display purposes
+        // Check API key presence
         try {
           const keyCheck = await anyWindow?.electronAPI?.getApiKeyPresent?.();
           setApiKeyPresent(Boolean(keyCheck?.keyPresent));
         } catch {}
-        const supabase = getSupabase();
-        const r = await anyWindow?.electronAPI?.getAuthToken?.();
-        const token = r?.token || '';
-        if (token) {
-          const res = await anyWindow?.electronAPI?.getSupabaseUser?.(token);
-          if (res?.ok && res.user) setUserEmail(res.user.email || null);
-          else {
-            const { data } = await supabase.auth.getUser(token);
-            setUserEmail(data.user?.email || null);
-          }
-        } else {
-          // Fallback to client session if available
-          const { data } = await supabase.auth.getUser();
-          setUserEmail(data.user?.email || null);
+        // Resolve identity from API key
+        const identity = getApiKeyIdentity();
+        if (identity) {
+          setUserEmail(identity.email);
+          setLabName(identity.labs?.[0]?.name || null);
         }
       } catch {
         setUserEmail(null);
+        setLabName(null);
       }
     };
-    // Initial load and periodic refresh to catch post-login token
-    refreshUser();
-    const timer = setInterval(refreshUser, 2000);
-    return () => { clearInterval(timer); anyWindow?.electronAPI?.removeAllListeners?.('auth:state'); };
+
+    // Initial load and periodic refresh
+    refreshIdentity();
+    const timer = setInterval(refreshIdentity, 10000); // 10s
+
+    // Listen for identity changes
+    const unsub = onApiKeyIdentityChange((identity) => {
+      if (identity) {
+        setUserEmail(identity.email);
+        setLabName(identity.labs?.[0]?.name || null);
+      } else {
+        setUserEmail(null);
+        setLabName(null);
+      }
+    });
+
+    return () => {
+      clearInterval(timer);
+      unsub();
+    };
   }, []);
 
   // Glowing gradient defs for bioluminescent feel
@@ -390,6 +377,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             {!isCollapsed && (
               <div className="mt-2 ml-1 text-xs" style={{ color: theme.colors.text.secondary }}>
                 Account: <span className="font-medium" style={{ color: theme.colors.text.primary }}>{userEmail ? userEmail : (apiKeyPresent ? 'API Key mode' : 'Not signed in')}</span>
+                {labName && <span className="ml-1">· Lab: <span className="font-medium" style={{ color: theme.colors.text.primary }}>{labName}</span></span>}
               </div>
             )}
           </div>

@@ -161,42 +161,27 @@ export function useSyncService(): [SyncState, SyncActions] {
     } catch (err: any) {
       const msg = err?.message || 'Sync failed';
       const isAuthError = msg.includes('401') || msg.includes('403');
-      if (isAuthError && !refreshAttempted) {
-        refreshAttempted = true;
+      if (isAuthError) {
+        // Check if API key is present — the main process api:fetch handler
+        // will automatically retry with API key on auth failures
         try {
-          console.log('🔄 Sync got auth error, attempting token refresh...');
-          const refreshResult = await anyWindow?.electronAPI?.refreshAuthToken?.();
-          if (refreshResult?.ok) {
-            console.log('✅ Token refreshed, scheduling sync retry');
+          const keyCheck = await anyWindow?.electronAPI?.getApiKeyPresent?.();
+          if (keyCheck?.keyPresent) {
+            console.log('🔄 Sync got auth error but API key is present — retrying');
             retryAfterRefresh = true;
             setPhase('idle');
-            setLastError(null);
+            setLastError('Auth error — retrying with API key');
           } else {
-            // If refresh failed, check if we have an API key to fall back to
-            try {
-              const keyCheck = await anyWindow?.electronAPI?.getApiKeyPresent?.();
-              if (keyCheck?.keyPresent) {
-                console.log('🔄 Token refresh failed but API key is present — continuing with API key');
-                // Clear auth-error since API key can still work
-                setPhase('idle');
-                setLastError('Token refresh failed; using API key for sync. Sign in to restore full access.');
-                // Schedule retry — api:fetch will use API key when no JWT
-                retryAfterRefresh = true;
-              } else {
-                setCloudStatus('auth-error');
-              }
-            } catch {
-              setCloudStatus('auth-error');
-            }
+            setCloudStatus('auth-error');
+            setLastError(msg);
+            setPhase('error');
           }
         } catch {
           setCloudStatus('auth-error');
+          setLastError(msg);
+          setPhase('error');
         }
-      }
-      if (!retryAfterRefresh) {
-        if (isAuthError) {
-          setCloudStatus('auth-error');
-        }
+      } else {
         setLastError(msg);
         setPhase('error');
       }
@@ -215,9 +200,9 @@ export function useSyncService(): [SyncState, SyncActions] {
   }, [refreshOutbox]);
 
   useEffect(() => {
-    const unsubscribe = anyWindow?.electronAPI?.onAuthState?.((info?: { status?: 'signed-in' | 'signed-out' }) => {
+    const unsubscribe = anyWindow?.electronAPI?.onApiKeyState?.((info?: { status?: string }) => {
       refreshSyncIdentity();
-      if (info?.status === 'signed-in') {
+      if (info?.status === 'resolved' || info?.status === 'applied') {
         if (pendingAuthSync.current) clearTimeout(pendingAuthSync.current);
         pendingAuthSync.current = setTimeout(() => {
           syncNow();

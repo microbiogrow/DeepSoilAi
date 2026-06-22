@@ -9,157 +9,123 @@ import Settings from './pages/Settings';
 import SampleDetail from './pages/SampleDetail';
 import Phase2Diagnostics from './components/Phase2Diagnostics';
 import SyncTest from './pages/SyncTest';
-import Login from './pages/Login';
+import ApiKeySetup from './pages/ApiKeySetup';
 import MonitoringWorkflow from './pages/MonitoringWorkflow';
 import Workspace from './pages/Workspace';
 import LabQueue from './pages/LabQueue';
-import { getSupabase } from './services/supabase';
 import { startHeartbeat, stopHeartbeat } from './services/heartbeatService';
+import { resolveApiKeyIdentity, getApiKeyIdentity, getActiveLabId, clearApiKeyIdentity } from './services/apiKeyIdentity';
 
 /**
- * Main application component
- * This component sets up the routing and main application structure
+ * Main application component.
+ * Auth is API-key based. No JWT, no Supabase client, no OAuth.
+ * Entry point: /setup if no key, / (dashboard) if key is configured.
  */
 const App: React.FC = () => {
-  const [authToken, setAuthToken] = useState<string | null>(typeof window !== 'undefined' ? window.localStorage.getItem('authToken') : null);
-  
+  const [apiKeyReady, setApiKeyReady] = useState<boolean>(false);
+  const [checkingKey, setCheckingKey] = useState<boolean>(true);
+
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const anyWindow: any = window as any;
 
-    const bridgeSession = (token: string | null) => {
+    // Check if API key is present on mount
+    (async () => {
       try {
-        if (token) {
-          window.localStorage.setItem('authToken', token);
-          anyWindow?.electronAPI?.setAuthToken?.(token);
-          setAuthToken(token);
-        } else {
-          window.localStorage.removeItem('authToken');
-          anyWindow?.electronAPI?.setAuthToken?.('');
-          setAuthToken(null);
+        const r = await anyWindow?.electronAPI?.getApiKeyPresent?.();
+        if (r?.keyPresent) {
+          // Resolve identity from existing key
+          const identity = await resolveApiKeyIdentity();
+          if (identity) {
+            setApiKeyReady(true);
+          }
         }
-      } catch {}
-    };
+      } catch { /* ignore */ }
+      setCheckingKey(false);
+    })();
 
-    // Subscribe to auth state broadcasts for reactive routing
-    anyWindow?.electronAPI?.onAuthState?.((info: { status: 'signed-in'|'signed-out'; token?: string|null }) => {
-      try {
-        if (info.status === 'signed-in') {
-          setAuthToken(info.token || window.localStorage.getItem('authToken'));
-          // Clear API-key-only mode flag when user signs in
-          try { window.localStorage.removeItem('apiKeyOnlyMode'); } catch {}
-        } else {
-          try { window.localStorage.removeItem('authToken'); } catch {}
-          setAuthToken(null);
-        }
-      } catch {}
+    // Listen for API key state changes from main process
+    const unsub = anyWindow?.electronAPI?.onApiKeyState?.((info: { status: string; identity?: any }) => {
+      if (info.status === 'resolved' || info.status === 'applied') {
+        setApiKeyReady(true);
+      } else if (info.status === 'cleared') {
+        setApiKeyReady(false);
+        clearApiKeyIdentity();
+      }
     });
 
-    let unsubscribe: (() => void) | undefined;
-    try {
-      const supabase = getSupabase();
-      supabase.auth.getSession().then(({ data }) => {
-        const token = data.session?.access_token || null;
-        if (token) bridgeSession(token);
-      }).catch(() => {});
-      const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_OUT') bridgeSession(null);
-        else if (session?.access_token) bridgeSession(session.access_token);
-      });
-      unsubscribe = () => { try { sub?.subscription?.unsubscribe?.(); } catch {} };
-    } catch {
-      // Supabase env missing - fallback to main-process token recovery below.
-    }
-
-    // Recover token from main process on mount to avoid unexpected redirects
-    anyWindow?.electronAPI?.getAuthToken?.().then((r: { token?: string|null }) => {
-      const t = r?.token || null;
-      if (t) {
-        try { window.localStorage.setItem('authToken', t); } catch {}
-        setAuthToken(t);
-      }
-    }).catch(() => {});
-
-    return () => { if (unsubscribe) unsubscribe(); };
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
   }, []);
 
-  // Initialize lab context and heartbeat when authenticated
+  // Initialize lab context when API key identity is available
   useEffect(() => {
-    if (!authToken) {
-      // Stop heartbeat when signed out
+    if (!apiKeyReady) {
       stopHeartbeat();
       return;
     }
 
-    // Fetch user's labs and start heartbeat
-    const initializeLabContext = async () => {
+    const initLab = async () => {
       try {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const anyWindow: any = window as any;
+        const identity = getApiKeyIdentity();
+        const labId = getActiveLabId();
 
-        // Fetch user's labs
-        const labsResponse = await anyWindow?.electronAPI?.apiFetch?.('/api/labs');
-        if (!labsResponse?.ok || !labsResponse?.body) {
-          console.warn('[App] Failed to fetch labs:', labsResponse);
-          return;
+        if (labId) {
+          await anyWindow?.electronAPI?.setActiveLab?.(labId);
+          console.log('[App] Active lab set from API key identity:', labId);
+          startHeartbeat(labId);
+        } else if (identity?.userId) {
+          // Try fetching labs from backend via API key
+          const labsResp = await anyWindow?.electronAPI?.apiFetch?.('/api/labs/mine', { method: 'GET' });
+          if (labsResp?.ok && labsResp?.body) {
+            const owned = Array.isArray(labsResp.body.owned) ? labsResp.body.owned : [];
+            if (owned.length > 0) {
+              const labId = owned[0].id;
+              await anyWindow?.electronAPI?.setActiveLab?.(labId);
+              console.log('[App] Active lab set from /api/labs/mine:', labId, owned[0].name);
+              startHeartbeat(labId);
+            }
+          }
         }
-
-        const labsData = labsResponse.body;
-        
-        // Backend returns { owned: [...], operated: [...] }
-        const ownedLabs = Array.isArray(labsData.owned) ? labsData.owned : [];
-        
-        if (ownedLabs.length === 0) {
-          console.warn('[App] No owned lab found for user');
-          return;
-        }
-
-        const ownedLab = ownedLabs[0];
-
-        console.log('[App] Setting active lab:', ownedLab.id, ownedLab.name);
-
-        // Set active lab in main process
-        await anyWindow?.electronAPI?.setActiveLab?.(ownedLab.id);
-
-        // Start heartbeat service
-        startHeartbeat(ownedLab.id);
-
       } catch (err) {
-        console.error('[App] Failed to initialize lab context:', err);
+        console.warn('[App] Failed to initialize lab context:', err);
       }
     };
 
-    initializeLabContext();
-  }, [authToken]);
+    initLab();
+  }, [apiKeyReady]);
 
-  const RequireAuth: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  const RequireApiKey: React.FC<{ children: React.ReactElement }> = ({ children }) => {
     const loc = useLocation();
-    // Also check localStorage directly to avoid race with auth:state IPC broadcast
-    const effectiveToken = authToken || (typeof window !== 'undefined' ? window.localStorage.getItem('authToken') : null);
-    // Allow API-key-only mode — user chose "Continue without signing in" on login page
-    const apiKeyOnlyMode = typeof window !== 'undefined' ? window.localStorage.getItem('apiKeyOnlyMode') : null;
-    if (!effectiveToken && !apiKeyOnlyMode) {
-      return <Navigate to="/login" replace state={{ from: loc }} />;
+    if (checkingKey) {
+      return <div className="flex items-center justify-center h-screen"><div className="text-sm text-gray-400">Checking API key...</div></div>;
+    }
+    if (!apiKeyReady) {
+      return <Navigate to="/setup" replace state={{ from: loc }} />;
     }
     return children;
   };
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<RequireAuth><Dashboard /></RequireAuth>} />
-        <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
-        <Route path="/camera" element={<RequireAuth><Camera /></RequireAuth>} />
-        <Route path="/samples" element={<RequireAuth><Samples /></RequireAuth>} />
-        <Route path="/samples/:sampleId" element={<RequireAuth><SampleDetail /></RequireAuth>} />
-        <Route path="/slides/:sampleId" element={<RequireAuth><Slides /></RequireAuth>} />
-        <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
-        <Route path="/phase2-diagnostics" element={<RequireAuth><Phase2Diagnostics /></RequireAuth>} />
-        <Route path="/sync-test" element={<RequireAuth><SyncTest /></RequireAuth>} />
-        <Route path="/monitoring" element={<RequireAuth><MonitoringWorkflow /></RequireAuth>} />
-        <Route path="/workspace" element={<RequireAuth><Workspace /></RequireAuth>} />
-        <Route path="/lab-queue" element={<RequireAuth><LabQueue /></RequireAuth>} />
-        <Route path="/login" element={<Login />} />
-        {/* Fallback route - redirect any unknown routes to dashboard */}
+        <Route path="/" element={<RequireApiKey><Dashboard /></RequireApiKey>} />
+        <Route path="/dashboard" element={<RequireApiKey><Dashboard /></RequireApiKey>} />
+        <Route path="/camera" element={<RequireApiKey><Camera /></RequireApiKey>} />
+        <Route path="/samples" element={<RequireApiKey><Samples /></RequireApiKey>} />
+        <Route path="/samples/:sampleId" element={<RequireApiKey><SampleDetail /></RequireApiKey>} />
+        <Route path="/slides/:sampleId" element={<RequireApiKey><Slides /></RequireApiKey>} />
+        <Route path="/settings" element={<RequireApiKey><Settings /></RequireApiKey>} />
+        <Route path="/phase2-diagnostics" element={<RequireApiKey><Phase2Diagnostics /></RequireApiKey>} />
+        <Route path="/sync-test" element={<RequireApiKey><SyncTest /></RequireApiKey>} />
+        <Route path="/monitoring" element={<RequireApiKey><MonitoringWorkflow /></RequireApiKey>} />
+        <Route path="/workspace" element={<RequireApiKey><Workspace /></RequireApiKey>} />
+        <Route path="/lab-queue" element={<RequireApiKey><LabQueue /></RequireApiKey>} />
+        {/* Setup page replaces old Login — no auth gate needed */}
+        <Route path="/setup" element={<ApiKeySetup />} />
+        {/* Fallback route */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

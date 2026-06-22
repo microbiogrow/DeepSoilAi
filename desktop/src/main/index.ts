@@ -332,134 +332,31 @@ class SampleCloudClient {
 // Global API configuration and runtime auth state
 const API_BASE = resolveApiBase();
 let API_KEY: string | null = resolveApiKey();
+let ACTIVE_LAB_ID: string | null = null;
+// Deprecated — kept for compilation compatibility, always null. All auth via API key.
 let AUTH_TOKEN: string | null = null;
 let REFRESH_TOKEN: string | null = null;
-let ACTIVE_LAB_ID: string | null = null;
+async function refreshAuthTokenWithRefreshToken(_token: string, _reason: string): Promise<{ ok: boolean; token?: string; error?: string }> {
+  return { ok: false, error: 'JWT auth removed — use API key only' };
+}
+async function persistRefreshToken(_token: string | null): Promise<void> { /* no-op */ }
+// Cache API key identity (resolved via GET /api/keys/whoami)
+let API_KEY_IDENTITY: { userId: string; email: string | null; planId: string; role: string; labs: Array<{ id: string; name: string }> } | null = null;
 let DESKTOP_SESSION_ID: string = `desktop-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 let DEVICE_ID: string | null = null;
 const KEYTAR_SERVICE = 'DeepSoilAI Desktop';
-const KEYTAR_AUTH_SERVICE = 'DeepSoilAI Desktop Auth';
-const KEYTAR_REFRESH_ACCOUNT = 'refresh-token';
-const AUTH_REFRESH_INTERVAL_MS = 50 * 60 * 1000;
-let authRefreshTimer: NodeJS.Timeout | null = null;
 const sampleCloudClient = new SampleCloudClient();
 
 function refreshCloudSyncAuthState(): void {
   initCloudSync({
     apiBase: API_BASE,
     apiKey: API_KEY,
-    authToken: AUTH_TOKEN,
   });
-}
-
-async function persistRefreshToken(token: string | null): Promise<void> {
-  if (!keytar) return;
-  try {
-    if (token && token.trim().length > 0) {
-      await keytar.setPassword(KEYTAR_AUTH_SERVICE, KEYTAR_REFRESH_ACCOUNT, token.trim());
-    } else {
-      await keytar.deletePassword(KEYTAR_AUTH_SERVICE, KEYTAR_REFRESH_ACCOUNT);
-    }
-  } catch (err) {
-    console.warn('⚠️ Failed to persist refresh token:', (err as Error).message);
-  }
-}
-
-async function loadPersistedRefreshToken(): Promise<string | null> {
-  if (!keytar) return null;
-  try {
-    const token = await keytar.getPassword(KEYTAR_AUTH_SERVICE, KEYTAR_REFRESH_ACCOUNT);
-    return token && token.trim().length > 0 ? token.trim() : null;
-  } catch (err) {
-    console.warn('⚠️ Failed to load refresh token from Keychain:', (err as Error).message);
-    return null;
-  }
-}
-
-async function refreshAuthTokenWithRefreshToken(refreshToken: string, reason: 'startup' | 'timer' | 'manual'): Promise<{ ok: boolean; token?: string; error?: string }> {
-  try {
-    const apiBase = resolveApiBase().replace(/\/$/, '');
-    const resp = await fetch(`${apiBase}/api/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
-    });
-    if (!resp.ok) {
-      const body = await resp.json().catch(() => ({}));
-      return { ok: false, error: body?.message || body?.details || `HTTP ${resp.status}` };
-    }
-    const session = await resp.json();
-    const newToken = session?.access_token || null;
-    const newRefresh = session?.refresh_token || null;
-    if (!newToken) return { ok: false, error: 'No access token in refresh response' };
-
-    AUTH_TOKEN = newToken;
-    REFRESH_TOKEN = newRefresh || refreshToken;
-    await persistRefreshToken(REFRESH_TOKEN);
-
-    updateAuthToken(AUTH_TOKEN);
-    refreshCloudSyncAuthState();
-
-    try {
-      if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
-        (cameraService as any).setCloudSyncConfig({
-          bucket: resolveMediaBucket(),
-          userId: await resolveActiveUserId(),
-          buildCloudPath: buildCloudMediaPath
-        });
-      }
-    } catch (syncConfigErr) {
-      console.warn(`⚠️ Failed to refresh camera cloud sync config on auth refresh (${reason}):`, (syncConfigErr as Error).message);
-    }
-
-    const windows = BrowserWindow.getAllWindows();
-    windows.forEach(win => {
-      try { win.webContents.send('auth:state', { status: 'signed-in', token: newToken }); } catch {}
-    });
-
-    console.log(`🔄 Token refreshed successfully (${reason})`);
-    return { ok: true, token: newToken };
-  } catch (err) {
-    return { ok: false, error: (err as Error).message };
-  }
-}
-
-async function restoreAuthSessionFromKeychain(): Promise<boolean> {
-  const persistedRefreshToken = await loadPersistedRefreshToken();
-  if (!persistedRefreshToken) return false;
-  REFRESH_TOKEN = persistedRefreshToken;
-
-  const refreshed = await refreshAuthTokenWithRefreshToken(persistedRefreshToken, 'startup');
-  if (!refreshed.ok) {
-    AUTH_TOKEN = null;
-    REFRESH_TOKEN = null;
-    updateAuthToken(null);
-    await persistRefreshToken(null);
-    console.warn('⚠️ Failed to restore auth session from Keychain:', refreshed.error || 'unknown error');
-    return false;
-  }
-
-  console.log('🔐 Restored auth session from Keychain');
-  return true;
-}
-
-function startAuthRefreshTimer(): void {
-  if (authRefreshTimer) {
-    clearInterval(authRefreshTimer);
-  }
-
-  authRefreshTimer = setInterval(async () => {
-    if (!REFRESH_TOKEN) return;
-    const refreshed = await refreshAuthTokenWithRefreshToken(REFRESH_TOKEN, 'timer');
-    if (!refreshed.ok) {
-      console.warn('⚠️ Periodic auth refresh failed:', refreshed.error || 'unknown error');
-    }
-  }, AUTH_REFRESH_INTERVAL_MS);
 }
 
 console.log(`[config] API_BASE resolved to ${API_BASE}`);
 if (!API_KEY) {
-  console.warn('[config] API key not found in env; desktop will rely on Bearer auth token for protected API calls.');
+  console.warn('[config] API key not found in env; desktop will rely on user-provided key in Settings for API calls.');
 }
 
 // Generate persistent device fingerprint (prevents free trial abuse)
@@ -509,15 +406,7 @@ function getDeviceFingerprint(): string {
 }
 
 async function resolveActiveUserId(): Promise<string|null> {
-  try {
-    if (AUTH_TOKEN) {
-      const parts = AUTH_TOKEN.split('.');
-      if (parts.length === 3) {
-        const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-        return payload.sub || null;
-      }
-    }
-  } catch {}
+  if (API_KEY_IDENTITY?.userId) return API_KEY_IDENTITY.userId;
   return null;
 }
 
@@ -895,8 +784,6 @@ function initializeApp(): void {
       console.warn('⚠️ Could not load API key from Keychain:', (e as Error).message);
     }
 
-    await restoreAuthSessionFromKeychain();
-
     createWindow();
     // Verify persistence after window creation for visibility into DB state
     verifyPersistenceOnStartup();
@@ -918,7 +805,6 @@ function initializeApp(): void {
     
     // Initialize cloud sync module with current auth state
     refreshCloudSyncAuthState();
-    startAuthRefreshTimer();
     console.log('☁️ Cloud sync module initialized');
     
     // Inject cloud sync config into camera service for automatic uploads
@@ -1039,10 +925,6 @@ function initializeApp(): void {
 
   // Handle app quit event
   app.on('before-quit', () => {
-    if (authRefreshTimer) {
-      clearInterval(authRefreshTimer);
-      authRefreshTimer = null;
-    }
     // TODO: Add cleanup logic here
     console.log('Application is quitting...');
   });
@@ -2113,107 +1995,10 @@ function setupIpcHandlers(): void {
     }
   }
   setInterval(processOutboxBatch, 5000);
-  // Auth token IPC
-  ipcMain.handle('auth:set-token', async (_event, token: string) => {
-    AUTH_TOKEN = token || null;
-    if (!AUTH_TOKEN) {
-      REFRESH_TOKEN = null;
-      await persistRefreshToken(null);
-    }
-    updateAuthToken(AUTH_TOKEN); // Keep cloudSync in sync
-    refreshCloudSyncAuthState();
-    try {
-      if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
-        (cameraService as any).setCloudSyncConfig({
-          bucket: resolveMediaBucket(),
-          userId: await resolveActiveUserId(),
-          buildCloudPath: buildCloudMediaPath
-        });
-        console.log('☁️ Camera service cloud sync refreshed after auth:set-token');
-      }
-    } catch (syncConfigErr) {
-      console.warn('⚠️ Failed to refresh camera cloud sync config on auth:set-token:', (syncConfigErr as Error).message);
-    }
-    // Broadcast updated auth state to all windows, resolving email if possible
-    try {
-      const windows = BrowserWindow.getAllWindows();
-      const sendDiag = (message: string, data?: any) => {
-        const entry = { ts: new Date().toISOString(), message, data };
-        windows.forEach(win => { try { win.webContents.send('diag:log', entry); } catch {} });
-      };
-      if (AUTH_TOKEN) {
-        let email: string | null = null;
-        try {
-          const parts = AUTH_TOKEN.split('.');
-          if (parts.length === 3) {
-            const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-            email = payload.email || payload.user_metadata?.email || null;
-          }
-        } catch {
-          // ignore user lookup errors
-        }
-        sendDiag('auth:set-token → signed-in', { email, tokenTail: AUTH_TOKEN.slice(-8) });
-        
-        // Account switch notification
-        try {
-          const lastAccount = app.getPath('userData') + '/last_account.txt';
-          let previousEmail: string | null = null;
-          if (fs.existsSync(lastAccount)) {
-            previousEmail = fs.readFileSync(lastAccount, 'utf8').trim();
-          }
-          
-          if (previousEmail && previousEmail !== email) {
-            sendDiag('auth:account-switch', { from: previousEmail, to: email });
-            windows.forEach(win => {
-              win.webContents.send('auth:account-switched', { 
-                previousAccount: previousEmail, 
-                currentAccount: email 
-              });
-            });
-          }
-          
-          // Save current account
-          fs.writeFileSync(lastAccount, email || '', 'utf8');
-        } catch (accountErr) {
-          console.warn('Could not track account switch:', accountErr);
-        }
-        
-        // NOTE: Legacy orphan sample migration disabled.
-        // Pre-existing samples with user_id='user-123' will NOT be assigned to the logged-in user.
-        // Users should start fresh or manually import their data.
-        // Original code looked for getSamples('user-123') and reassigned to authenticated user.
-        
-        // Auto-extract tenant context from JWT claims
-        try {
-          const parts = AUTH_TOKEN!.split('.');
-          if (parts.length === 3) {
-            const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-            const orgId = payload.app_metadata?.organization_id || payload.organization_id || null;
-            const farmId = payload.app_metadata?.farm_id || payload.farm_id || null;
-            if (orgId && tenantDbManager) {
-              tenantDbManager.setActiveTenant({ organization_id: orgId, farm_id: farmId, project_id: null });
-              sendDiag('auth:set-token → tenant set from JWT', { organization_id: orgId, farm_id: farmId });
-            }
-          }
-        } catch {
-          // JWT parsing is best-effort
-        }
-        windows.forEach(win => {
-          win.webContents.send('auth:state', { status: 'signed-in', email, token: AUTH_TOKEN });
-        });
-      } else {
-        sendDiag('auth:set-token → signed-out');
-        windows.forEach(win => {
-          win.webContents.send('auth:state', { status: 'signed-out' });
-        });
-      }
-    } catch (broadcastErr) {
-      console.warn('⚠️ Failed to broadcast auth:state on set-token:', (broadcastErr as Error).message);
-    }
-    return { ok: true };
-  });
-  ipcMain.handle('auth:get-token', async () => {
-    return { token: AUTH_TOKEN };
+
+  // ── API Key identity resolution IPC (replaces auth:set-token) ──
+  ipcMain.handle('api:get-identity', async () => {
+    return { identity: API_KEY_IDENTITY };
   });
 
   ipcMain.handle('auth:get-user-id', async () => {
@@ -2221,105 +2006,32 @@ function setupIpcHandlers(): void {
     return { userId };
   });
 
-  // Token refresh — use stored refresh token to get a new access token
+  // Token refresh — deprecated, always returns error since we removed JWT
   ipcMain.handle('auth:refresh-token', async () => {
-    if (!REFRESH_TOKEN) return { ok: false, error: 'No refresh token available' };
-    return refreshAuthTokenWithRefreshToken(REFRESH_TOKEN, 'manual');
+    return { ok: false, error: 'JWT auth removed — use API key only' };
   });
 
-  // Extract user profile info (orgs, farms, roles) from JWT claims
+  // Extract user profile info — deprecated, returns API key identity instead
   ipcMain.handle('auth:get-user-profile', async () => {
-    try {
-      if (!AUTH_TOKEN) return { ok: false, error: 'Not authenticated' };
-      // Decode JWT payload (base64url → JSON), no signature verification needed
-      const parts = AUTH_TOKEN.split('.');
-      if (parts.length !== 3) return { ok: false, error: 'Invalid token format' };
-      const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    if (API_KEY_IDENTITY) {
       return {
         ok: true,
         profile: {
-          sub: payload.sub || null,
-          email: payload.email || null,
-          role: payload.role || null,
-          // Supabase stores custom claims under app_metadata or user_metadata
-          app_metadata: payload.app_metadata || {},
-          user_metadata: payload.user_metadata || {},
-          // Extract org/farm if present in custom claims
-          organization_id: payload.app_metadata?.organization_id || payload.organization_id || null,
-          farm_id: payload.app_metadata?.farm_id || payload.farm_id || null,
-          organizations: payload.app_metadata?.organizations || [],
-          plan: payload.app_metadata?.plan || payload.user_metadata?.plan || null,
-          exp: payload.exp || null,
+          sub: API_KEY_IDENTITY.userId,
+          email: API_KEY_IDENTITY.email,
+          role: API_KEY_IDENTITY.role,
+          plan: API_KEY_IDENTITY.planId,
+          organization_id: null,
+          farm_id: null,
         }
       };
-    } catch (err) {
-      return { ok: false, error: (err as Error).message };
     }
+    return { ok: false, error: 'Not authenticated — enter API key in Settings' };
   });
 
-  // List user's organizations and farms (calls cloud API when available, falls back to JWT claims)
+  // List user's organizations and farms — deprecated
   ipcMain.handle('auth:get-user-orgs', async () => {
-    try {
-      if (!AUTH_TOKEN) return { ok: false, error: 'Not authenticated', organizations: [] };
-      // Call the tenant hierarchy endpoint
-      try {
-        const base = resolveApiBase().replace(/\/$/, '');
-        const resp = await fetch(`${base}/tenant/hierarchy`, {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${AUTH_TOKEN}`,
-            'Content-Type': 'application/json',
-          }
-        });
-        if (resp.ok) {
-          const body = await resp.json();
-          // Map the response structure: organization → farms (gardens) → projects (facilities)
-          const org = body.organization || body;
-          const mapped = {
-            id: org.id || org.organization_id || 'unknown',
-            name: org.name || org.organization_name || 'My Organization',
-            role: org.role || 'member',
-            farms: (org.farms || org.gardens || []).map((f: any) => ({
-              id: f.id || f.farm_id || f.garden_id || 'unknown',
-              name: f.name || f.farm_name || f.garden_name || 'Unknown Farm',
-              location: f.location || null,
-              status: f.status || 'active',
-              pending_samples: f.pending_samples || f.pendingSamples || 0,
-              projects: (f.projects || f.facilities || []).map((p: any) => ({
-                id: p.id || p.project_id || p.facility_id || 'unknown',
-                name: p.name || p.project_name || p.facility_name || 'Unknown Project',
-                status: p.status || 'active'
-              }))
-            }))
-          };
-          return { ok: true, organizations: [mapped], source: 'api' };
-        }
-        // If 404, endpoint doesn't exist yet — fall through to JWT
-        if (resp.status !== 404) {
-          console.warn(`⚠️ /tenant/hierarchy returned ${resp.status}`);
-        }
-      } catch (fetchErr) {
-        console.warn('Error fetching tenant hierarchy:', fetchErr);
-        // Network error — fall through to JWT
-      }
-      // Fallback: parse JWT claims for org/farm info
-      const parts = AUTH_TOKEN.split('.');
-      if (parts.length === 3) {
-        const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-        const orgs = payload.app_metadata?.organizations || [];
-        const orgId = payload.app_metadata?.organization_id || payload.organization_id || null;
-        const farmId = payload.app_metadata?.farm_id || payload.farm_id || null;
-        if (orgs.length > 0) {
-          return { ok: true, organizations: orgs, source: 'jwt' };
-        }
-        if (orgId) {
-          return { ok: true, organizations: [{ id: orgId, name: 'My Organization', farms: farmId ? [{ id: farmId, name: 'My Farm' }] : [] }], source: 'jwt' };
-        }
-      }
-      return { ok: true, organizations: [], source: 'none' };
-    } catch (err) {
-      return { ok: false, error: (err as Error).message, organizations: [] };
-    }
+    return { ok: true, organizations: [], source: 'api-key' };
   });
 
   // Lab workflow handlers

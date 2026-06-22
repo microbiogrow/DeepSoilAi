@@ -138,27 +138,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   retryOutboxItem: (id: number) => ipcRenderer.invoke('sync:retry-outbox', id),
   cancelOutboxItem: (id: number) => ipcRenderer.invoke('sync:cancel-outbox', id),
   flushOutboxNow: () => ipcRenderer.invoke('sync:flush-outbox'),
-  // Auth
-  setAuthToken: (token: string) => ipcRenderer.invoke('auth:set-token', token),
-  getAuthToken: () => ipcRenderer.invoke('auth:get-token'),
-  getAuthUserId: () => ipcRenderer.invoke('auth:get-user-id'),
-  refreshAuthToken: () => ipcRenderer.invoke('auth:refresh-token'),
-  getUserProfile: () => ipcRenderer.invoke('auth:get-user-profile'),
-  getUserOrgs: () => ipcRenderer.invoke('auth:get-user-orgs'),
-  // Lab workflow
-  setActiveLab: (labId: string) => ipcRenderer.invoke('lab:set-active-lab', labId),
-  getActiveLab: () => ipcRenderer.invoke('lab:get-active-lab'),
-  claimSample: (sampleId: string) => ipcRenderer.invoke('lab:claim-sample', sampleId),
-  getSavedCredentials: () => ipcRenderer.invoke('auth:get-saved-credentials'),
-  saveCredentials: (email: string, password: string) => ipcRenderer.invoke('auth:save-credentials', email, password),
-  deleteCredentials: (email?: string) => ipcRenderer.invoke('auth:delete-credentials', email),
-  openExternalUrl: (url: string) => ipcRenderer.invoke('app:open-external', url),
-  // API helpers
-  apiHealth: () => ipcRenderer.invoke('api:health'),
+  // Auth — API key-based (no JWT)
   getApiKeyPresent: () => ipcRenderer.invoke('api:key-present'),
   setApiKey: (apiKey: string) => ipcRenderer.invoke('api:set-key', apiKey),
   storeApiKey: (apiKey: string) => ipcRenderer.invoke('api:store-key', apiKey),
   removeApiKey: () => ipcRenderer.invoke('api:remove-key'),
+  getApiKeyIdentity: () => ipcRenderer.invoke('api:get-identity'),
   getApiBase: () => ipcRenderer.invoke('api:get-base'),
   apiFetch: (path: string, options?: { method?: string; headers?: Record<string,string>; body?: string }) => ipcRenderer.invoke('api:fetch', path, options),
   // API Key management (user-facing, generates dsa_k_* keys for lab/farm connections)
@@ -176,32 +161,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Cloud uploads
   uploadCloudFile: (bucket: string, path: string, filePath: string) => ipcRenderer.invoke('cloud:upload-file', { bucket, path, filePath }),
   uploadMediaById: (mediaId: string) => ipcRenderer.invoke('cloud:upload-media-by-id', mediaId),
-  supabaseSignInPassword: (email: string, password: string, url?: string, anonKey?: string) => ipcRenderer.invoke('supabase:sign-in-password', { email, password, url, anonKey }),
-  getSupabaseUser: (token?: string) => ipcRenderer.invoke('supabase:get-user', token),
-  onOAuthCallback: (callback: (url: string) => void) => {
-    ipcRenderer.on('oauth:callback', (_event, url: string) => callback(url));
-  },
-  onAuthRequired: (callback: (info: { status: number; message: string }) => void) => {
-    ipcRenderer.on('auth:required', (_event, info) => callback(info));
+  // API Key identity state broadcast (replaces auth:state)
+  onApiKeyState: (callback: (info: { status: string; identity?: any }) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, info: { status: string; identity?: any }) => callback(info);
+    ipcRenderer.on('apikey:state', listener);
+    return () => ipcRenderer.removeListener('apikey:state', listener);
   },
   onMediaUploadStatus: (callback: (info: { id: string; ok: boolean; path?: string; error?: string|null }) => void) => {
     ipcRenderer.on('media:upload-status', (_event, info) => callback(info));
   },
   onMediaLinkStatus: (callback: (info: { id: string; ok: boolean; path?: string; error?: string|null }) => void) => {
     ipcRenderer.on('media:link-status', (_event, info) => callback(info));
-  },
-  // Auth state broadcast
-  onAuthState: (callback: (info: { status: 'signed-in'|'signed-out'; email?: string|null; token?: string|null }) => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, info: { status: 'signed-in'|'signed-out'; email?: string|null; token?: string|null }) => callback(info);
-    ipcRenderer.on('auth:state', listener);
-    return () => ipcRenderer.removeListener('auth:state', listener);
-  },
-  broadcastAuthState: (info: { status: 'signed-in'|'signed-out'; email?: string|null; token?: string|null }) => {
-    ipcRenderer.send('auth:broadcast-state', info);
-  },
-  // Account switch notification
-  onAccountSwitched: (callback: (info: { previousEmail: string; currentEmail: string; message: string }) => void) => {
-    ipcRenderer.on('auth:account-switched', (_event, info) => callback(info));
   },
   // Quota exceeded notification
   onQuotaExceeded: (callback: (info: { error?: string; message: string; currentCount?: number; maxAllowed?: number; upgradeUrl: string }) => void) => {
