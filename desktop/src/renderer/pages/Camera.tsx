@@ -1551,9 +1551,13 @@ const Camera: React.FC = () => {
             if (enginePreference === 'webapi') return ['webapi','native','sdk'];
             // auto: prioritize based on reported stream type
             const base: Array<'sdk'|'native'|'webapi'> = [];
-            if (streamInfo?.type === 'toupcam_sdk') base.push('sdk');
+            if (streamInfo?.type === 'toupcam_sdk' || streamInfo?.type === 'ToupCamDriver') base.push('sdk');
             if (streamInfo?.type === 'native_capture' || streamInfo?.type === 'ffmpeg_capture' || streamInfo?.type === 'opencv_capture') base.push('native');
             if (streamInfo?.useWebAPI) base.push('webapi');
+            // If SDK type, don't fall back to getUserMedia — ToupCam is not a UVC device
+            if (streamInfo?.type === 'toupcam_sdk' || streamInfo?.type === 'ToupCamDriver') {
+              return base.length ? base : ['sdk'];
+            }
             return base.length ? base : ['sdk','native','webapi'];
           })();
 

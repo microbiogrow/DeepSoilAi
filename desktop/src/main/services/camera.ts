@@ -304,8 +304,15 @@ class CameraSDKService {
 
     const capabilities = await this.activeDriver.getCapabilities();
 
+    // Normalize driver name to stream type the renderer expects
+    const driverTypeMap: Record<string, string> = {
+      'ToupCamDriver': 'toupcam_sdk',
+      'GenericCameraDriver': 'generic_camera',
+    };
+    const normalizedType = driverTypeMap[this.activeDriver.name] || this.activeDriver.name;
+
     return {
-      type: this.activeDriver.name,
+      type: normalizedType,
       cameraId: this.state.currentCamera.id,
       cameraName: this.state.currentCamera.name,
       resolution: this.state.currentCamera.resolution,
