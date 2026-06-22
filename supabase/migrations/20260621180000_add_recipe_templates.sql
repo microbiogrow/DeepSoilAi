@@ -59,6 +59,14 @@ ALTER TABLE public.cookbook_recipes
 COMMENT ON COLUMN public.cookbook_recipes.user_id
   IS 'Owner of the recipe. NULL for system template recipes (is_template = true).';
 
+-- Also drop NOT NULL on cookbook_recipe_ingredients.user_id since template
+-- ingredients have no owner.  Must happen BEFORE the seed INSERTs below.
+ALTER TABLE public.cookbook_recipe_ingredients
+  ALTER COLUMN user_id DROP NOT NULL;
+
+COMMENT ON COLUMN public.cookbook_recipe_ingredients.user_id
+  IS 'Owner of the ingredient row. NULL for system template recipe ingredients.';
+
 -- Seed 4 curated template recipes.
 
 INSERT INTO public.cookbook_recipes (
@@ -162,14 +170,6 @@ VALUES
   ('00000000-0000-0000-0000-000000000004', NULL, 'Dry Leaves',            'Woody',      15, 'lbs'),
   ('00000000-0000-0000-0000-000000000004', NULL, 'Fresh Grass Clippings', 'Greens',     5,  'lbs'),
   ('00000000-0000-0000-0000-000000000004', NULL, 'Coffee Grounds',        'Hi-Nitrogen', 5, 'lbs');
-
--- Also drop NOT NULL on cookbook_recipe_ingredients.user_id since template
--- ingredients have no owner.
-ALTER TABLE public.cookbook_recipe_ingredients
-  ALTER COLUMN user_id DROP NOT NULL;
-
-COMMENT ON COLUMN public.cookbook_recipe_ingredients.user_id
-  IS 'Owner of the ingredient row. NULL for system template recipe ingredients.';
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 4. Update build_pile_from_recipe RPC to allow templates (user_id NULL)
