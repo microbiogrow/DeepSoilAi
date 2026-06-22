@@ -259,21 +259,30 @@ const Settings: React.FC = () => {
                       const key = apiKeyInput.trim();
                       if (!key) { setApiKeyStatus('Please enter a key'); return; }
                       try {
-                        if (anyWindow?.electronAPI?.storeApiKey && anyWindow?.electronAPI?.setApiKey) {
-                          const r = await anyWindow.electronAPI.storeApiKey(key);
-                          if (r?.ok) {
-                            await anyWindow.electronAPI.setApiKey(key);
-                            setApiKeyPresent(true);
-                            setApiKeyInput('');
-                            setApiKeyStatus('Key stored');
-                          } else {
-                            setApiKeyStatus(r?.error || 'Failed to store');
-                          }
+                        // Apply key immediately (works even without Keychain)
+                        if (anyWindow?.electronAPI?.setApiKey) {
+                          const r = await anyWindow.electronAPI.setApiKey(key);
+                          if (!r?.ok) { setApiKeyStatus(r?.error || 'Failed to apply key'); return; }
                         } else {
                           setApiKeyStatus('Bridge unavailable');
+                          return;
+                        }
+                        setApiKeyPresent(true);
+                        setApiKeyInput('');
+                        setApiKeyStatus('Key applied');
+                        // Persist to Keychain as best-effort (may fail in some environments)
+                        try {
+                          if (anyWindow?.electronAPI?.storeApiKey) {
+                            const sr = await anyWindow.electronAPI.storeApiKey(key);
+                            if (sr?.ok) {
+                              setApiKeyStatus('Key saved to Keychain');
+                            }
+                          }
+                        } catch {
+                          setApiKeyStatus('Key applied (Keychain save skipped)');
                         }
                       } catch (e: any) {
-                        setApiKeyStatus(e?.message || 'Error storing key');
+                        setApiKeyStatus(e?.message || 'Error applying key');
                       }
                     }}
                     className="px-4 py-2 rounded bg-blue-600 text-white text-sm font-medium"

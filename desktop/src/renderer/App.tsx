@@ -46,6 +46,8 @@ const App: React.FC = () => {
       try {
         if (info.status === 'signed-in') {
           setAuthToken(info.token || window.localStorage.getItem('authToken'));
+          // Clear API-key-only mode flag when user signs in
+          try { window.localStorage.removeItem('apiKeyOnlyMode'); } catch {}
         } else {
           try { window.localStorage.removeItem('authToken'); } catch {}
           setAuthToken(null);
@@ -134,7 +136,9 @@ const App: React.FC = () => {
     const loc = useLocation();
     // Also check localStorage directly to avoid race with auth:state IPC broadcast
     const effectiveToken = authToken || (typeof window !== 'undefined' ? window.localStorage.getItem('authToken') : null);
-    if (!effectiveToken) {
+    // Allow API-key-only mode — user chose "Continue without signing in" on login page
+    const apiKeyOnlyMode = typeof window !== 'undefined' ? window.localStorage.getItem('apiKeyOnlyMode') : null;
+    if (!effectiveToken && !apiKeyOnlyMode) {
       return <Navigate to="/login" replace state={{ from: loc }} />;
     }
     return children;

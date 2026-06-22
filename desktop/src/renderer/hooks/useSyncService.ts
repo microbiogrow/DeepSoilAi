@@ -172,7 +172,22 @@ export function useSyncService(): [SyncState, SyncActions] {
             setPhase('idle');
             setLastError(null);
           } else {
-            setCloudStatus('auth-error');
+            // If refresh failed, check if we have an API key to fall back to
+            try {
+              const keyCheck = await anyWindow?.electronAPI?.getApiKeyPresent?.();
+              if (keyCheck?.keyPresent) {
+                console.log('🔄 Token refresh failed but API key is present — continuing with API key');
+                // Clear auth-error since API key can still work
+                setPhase('idle');
+                setLastError('Token refresh failed; using API key for sync. Sign in to restore full access.');
+                // Schedule retry — api:fetch will use API key when no JWT
+                retryAfterRefresh = true;
+              } else {
+                setCloudStatus('auth-error');
+              }
+            } catch {
+              setCloudStatus('auth-error');
+            }
           }
         } catch {
           setCloudStatus('auth-error');

@@ -150,6 +150,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [isAboutDialogOpen, setIsAboutDialogOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [apiKeyPresent, setApiKeyPresent] = useState<boolean>(false);
   const [farmDropdownOpen, setFarmDropdownOpen] = useState(false);
 
   useEffect(() => {
@@ -170,12 +171,21 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           }
         } else {
           setUserEmail(null);
+          // Check if API key is still present for display
+          anyWindow?.electronAPI?.getApiKeyPresent?.().then((r: any) => {
+            setApiKeyPresent(Boolean(r?.keyPresent));
+          }).catch(() => {});
         }
       } catch {}
     });
 
     const refreshUser = async () => {
       try {
+        // Check API key presence for display purposes
+        try {
+          const keyCheck = await anyWindow?.electronAPI?.getApiKeyPresent?.();
+          setApiKeyPresent(Boolean(keyCheck?.keyPresent));
+        } catch {}
         const supabase = getSupabase();
         const r = await anyWindow?.electronAPI?.getAuthToken?.();
         const token = r?.token || '';
@@ -379,7 +389,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             )}
             {!isCollapsed && (
               <div className="mt-2 ml-1 text-xs" style={{ color: theme.colors.text.secondary }}>
-                Account: <span className="font-medium" style={{ color: theme.colors.text.primary }}>{userEmail ? userEmail : 'Not signed in'}</span>
+                Account: <span className="font-medium" style={{ color: theme.colors.text.primary }}>{userEmail ? userEmail : (apiKeyPresent ? 'API Key mode' : 'Not signed in')}</span>
               </div>
             )}
           </div>

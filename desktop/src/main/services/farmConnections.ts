@@ -97,7 +97,7 @@ export function addConnection(conn: Omit<FarmConnection, 'id' | 'createdAt' | 'a
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
     activeSampleCount: 0,
-    autoSubmit: conn.autoSubmit ?? false, // default OFF — manual sends only
+    autoSubmit: conn.autoSubmit ?? true, // default ON — auto-sync samples
   };
   data.connections.push(newConn);
   save(data);

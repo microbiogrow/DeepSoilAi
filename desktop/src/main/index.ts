@@ -3061,9 +3061,36 @@ function setupIpcHandlers(): void {
         });
         const contentType = resp.headers.get('content-type') || '';
         const body = contentType.includes('application/json') ? await resp.json().catch(() => null) : await resp.text();
-        // If JWT fails with 403 INVALID_TOKEN, retry with API key
-        if (resp.status === 403 && (body?.error?.code === 'INVALID_TOKEN' || body?.error === 'INVALID_TOKEN')) {
-          console.warn(`⚠️ JWT auth rejected for ${path}, retrying with API key`);
+        // If JWT fails with auth error, attempt refresh then fall back to API key
+        const jwtError = body?.error?.code || body?.error || '';
+        const needsRefresh = resp.status === 401 && (jwtError === 'TOKEN_EXPIRED' || jwtError === 'TOKEN_MISSING');
+        const needsFallback = resp.status === 403 && (jwtError === 'INVALID_TOKEN');
+        if (needsRefresh || needsFallback) {
+          console.warn(`⚠️ JWT auth rejected for ${path} (${resp.status} ${jwtError}), attempting recovery...`);
+          // Try refreshing the token first (only for TOKEN_EXPIRED)
+          if (needsRefresh && REFRESH_TOKEN) {
+            try {
+              const refreshed = await refreshAuthTokenWithRefreshToken(REFRESH_TOKEN, 'api-fetch');
+              if (refreshed.ok && AUTH_TOKEN) {
+                console.log(`✅ Token refreshed, retrying ${path} with new JWT`);
+                headers['Authorization'] = `Bearer ${AUTH_TOKEN}`;
+                const retryResp = await fetch(url, {
+                  method: options?.method || 'GET',
+                  headers,
+                  body: options?.body
+                });
+                const retryCT = retryResp.headers.get('content-type') || '';
+                const retryBody = retryCT.includes('application/json') ? await retryResp.json().catch(() => null) : await retryResp.text();
+                if (retryResp.ok) {
+                  return { ok: true, status: retryResp.status, url, body: retryBody, auth: 'jwt' };
+                }
+                console.warn(`⚠️ JWT retry still failed for ${path}, falling back to API key`);
+              }
+            } catch (refreshErr) {
+              console.warn(`⚠️ Token refresh failed during api:fetch retry:`, (refreshErr as Error).message);
+            }
+          }
+          // Fall back to API key auth
           delete headers['Authorization'];
           headers['X-API-Key'] = API_KEY;
           headers['Authorization'] = `ApiKey ${API_KEY}`;
@@ -3107,7 +3134,44 @@ function setupIpcHandlers(): void {
         body: options?.body
       });
       const contentType = resp.headers.get('content-type') || '';
-      const body = contentType.includes('application/json') ? await resp.json().catch(() => null) : await resp.text();
+      let body = contentType.includes('application/json') ? await resp.json().catch(() => null) : await resp.text();
+      // Auto-retry on 401 TOKEN_EXPIRED for standard path: try refresh → API key fallback
+      let jwtError = (typeof body === 'object' && body !== null) ? (body as any)?.error?.code || (body as any)?.error || '' : '';
+      if (typeof jwtError !== 'string') jwtError = '';
+      if (resp.status === 401 && authMode === 'jwt' && REFRESH_TOKEN) {
+        try {
+          console.warn(`⚠️ Standard API call got 401, attempting token refresh...`);
+          const refreshed = await refreshAuthTokenWithRefreshToken(REFRESH_TOKEN, 'api-fetch-standard');
+          if (refreshed.ok && AUTH_TOKEN) {
+            headers['Authorization'] = `Bearer ${AUTH_TOKEN}`;
+            const retryResp = await fetch(url, {
+              method: options?.method || 'GET',
+              headers,
+              body: options?.body
+            });
+            const retryCT = retryResp.headers.get('content-type') || '';
+            body = retryCT.includes('application/json') ? await retryResp.json().catch(() => null) : await retryResp.text();
+            return { ok: retryResp.ok, status: retryResp.status, url, body, auth: 'jwt' };
+          }
+        } catch (refreshErr) {
+          console.warn(`⚠️ Token refresh failed during standard API call:`, (refreshErr as Error).message);
+        }
+        // Fall back to API key if available
+        if (API_KEY) {
+          console.warn(`⚠️ Standard API call falling back to API key...`);
+          delete headers['Authorization'];
+          headers['X-API-Key'] = API_KEY;
+          headers['Authorization'] = `ApiKey ${API_KEY}`;
+          const retryResp = await fetch(url, {
+            method: options?.method || 'GET',
+            headers,
+            body: options?.body
+          });
+          const retryCT = retryResp.headers.get('content-type') || '';
+          body = retryCT.includes('application/json') ? await retryResp.json().catch(() => null) : await retryResp.text();
+          return { ok: retryResp.ok, status: retryResp.status, url, body, auth: 'api-key' };
+        }
+      }
       return { ok: resp.ok, status: resp.status, url, body, auth: authMode };
     } catch (error) {
       console.error('API fetch proxy error:', error);

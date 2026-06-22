@@ -82,15 +82,18 @@ const ApiKeyManager: React.FC = () => {
           API keys are generated on the cloud web app. This panel shows keys tied to
           your account so you can revoke compromised keys from here.
         </p>
-        <a
-          href="https://app.deepsoil.ai/settings/api-keys"
-          target="_blank"
-          rel="noreferrer"
+        <button
+          type="button"
+          onClick={() => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const anyWindow: any = window as any;
+            anyWindow?.electronAPI?.openExternalUrl?.('https://app.deepsoil.ai/settings/api-keys');
+          }}
           className="inline-block px-3 py-1.5 rounded text-xs font-medium"
           style={{ backgroundColor: theme.colors.primary, color: '#fff' }}
         >
           Open Cloud API Keys →
-        </a>
+        </button>
       </div>
 
       {/* ── Key List ── */}

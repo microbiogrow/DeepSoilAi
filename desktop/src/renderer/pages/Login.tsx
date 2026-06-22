@@ -358,7 +358,7 @@ const Login: React.FC = () => {
       {/* Skip sign-in — enter API-key-only mode for lab use */}
       <div className="mt-4 pt-4 border-t" style={{ borderColor: theme.colors.border.primary }}>
         <p className="text-xs mb-2" style={{ color: theme.colors.text.secondary }}>
-          Running as a lab? You don&apos;t need to sign in. Add farm API keys in Settings.
+          Running as a lab? You don&apos;t need to sign in. Add a Cloud Sync Key in Settings → API Keys, or connect to farms directly.
         </p>
         <button
           type="button"
@@ -366,11 +366,12 @@ const Login: React.FC = () => {
           style={{ backgroundColor: theme.colors.surface.primary, border: `1px solid ${theme.colors.border.primary}`, color: theme.colors.text.primary }}
           onClick={() => {
             logEvent('skip-signin');
+            try { window.localStorage.setItem('apiKeyOnlyMode', 'true'); } catch {}
             const from = (location.state as any)?.from?.pathname || '/';
             navigate(from, { replace: true });
           }}
         >
-          Skip for now — Use Farm Keys
+          Continue without signing in
         </button>
       </div>
 
