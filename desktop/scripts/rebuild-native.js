@@ -76,10 +76,15 @@ if (platform === 'win32') {
     }
   }
 } else if (platform === 'darwin') {
-  // On macOS, prefer Homebrew Python 3.12 (setuptools required for node-gyp)
+  // On macOS, prefer a Homebrew-installed Python with setuptools available.
+  // Try recent versions in descending order.
   const homebrewPaths = [
-    '/opt/homebrew/opt/python@3.12/bin/python3.12', // Apple Silicon
-    '/usr/local/opt/python@3.12/bin/python3.12',    // Intel
+    '/opt/homebrew/opt/python@3.14/bin/python3.14', // Apple Silicon, recent
+    '/opt/homebrew/opt/python@3.13/bin/python3.13',
+    '/opt/homebrew/opt/python@3.12/bin/python3.12',
+    '/usr/local/opt/python@3.14/bin/python3.14',    // Intel, recent
+    '/usr/local/opt/python@3.13/bin/python3.13',
+    '/usr/local/opt/python@3.12/bin/python3.12',
   ];
   
   let found = false;
@@ -92,13 +97,36 @@ if (platform === 'win32') {
   }
   
   if (!found) {
-    logWarning('Python 3.12 from Homebrew not found. Using system python3.');
-    logWarning('If rebuild fails, install with: brew install python@3.12');
-    // python3 should be available on macOS by default
+    logWarning('No Homebrew Python found. Using system python3.');
+    logWarning('If rebuild fails, try: brew install python@3.13');
   }
 }
 
 logInfo(`Using Python: ${pythonExecutable}`);
+
+// Python 3.12+ removed distutils from stdlib. The bundled node-gyp inside
+// electron-rebuild still imports it. Install setuptools for whatever Python
+// we're using so distutils is available.
+logInfo('Ensuring Python setuptools is available...');
+try {
+  execSync(`"${pythonExecutable}" -m pip install setuptools --quiet --break-system-packages`, {
+    cwd: projectRoot,
+    stdio: 'pipe'
+  });
+  logSuccess('Python setuptools confirmed');
+} catch {
+  // retry without --break-system-packages (older pip or venv)
+  try {
+    execSync(`"${pythonExecutable}" -m pip install setuptools --quiet`, {
+      cwd: projectRoot,
+      stdio: 'pipe'
+    });
+    logSuccess('Python setuptools confirmed');
+  } catch {
+    logWarning('pip install setuptools failed — distutils may be unavailable');
+    logWarning('Try: pip3 install setuptools');
+  }
+}
 
 // Set environment variables for electron-rebuild
 const env = {
