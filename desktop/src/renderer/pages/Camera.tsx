@@ -8,6 +8,9 @@ import SelectionModal from '../components/SelectionModal';
 import CreateSampleModal from '../components/CreateSampleModal';
 import CameraHealthMonitor from '../components/CameraHealthMonitor';
 import { useCameraHeartbeat } from '../hooks/useCameraHeartbeat';
+import { useSlideSettings } from '../hooks/useSlideSettings';
+import { useCameraConnection } from '../hooks/useCameraConnection';
+import { useCameraKeyboardShortcuts } from '../hooks/useCameraKeyboardShortcuts';
 import { cameraStreamManager } from '../services/cameraStreamManager';
 import ErrorBoundary from '../components/ErrorBoundary';
 
@@ -83,55 +86,37 @@ const Camera: React.FC = () => {
   const { theme } = useTheme();
   const navigate = useNavigate();
   const prefersReducedMotion = usePrefersReducedMotion();
-  const [isConnected, setIsConnected] = useState(false);
   const [isPreviewActive, setIsPreviewActive] = useState(false);
   // Removed Pause toggle from UI; keep stream always live
   const [isPreviewPaused] = useState(false);
   const [frameSkipInterval, setFrameSkipInterval] = useState(10);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [currentCamera, setCurrentCamera] = useState<CameraDevice | null>(null);
   const [selectedOrganisms, setSelectedOrganisms] = useState<string[]>([]);
   const [organismDetails, setOrganismDetails] = useState<Record<string, any>>({});
 
-  // Camera selection flow (connect from Camera page)
-  const [showCameraSelector, setShowCameraSelector] = useState(false);
-  const [availableCameras, setAvailableCameras] = useState<{ id: string; name: string }[]>([]);
-  const [selectedCamera, setSelectedCamera] = useState<{ id: string; name: string } | null>(null);
+  // Camera connection hook — manages detection, selection, connection lifecycle
+  const {
+    isConnected,
+    setIsConnected,
+    error,
+    setError,
+    currentCamera,
+    setCurrentCamera,
+    showCameraSelector,
+    setShowCameraSelector,
+    availableCameras,
+    selectedCamera,
+    setSelectedCamera,
+    openCameraSelector,
+    connectSelectedCamera,
+    checkCameraStatus,
+  } = useCameraConnection(async () => {
+    // Called after successful connection — start the preview
+    await startPreview();
+  });
 
   // Authenticated user ID (resolved from auth, fallback to user-123)
   const [authUserId, setAuthUserId] = useState<string>('user-123');
-
-  const openCameraSelector = async () => {
-    try {
-      setError(null);
-      const cams = await window.electronAPI.getAvailableCameras();
-      const items = (cams || []).map((c: any) => ({ id: c.id ?? c.deviceId ?? String(c), name: c.name ?? c.label ?? 'Camera' }));
-      setAvailableCameras(items);
-      setShowCameraSelector(true);
-    } catch (e) {
-      console.error('Failed to enumerate cameras:', e);
-      setError('Unable to list cameras. Please check connections.');
-    }
-  };
-
-  const connectSelectedCamera = async (cameraId: string) => {
-    try {
-      setError(null);
-      await window.electronAPI.connectCamera(cameraId);
-      setIsConnected(true);
-      setShowCameraSelector(false);
-      // Persist as default camera for smoother future connections
-      try {
-        window.localStorage.setItem('dsai.camera.defaultId', cameraId);
-      } catch (_) {}
-      // Start preview after successful connection
-      await startPreview();
-    } catch (e) {
-      console.error('Failed to connect camera:', e);
-      setError('Failed to connect camera. Try another device or check Settings.');
-    }
-  };
 
   // Camera rendering state - controls what React renders in the container
   const [cameraContentType, setCameraContentType] = useState<'video' | 'canvas' | 'placeholder'>('placeholder');
@@ -184,22 +169,6 @@ const Camera: React.FC = () => {
     })();
   }, []);
 
-  // Auto-connect to previously selected default camera for smoother flow
-  React.useEffect(() => {
-    const autoConnect = async () => {
-      try {
-        const defaultId = window.localStorage.getItem('dsai.camera.defaultId');
-        if (!isConnected && defaultId) {
-          await connectSelectedCamera(defaultId);
-        }
-      } catch (err) {
-        console.warn('⚠️ Auto-connect to default camera failed:', err);
-      }
-    };
-    autoConnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const [allSamples, setAllSamples] = useState<{ id: string; name: string }[]>([]);
   // Unified context configuration modal
   const [isContextConfigOpen, setIsContextConfigOpen] = useState(false);
@@ -221,9 +190,20 @@ const Camera: React.FC = () => {
   const [availableSlides, setAvailableSlides] = useState<any[]>([]);
   const [selectedSlide, setSelectedSlide] = useState<any>(null);
   const [sampleInfo, setSampleInfo] = useState<any>(null);
-  const [slideSettings, setSlideSettings] = useState<{ totalMagnification?: string; objective?: string; cameraResolution?: string; notes?: string } | null>(null);
 
-  // New modern interface state
+  // Slide settings hook — manages per-slide microscope calibration defaults
+  const {
+    slideSettings,
+    setSlideSettings,
+    persistObjectiveUntilNextCapture,
+    setPersistObjectiveUntilNextCapture,
+    loadSlideSettings,
+    saveSlideSettings,
+    maybeRevertMagnificationAfterCapture,
+    parseTotalMagnitude,
+  } = useSlideSettings(selectedSlide);
+
+  // Modern interface overlay state
   const [showQuickControls, setShowQuickControls] = useState(false);
   const [showDepthInput, setShowDepthInput] = useState(false);
   const [tempDepth, setTempDepth] = useState(50);
@@ -234,72 +214,8 @@ const Camera: React.FC = () => {
   const [reviewMediaItems, setReviewMediaItems] = useState<any[]>([]);
   const [selectedReviewMedia, setSelectedReviewMedia] = useState<any | null>(null);
   const [reviewOrganismDetails, setReviewOrganismDetails] = useState<Record<string, any>>({});
-  const [persistObjectiveUntilNextCapture, setPersistObjectiveUntilNextCapture] = useState(false);
   const [persistBacteriaAcrossFrames, setPersistBacteriaAcrossFrames] = useState(false);
 
-  const parseTotalMagnitude = (value?: string): number | undefined => {
-    if (!value) return undefined;
-    const parsed = parseInt(String(value).replace(/[^0-9]/g, ''), 10);
-    return Number.isNaN(parsed) ? undefined : parsed;
-  };
-
-  const normalizeSlideSettings = (defaults: any): { totalMagnification?: string; objective?: string; cameraResolution?: string; notes?: string } | null => {
-    if (!defaults) return null;
-    return {
-      totalMagnification: typeof defaults.total_mag === 'number' ? String(defaults.total_mag) : undefined,
-      objective: defaults.objective ? String(defaults.objective).replace(/x/i, '×') : undefined,
-      cameraResolution: defaults.camera_resolution ? String(defaults.camera_resolution) : undefined,
-      notes: defaults.notes ? String(defaults.notes) : undefined,
-    };
-  };
-
-  const loadSlideSettings = async (slideId?: string) => {
-    if (!slideId) {
-      setSlideSettings(null);
-      return;
-    }
-    try {
-      const defaults = await window.electronAPI.getSlideDefaults(slideId);
-      setSlideSettings(normalizeSlideSettings(defaults));
-    } catch (err) {
-      console.warn('Failed to load slide defaults:', err);
-      setSlideSettings(null);
-    }
-  };
-
-  const saveSlideSettings = (next: any) => {
-    setSlideSettings(next);
-    if (!selectedSlide?.id) return;
-
-    window.electronAPI.upsertSlideDefaults(selectedSlide.id, {
-      objective: next?.objective,
-      total_mag: parseTotalMagnitude(next?.totalMagnification),
-      camera_resolution: next?.cameraResolution,
-      notes: next?.notes,
-    }).catch((err: unknown) => {
-      console.warn('Failed to persist slide defaults:', err);
-    });
-  };
-
-  const maybeRevertMagnificationAfterCapture = () => {
-    try {
-      if (!persistObjectiveUntilNextCapture) {
-        const next = { ...(slideSettings || {}), totalMagnification: '400', objective: '40×' };
-        saveSlideSettings(next);
-      }
-    } catch (_) {}
-    setPersistObjectiveUntilNextCapture(false);
-  };
-
-  // Load slide-level microscope defaults from SQLite
-  React.useEffect(() => {
-    const applySlideDefaults = async () => {
-      if (!selectedSlide?.id) return;
-      await loadSlideSettings(selectedSlide.id);
-    };
-    applySlideDefaults();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSlide?.id]);
   // Sleek inline SVG icons for actions with hover glow
   const useActionGlowDefs = (c1: string, c2: string) => {
     const rawId = useId();
@@ -1186,34 +1102,6 @@ const Camera: React.FC = () => {
     }
   };
 
-  const checkCameraStatus = async () => {
-    try {
-      const status = await window.electronAPI.getCameraStatus();
-      
-      // Update local state to match camera service state
-      setIsConnected(status.isConnected);
-      setCurrentCamera(status.currentCamera);
-      setIsPreviewActive(status.isPreviewActive);
-      
-      // Clear error message if camera is connected
-      if (status.isConnected) {
-        setError(null);
-      }
-      
-      console.log('Camera status:', status);
-      
-      // If we're in a disconnected state with previous camera info,
-      // show proper error message
-      if (!status.isConnected && currentCamera) {
-        setError('Camera disconnected. Please reconnect in Settings tab.');
-      }
-      
-      return status;
-    } catch (err) {
-      console.error('Error checking camera status:', err);
-      setError('Error communicating with camera service.');
-      return null;
-    }
   };
 
   
