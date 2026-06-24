@@ -12,6 +12,7 @@ import * as fs from 'fs';
 import * as crypto from 'crypto';
 import * as os from 'os';
 import { CameraSDKService } from './services/camera';
+import { cameraDriverManager } from './services/camera/CameraDriverManager';
 import { fileSystemService } from './services/filesystem';
 import { StorageService } from './services/storage';
 import { MediaCaptureService } from './services/media-capture';
@@ -836,6 +837,7 @@ function initializeApp(): void {
     function setupCameraIpcHandlers() {
       // Camera detection
       ipcMain.handle('camera:get-available', () => cameraService.getAvailableCameras());
+      ipcMain.handle('camera:get-diagnostics', () => cameraDriverManager.getDiagnostics());
       
       // Camera connection and status
       ipcMain.handle('camera:get-status', () => cameraService.getStatus());

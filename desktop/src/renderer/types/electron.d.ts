@@ -48,6 +48,7 @@ interface ElectronAPIBridge {
   
   // Camera operations
   getAvailableCameras: () => Promise<any[]>;
+  getCameraDiagnostics: () => Promise<Array<{ name: string; loaded: boolean; deviceCount: number; error?: string }>>;
   connectCamera: (cameraId: string) => Promise<void>;
   disconnectCamera: () => Promise<void>;
   startCameraPreview: () => Promise<void>;

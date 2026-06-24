@@ -40,6 +40,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   
   // Camera operations
   getAvailableCameras: () => ipcRenderer.invoke('camera:get-available'),
+  getCameraDiagnostics: () => ipcRenderer.invoke('camera:get-diagnostics'),
   connectCamera: (cameraId: string) => ipcRenderer.invoke('camera:connect', cameraId),
   disconnectCamera: () => ipcRenderer.invoke('camera:disconnect'),
   startCameraPreview: () => ipcRenderer.invoke('camera:start-preview'),

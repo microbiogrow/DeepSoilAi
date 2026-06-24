@@ -1102,8 +1102,6 @@ const Camera: React.FC = () => {
     }
   };
 
-  };
-
   
 
   // Check if we have a sample context from navigation

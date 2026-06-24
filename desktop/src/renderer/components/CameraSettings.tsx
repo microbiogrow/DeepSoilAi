@@ -35,6 +35,10 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
   const [isConnected, setIsConnected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [diagnostics, setDiagnostics] = useState<Array<{
+    name: string; loaded: boolean; deviceCount: number; error?: string;
+  }> | null>(null);
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
   const [settings, setSettings] = useState<CameraSettings>({
     exposure: 100,
     gain: 1.0,
@@ -61,6 +65,14 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
       
       const availableCameras = await window.electronAPI.getAvailableCameras();
       setCameras(availableCameras);
+
+      // Fetch diagnostics to help troubleshoot when no cameras found
+      try {
+        const diag = await window.electronAPI.getCameraDiagnostics();
+        setDiagnostics(diag);
+      } catch (_) {
+        setDiagnostics(null);
+      }
       
       console.log('Available cameras:', availableCameras);
     } catch (err) {
@@ -205,13 +217,41 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
             {cameras.length === 0 ? (
               <div className="text-center py-8" style={{ color: theme.colors.text.secondary }}>
                 <span className="text-4xl mb-2 block">📷</span>
-                <p>No cameras detected</p>
+                <p className="font-medium">No cameras detected</p>
+                <p className="text-xs mt-1 max-w-xs mx-auto">
+                  Make sure your camera is connected and powered on, then click Refresh.
+                </p>
                 <button 
                   onClick={loadCameras}
-                  className="mt-2 text-blue-600 hover:text-blue-800 text-sm"
+                  className="mt-3 text-blue-600 hover:text-blue-800 text-sm font-medium"
                 >
                   Refresh
                 </button>
+                {diagnostics && diagnostics.length > 0 && (
+                  <div className="mt-4">
+                    <button
+                      onClick={() => setShowDiagnostics(!showDiagnostics)}
+                      className="text-xs text-gray-400 hover:text-gray-600 underline"
+                    >
+                      {showDiagnostics ? 'Hide' : 'Show'} driver diagnostics
+                    </button>
+                    {showDiagnostics && (
+                      <div className="mt-2 text-left bg-gray-50 rounded border border-gray-200 p-3 text-xs font-mono space-y-1.5">
+                        {diagnostics.map((d, i) => (
+                          <div key={i} className="flex justify-between">
+                            <span>{d.name}</span>
+                            <span className={d.error ? 'text-amber-600' : 'text-green-600'}>
+                              {d.error ? '⚠ Not loaded' : '✅ Loaded'}
+                            </span>
+                          </div>
+                        ))}
+                        <div className="pt-1 mt-1 border-t border-gray-200 text-gray-400">
+                          Check DevTools console for detailed logs.
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             ) : (
               cameras.map((camera) => (
