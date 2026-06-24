@@ -1,10 +1,17 @@
 // native/generic-camera-addon/src/generic_camera_addon.cpp
 
 #include <nan.h>
-#include "mac/avfoundation_camera.h"
+
+#if defined(__APPLE__)
+  #include "mac/avfoundation_camera.h"
+#elif defined(_WIN32)
+  #include "win/dshow_camera.h"
+#elif defined(__linux__)
+  #include "linux/v4l2_camera.h"
+#endif
 
 void Init(v8::Local<v8::Object> exports) {
-    #ifdef __APPLE__
+    #if defined(__APPLE__) || defined(_WIN32) || defined(__linux__)
         AVFCamera::Init(exports);
     #endif
 }
