@@ -307,6 +307,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     { path: '/samples', label: 'Samples', Icon: IconSamples },
     { path: '/lab-queue', label: 'Lab Queue', Icon: IconSamples }, // TODO: add microscope icon
     { path: '/workspace', label: 'Workspace', Icon: IconSettings },
+    { path: '/camera', label: 'Camera', Icon: IconCamera },
     { path: '/settings', label: 'Settings', Icon: IconSettings },
     { path: '/monitoring', label: 'Monitoring', Icon: IconDashboard },
   ];

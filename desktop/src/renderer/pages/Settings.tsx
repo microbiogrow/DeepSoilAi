@@ -9,7 +9,15 @@ import ConnectedFarms from '../components/ConnectedFarms';
 
 const Settings: React.FC = () => {
   const { theme, toggleTheme, themeName } = useTheme();
-  const [activeTab, setActiveTab] = useState<'camera' | 'general' | 'storage' | 'api-keys'>('camera');
+  const getTabFromUrl = (): 'camera' | 'general' | 'storage' | 'api-keys' => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab');
+      if (tab === 'camera' || tab === 'general' || tab === 'storage' || tab === 'api-keys') return tab;
+    } catch {}
+    return 'camera';
+  };
+  const [activeTab, setActiveTab] = useState<'camera' | 'general' | 'storage' | 'api-keys'>(getTabFromUrl);
   const [microscopeSettings, setMicroscopeSettings] = useState<any>({});
   const anyWindow = window as any;
   const [apiKeyPresent, setApiKeyPresent] = useState<boolean>(false);

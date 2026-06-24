@@ -410,8 +410,8 @@ const Camera: React.FC = () => {
       errors.push('No grid position selected');
     }
     
-    if (captureSession.currentDepth < 50 || captureSession.currentDepth > 200) {
-      errors.push('Invalid depth value');
+    if (captureSession.currentDepth < 1 || captureSession.currentDepth > 2000) {
+      errors.push('Depth must be between 1–2000 μm');
     }
     
     setValidationErrors(errors);
@@ -828,18 +828,18 @@ const Camera: React.FC = () => {
         Boolean(value) && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value as string);
       
       // Require selected sample and slide before proceeding
-      if (!sampleInfo?.id || !selectedSlide?.id || !isUuid(sampleInfo.id) || !isUuid(selectedSlide.id)) {
-        const reason = !sampleInfo?.id || !selectedSlide?.id
-          ? 'Please select a sample and a slide before capturing.'
-          : 'Selected sample/slide is invalid for cloud sync. Please create/select a valid sample and slide.';
-        setError(reason);
+      if (!sampleInfo?.id || !selectedSlide?.id) {
+        setError('Please select a sample and a slide before capturing.');
         setCaptureStatus(null);
-        // Open selection modals to guide the user
         setContextSampleId(sampleInfo?.id || '');
         setContextSlides(availableSlides);
         setContextSlideId(selectedSlide?.id || '');
         setIsContextConfigOpen(true);
         return false;
+      }
+      // Warn if using non-UUID IDs (local samples) but don't block capture
+      if (!isUuid(sampleInfo.id) || !isUuid(selectedSlide.id)) {
+        console.warn('⚠️ Non-UUID sample/slide ID detected — cloud sync may not be available for this capture');
       }
       const currentSample = sampleInfo;
       const currentSlide = selectedSlide;
@@ -3298,7 +3298,7 @@ const Camera: React.FC = () => {
                       <span>Next Frame</span>
                     </button>
                     <button
-                      onClick={() => setShowPositionSelector(!showPositionSelector)}
+                      onClick={() => setShowFrameGrid(true)}
                       onMouseEnter={() => setHoveredAction('position')}
                       onMouseLeave={() => setHoveredAction(null)}
                       className="h-10 min-w-[120px] px-3 rounded-md border transition-colors hover:ring-1 hover:ring-[var(--color-primary)] text-sm flex items-center justify-center gap-2"
