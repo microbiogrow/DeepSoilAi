@@ -28,9 +28,15 @@ function getApiBase(): string {
 }
 
 let currentSyncUserId: string | null = null;
+let currentLabId: string | null = null;
 
 export function setSyncUserId(userId: string | null) {
   currentSyncUserId = userId;
+}
+
+/** Set the active lab ID so delta requests can scope to all connected farmers */
+export function setSyncLabId(labId: string | null) {
+  currentLabId = labId;
 }
 
 function cursorStorageKey(): string {
