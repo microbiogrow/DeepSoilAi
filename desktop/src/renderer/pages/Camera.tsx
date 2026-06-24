@@ -1884,56 +1884,6 @@ const Camera: React.FC = () => {
     }
   };
 
-
-
-
-
-  const captureImage = async () => {
-    // Prevent multiple captures if already in progress
-    if (isLoading) {
-      console.log('⚠️ Basic image capture already in progress, ignoring click');
-      return;
-    }
-    // Require selected sample and slide before proceeding
-    if (!sampleInfo?.id || !selectedSlide?.id) {
-      setError('Please select a sample and a slide before capturing.');
-      if (!sampleInfo?.id || !selectedSlide?.id) {
-        setContextSampleId(sampleInfo?.id || '');
-        setContextSlides(availableSlides);
-        setContextSlideId(selectedSlide?.id || '');
-        setIsContextConfigOpen(true);
-      }
-      return;
-    }
-    
-    try {
-      setIsLoading(true);
-      setError(null);
-      console.log('🎯 [BASIC] Starting basic image capture...', new Date().toISOString());
-      
-      const capture = await window.electronAPI.captureImage();
-      
-      console.log('Image captured:', capture);
-      // Persist minimal metadata if filepath available
-      try {
-        const fp = (capture as any)?.filePath || (capture as any)?.filepath;
-        if (fp) {
-          await persistPostCaptureMetadata(fp, 'Auto-upserted from basic capture flow');
-        }
-      } catch (metaErr) {
-        console.warn('⚠️ Basic capture metadata persistence failed:', metaErr);
-      }
-      // Show success message
-      setError(null);
-      // TODO: Update UI with captured image info
-    } catch (err) {
-      setError('Failed to capture image');
-      console.error('Error capturing image:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const captureVideo = async (duration: number = 5): Promise<any | null> => {
     // Require selected sample and slide before proceeding
     if (!sampleInfo?.id || !selectedSlide?.id) {
