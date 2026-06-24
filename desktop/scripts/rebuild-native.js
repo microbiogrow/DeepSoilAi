@@ -76,10 +76,10 @@ if (platform === 'win32') {
     }
   }
 } else if (platform === 'darwin') {
-  // On macOS, prefer Homebrew Python 3.11 (as in original script)
+  // On macOS, prefer Homebrew Python 3.12 (setuptools required for node-gyp)
   const homebrewPaths = [
-    '/opt/homebrew/opt/python@3.11/bin/python3.11', // Apple Silicon
-    '/usr/local/opt/python@3.11/bin/python3.11',    // Intel
+    '/opt/homebrew/opt/python@3.12/bin/python3.12', // Apple Silicon
+    '/usr/local/opt/python@3.12/bin/python3.12',    // Intel
   ];
   
   let found = false;
@@ -92,8 +92,8 @@ if (platform === 'win32') {
   }
   
   if (!found) {
-    logWarning('Python 3.11 from Homebrew not found. Using system python3.');
-    logWarning('If rebuild fails, install with: brew install python@3.11');
+    logWarning('Python 3.12 from Homebrew not found. Using system python3.');
+    logWarning('If rebuild fails, install with: brew install python@3.12');
     // python3 should be available on macOS by default
   }
 }

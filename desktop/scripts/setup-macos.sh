@@ -18,15 +18,15 @@ if ! command -v brew >/dev/null 2>&1; then
   exit 1
 fi
 
-# Install Python 3.11 for node-gyp
-if ! brew list --versions python@3.11 >/dev/null 2>&1; then
-  echo "📦 Installing python@3.11 via Homebrew..."
-  brew install python@3.11
+# Install Python 3.12 for node-gyp
+if ! brew list --versions python@3.12 >/dev/null 2>&1; then
+  echo "📦 Installing python@3.12 via Homebrew..."
+  brew install python@3.12
 fi
 
-PY_BIN="$(brew --prefix python@3.11)/bin/python3.11"
+PY_BIN="$(brew --prefix python@3.12)/bin/python3.12"
 if [[ ! -x "$PY_BIN" ]]; then
-  echo "❌ python3.11 not found after install. Check Homebrew and try again."
+  echo "❌ python3.12 not found after install. Check Homebrew and try again."
   exit 1
 fi
 

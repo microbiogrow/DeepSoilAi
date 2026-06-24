@@ -22,11 +22,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
-        # node-gyp requires distutils, removed from Python 3.12 stdlib.
+      - name: Set up Python
+        # node-gyp requires setuptools; Python 3.12+ removed distutils.
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+
+      - name: Install Python setuptools
+        run: pip install setuptools
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -54,9 +57,24 @@ jobs:
         working-directory: desktop
         run: npm run rebuild-native
 
-      - name: Build DMG
+      - name: Build DMG (with retry for hdiutil EAGAIN)
         working-directory: desktop
-        run: npx electron-builder --mac
+        run: |
+          # hdiutil can fail with exit 35 (EAGAIN) on APFS on arm64 runners.
+          # Retry up to 3 times with exponential backoff.
+          for attempt in 1 2 3; do
+            echo "Build attempt $attempt/3..."
+            if npx electron-builder --mac; then
+              echo "Build succeeded on attempt $attempt"
+              exit 0
+            fi
+            if [ $attempt -lt 3 ]; then
+              sleep $((attempt * 10))
+              echo "Retrying..."
+            fi
+          done
+          echo "Build failed after 3 attempts"
+          exit 1
 
       - name: Upload DMG artifact
         uses: actions/upload-artifact@v4
@@ -76,10 +94,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+
+      - name: Install Python setuptools
+        run: pip install setuptools
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -122,10 +143,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+
+      - name: Install Python setuptools
+        run: pip install setuptools
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -134,7 +158,7 @@ jobs:
           cache: 'npm'
           cache-dependency-path: desktop/package-lock.json
 
-      - name: Install system libraries (canvas + v4l2)
+      - name: Install system libraries (canvas + v4l2 + AppImage fuse)
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -145,7 +169,8 @@ jobs:
             libgif-dev \
             librsvg2-dev \
             pkg-config \
-            libv4l-dev
+            libv4l-dev \
+            libfuse2
 
       - name: Install dependencies
         working-directory: desktop
