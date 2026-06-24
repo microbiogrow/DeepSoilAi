@@ -103,7 +103,21 @@ const App: React.FC = () => {
     if (checkingKey) {
       return <div className="flex items-center justify-center h-screen"><div className="text-sm text-gray-400">Checking API key...</div></div>;
     }
-    if (!apiKeyReady) {
+    // The IPC `apikey:state` event is async — it may arrive after the
+    // ApiKeySetup page calls navigate().  Fall back to localStorage cached
+    // identity so we don't bounce back to /setup during that window.
+    const hasCachedIdentity = (() => {
+      try {
+        const raw = window.localStorage.getItem('apiKeyIdentity');
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        // 5-minute freshness window matches apiKeyIdentity.ts cache
+        return Date.now() - new Date(parsed.resolvedAt).getTime() < 5 * 60 * 1000;
+      } catch {
+        return false;
+      }
+    })();
+    if (!apiKeyReady && !hasCachedIdentity) {
       return <Navigate to="/setup" replace state={{ from: loc }} />;
     }
     return children;

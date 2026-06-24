@@ -354,6 +354,19 @@ function refreshCloudSyncAuthState(): void {
   });
 }
 
+/**
+ * Broadcast API key state change to all renderer windows.
+ * This is the mechanism by which App.tsx learns that a key
+ * has been applied and can set apiKeyReady = true.
+ */
+function broadcastApiKeyState(status: 'resolved' | 'applied' | 'cleared'): void {
+  BrowserWindow.getAllWindows().forEach((win) => {
+    try {
+      win.webContents.send('apikey:state', { status });
+    } catch { /* window may be closing */ }
+  });
+}
+
 console.log(`[config] API_BASE resolved to ${API_BASE}`);
 if (!API_KEY) {
   console.warn('[config] API key not found in env; desktop will rely on user-provided key in Settings for API calls.');
@@ -777,6 +790,7 @@ function initializeApp(): void {
           API_KEY = storedKey.trim();
           updateApiKey(API_KEY);
           refreshCloudSyncAuthState();
+          broadcastApiKeyState('applied');
           console.log('🔑 Loaded API key from Keychain');
         }
       }
@@ -849,6 +863,7 @@ function initializeApp(): void {
         ipcMain.handle('camera:get-stream', () => (cameraService as CameraSDKService).getCameraStream());
         ipcMain.handle('camera:get-stream-info', () => (cameraService as CameraSDKService).getCameraStream());
         ipcMain.handle('camera:get-latest-frame', () => (cameraService as CameraSDKService).getLatestFrame());
+        ipcMain.handle('camera:get-latest-image', () => (cameraService as CameraSDKService).getLatestCapturedImage());
         
         // Advanced features only in real implementation
         ipcMain.handle('camera:set-frame-callback', (event, callbackId) => {
@@ -2138,6 +2153,7 @@ function setupIpcHandlers(): void {
       API_KEY = value;
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
+      broadcastApiKeyState('applied');
       console.log('🔐 API key stored in Keychain and applied');
       return { ok: true };
     } catch (error) {
@@ -2153,6 +2169,7 @@ function setupIpcHandlers(): void {
       API_KEY = null;
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
+      broadcastApiKeyState('cleared');
       console.log('🧹 API key removed from Keychain and cleared');
       return { ok: true };
     } catch (error) {
@@ -2706,6 +2723,7 @@ function setupIpcHandlers(): void {
       API_KEY = (apiKey || '').trim() || null;
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
+      broadcastApiKeyState('applied');
       return { ok: true };
     } catch (error) {
       return { ok: false, error: (error as Error).message };

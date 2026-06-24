@@ -461,6 +461,23 @@ class CameraSDKService {
   }
 
   /**
+   * Get the latest captured image as a base64 data URL for frontend display.
+   * Used by the native capture stream to poll for new images.
+   */
+  getLatestCapturedImage(): string | null {
+    try {
+      const frame = this.getLatestFrame();
+      if (!frame || !frame.data) return null;
+      // Return as a base64 JPEG data URL for direct img src assignment
+      const mimeType = 'image/jpeg';
+      return `data:${mimeType};base64,${frame.data}`;
+    } catch (error) {
+      console.error('❌ Error in getLatestCapturedImage:', error);
+      return null;
+    }
+  }
+
+  /**
    * Get the latest captured frame for frontend display
    */
   getLatestFrame(): any {

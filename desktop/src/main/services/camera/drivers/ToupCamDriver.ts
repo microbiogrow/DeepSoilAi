@@ -84,6 +84,7 @@ export class ToupCamDriver implements ICameraDriver {
         manufacturer: 'OMAX',
         resolution: this.lastResolution,
         connected: false,
+        driverName: this.name,
       };
 
       console.log(`✅ ToupCamDriver: Detected camera ${this.lastResolution || 'unknown res'}`);
