@@ -405,7 +405,7 @@ function getDeviceFingerprint(): string {
   return DEVICE_ID!; // Non-null assertion: we just generated it
 }
 
-async function resolveActiveUserId(): Promise<string|null> {
+function resolveActiveUserId(): string|null {
   if (API_KEY_IDENTITY?.userId) return API_KEY_IDENTITY.userId;
   return null;
 }
@@ -809,23 +809,13 @@ function initializeApp(): void {
     
     // Inject cloud sync config into camera service for automatic uploads
     if (cameraService && typeof (cameraService as any).setCloudSyncConfig === 'function') {
-      resolveActiveUserId()
-        .then((userId) => {
-          (cameraService as any).setCloudSyncConfig({
-            bucket: resolveMediaBucket(),
-            userId,
-            buildCloudPath: buildCloudMediaPath
-          });
-          console.log('☁️ Camera service cloud sync configured');
-        })
-        .catch((err) => {
-          console.warn('⚠️ Failed to resolve userId for initial camera cloud sync config:', (err as Error).message);
-          (cameraService as any).setCloudSyncConfig({
-            bucket: resolveMediaBucket(),
-            userId: null,
-            buildCloudPath: buildCloudMediaPath
-          });
-        });
+      const userId = resolveActiveUserId();
+      (cameraService as any).setCloudSyncConfig({
+        bucket: resolveMediaBucket(),
+        userId,
+        buildCloudPath: buildCloudMediaPath
+      });
+      console.log('☁️ Camera service cloud sync configured');
     }
 
     // Register central IPC handlers for camera operations
@@ -1009,10 +999,22 @@ function setupIpcHandlers(): void {
       baseSample.id = sampleId;
 
       // Enforce authenticated user ownership; never trust renderer-supplied user_id
+      // If farm_id is set and we have a farm connection, use the farmer's UUID as user_id.
+      // Otherwise (lab owner's own sample), use the lab owner's API key identity.
       try {
-        const realUserId = await resolveActiveUserId();
-        if (realUserId) {
-          baseSample.user_id = realUserId;
+        const farmId = baseSample.farm_id || null;
+        if (farmId) {
+          const conn = FarmConnections.getConnectionByOwner(farmId);
+          if (conn?.ownerId) {
+            baseSample.user_id = conn.ownerId;  // farmer's UUID
+          } else {
+            const realUserId = resolveActiveUserId();
+            if (realUserId) baseSample.user_id = realUserId;
+          }
+        } else {
+          // No farm_id — this is the lab owner's own sample
+          const realUserId = resolveActiveUserId();
+          if (realUserId) baseSample.user_id = realUserId;
         }
       } catch {
         // fall back to provided user_id if auth resolution fails
@@ -1356,17 +1358,22 @@ function setupIpcHandlers(): void {
     try {
       const created = await databaseService.createMediaFile(mediaFile);
       const bucket = resolveMediaBucket();
-      const userId = await resolveActiveUserId();
-      const cloudPath = buildCloudMediaPath({ filename: created.filename, sampleId: created.sampleId, slideId: created.slideId, gridPosition: created.gridPosition, depthLevel: created.depthLevel }, userId);
-      // Resolve farm key from sample context so media goes to the sample OWNER's account
+      // Use the sample's owner (user_id) for the cloud path, not the lab operator.
+      // This ensures media routes to the correct S3 prefix: users/<sampleOwner>/...
+      let ownerUserId = resolveActiveUserId(); // fallback: lab owner
       let farmKey: string | undefined;
       try {
         const sample = await databaseService.getSample(created.sampleId);
-        if (sample && (sample as any).farm_id) {
-          const conn = FarmConnections.getConnectionByOwner((sample as any).farm_id);
-          if (conn) farmKey = conn.apiKey;
+        if (sample) {
+          // Use the sample's user_id (farmer's UUID for farmer samples)
+          if ((sample as any).user_id) ownerUserId = (sample as any).user_id;
+          if ((sample as any).farm_id) {
+            const conn = FarmConnections.getConnectionByOwner((sample as any).farm_id);
+            if (conn) farmKey = conn.apiKey;
+          }
         }
       } catch { /* best-effort */ }
+      const cloudPath = buildCloudMediaPath({ filename: created.filename, sampleId: created.sampleId, slideId: created.slideId, gridPosition: created.gridPosition, depthLevel: created.depthLevel }, ownerUserId);
       // Automatic background upload to cloud
       try {
         const destPath = cloudPath;
@@ -1444,7 +1451,7 @@ function setupIpcHandlers(): void {
       const media = await (databaseService as any).getMediaFile?.(mediaId) || await (databaseService as any).getMedia?.(mediaId);
       if (!media) return { ok: false, error: 'Media not found' };
       const bucket = resolveMediaBucket();
-      const userId = await resolveActiveUserId();
+      const userId = resolveActiveUserId();
       const destPath = buildCloudMediaPath({ filename: media.filename, sampleId: media.sampleId, slideId: media.slideId, gridPosition: media.gridPosition, depthLevel: media.depthLevel }, userId);
       // Resolve farm key from sample context
       let farmKey: string | undefined;
@@ -2002,7 +2009,7 @@ function setupIpcHandlers(): void {
   });
 
   ipcMain.handle('auth:get-user-id', async () => {
-    const userId = await resolveActiveUserId();
+    const userId = resolveActiveUserId();
     return { userId };
   });
 
@@ -2603,7 +2610,7 @@ function setupIpcHandlers(): void {
       // Schedule upload + link like the normal flow
       try {
         const bucket = resolveMediaBucket();
-        const userId = await resolveActiveUserId();
+        const userId = resolveActiveUserId();
         const destPath = buildCloudMediaPath({ filename: created.filename, sampleId: created.sampleId, slideId: created.slideId, gridPosition: created.gridPosition, depthLevel: created.depthLevel }, userId);
         (async () => {
           const res = await performCloudUpload(bucket, destPath, created.filePath);

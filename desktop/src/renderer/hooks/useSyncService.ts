@@ -7,7 +7,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { fetchDelta, applyDeltaToLocal, getLastCursor, persistCursor, setSyncUserId } from '../services/syncClient';
+import { fetchDelta, applyDeltaToLocal, getLastCursor, persistCursor, setSyncUserId, setSyncLabId } from '../services/syncClient';
 
 export type CloudStatus = 'connected' | 'checking' | 'offline' | 'auth-error';
 export type SyncPhase = 'idle' | 'pulling' | 'pushing' | 'error';
@@ -68,6 +68,10 @@ export function useSyncService(): [SyncState, SyncActions] {
       const uid = result?.userId || null;
       syncUserIdRef.current = uid;
       setSyncUserId(uid);
+      try {
+        const labResult = await anyWindow?.electronAPI?.getActiveLab?.();
+        if (labResult?.labId) setSyncLabId(labResult.labId);
+      } catch { /* non-critical */ }
       setLastSyncedAt(localStorage.getItem(getSyncedAtKey(uid)));
     } catch {
       syncUserIdRef.current = null;

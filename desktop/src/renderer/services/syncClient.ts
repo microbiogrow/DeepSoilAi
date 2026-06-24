@@ -50,6 +50,7 @@ export async function fetchDelta(params: { since?: string; cursor?: string; limi
     const body: Record<string, any> = { limit: params.limit || 100 };
     if (params.since) body.since = params.since;
     if (params.cursor) body.cursor = params.cursor;
+    if (currentLabId) body.lab_id = currentLabId;
     const fetchOpts: any = {
       method: 'POST',
       body: JSON.stringify(body),
