@@ -118,3 +118,183 @@ jobs:
           name: macos-dmg
           path: desktop/release/*.dmg
           retention-days: 30
+
+  # ─── Windows ───────────────────────────────────────────────────────────────
+  # Builds the NSIS installer (.exe) on a Windows runner. The ToupCam C++ addon
+  # and the DirectShow generic-camera-addon must be compiled with MSVC, which
+  # is included by default on windows-latest runners (VS 2022 Build Tools).
+  # Code signing is deferred — unsigned .exe will show SmartScreen warning.
+  build-win:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        id: checkout
+        continue-on-error: true
+        uses: actions/checkout@v4
+
+      - name: Fallback checkout with retry
+        if: steps.checkout.outcome == 'failure'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "actions/checkout failed; attempting fallback checkout with retries"
+          cd "$GITHUB_WORKSPACE"
+          rm -rf ./* ./.??* || true
+          git init
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          ATTEMPTS=8
+          DELAY=10
+          for i in $(seq 1 "$ATTEMPTS"); do
+            echo "Fallback fetch attempt ${i}/${ATTEMPTS}..."
+            if git -c protocol.version=2 fetch --no-tags --prune --depth=1 origin "${GITHUB_SHA}"; then
+              git checkout --force FETCH_HEAD
+              git clean -ffdx
+              echo "Fallback checkout succeeded"
+              exit 0
+            fi
+            echo "Fetch failed; sleeping ${DELAY}s"
+            sleep "$DELAY"
+            DELAY=$((DELAY + 10))
+          done
+
+          echo "Fallback checkout failed after ${ATTEMPTS} attempts"
+          exit 1
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Compile TypeScript (main + renderer)
+        working-directory: desktop
+        run: npm run build
+
+      - name: Rebuild native addons for Electron
+        working-directory: desktop
+        run: npm run rebuild-native
+
+      - name: Build NSIS installer and publish to GitHub Releases
+        working-directory: desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $PUBLISH_MODE = "${{ github.event.inputs.publish || 'always' }}"
+          npx electron-builder --win --publish $PUBLISH_MODE
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: desktop/release/*.exe
+          retention-days: 30
+
+  # ─── Linux ─────────────────────────────────────────────────────────────────
+  # Builds the AppImage on an Ubuntu runner. The ToupCam C++ addon and the
+  # V4L2 generic-camera-addon are compiled with GCC. System libraries for the
+  # 'canvas' npm package (Cairo, Pango, etc.) must be installed manually.
+  # Code signing is deferred — unsigned AppImage runs as-is.
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        id: checkout
+        continue-on-error: true
+        uses: actions/checkout@v4
+
+      - name: Fallback checkout with retry
+        if: steps.checkout.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "actions/checkout failed; attempting fallback checkout with retries"
+          cd "$GITHUB_WORKSPACE"
+          rm -rf ./* ./.??* || true
+          git init
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          ATTEMPTS=8
+          DELAY=10
+          for i in $(seq 1 "$ATTEMPTS"); do
+            echo "Fallback fetch attempt ${i}/${ATTEMPTS}..."
+            if git -c protocol.version=2 fetch --no-tags --prune --depth=1 origin "${GITHUB_SHA}"; then
+              git checkout --force FETCH_HEAD
+              git clean -ffdx
+              echo "Fallback checkout succeeded"
+              exit 0
+            fi
+            echo "Fetch failed; sleeping ${DELAY}s"
+            sleep "$DELAY"
+            DELAY=$((DELAY + 10))
+          done
+
+          echo "Fallback checkout failed after ${ATTEMPTS} attempts"
+          exit 1
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install system libraries (canvas + v4l2)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            libcairo2-dev \
+            libpango1.0-dev \
+            libjpeg-dev \
+            libgif-dev \
+            librsvg2-dev \
+            pkg-config \
+            libv4l-dev
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Compile TypeScript (main + renderer)
+        working-directory: desktop
+        run: npm run build
+
+      - name: Rebuild native addons for Electron
+        working-directory: desktop
+        run: npm run rebuild-native
+
+      - name: Build AppImage and publish to GitHub Releases
+        working-directory: desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PUBLISH_MODE="${{ github.event.inputs.publish || 'always' }}"
+          npx electron-builder --linux --publish "$PUBLISH_MODE"
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: desktop/release/*.AppImage
+          retention-days: 30
