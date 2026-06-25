@@ -11,17 +11,34 @@ let addonLoaded = false;
 try {
   const isDev = process.env.NODE_ENV === 'development' || !process.resourcesPath;
   let possiblePaths: string[] = [];
+  let sdkDylibDir: string | null = null;
+
   if (isDev) {
     possiblePaths = [
       path.resolve(__dirname, '../../../../native/toupcam-addon'),
       path.resolve(process.cwd(), 'native/toupcam-addon'),
     ];
+    // In dev, the dylib is at sdk/toupcam/mac/ relative to the project root
+    sdkDylibDir = path.resolve(__dirname, '../../../../sdk/toupcam/mac');
   } else {
     possiblePaths = [
       path.join(process.resourcesPath, 'native/toupcam-addon'),
       path.join(process.resourcesPath, 'app.asar.unpacked/native/toupcam-addon'),
       path.join(path.dirname(process.execPath), '..', 'Resources', 'native/toupcam-addon'),
     ];
+    // In production, the dylib is in Resources/sdk/toupcam/mac/
+    sdkDylibDir = path.join(process.resourcesPath, 'sdk', 'toupcam', 'mac');
+  }
+
+  // The .node links @rpath/libtoupcam.dylib where @rpath = @loader_path,
+  // but the dylib lives in sdk/toupcam/mac/, not build/Release/.
+  // Add the SDK dylib dir to DYLD_LIBRARY_PATH so the dynamic linker finds it.
+  if (sdkDylibDir && fs.existsSync(sdkDylibDir)) {
+    try {
+      const existing = process.env.DYLD_LIBRARY_PATH || '';
+      process.env.DYLD_LIBRARY_PATH = [sdkDylibDir, existing].filter(Boolean).join(':');
+      console.log(`🔧 ToupCamDriver: DYLD_LIBRARY_PATH += ${sdkDylibDir}`);
+    } catch (_) {}
   }
 
   for (const addonPath of possiblePaths) {
