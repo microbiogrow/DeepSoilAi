@@ -12,3 +12,7 @@ export { queryKeys } from './queryKeys';
 
 export * as pilesApi from './piles';
 export * as cookbookApi from './cookbook';
+export * as gardenApi from './garden';
+export * as plantingsApi from './plantings';
+export * as samplesApi from './samples';
+

@@ -26,3 +26,9 @@ export type {
 export type { EvolutionState } from './evolution';
 
 export type { LLMProvider, UserPreferences, LLMProvidersData } from './settings';
+
+export type {
+  GardenBed, PlantingInstance, PlantSet, SoilSample,
+  CreateGardenBedPayload, UpdateGardenBedPayload,
+  CreatePlantingPayload, CreateSamplePayload,
+} from './garden';
