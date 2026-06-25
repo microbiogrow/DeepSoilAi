@@ -1,51 +1,58 @@
 /**
- * Compost pile list screen.
+ * Compost pile list screen — fetches real data via React Query.
  */
 
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useCallback } from 'react';
 import { colors, spacing, typography } from '@/theme';
-import type { PileDetails } from '@/types';
-
-// Placeholder data for UI scaffolding
-const PLACEHOLDER_PILES: PileDetails[] = [
-  {
-    id: '1', user_id: '', name: 'Backyard Pile',
-    current_stage: 'Active', created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-  },
-  {
-    id: '2', user_id: '', name: 'Garden Mix',
-    current_stage: 'Thermophilic', created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-  },
-];
+import { usePileList } from '@/hooks/usePiles';
+import { PileCard } from '@/components';
 
 export default function CompostListScreen() {
   const router = useRouter();
-  const [refreshing, setRefreshing] = useState(false);
+  const { data: piles, isLoading, isError, error, refetch } = usePileList();
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setRefreshing(false);
-  };
+  const onRefresh = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
+
+  if (isLoading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={styles.loadingText}>Loading piles...</Text>
+      </View>
+    );
+  }
+
+  if (isError) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.errorTitle}>Failed to load piles</Text>
+        <Text style={styles.errorBody}>
+          {error instanceof Error ? error.message : 'An unknown error occurred'}
+        </Text>
+        <TouchableOpacity style={styles.retryButton} onPress={() => refetch()}>
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <FlatList
-      data={PLACEHOLDER_PILES}
+      data={piles ?? []}
       keyExtractor={(item) => item.id}
       contentContainerStyle={styles.list}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
+        <RefreshControl refreshing={isLoading} onRefresh={onRefresh} tintColor={colors.primary} />
       }
       renderItem={({ item }) => (
-        <TouchableOpacity
-          style={styles.card}
+        <PileCard
+          pile={item}
           onPress={() => router.push(`/(tabs)/compost/${item.id}`)}
-        >
-          <Text style={styles.pileName}>{item.name}</Text>
-          <Text style={styles.pileStage}>{item.current_stage}</Text>
-        </TouchableOpacity>
+        />
       )}
       ListEmptyComponent={
         <View style={styles.empty}>
@@ -62,29 +69,39 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.md,
   },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
     alignItems: 'center',
+    padding: spacing.lg,
+    backgroundColor: colors.background,
   },
-  pileName: {
+  loadingText: {
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+    marginTop: spacing.sm,
+  },
+  errorTitle: {
+    ...typography.h3,
+    color: colors.error,
+  },
+  errorBody: {
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+    marginTop: spacing.xs,
+    textAlign: 'center',
+  },
+  retryButton: {
+    marginTop: spacing.md,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: 8,
+  },
+  retryText: {
     ...typography.body,
-    color: colors.text,
+    color: colors.white,
     fontWeight: '600',
-  },
-  pileStage: {
-    ...typography.caption,
-    color: colors.primary,
-    fontWeight: '600',
-    backgroundColor: colors.surfaceVariant,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: 6,
   },
   empty: {
     alignItems: 'center',
