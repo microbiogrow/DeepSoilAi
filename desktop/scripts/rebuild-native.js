@@ -140,14 +140,19 @@ const env = {
   npm_config_build_from_source: 'true'
 };
 
-// Run electron-rebuild (use locally installed, not npx download)
+// Run electron-rebuild (use locally installed binary)
 logInfo('Running electron-rebuild...');
 try {
-  const electronRebuildPath = path.join(projectRoot, 'node_modules', '.bin', 'electron-rebuild');
+  // On Windows, execSync defaults to cmd.exe which can't resolve .bin shims.
+  // Use bash if available (Git Bash on GitHub Actions), fallback to .cmd.
+  const isWindows = platform === 'win32';
+  const binName = isWindows ? 'electron-rebuild.cmd' : 'electron-rebuild';
+  const electronRebuildPath = path.join(projectRoot, 'node_modules', '.bin', binName);
   execSync(`"${electronRebuildPath}" -f`, {
     cwd: projectRoot,
     env: env,
-    stdio: 'inherit'
+    stdio: 'inherit',
+    shell: isWindows ? 'bash' : true
   });
   logSuccess('electron-rebuild completed successfully');
 } catch (error) {
