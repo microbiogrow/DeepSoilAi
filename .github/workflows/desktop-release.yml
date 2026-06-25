@@ -1,11 +1,8 @@
 name: Desktop Release
 
-# Triggers when the release script pushes a version tag (e.g. v1.0.2)
-# or when manually triggered via the Actions UI.
 on:
   push:
-    tags:
-      - 'v[0-9]*'
+    tags: ['v[0-9]*']
   workflow_dispatch:
 
 permissions:
@@ -13,238 +10,106 @@ permissions:
   actions: read
 
 jobs:
-  # ─── macOS ─────────────────────────────────────────────────────────────────────
-  # Builds a universal DMG (arm64 + x64). Code signing is skipped if secrets
-  # are absent — unsigned DMGs still work but show a Gatekeeper warning.
+  # ─── macOS ───────────────────────────────────────────────────────────────────
   build-mac:
     runs-on: macos-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_LINK: ''
+      CSC_KEY_PASSWORD: ''
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        # Python 3.12+ no longer ships distutils; setuptools provides it.
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install Python setuptools (needed by node-gyp)
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip3 install setuptools
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
+      - name: System deps (canvas)
+        env: { HOMEBREW_NO_INSTALL_CLEANUP: '1', HOMEBREW_NO_REQUIRE_TAP_TRUST: '1' }
+        run: brew install cairo pango libpng jpeg giflib librsvg pkg-config
+      - name: Build app
+        working-directory: desktop
         run: |
-          pip install setuptools || pip install setuptools --break-system-packages
+          npm ci
+          npm run build
+          npm run rebuild-native
+          npx electron-builder --mac
+      - uses: actions/upload-artifact@v4
+        with: { name: macos-dmg, path: desktop/release/*.dmg, retention-days: 30 }
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: desktop/package-lock.json
-
-      - name: Install system libraries (canvas native addon)
-        env:
-          HOMEBREW_NO_INSTALL_CLEANUP: 1
-          HOMEBREW_NO_REQUIRE_TAP_TRUST: 1
-        run: |
-          brew install cairo pango libpng jpeg giflib librsvg pkg-config
-
-      - name: Install dependencies
-        working-directory: desktop
-        run: npm ci
-
-      - name: Compile TypeScript (main + renderer)
-        working-directory: desktop
-        run: npm run build
-
-      - name: Rebuild native addons for Electron
-        working-directory: desktop
-        run: npm run rebuild-native
-
-      - name: Build DMG (with retry for hdiutil EAGAIN)
-        working-directory: desktop
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: |
-          # hdiutil can fail with exit 35 (EAGAIN) on APFS on arm64 runners.
-          # Retry up to 3 times with exponential backoff.
-          for attempt in 1 2 3; do
-            echo "Build attempt $attempt/3..."
-            if npx electron-builder --mac; then
-              echo "Build succeeded on attempt $attempt"
-              exit 0
-            fi
-            if [ $attempt -lt 3 ]; then
-              sleep $((attempt * 10))
-              echo "Retrying..."
-            fi
-          done
-          echo "Build failed after 3 attempts"
-          exit 1
-
-      - name: Upload DMG artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: macos-dmg
-          path: desktop/release/*.dmg
-          retention-days: 30
-
-  # ─── Windows ───────────────────────────────────────────────────────────────────
-  # Builds the NSIS installer (.exe) on a Windows runner. The ToupCam C++
-  # addon and the DirectShow generic-camera-addon are compiled with MSVC
-  # (included by default on windows-latest / VS 2022 Build Tools).
-  # Code signing is deferred — unsigned .exe shows a SmartScreen warning.
+  # ─── Windows ─────────────────────────────────────────────────────────────────
   build-win:
     runs-on: windows-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install Python setuptools (needed by node-gyp)
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install setuptools
         shell: bash
+        run: pip install setuptools
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
+      - name: Build app
+        working-directory: desktop
         run: |
-          pip install setuptools || pip install setuptools --break-system-packages
+          npm ci
+          npm run build
+          npm run rebuild-native
+          npx electron-builder --win
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-exe, path: desktop/release/*.exe, retention-days: 30 }
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: desktop/package-lock.json
-
-      - name: Install dependencies
-        working-directory: desktop
-        run: npm ci
-
-      - name: Compile TypeScript (main + renderer)
-        working-directory: desktop
-        run: npm run build
-
-      - name: Rebuild native addons for Electron
-        working-directory: desktop
-        run: npm run rebuild-native
-
-      - name: Build NSIS installer
-        working-directory: desktop
-        run: npx electron-builder --win
-
-      - name: Upload Windows installer artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-exe
-          path: desktop/release/*.exe
-          retention-days: 30
-
-  # ─── Linux ─────────────────────────────────────────────────────────────────────
-  # Builds the AppImage on an Ubuntu runner. The ToupCam C++ addon and the
-  # V4L2 generic-camera-addon are compiled with GCC. System libraries for
-  # the 'canvas' npm package (Cairo, Pango) are installed manually.
-  # Code signing is deferred — unsigned AppImage runs as-is.
+  # ─── Linux ───────────────────────────────────────────────────────────────────
   build-linux:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install Python setuptools (needed by node-gyp)
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install setuptools
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
+      - name: System deps (canvas, v4l2, AppImage)
         run: |
-          pip install setuptools || pip install setuptools --break-system-packages
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: desktop/package-lock.json
-
-      - name: Install system libraries (canvas + v4l2 + AppImage fuse)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential libcairo2-dev libpango1.0-dev \
+            libjpeg-dev libgif-dev librsvg2-dev pkg-config libv4l-dev libfuse2
+      - name: Build app
+        working-directory: desktop
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            libcairo2-dev \
-            libpango1.0-dev \
-            libjpeg-dev \
-            libgif-dev \
-            librsvg2-dev \
-            pkg-config \
-            libv4l-dev \
-            libfuse2
+          npm ci
+          npm run build
+          npm run rebuild-native
+          npx electron-builder --linux
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-appimage, path: desktop/release/*.AppImage, retention-days: 30 }
 
-      - name: Install dependencies
-        working-directory: desktop
-        run: npm ci
-
-      - name: Compile TypeScript (main + renderer)
-        working-directory: desktop
-        run: npm run build
-
-      - name: Rebuild native addons for Electron
-        working-directory: desktop
-        run: npm run rebuild-native
-
-      - name: Build AppImage
-        working-directory: desktop
-        run: npx electron-builder --linux
-
-      - name: Upload AppImage artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-appimage
-          path: desktop/release/*.AppImage
-          retention-days: 30
-
-  # ─── GitHub Release ────────────────────────────────────────────────────────
-  # Creates a single GitHub Release for the tag and uploads all three platform
-  # artifacts. Runs only on tag pushes (not workflow_dispatch), and only after
-  # all three build jobs succeed.
+  # ─── GitHub Release ──────────────────────────────────────────────────────────
   create-release:
     needs: [build-mac, build-win, build-linux]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-
-      - name: Show artifact structure
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - name: Publish
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
         run: |
-          echo "=== Downloaded artifacts ==="
+          TAG="${GITHUB_REF#refs/tags/}"
           find artifacts/ -type f -ls
-
-      - name: Create GitHub Release and upload assets
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG_NAME="${GITHUB_REF#refs/tags/}"
-
-          # Create the release if it doesn't exist yet (idempotent)
-          if ! gh release view "$TAG_NAME" &>/dev/null; then
-            gh release create "$TAG_NAME" \
-              --title "DeepSoilAI Desktop $TAG_NAME" \
-              --notes "Desktop builds for macOS, Windows, and Linux.
+          gh release view "$TAG" &>/dev/null || gh release create "$TAG" \
+            --title "DeepSoilAI Desktop $TAG" \
+            --notes "## DeepSoilAI Desktop $TAG
 
           | Platform | File |
-          |----------|------|
-          | 🍎 macOS | \`.dmg\` (universal x64+arm64) |
-          | 🪟 Windows | \`.exe\` (NSIS installer, x64) |
-          | 🐧 Linux | \`.AppImage\` (x64) |
+          |---|---|
+          | 🍎 macOS | .dmg (universal) |
+          | 🪟 Windows | .exe (NSIS, x64) |
+          | 🐧 Linux | .AppImage (x64) |
 
-          > **Windows**: Unsigned — SmartScreen will show a warning. Click \"More info\" → \"Run anyway\".
-          > **macOS**: Unsigned — right-click → Open to bypass Gatekeeper."
-          fi
-
-          # Upload all platform artifacts to the release
-          find artifacts/ -name '*.dmg'     -exec gh release upload "$TAG_NAME" {} --clobber \;
-          find artifacts/ -name '*.exe'     -exec gh release upload "$TAG_NAME" {} --clobber \;
-          find artifacts/ -name '*.AppImage' -exec gh release upload "$TAG_NAME" {} --clobber \;
-
-          echo "✅ Release $TAG_NAME created with all platform artifacts."
+          > **Windows**: Unsigned — SmartScreen warning → More info → Run anyway
+          > **macOS**: Unsigned — right-click → Open to bypass Gatekeeper"
+          find artifacts/ -name '*.dmg'     -exec gh release upload "$TAG" {} --clobber \;
+          find artifacts/ -name '*.exe'     -exec gh release upload "$TAG" {} --clobber \;
+          find artifacts/ -name '*.AppImage' -exec gh release upload "$TAG" {} --clobber \;
+          echo '✅ Release complete'
