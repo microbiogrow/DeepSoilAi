@@ -15,8 +15,6 @@ jobs:
     runs-on: macos-latest
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      CSC_LINK: ''
-      CSC_KEY_PASSWORD: ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,8 +31,7 @@ jobs:
           npm ci
           npm run build
           npm run rebuild-native
-          # Use locally installed electron-builder, not latest from npx
-          npx --no-install electron-builder --mac
+          ./node_modules/.bin/electron-builder --mac
       - uses: actions/upload-artifact@v4
         with: { name: macos-dmg, path: desktop/release/*.dmg, retention-days: 30 }
 
@@ -56,7 +53,7 @@ jobs:
           npm ci
           npm run build
           npm run rebuild-native
-          npx --no-install electron-builder --win
+          ./node_modules/.bin/electron-builder --win
       - uses: actions/upload-artifact@v4
         with: { name: windows-exe, path: desktop/release/*.exe, retention-days: 30 }
 
@@ -82,7 +79,7 @@ jobs:
           npm ci
           npm run build
           npm run rebuild-native
-          npx --no-install electron-builder --linux
+          ./node_modules/.bin/electron-builder --linux
       - uses: actions/upload-artifact@v4
         with: { name: linux-appimage, path: desktop/release/*.AppImage, retention-days: 30 }
 

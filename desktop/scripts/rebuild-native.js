@@ -140,10 +140,11 @@ const env = {
   npm_config_build_from_source: 'true'
 };
 
-// Run electron-rebuild
+// Run electron-rebuild (use locally installed, not npx download)
 logInfo('Running electron-rebuild...');
 try {
-  execSync('npx electron-rebuild -f', {
+  const electronRebuildPath = path.join(projectRoot, 'node_modules', '.bin', 'electron-rebuild');
+  execSync(`"${electronRebuildPath}" -f`, {
     cwd: projectRoot,
     env: env,
     stdio: 'inherit'
