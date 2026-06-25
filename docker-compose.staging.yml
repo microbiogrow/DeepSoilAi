@@ -11,7 +11,7 @@ services:
       - NODE_ENV=production # Staging should mimic production
       - NEXT_TELEMETRY_DISABLED=1
       - PORT=3000
-      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - GITHUB_TOKEN=${GITHUB_PAT:-${GITHUB_TOKEN}}
       - BACKEND_PORT=${BACKEND_PORT:-8000}
       - INTERNAL_BACKEND_API_URL=http://backend-staging:${BACKEND_PORT:-8000}
       - XYLO_API_URL=http://xylo-staging:8100

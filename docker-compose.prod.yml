@@ -35,8 +35,7 @@ services:
       - INTERNAL_BACKEND_API_URL=http://backend-prod:${BACKEND_PORT:-8000}
       - XYLO_API_URL=http://xylo-service:8100
       # PAT (classic, repo scope) for the /api/releases/* download proxy.
-      # Add GITHUB_TOKEN=ghp_... to the .env file on the DigitalOcean server.
-      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - GITHUB_TOKEN=${GITHUB_PAT:-${GITHUB_TOKEN}}
     ports:
       - "3000:3000"
     networks:
