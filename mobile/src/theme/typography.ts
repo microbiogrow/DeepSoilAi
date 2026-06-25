@@ -1,26 +1,46 @@
-import { getResponsiveFontSize } from '../utils/responsive'; // We'll create this utility next
+/**
+ * Typography scale.
+ */
 
-export const typography = {
-  // We can define font families here if we add custom fonts
-  // fontFamily: {
-  //   regular: 'YourFont-Regular',
-  //   bold: 'YourFont-Bold',
-  // },
-  
-  fontSizes: {
-    xs: getResponsiveFontSize(11),
-    s: getResponsiveFontSize(12),
-    m: getResponsiveFontSize(14),
-    l: getResponsiveFontSize(16),
-    xl: getResponsiveFontSize(18),
-    xxl: getResponsiveFontSize(24),
-    xxxl: getResponsiveFontSize(32),
-  },
+import { TextStyle } from 'react-native';
 
-  fontWeights: {
-    light: '400',
-    normal: '500',
-    semiBold: '600',
-    bold: '700',
+export const typography: Record<string, TextStyle> = {
+  h1: {
+    fontSize: 28,
+    fontWeight: '700',
+    lineHeight: 34,
+    letterSpacing: -0.5,
   },
-}; 
+  h2: {
+    fontSize: 22,
+    fontWeight: '600',
+    lineHeight: 28,
+  },
+  h3: {
+    fontSize: 18,
+    fontWeight: '600',
+    lineHeight: 24,
+  },
+  body: {
+    fontSize: 16,
+    fontWeight: '400',
+    lineHeight: 22,
+  },
+  bodySmall: {
+    fontSize: 14,
+    fontWeight: '400',
+    lineHeight: 20,
+  },
+  caption: {
+    fontSize: 12,
+    fontWeight: '400',
+    lineHeight: 16,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 20,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+} as const;

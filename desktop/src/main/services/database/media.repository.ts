@@ -1,0 +1,47 @@
+import Database from 'better-sqlite3';
+import { MediaFile } from './types';
+import { newId, nowISO } from './utils';
+
+export class MediaRepository {
+  constructor(private db: Database.Database) {}
+
+  create(data: Omit<MediaFile, 'created_at' | 'updated_at'>): MediaFile {
+    const now = nowISO();
+    const id = (data as any).id || newId();
+
+    this.db.prepare(`
+      INSERT INTO media_files (id, filename, filePath, fileType, fileSize, timestamp, metadata,
+        sampleId, slideId, gridPosition, depthLevel, mediaNumber, organisms, created_at, updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `).run(id, data.filename, data.filePath, data.fileType, data.fileSize, data.timestamp,
+           data.metadata ? JSON.stringify(data.metadata) : null,
+           data.sampleId, data.slideId, data.gridPosition,
+           data.depthLevel, data.mediaNumber,
+           data.organisms ? JSON.stringify(data.organisms) : null,
+           now, now);
+
+    return { ...data, id, created_at: now, updated_at: now } as MediaFile;
+  }
+
+  getById(id: string): MediaFile | undefined {
+    return this.db.prepare('SELECT * FROM media_files WHERE id = ?').get(id) as MediaFile | undefined;
+  }
+
+  getByGridPosition(sampleId: string, slideId: string, gridPosition: string): MediaFile[] {
+    return this.db.prepare(
+      'SELECT * FROM media_files WHERE sampleId = ? AND slideId = ? AND gridPosition = ? ORDER BY depthLevel, mediaNumber'
+    ).all(sampleId, slideId, gridPosition) as MediaFile[];
+  }
+
+  getBySlide(sampleId: string, slideId: string): MediaFile[] {
+    return this.db.prepare(
+      'SELECT * FROM media_files WHERE sampleId = ? AND slideId = ? ORDER BY gridPosition, depthLevel, mediaNumber'
+    ).all(sampleId, slideId) as MediaFile[];
+  }
+
+  getRecent(limit: number = 10): MediaFile[] {
+    return this.db.prepare(
+      'SELECT * FROM media_files ORDER BY timestamp DESC, updated_at DESC LIMIT ?'
+    ).all(limit) as MediaFile[];
+  }
+}

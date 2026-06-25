@@ -1,0 +1,112 @@
+/**
+ * Piles API client — mirrors DSAI_frontend/src/lib/api/piles.ts pattern.
+ */
+
+import { apiGet, apiPost, apiPut, apiDelete } from './client';
+import type {
+  PileDetails,
+  CreatePilePayload,
+  UpdatePilePayload,
+  TemperatureReading,
+  LogTemperaturePayload,
+  FetchTemperatureParams,
+  MoistureReading,
+  LogMoisturePayload,
+  FetchMoistureReadingsParams,
+  CompostTurn,
+  LogTurnPayload,
+} from '@/types';
+
+// ── Pile CRUD ────────────────────────────────────────────────────────────────
+
+export async function fetchUserPilesList(): Promise<PileDetails[]> {
+  const data = await apiGet<unknown>('piles');
+  if (!Array.isArray(data)) throw new Error('Invalid response: expected array');
+  return data as PileDetails[];
+}
+
+export async function fetchPileDetail(pileId: string): Promise<PileDetails> {
+  return apiGet<PileDetails>(`piles/${pileId}`);
+}
+
+export async function createPile(payload: CreatePilePayload): Promise<PileDetails> {
+  return apiPost<PileDetails>('piles', payload);
+}
+
+export async function updatePile(pileId: string, payload: UpdatePilePayload): Promise<PileDetails> {
+  return apiPut<PileDetails>(`piles/${pileId}`, payload);
+}
+
+export async function updatePileStage(pileId: string, stage: string): Promise<PileDetails> {
+  return apiPut<PileDetails>(`piles/${pileId}`, { current_stage: stage });
+}
+
+export async function deletePile(pileId: string): Promise<void> {
+  await apiDelete(`piles/${pileId}`);
+}
+
+// ── Temperature ──────────────────────────────────────────────────────────────
+
+export async function fetchTemperatureReadings(
+  pileId: string,
+  params?: FetchTemperatureParams,
+): Promise<TemperatureReading[]> {
+  const search = new URLSearchParams();
+  if (params?.start_date) search.set('start_date', params.start_date);
+  if (params?.end_date) search.set('end_date', params.end_date);
+  if (params?.limit) search.set('limit', String(params.limit));
+  if (params?.offset) search.set('offset', String(params.offset));
+  if (params?.order) search.set('order', params.order);
+
+  const qs = search.toString();
+  const path = `piles/${pileId}/temperature-readings${qs ? `?${qs}` : ''}`;
+  const data = await apiGet<unknown>(path);
+  if (!Array.isArray(data)) throw new Error('Invalid response: expected array');
+  return data as TemperatureReading[];
+}
+
+export async function logTemperature(
+  pileId: string,
+  payload: LogTemperaturePayload,
+): Promise<TemperatureReading> {
+  return apiPost<TemperatureReading>(`piles/${pileId}/temperature-readings`, payload);
+}
+
+// ── Moisture ─────────────────────────────────────────────────────────────────
+
+export async function fetchMoistureReadings(
+  pileId: string,
+  params?: FetchMoistureReadingsParams,
+): Promise<MoistureReading[]> {
+  const search = new URLSearchParams();
+  if (params?.start_date) search.set('start_date', params.start_date);
+  if (params?.end_date) search.set('end_date', params.end_date);
+  if (params?.limit) search.set('limit', String(params.limit));
+  if (params?.offset) search.set('offset', String(params.offset));
+  if (params?.order) search.set('order', params.order);
+
+  const qs = search.toString();
+  const path = `piles/${pileId}/moisture-readings${qs ? `?${qs}` : ''}`;
+  const data = await apiGet<unknown>(path);
+  if (!Array.isArray(data)) throw new Error('Invalid response: expected array');
+  return data as MoistureReading[];
+}
+
+export async function logMoisture(
+  pileId: string,
+  payload: LogMoisturePayload,
+): Promise<MoistureReading> {
+  return apiPost<MoistureReading>(`piles/${pileId}/moisture-readings`, payload);
+}
+
+// ── Turns ────────────────────────────────────────────────────────────────────
+
+export async function fetchTurns(pileId: string): Promise<CompostTurn[]> {
+  const data = await apiGet<unknown>(`piles/${pileId}/turns`);
+  if (!Array.isArray(data)) throw new Error('Invalid response: expected array');
+  return data as CompostTurn[];
+}
+
+export async function logTurn(pileId: string, payload: LogTurnPayload): Promise<CompostTurn> {
+  return apiPost<CompostTurn>(`piles/${pileId}/turns`, payload);
+}

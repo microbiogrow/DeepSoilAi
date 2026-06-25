@@ -1,0 +1,58 @@
+/**
+ * React Query key factory — centralized query keys organized by domain.
+ * Mirrors the pattern from v1's ApiClient.queryKeys and the web frontend.
+ */
+
+export const queryKeys = {
+  // ── Auth / User ────────────────────────────────────────────────────────
+  user: {
+    all: ['user'] as const,
+    me: () => [...queryKeys.user.all, 'me'] as const,
+    preferences: () => [...queryKeys.user.all, 'preferences'] as const,
+  },
+
+  // ── Compost Piles ──────────────────────────────────────────────────────
+  piles: {
+    all: ['piles'] as const,
+    list: () => [...queryKeys.piles.all, 'list'] as const,
+    detail: (id: string) => [...queryKeys.piles.all, 'detail', id] as const,
+    temperatures: (pileId: string) => [...queryKeys.piles.all, 'temperatures', pileId] as const,
+    moisture: (pileId: string) => [...queryKeys.piles.all, 'moisture', pileId] as const,
+    turns: (pileId: string) => [...queryKeys.piles.all, 'turns', pileId] as const,
+  },
+
+  // ── Cookbook ───────────────────────────────────────────────────────────
+  cookbook: {
+    all: ['cookbook'] as const,
+    list: (params?: Record<string, unknown>) => ['cookbook', 'list', params] as const,
+    detail: (id: string) => ['cookbook', 'detail', id] as const,
+  },
+
+  // ── Garden Beds ────────────────────────────────────────────────────────
+  garden: {
+    all: ['garden'] as const,
+    list: () => [...queryKeys.garden.all, 'list'] as const,
+    detail: (id: string) => [...queryKeys.garden.all, 'detail', id] as const,
+  },
+
+  // ── Plantings ──────────────────────────────────────────────────────────
+  plantings: {
+    all: ['plantings'] as const,
+    list: (bedId?: string) => ['plantings', 'list', { bedId }] as const,
+    detail: (id: string) => ['plantings', 'detail', id] as const,
+  },
+
+  // ── Samples ────────────────────────────────────────────────────────────
+  samples: {
+    all: ['samples'] as const,
+    list: () => [...queryKeys.samples.all, 'list'] as const,
+    detail: (id: string) => [...queryKeys.samples.all, 'detail', id] as const,
+  },
+
+  // ── Xylo Chat ──────────────────────────────────────────────────────────
+  xylo: {
+    all: ['xylo'] as const,
+    conversations: () => [...queryKeys.xylo.all, 'conversations'] as const,
+    messages: (conversationId: string) => ['xylo', 'messages', conversationId] as const,
+  },
+} as const;

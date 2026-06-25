@@ -22,7 +22,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip3 install setuptools
       - uses: actions/setup-node@v4
-        with: { node-version: '18', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
+        with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
       - name: System deps (canvas)
         env: { HOMEBREW_NO_INSTALL_CLEANUP: '1', HOMEBREW_NO_REQUIRE_TAP_TRUST: '1' }
         run: brew install cairo pango libpng jpeg giflib librsvg pkg-config
@@ -47,7 +47,7 @@ jobs:
       - name: Install setuptools
         run: pip install setuptools
       - uses: actions/setup-node@v4
-        with: { node-version: '18', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
+        with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
       - name: Build app
         working-directory: desktop
         run: |
@@ -68,7 +68,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install setuptools
       - uses: actions/setup-node@v4
-        with: { node-version: '18', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
+        with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
       - name: System deps (canvas, v4l2, AppImage, keytar)
         run: |
           sudo apt-get update -qq

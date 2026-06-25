@@ -1,15 +1,12 @@
+/**
+ * Spacing scale used throughout the app.
+ */
+
 export const spacing = {
   xs: 4,
-  s: 8,
-  m: 12,
-  l: 16,
-  xl: 20,
-  xxl: 24,
-  xxxl: 32,
-};
-
-// Example usage:
-// import { spacing } from '../theme';
-// ...
-// padding: spacing.l // 16
-// margin: spacing.s // 8 
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+  xxl: 48,
+} as const;
