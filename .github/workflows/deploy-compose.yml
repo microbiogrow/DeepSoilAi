@@ -80,13 +80,13 @@ jobs:
           chmod 600 "$KEY_FILE"
           printf '%s\n' "$SSH_KEY" > "$KEY_FILE"
 
-          SSH_OPTS="-i $KEY_FILE -o StrictHostKeyChecking=no -o BatchMode=yes -p 22"
+          SSH_OPTS=(-i "$KEY_FILE" -o StrictHostKeyChecking=no -o BatchMode=yes)
 
           echo "Copying docker-compose.prod.yml to server..."
-          scp $SSH_OPTS docker-compose.prod.yml "${SSH_USER}@${SSH_HOST}:/var/www/deepsoil-current/docker-compose.prod.yml"
+          scp "${SSH_OPTS[@]}" docker-compose.prod.yml "${SSH_USER}@${SSH_HOST}:/var/www/deepsoil-current/docker-compose.prod.yml"
 
           # Pass GHCR_TOKEN into the heredoc using a quoted variable outside single-quoted REMOTE.
           # The unquoted << REMOTE expands $GHCR_TOKEN from the runner env before sending over SSH.
-          ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" env \
+          ssh "${SSH_OPTS[@]}" "${SSH_USER}@${SSH_HOST}" env \
             GHCR_TOKEN="${GHCR_TOKEN}" \
             bash < .github/scripts/deploy-compose-remote.sh
