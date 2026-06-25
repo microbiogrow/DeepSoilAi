@@ -18,6 +18,7 @@ on:
       - main
     paths:
       - 'docker-compose.prod.yml'
+      - '.github/workflows/deploy-compose.yml'
 
   workflow_dispatch:
 
