@@ -60,6 +60,8 @@ jobs:
 
       - name: Build DMG (with retry for hdiutil EAGAIN)
         working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           # hdiutil can fail with exit 35 (EAGAIN) on APFS on arm64 runners.
           # Retry up to 3 times with exponential backoff.
@@ -101,6 +103,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python setuptools (needed by node-gyp)
+        shell: bash
         run: |
           pip install setuptools || pip install setuptools --break-system-packages
 

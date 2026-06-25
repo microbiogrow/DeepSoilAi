@@ -16,6 +16,7 @@
 
 #include <linux/videodev2.h>
 #include <jpeglib.h>
+#include <algorithm>
 
 namespace {
 const size_t kMaxFrameQueueSize = 5;
