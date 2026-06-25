@@ -32,3 +32,9 @@ export type {
   CreateGardenBedPayload, UpdateGardenBedPayload,
   CreatePlantingPayload, CreateSamplePayload,
 } from './garden';
+
+export type {
+  XyloConversation, XyloMessage,
+  SendMessagePayload as XyloSendMessagePayload,
+  SendMessageResponse as XyloSendMessageResponse,
+} from './xylo';

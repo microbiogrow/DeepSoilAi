@@ -16,6 +16,7 @@ export default function XyloLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ title: 'Xylo AI' }} />
+      <Stack.Screen name="chat" options={{ title: 'Chat' }} />
     </Stack>
   );
 }
