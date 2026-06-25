@@ -9,6 +9,7 @@ export const queryKeys = {
     all: ['user'] as const,
     me: () => [...queryKeys.user.all, 'me'] as const,
     preferences: () => [...queryKeys.user.all, 'preferences'] as const,
+    entitlements: () => [...queryKeys.user.all, 'entitlements'] as const,
   },
 
   // ── Compost Piles ──────────────────────────────────────────────────────

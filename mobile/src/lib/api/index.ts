@@ -16,4 +16,5 @@ export * as gardenApi from './garden';
 export * as plantingsApi from './plantings';
 export * as samplesApi from './samples';
 export * as xyloApi from './xylo';
+export * as userApi from './user';
 

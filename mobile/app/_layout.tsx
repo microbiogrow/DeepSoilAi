@@ -3,13 +3,13 @@
  * Auth state determines whether the user sees (auth) or (tabs) routes.
  */
 
-import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { colors } from '@/theme';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, View, Text, StyleSheet } from 'react-native';
+import { typography } from '@/theme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -20,15 +20,21 @@ const queryClient = new QueryClient({
   },
 });
 
+function SplashScreen() {
+  return (
+    <View style={splashStyles.container}>
+      <Text style={splashStyles.logo}>🌱</Text>
+      <Text style={splashStyles.title}>DeepSoilAI</Text>
+      <ActivityIndicator size="small" color={colors.primary} style={{ marginTop: 24 }} />
+    </View>
+  );
+}
+
 function RootNavigator() {
   const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <SplashScreen />;
   }
 
   return (
@@ -52,3 +58,14 @@ export default function RootLayout() {
     </QueryClientProvider>
   );
 }
+
+const splashStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.background,
+  },
+  logo: { fontSize: 64 },
+  title: { ...typography.h1, color: colors.primary, marginTop: 16, fontSize: 32 },
+});
