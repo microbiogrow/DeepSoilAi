@@ -31,7 +31,6 @@ jobs:
         run: |
           npm ci
           npm run build
-          npm run rebuild-native
           ./node_modules/.bin/electron-builder --mac
       - uses: actions/upload-artifact@v4
         with: { name: macos-dmg, path: desktop/release/*.dmg, retention-days: 30 }
@@ -54,8 +53,7 @@ jobs:
         run: |
           npm ci
           npm run build
-          npm run rebuild-native
-          npx electron-builder@24.13.3 --win
+          npx electron-builder --win
       - uses: actions/upload-artifact@v4
         with: { name: windows-exe, path: desktop/release/*.exe, retention-days: 30 }
 
@@ -82,7 +80,6 @@ jobs:
         run: |
           npm ci
           npm run build
-          npm run rebuild-native
           ./node_modules/.bin/electron-builder --linux
       - uses: actions/upload-artifact@v4
         with: { name: linux-appimage, path: desktop/release/*.AppImage, retention-days: 30 }

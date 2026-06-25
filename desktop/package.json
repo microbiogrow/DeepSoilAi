@@ -169,7 +169,7 @@
       }
     ],
     "electronVersion": "26.6.10",
-    "npmRebuild": false,
+    "npmRebuild": true,
     "buildDependenciesFromSource": false,
     "asar": true,
     "asarUnpack": [
