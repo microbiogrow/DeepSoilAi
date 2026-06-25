@@ -121,9 +121,8 @@
     ],
     "extraResources": [
       {
-        "from": ".",
-        "to": ".",
-        "filter": [".env.local"]
+        "from": ".env.local",
+        "to": ".env.local"
       },
       {
         "from": "native/toupcam-addon/build/Release",
@@ -169,6 +168,7 @@
         ]
       }
     ],
+    "electronVersion": "26.6.10",
     "npmRebuild": false,
     "buildDependenciesFromSource": false,
     "asar": true,

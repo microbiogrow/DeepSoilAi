@@ -33,7 +33,8 @@ jobs:
           npm ci
           npm run build
           npm run rebuild-native
-          npx electron-builder --mac
+          # Use locally installed electron-builder, not latest from npx
+          npx --no-install electron-builder --mac
       - uses: actions/upload-artifact@v4
         with: { name: macos-dmg, path: desktop/release/*.dmg, retention-days: 30 }
 
@@ -55,7 +56,7 @@ jobs:
           npm ci
           npm run build
           npm run rebuild-native
-          npx electron-builder --win
+          npx --no-install electron-builder --win
       - uses: actions/upload-artifact@v4
         with: { name: windows-exe, path: desktop/release/*.exe, retention-days: 30 }
 
@@ -69,18 +70,19 @@ jobs:
       - run: pip install setuptools
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
-      - name: System deps (canvas, v4l2, AppImage)
+      - name: System deps (canvas, v4l2, AppImage, keytar)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq build-essential libcairo2-dev libpango1.0-dev \
-            libjpeg-dev libgif-dev librsvg2-dev pkg-config libv4l-dev libfuse2
+            libjpeg-dev libgif-dev librsvg2-dev pkg-config libv4l-dev libfuse2 \
+            libsecret-1-dev
       - name: Build app
         working-directory: desktop
         run: |
           npm ci
           npm run build
           npm run rebuild-native
-          npx electron-builder --linux
+          npx --no-install electron-builder --linux
       - uses: actions/upload-artifact@v4
         with: { name: linux-appimage, path: desktop/release/*.AppImage, retention-days: 30 }
 
