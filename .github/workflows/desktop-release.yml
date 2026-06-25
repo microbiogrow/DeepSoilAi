@@ -22,7 +22,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip3 install setuptools
       - uses: actions/setup-node@v4
-        with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
+        with: { node-version: '18', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
       - name: System deps (canvas)
         env: { HOMEBREW_NO_INSTALL_CLEANUP: '1', HOMEBREW_NO_REQUIRE_TAP_TRUST: '1' }
         run: brew install cairo pango libpng jpeg giflib librsvg pkg-config
@@ -31,7 +31,7 @@ jobs:
         run: |
           npm ci
           npm run build
-          ./node_modules/.bin/electron-builder --mac
+          npx electron-builder@24.13.3 --mac
       - uses: actions/upload-artifact@v4
         with: { name: macos-dmg, path: desktop/release/*.dmg, retention-days: 30 }
 
@@ -47,13 +47,13 @@ jobs:
       - name: Install setuptools
         run: pip install setuptools
       - uses: actions/setup-node@v4
-        with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
+        with: { node-version: '18', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
       - name: Build app
         working-directory: desktop
         run: |
           npm ci
           npm run build
-          npx electron-builder --win
+          npx electron-builder@24.13.3 --win
       - uses: actions/upload-artifact@v4
         with: { name: windows-exe, path: desktop/release/*.exe, retention-days: 30 }
 
@@ -68,7 +68,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install setuptools
       - uses: actions/setup-node@v4
-        with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
+        with: { node-version: '18', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
       - name: System deps (canvas, v4l2, AppImage, keytar)
         run: |
           sudo apt-get update -qq
