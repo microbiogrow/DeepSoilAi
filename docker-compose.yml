@@ -69,9 +69,10 @@ services:
       - NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
       - NEXT_PUBLIC_API_URL=http://backend-dev:8000/api
-      - XYLO_API_URL=http://backend-dev:8000
+      - XYLO_API_URL=http://xylo-dev:8100
     depends_on:
       - backend-dev
+      - xylo-dev
     networks:
       - deepsoil_network
 
@@ -162,6 +163,45 @@ services:
     # Keeps the container running and attached to the terminal to show logs.
     tty: true
 
+  # =============================================================================
+  # XYLO AI MICROSERVICE — Development instance
+  # =============================================================================
+  # Serves all /api/xylo/* routes. In dev, this replaces the stale DSAI_backend
+  # xylo copy and matches the staging/production topology.
+  xylo-dev:
+    build:
+      context: ../MBG_xylo
+      dockerfile: Dockerfile
+      target: development
+    container_name: deepsoil_xylo_dev
+    ports:
+      - "8100:8100"
+    volumes:
+      - ../MBG_xylo:/app
+      - xylo_node_modules:/app/node_modules
+    environment:
+      - NODE_ENV=development
+      - PORT=8100
+      - DATABASE_URL=${DATABASE_URL}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - INTERNAL_SERVICE_KEY=${INTERNAL_SERVICE_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - XYLO_DISABLE_OLLAMA=true
+      - XYLO_ENABLE_PROVIDER_FALLBACK=true
+    command: ["npm", "run", "dev"]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8100/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      - backend-dev
+    networks:
+      - deepsoil_network
+
 networks:
   deepsoil_network:
     driver: bridge
@@ -172,5 +212,6 @@ volumes:
   backend_node_modules:
   frontend_node_modules:
   mobile_node_modules:
+  xylo_node_modules:
   # Persistent storage for Ollama models
   ollama_data:
