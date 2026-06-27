@@ -1,4 +1,4 @@
-import { app, protocol, BrowserWindow, ipcMain, dialog, shell, session } from 'electron';
+import { app, protocol, BrowserWindow, ipcMain, shell } from 'electron';
 // Optional keytar import for Keychain integration
 let keytar: any = null;
 try {
@@ -10,7 +10,6 @@ try {
 import * as path from 'path';
 import * as fs from 'fs';
 import * as crypto from 'crypto';
-import * as os from 'os';
 import { CameraSDKService } from './services/camera';
 import { cameraDriverManager } from './services/camera/CameraDriverManager';
 import { fileSystemService } from './services/filesystem';
@@ -21,6 +20,25 @@ import TenantDatabaseManager, { TenantContext } from './services/tenant-database
 import { AutoUpdaterService } from './services/auto-updater';
 import { initCloudSync, updateAuthToken, updateApiKey } from './services/cloudSync.js';
 import * as FarmConnections from './services/farmConnections.js';
+
+// ── Extracted modules (architectural debt cleanup Phase 1) ──
+import {
+  resolveApiBase,
+  resolveApiKey,
+  resolveSupabaseEnv,
+  resolveMediaBucket,
+} from './config.js';
+import { getDeviceFingerprint } from './device-fingerprint.js';
+import {
+  setCloudAuthState,
+  detectMimeType,
+  buildCloudMediaPath,
+  performCloudUpload,
+  linkUploadedMedia,
+} from './cloud-upload.js';
+import { SampleCloudClient, setSampleCloudAuthState } from './sample-cloud-client.js';
+import { setupContentSecurityPolicy } from './csp.js';
+import { setupSecurity } from './security.js';
 
 // Create single, shared instances of our services
 const storageService = new StorageService();
@@ -92,245 +110,6 @@ console.log('✅ Media capture service initialized');
 
 
 let mainWindow: BrowserWindow | null = null;
-
-const DEFAULT_API_BASE = 'https://api.deepsoil.ai/api/v1';
-const DEFAULT_MEDIA_BUCKET = 'sample-media';
-let cachedEnvLocalContent: string | null | undefined;
-
-function getEnvLocalCandidates(): string[] {
-  const candidates = new Set<string>();
-  candidates.add(path.resolve(process.cwd(), '.env.local'));
-  candidates.add(path.resolve(__dirname, '..', '..', '.env.local'));
-  candidates.add(path.resolve(__dirname, '.env.local'));
-  try {
-    const appPath = app.getAppPath();
-    if (appPath) {
-      candidates.add(path.resolve(appPath, '.env.local'));
-      candidates.add(path.resolve(appPath, '..', '.env.local'));
-    }
-  } catch {}
-  try {
-    const resourcesPath = (process as any).resourcesPath as string | undefined;
-    if (resourcesPath) {
-      candidates.add(path.resolve(resourcesPath, '.env.local'));
-      candidates.add(path.resolve(resourcesPath, 'app', '.env.local'));
-      candidates.add(path.resolve(resourcesPath, 'app.asar.unpacked', '.env.local'));
-    }
-  } catch {}
-  return [...candidates];
-}
-
-function getEnvLocalContent(): string | null {
-  if (cachedEnvLocalContent !== undefined) return cachedEnvLocalContent;
-  for (const envPath of getEnvLocalCandidates()) {
-    try {
-      if (!fs.existsSync(envPath)) continue;
-      cachedEnvLocalContent = fs.readFileSync(envPath, 'utf8');
-      console.log(`[config] Loaded .env.local from ${envPath}`);
-      return cachedEnvLocalContent;
-    } catch {}
-  }
-  cachedEnvLocalContent = null;
-  return null;
-}
-
-function readEnvLocalValue(keys: string[], trimTrailingSlash = false): string | null {
-  const content = getEnvLocalContent();
-  if (!content) return null;
-  for (const key of keys) {
-    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`^${escapedKey}\\s*=\\s*(.+)$`, 'm');
-    const match = content.match(regex);
-    if (match && match[1]) {
-      const value = match[1].trim().replace(/^"|"$/g, '');
-      return trimTrailingSlash ? value.replace(/\/$/, '') : value;
-    }
-  }
-  return null;
-}
-
-// Resolve API base from env or .env.local (fallback to production)
-function resolveApiBase(): string {
-  try {
-    const envBase = (process.env.API_BASE || '').trim();
-    if (envBase) return envBase.replace(/^"|"$/g, '').replace(/\/$/, '');
-    const localBase = readEnvLocalValue(['API_BASE', 'VITE_API_BASE_URL'], true);
-    if (localBase) return localBase;
-  } catch {}
-  return DEFAULT_API_BASE;
-}
-
-// Resolve API key from env or .env.local (optional, used if Bearer token is not accepted)
-function resolveApiKey(): string | null {
-  try {
-    const envKey = (process.env.API_KEY || process.env.VITE_API_KEY || process.env.DEEPSOIL_DESKTOP_API_KEY || '').trim();
-    if (envKey) return envKey.replace(/^"|"$/g, '');
-    const localKey = readEnvLocalValue(['API_KEY', 'VITE_API_KEY', 'DEEPSOIL_DESKTOP_API_KEY']);
-    if (localKey) return localKey;
-  } catch {}
-  return null;
-}
-
-// Resolve Supabase env from process or .env.local
-function resolveSupabaseEnv(): { url: string|null; anonKey: string|null } {
-  let url = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '').trim();
-  let anonKey = (process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || '').trim();
-  url = url ? url.replace(/^"|"$/g, '') : url;
-  anonKey = anonKey ? anonKey.replace(/^"|"$/g, '') : anonKey;
-  if (url && anonKey) return { url, anonKey };
-  try {
-    const localUrl = readEnvLocalValue(['VITE_SUPABASE_URL', 'SUPABASE_URL']);
-    const localAnonKey = readEnvLocalValue(['VITE_SUPABASE_ANON_KEY', 'SUPABASE_ANON_KEY']);
-    if (localUrl || localAnonKey) {
-      return {
-        url: localUrl || null,
-        anonKey: localAnonKey || null,
-      };
-    }
-  } catch {}
-  return { url: null, anonKey: null };
-}
-
-// Resolve media bucket from env or .env.local
-function resolveMediaBucket(): string {
-  try {
-    const envBucket = (process.env.MEDIA_BUCKET || process.env.VITE_MEDIA_BUCKET || '').trim();
-    if (envBucket) return envBucket.replace(/^"|"$/g, '');
-    const localBucket = readEnvLocalValue(['MEDIA_BUCKET', 'VITE_MEDIA_BUCKET']);
-    if (localBucket) return localBucket;
-  } catch {}
-  return DEFAULT_MEDIA_BUCKET;
-}
-
-// Compute canonical cloud path for a media record
-function buildCloudMediaPath(media: { filename: string; sampleId: string; slideId: string; gridPosition?: string|null; depthLevel?: number|null }, userId?: string|null): string {
-  const fname = (media.filename || '').replace(/\\/g, '/').split('/').pop() || media.filename;
-  const grid = media.gridPosition ? String(media.gridPosition) : 'unknown';
-  const depth = media.depthLevel != null ? `d${media.depthLevel}` : 'd0';
-  const userSeg = userId ? `users/${userId}` : 'users/anonymous';
-  return `${userSeg}/samples/${media.sampleId}/slides/${media.slideId}/grid/${grid}/${depth}/${fname}`;
-}
-
-class SampleCloudClient {
-  async createSampleViaSyncChanges(sample: {
-    id: string;
-    user_id: string;
-    organization_id?: string | null;
-    farm_id?: string | null;
-    project_id?: string | null;
-    field_id?: string | null;
-    plot_id?: string | null;
-    name: string;
-    description?: string | null;
-    location?: string | null;
-    collection_date: string;
-    sample_type: string;
-    status?: string | null;
-    lab_status?: string | null;
-    processing_lab_id?: string | null;
-    version?: number | null;
-  }): Promise<{ ok: boolean; status: number; error?: string }> {
-    try {
-      const base = resolveApiBase().replace(/\/$/, '');
-      const nowIso = new Date().toISOString();
-      const version = typeof sample.version === 'number' ? sample.version : 1;
-      const payload = {
-        created: [
-          {
-            id: sample.id,
-            type: 'sample',
-            version,
-            updatedAt: nowIso,
-            data: {
-              organization_id: sample.organization_id ?? null,
-              farm_id: sample.farm_id ?? null,
-              project_id: sample.project_id ?? null,
-              field_id: sample.field_id ?? null,
-              plot_id: sample.plot_id ?? null,
-              name: sample.name,
-              description: sample.description ?? null,
-              location: sample.location ?? null,
-              collection_date: sample.collection_date,
-              sample_type: sample.sample_type,
-              user_id: sample.user_id,
-              status: sample.status ?? null,
-              lab_status: sample.lab_status ?? null,
-              processing_lab_id: sample.processing_lab_id ?? null
-            }
-          }
-        ],
-        updated: [],
-        deleted: []
-      };
-      // For sync routes: use JWT-only when available (backend checks API key first, so mixing headers breaks JWT)
-      const headers: Record<string,string> = { 'Content-Type': 'application/json', 'X-Device-ID': getDeviceFingerprint() };
-      if (AUTH_TOKEN) {
-        headers['Authorization'] = `Bearer ${AUTH_TOKEN}`;
-      } else if (API_KEY) {
-        headers['X-API-Key'] = API_KEY;
-        headers['Authorization'] = `ApiKey ${API_KEY}`;
-      }
-      const resp = await fetch(`${base}/sync/changes`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload)
-      });
-      if (!resp.ok) {
-        const text = await resp.text().catch(() => '');
-        return { ok: false, status: resp.status, error: text || `HTTP ${resp.status}` };
-      }
-      return { ok: true, status: resp.status };
-    } catch (err) {
-      return { ok: false, status: 0, error: (err as Error).message };
-    }
-  }
-
-  async updateSampleViaSyncChanges(sample: {
-    id: string;
-    version: number;
-    data: Record<string, any>;
-  }): Promise<{ ok: boolean; status: number; error?: string }> {
-    try {
-      const base = resolveApiBase().replace(/\/$/, '');
-      const nowIso = new Date().toISOString();
-      const payload = {
-        created: [],
-        updated: [
-          {
-            id: sample.id,
-            type: 'sample',
-            version: sample.version,
-            updatedAt: nowIso,
-            data: sample.data
-          }
-        ],
-        deleted: []
-      };
-      // For sync routes: use JWT-only when available (backend checks API key first, so mixing headers breaks JWT)
-      const headers: Record<string,string> = { 'Content-Type': 'application/json', 'X-Device-ID': getDeviceFingerprint() };
-      if (AUTH_TOKEN) {
-        headers['Authorization'] = `Bearer ${AUTH_TOKEN}`;
-      } else if (API_KEY) {
-        headers['X-API-Key'] = API_KEY;
-        headers['Authorization'] = `ApiKey ${API_KEY}`;
-      }
-      const resp = await fetch(`${base}/sync/changes`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload)
-      });
-      if (!resp.ok) {
-        const text = await resp.text().catch(() => '');
-        return { ok: false, status: resp.status, error: text || `HTTP ${resp.status}` };
-      }
-      return { ok: true, status: resp.status };
-    } catch (err) {
-      return { ok: false, status: 0, error: (err as Error).message };
-    }
-  }
-}
-
-// Global API configuration and runtime auth state
 const API_BASE = resolveApiBase();
 let API_KEY: string | null = resolveApiKey();
 let ACTIVE_LAB_ID: string | null = null;
@@ -344,11 +123,14 @@ async function persistRefreshToken(_token: string | null): Promise<void> { /* no
 // Cache API key identity (resolved via GET /api/keys/whoami)
 let API_KEY_IDENTITY: { userId: string; email: string | null; planId: string; role: string; labs: Array<{ id: string; name: string }> } | null = null;
 let DESKTOP_SESSION_ID: string = `desktop-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-let DEVICE_ID: string | null = null;
 const KEYTAR_SERVICE = 'DeepSoilAI Desktop';
 const sampleCloudClient = new SampleCloudClient();
 
 function refreshCloudSyncAuthState(): void {
+  // Sync auth state to extracted modules
+  setCloudAuthState(API_KEY, AUTH_TOKEN);
+  setSampleCloudAuthState(API_KEY, AUTH_TOKEN);
+
   initCloudSync({
     apiBase: API_BASE,
     apiKey: API_KEY,
@@ -373,227 +155,14 @@ if (!API_KEY) {
   console.warn('[config] API key not found in env; desktop will rely on user-provided key in Settings for API calls.');
 }
 
-// Generate persistent device fingerprint (prevents free trial abuse)
-function getDeviceFingerprint(): string {
-  if (DEVICE_ID) return DEVICE_ID;
-  
-  const deviceDataPath = path.join(app.getPath('userData'), 'device.json');
-  
-  // Try to load existing device ID
-  try {
-    if (fs.existsSync(deviceDataPath)) {
-      const data = JSON.parse(fs.readFileSync(deviceDataPath, 'utf8'));
-      if (data.deviceId) {
-        DEVICE_ID = data.deviceId;
-        return DEVICE_ID!; // Non-null assertion: we just assigned it
-      }
-    }
-  } catch (err) {
-    console.warn('Could not load device ID:', err);
-  }
-  
-  // Generate new device ID based on hardware
-  const platform = os.platform();
-  const hostname = os.hostname();
-  const cpus = os.cpus();
-  const cpuModel = cpus?.[0]?.model || 'unknown';
-  const totalMem = os.totalmem();
-  
-  // Create fingerprint from hardware characteristics
-  const fingerprintData = `${platform}-${hostname}-${cpuModel}-${totalMem}`;
-  const hash = crypto.createHash('sha256').update(fingerprintData).digest('hex');
-  DEVICE_ID = `dsa_device_${hash.substring(0, 32)}`;
-  
-  // Persist device ID
-  try {
-    fs.writeFileSync(deviceDataPath, JSON.stringify({ 
-      deviceId: DEVICE_ID, 
-      createdAt: new Date().toISOString(),
-      platform,
-      hostname 
-    }));
-  } catch (err) {
-    console.warn('Could not save device ID:', err);
-  }
-  
-  return DEVICE_ID!; // Non-null assertion: we just generated it
-}
 
 function resolveActiveUserId(): string|null {
   if (API_KEY_IDENTITY?.userId) return API_KEY_IDENTITY.userId;
   return null;
 }
 
-// Internal helper to perform cloud upload of a local file for a given bucket/path
-async function performCloudUpload(bucket: string, destPath: string, filePath: string, farmKey?: string): Promise<{ ok: boolean; path?: string; error?: string }>{
-  try {
-    const fileStat = await fs.promises.stat(filePath);
-    const expectedSizeBytes = Math.max(0, Number(fileStat.size || 0));
-    const base = resolveApiBase().replace(/\/$/, '');
-    const authHeaders: Record<string,string> = {};
-    // Prefer farm-specific API key for media uploads (routes to sample owner's account)
-    if (farmKey) {
-      authHeaders['X-API-Key'] = farmKey;
-      authHeaders['Authorization'] = `ApiKey ${farmKey}`;
-    } else if (API_KEY) {
-      authHeaders['X-API-Key'] = API_KEY;
-      authHeaders['Authorization'] = `ApiKey ${API_KEY}`;
-    } else if (AUTH_TOKEN) {
-      authHeaders['Authorization'] = `Bearer ${AUTH_TOKEN}`;
-    }
-    const presignedResp = await fetch(`${base}/storage/presigned-upload`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({
-        bucket,
-        path: destPath,
-        expected_size_bytes: expectedSizeBytes,
-      })
-    });
-    if (!presignedResp.ok) {
-      // Broadcast lightweight diag log for visibility
-      try {
-        const windows = BrowserWindow.getAllWindows();
-        const entry = { ts: new Date().toISOString(), message: 'storage:presigned-upload failed', data: { status: presignedResp.status } };
-        windows.forEach(win => { try { win.webContents.send('diag:log', entry); } catch {} });
-      } catch {}
-      const t = await presignedResp.text().catch(() => '');
-      // Attempt proxy upload as fallback even if presigned failed
-      try {
-        const fd = new (global as any).FormData();
-        fd.append('bucket', bucket);
-        fd.append('path', destPath);
-        fd.append('file', fs.createReadStream(filePath) as any);
-        const proxyResp = await fetch(`${base}/storage/upload`, {
-          method: 'POST',
-          headers: { ...authHeaders },
-          body: fd
-        });
-        if (!proxyResp.ok) {
-          const pt = await proxyResp.text().catch(() => '');
-          return { ok: false, error: `Presigned request failed: ${presignedResp.status} ${t}; Proxy upload failed: ${proxyResp.status} ${pt}` };
-        }
-        const body = await proxyResp.json().catch(() => ({ path: destPath }));
-        return { ok: true, path: body?.path || destPath };
-      } catch (err) {
-        return { ok: false, error: `Presigned request failed: ${presignedResp.status} ${t}` };
-      }
-    }
-    const presigned = await presignedResp.json().catch(() => null) as { url?: string; token?: string } | null;
-    const token = presigned?.token || '';
-    const signedUrl = presigned?.url || '';
-    // Direct upload: PUT to presigned url with Authorization: Bearer <token> and proper Content-Type
-    if (signedUrl && token) {
-      try {
-        const fileBuffer = await fs.promises.readFile(filePath);
-        const bodyBytes = new Uint8Array(fileBuffer);
-        const contentType = detectMimeType(filePath);
-          const upsert = process.env.DESKTOP_STORAGE_UPSERT === '1' || process.env.DESKTOP_STORAGE_UPSERT === 'true';
-        const directResp = await fetch(signedUrl, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': contentType,
-              ...(upsert ? { 'x-upsert': 'true' } : {})
-          },
-          body: bodyBytes
-        });
-        if (!directResp.ok) {
-          const t = await directResp.text().catch(() => '');
-          // Fall through to proxy upload if direct upload fails
-        } else {
-          return { ok: true, path: destPath };
-        }
-      } catch (e) {
-        // Fall through to proxy upload on error
-      }
-    }
-    // Fallback proxy upload
-    try {
-      const fd = new (global as any).FormData();
-      fd.append('bucket', bucket);
-      fd.append('path', destPath);
-      fd.append('file', fs.createReadStream(filePath) as any);
-      const proxyResp = await fetch(`${base}/storage/upload`, {
-        method: 'POST',
-        headers: { ...authHeaders },
-        body: fd
-      });
-      if (!proxyResp.ok) {
-        const t = await proxyResp.text().catch(() => '');
-        return { ok: false, error: `Proxy upload failed: ${proxyResp.status} ${t}` };
-      }
-      const body = await proxyResp.json().catch(() => ({ path: destPath }));
-      return { ok: true, path: body?.path || destPath };
-    } catch (err) {
-      return { ok: false, error: (err as Error).message };
-    }
-  } catch (error) {
-    return { ok: false, error: (error as Error).message };
-  }
-}
-
-// Internal helper to link uploaded media to domain entities (slide/frame)
-async function linkUploadedMedia(params: {
-  bucket: string;
-  path: string;
-  mime?: string | null;
-  size?: number | null;
-  metadata?: unknown;
-  entityType?: 'sample' | 'slide' | 'frame';
-  entityId?: string;
-  sampleId?: string | null;
-  slideId?: string | null;
-  gridPosition?: string | null;
-  depthLevel?: number | null;
-  mediaNumber?: number | null;
-  farmKey?: string;
-}): Promise<{ ok: boolean; error?: string }>{
-  try {
-    const base = resolveApiBase().replace(/\/$/, '');
-    const authHeaders: Record<string,string> = {};
-    // Prefer farm-specific API key for media linking (routes to sample owner's account)
-    if (params.farmKey) {
-      authHeaders['X-API-Key'] = params.farmKey;
-      authHeaders['Authorization'] = `ApiKey ${params.farmKey}`;
-    } else if (API_KEY) {
-      authHeaders['X-API-Key'] = API_KEY;
-      authHeaders['Authorization'] = `ApiKey ${API_KEY}`;
-    } else if (AUTH_TOKEN) {
-      authHeaders['Authorization'] = `Bearer ${AUTH_TOKEN}`;
-    }
-    const body = {
-      bucket: params.bucket,
-      path: params.path,
-      mime: params.mime || null,
-      size: (typeof params.size === 'number' && params.size >= 0) ? params.size : null,
-      metadata: params.metadata ?? null,
-      entityType: params.entityType || 'slide',
-      entityId: params.entityId || null,
-      sampleId: params.sampleId || null,
-      slideId: params.slideId || null,
-      gridPosition: params.gridPosition || null,
-      depthLevel: typeof params.depthLevel === 'number' ? params.depthLevel : null,
-      mediaNumber: typeof params.mediaNumber === 'number' ? params.mediaNumber : null
-    };
-    const resp = await fetch(`${base}/media/link`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify(body)
-    });
-    if (!resp.ok) {
-      const t = await resp.text().catch(() => '');
-      return { ok: false, error: `Link failed: ${resp.status} ${t}` };
-    }
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, error: (err as Error).message };
-  }
-}
-
 /**
  * Create the main application window
- * This function creates the main browser window with proper security settings
  */
 function createWindow(): void {
   // Create the browser window with appropriate settings for a desktop app
@@ -724,34 +293,6 @@ function createWindow(): void {
       mainWindow.destroy();
     }
   });
-}
-
-// Minimal MIME type detector based on file extension
-function detectMimeType(filePath: string): string {
-  try {
-    const ext = (path.extname(filePath) || '').toLowerCase();
-    switch (ext) {
-      case '.jpg':
-      case '.jpeg':
-        return 'image/jpeg';
-      case '.png':
-        return 'image/png';
-      case '.webp':
-        return 'image/webp';
-      case '.gif':
-        return 'image/gif';
-      case '.mp4':
-        return 'video/mp4';
-      case '.mov':
-        return 'video/quicktime';
-      case '.json':
-        return 'application/json';
-      default:
-        return 'application/octet-stream';
-    }
-  } catch {
-    return 'application/octet-stream';
-  }
 }
 
 // Lightweight persistence verification on startup
@@ -940,39 +481,6 @@ function initializeApp(): void {
   app.on('quit', () => {
     // TODO: Add final cleanup logic here
     console.log('Application has quit');
-  });
-}
-
-/**
- * Set up Content Security Policy
- * This function configures the CSP to allow loading local media files
- */
-function setupContentSecurityPolicy(): void {
-  const userDataPath = app.getPath('userData');
-  
-  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-    const headers: Record<string, string[]> = {
-      ...details.responseHeaders,
-      'Content-Security-Policy': [
-        `default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://m.stripe.network blob:; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: media: https://*.stripe.com; media-src 'self' blob: media:; frame-src https://js.stripe.com https://hooks.stripe.com https://m.stripe.network; ` +
-        `connect-src 'self' http://localhost:5173 http://localhost:8000 http://localhost:8800 https://www.deepsoil.ai https://api.deepsoil.ai https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://r.stripe.com https://m.stripe.com https://m.stripe.network https: ws: wss:;`
-      ]
-    };
-    // Dev CORS relaxor only for our API host to avoid duplicating headers on Supabase
-    if (process.env.NODE_ENV === 'development') {
-      try {
-        const reqUrl = new URL(details.url);
-        const apiBase = resolveApiBase();
-        const apiHost = new URL(apiBase).hostname;
-        const allowedHosts = new Set([apiHost, 'localhost', '127.0.0.1', 'api.deepsoil.ai', 'www.deepsoil.ai']);
-        if (allowedHosts.has(reqUrl.hostname)) {
-          headers['Access-Control-Allow-Origin'] = [`http://localhost:5173`];
-          headers['Access-Control-Allow-Headers'] = ['Content-Type, Authorization'];
-          headers['Access-Control-Allow-Methods'] = ['GET,POST,DELETE,OPTIONS'];
-        }
-      } catch {}
-    }
-    callback({ responseHeaders: headers });
   });
 }
 
@@ -3284,19 +2792,6 @@ function setupIpcHandlers(): void {
  * Set up security features
  * This function configures security settings for the application
  */
-function setupSecurity(): void {
-  // Disable navigation to external URLs
-  app.on('web-contents-created', (event, contents) => {
-    contents.on('will-navigate', (event, navigationUrl) => {
-      const parsedUrl = new URL(navigationUrl);
-      
-      // Only allow navigation to local files
-      if (parsedUrl.origin !== 'file://') {
-        event.preventDefault();
-      }
-    });
-  });
-}
 
 // Initialize the application
 initializeApp(); 
