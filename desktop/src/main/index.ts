@@ -39,6 +39,8 @@ import {
 import { SampleCloudClient, setSampleCloudAuthState } from './sample-cloud-client.js';
 import { setupContentSecurityPolicy } from './csp.js';
 import { setupSecurity } from './security.js';
+import { registerCameraIpcHandlers } from './ipc/camera.js';
+import { classifyOutbox } from './ipc/outbox-utils.js';
 
 // Create single, shared instances of our services
 const storageService = new StorageService();
@@ -375,61 +377,7 @@ function initializeApp(): void {
     }
 
     // Register central IPC handlers for camera operations
-    function setupCameraIpcHandlers() {
-      // Camera detection
-      ipcMain.handle('camera:get-available', () => cameraService.getAvailableCameras());
-      ipcMain.handle('camera:get-diagnostics', () => cameraDriverManager.getDiagnostics());
-      
-      // Camera connection and status
-      ipcMain.handle('camera:get-status', () => cameraService.getStatus());
-      ipcMain.handle('camera:connect', (_event, cameraId) => cameraService.connectToCamera(cameraId));
-      ipcMain.handle('camera:disconnect', () => cameraService.disconnectCamera());
-      
-      // Camera preview and streaming
-      ipcMain.handle('camera:start-preview', () => cameraService.startCameraPreview());
-      ipcMain.handle('camera:stop-preview', () => cameraService.stopCameraPreview());
-      
-      // Image capture - available in both real and mock
-      ipcMain.handle('camera:capture-still-image', (_event, options) => cameraService.captureStillImage(options));
-      ipcMain.handle('camera:capture-image', (_event, options) => cameraService.captureImage(options));
-      ipcMain.handle('camera:capture-video', (_event, duration, options) => cameraService.captureVideo(duration, options));
-      ipcMain.handle('camera:capture-video-mp4', (_event, duration, options) => cameraService.captureVideoMP4(duration, options));
-      ipcMain.handle('camera:get-still-resolutions', () => cameraService.getStillResolutions());
-      
-      // Settings - available in both
-      ipcMain.handle('camera:get-exposure', () => cameraService.getExposure());
-      ipcMain.handle('camera:set-exposure', (_event, exposure) => cameraService.setExposure(exposure));
-      ipcMain.handle('camera:update-settings', (_event, settings) => cameraService.updateSettings(settings));
-      
-      // Stream info
-      if (isRealCamera) {
-        ipcMain.handle('camera:get-stream', () => (cameraService as CameraSDKService).getCameraStream());
-        ipcMain.handle('camera:get-stream-info', () => (cameraService as CameraSDKService).getCameraStream());
-        ipcMain.handle('camera:get-latest-frame', () => (cameraService as CameraSDKService).getLatestFrame());
-        ipcMain.handle('camera:get-latest-image', () => (cameraService as CameraSDKService).getLatestCapturedImage());
-        
-        // Advanced features only in real implementation
-        ipcMain.handle('camera:set-frame-callback', (event, callbackId) => {
-          return (cameraService as CameraSDKService).setFrameCallbackForRenderer(event.sender, callbackId);
-        });
-        ipcMain.handle('camera:set-frame-skip', (event, interval) => 
-          (cameraService as CameraSDKService).setFrameSkipInterval(interval));
-        ipcMain.handle('camera:get-frame-skip', () => 
-          (cameraService as CameraSDKService).getFrameSkipSettings());
-      } else {
-        // Mock implementations for stream info
-        ipcMain.handle('camera:get-stream', () => ({}));
-        ipcMain.handle('camera:get-stream-info', () => ({ 
-          type: 'mock', 
-          useWebAPI: false,
-          captureMethod: 'mock_capture'
-        }));
-        ipcMain.handle('camera:get-latest-frame', () => null);
-      }
-    }
-    
-    // Set up IPC handlers
-    setupCameraIpcHandlers();
+    registerCameraIpcHandlers({ cameraService, isRealCamera });
     console.log('✅ Camera IPC handlers registered');
     
     console.log('🎉 All services initialized successfully');
@@ -516,6 +464,7 @@ function setupIpcHandlers(): void {
     return app.getPath('userData');
   });
 
+// ── Database: Samples ──────────────────────────────────────
   // Database IPC handlers
   ipcMain.handle('database:create-sample', async (event, sample) => {
     try {
@@ -774,6 +723,7 @@ function setupIpcHandlers(): void {
     }
   });
 
+  // ── Database: Slides ───────────────────────────────────────
   ipcMain.handle('slide:get', async (event, id) => {
     try {
       return await databaseService.getSlide(id);
@@ -835,6 +785,7 @@ function setupIpcHandlers(): void {
     }
   });
 
+  // ── Database: Frames ───────────────────────────────────────
   ipcMain.handle('database:create-frame', async (event, frame) => {
     try {
       const created = await databaseService.createFrame(frame);
@@ -1077,6 +1028,7 @@ function setupIpcHandlers(): void {
   });
 
   // File system IPC handlers
+  // ── File System ────────────────────────────────────────
   ipcMain.handle('filesystem:save-media', async (event, sourcePath, params) => {
     try {
       return await fileSystemService.saveMediaFile(sourcePath, params);
@@ -1131,6 +1083,7 @@ function setupIpcHandlers(): void {
     }
   });
 
+  // ── Sync: Delta & Outbox Processing ──────────────────────────
   const routeDeltaByTenant = async (delta: any) => {
     if (!tenantDbManager || typeof (tenantDbManager as any).getAllServices !== 'function') {
       return await databaseService.saveSyncDelta(delta);
@@ -1251,6 +1204,7 @@ function setupIpcHandlers(): void {
   };
 
   // Sync delta application
+  // ── Sync: Delta Application ─────────────────────────────────
   ipcMain.handle('sync:apply-delta', async (_event, delta) => {
     try {
       return await routeDeltaByTenant(delta);
@@ -1280,6 +1234,7 @@ function setupIpcHandlers(): void {
   });
 
   // Outbox / conflicts IPC
+  // ── Sync: Enqueue & Conflicts ───────────────────────────────
   ipcMain.handle('sync:enqueue', async (_event, item) => {
     try {
       const { op, type, entityId, payload, version, updatedAt } = item;
@@ -1309,6 +1264,7 @@ function setupIpcHandlers(): void {
     }
   });
 
+  // ── Outbox Worker ─────────────────────────────────────────────
   // Periodic outbox worker
   // (API_BASE, API_KEY, AUTH_TOKEN) declared at top for wider scope
   const processOutboxForService = async (service: any, tenantKey: string, activeUserId: string | null) => {
@@ -1529,6 +1485,7 @@ function setupIpcHandlers(): void {
   setInterval(processOutboxBatch, 5000);
 
   // ── API Key identity resolution IPC (replaces auth:set-token) ──
+  // ── Auth & Identity ──────────────────────────────────────────
   ipcMain.handle('api:get-identity', async () => {
     return { identity: API_KEY_IDENTITY };
   });
@@ -1567,6 +1524,7 @@ function setupIpcHandlers(): void {
   });
 
   // Lab workflow handlers
+  // ── Lab Workflow ─────────────────────────────────────────────
   ipcMain.handle('lab:set-active-lab', async (_event, labId: string) => {
     try {
       ACTIVE_LAB_ID = labId;
@@ -1607,6 +1565,7 @@ function setupIpcHandlers(): void {
   });
 
   // Keychain credential helpers
+  // ── Keychain Credentials ────────────────────────────────────
   ipcMain.handle('auth:get-saved-credentials', async () => {
     try {
       if (!keytar) return { email: '', password: '' };
@@ -1654,6 +1613,7 @@ function setupIpcHandlers(): void {
   });
 
   // Secure storage for API key (Keychain)
+  // ── API Key Storage ──────────────────────────────────────────
   ipcMain.handle('api:store-key', async (_event, apiKey: string) => {
     try {
       if (!keytar) return { ok: false, error: 'Keytar not available' };
@@ -1688,103 +1648,11 @@ function setupIpcHandlers(): void {
     }
   });
 
+  // ── Outbox UI ────────────────────────────────────────────────
   // Outbox UI controls IPC
   ipcMain.handle('sync:get-outbox', async (_event, status?: 'pending'|'sent'|'error'|'conflict') => {
     try {
       const rows = await databaseService.getOutbox(status);
-      const classifyOutbox = (row: any) => {
-        const statusValue = String(row?.status || '').toLowerCase();
-        const errorText = String(row?.last_error || '');
-        const errorUpper = errorText.toUpperCase();
-        const retries = Number(row?.retries || 0);
-
-        if (statusValue === 'pending') {
-          return {
-            reason: 'Queued for sync',
-            retryable: true,
-            nextAttemptHint: 'Will attempt automatically in the next sync cycle (about every 5s).'
-          };
-        }
-
-        if (statusValue === 'sent') {
-          return {
-            reason: 'Synced',
-            retryable: false,
-            nextAttemptHint: 'No action needed.'
-          };
-        }
-
-        if (statusValue === 'conflict') {
-          return {
-            reason: 'Conflict with cloud version',
-            retryable: false,
-            nextAttemptHint: 'Resolve conflict in Sync tools (accept server or force client).'
-          };
-        }
-
-        // error status classification
-        if (errorUpper.includes('AUTH_REQUIRED') || errorUpper.includes('HTTP 401') || errorUpper.includes('HTTP 403')) {
-          return {
-            reason: 'Authentication required',
-            retryable: false,
-            nextAttemptHint: 'Sign in again; item will auto-retry after auth is restored.'
-          };
-        }
-
-        if (errorUpper.includes('QUOTA_EXCEEDED') || errorUpper.includes('FREE TIER') || errorUpper.includes('HTTP 402')) {
-          return {
-            reason: 'Quota exceeded',
-            retryable: false,
-            nextAttemptHint: 'Upgrade quota/plan or reduce usage, then retry manually.'
-          };
-        }
-
-        if (errorUpper.includes('RATE LIMIT') || errorUpper.includes('HTTP 429')) {
-          return {
-            reason: 'Rate limited',
-            retryable: true,
-            nextAttemptHint: 'Will auto-retry with backoff; manual retry is also available.'
-          };
-        }
-
-        if (errorUpper.includes('SYNC_NOT_ACCEPTED_BY_SERVER')) {
-          return {
-            reason: 'Server did not accept write',
-            retryable: true,
-            nextAttemptHint: 'Will auto-retry; verify related sample/slide/frame exists in cloud.'
-          };
-        }
-
-        if (errorUpper.includes('CANCELLED BY USER')) {
-          return {
-            reason: 'Cancelled by user',
-            retryable: false,
-            nextAttemptHint: 'Retry manually if you want to re-send this item.'
-          };
-        }
-
-        const httpMatch = errorUpper.match(/HTTP\s+(\d{3})/);
-        if (httpMatch) {
-          const code = Number(httpMatch[1]);
-          const retryable = code >= 500 || code === 408;
-          return {
-            reason: retryable ? `Transient server error (${code})` : `Request failed (${code})`,
-            retryable,
-            nextAttemptHint: retryable
-              ? 'Will auto-retry; check network/backend availability.'
-              : 'Review error details and retry manually after fixing input/permissions.'
-          };
-        }
-
-        const retryable = retries < 8;
-        return {
-          reason: errorText ? 'Sync failed' : 'Unknown sync error',
-          retryable,
-          nextAttemptHint: retryable
-            ? 'Will auto-retry shortly; you can also retry manually.'
-            : 'Retry limit reached; investigate and retry manually when fixed.'
-        };
-      };
 
       const enrichedRows = (rows || []).map((row: any) => {
         const diag = classifyOutbox(row);
@@ -1838,6 +1706,7 @@ function setupIpcHandlers(): void {
   });
 
   // Metrics IPC
+  // ── Metrics & Diagnostics ────────────────────────────────────
   ipcMain.handle('metrics:get', async () => {
     try {
       return await (databaseService as any).getSyncMetrics?.();
@@ -1905,6 +1774,7 @@ function setupIpcHandlers(): void {
     }
   });
 
+  // ── Tenant Context ───────────────────────────────────────────
   ipcMain.handle('tenant:get-db-info', async () => {
     try {
       const mode = tenantDbManager?.getMode() ?? currentDbMode;
@@ -1963,6 +1833,7 @@ function setupIpcHandlers(): void {
   });
 
   // Dev-only: seed default samples for quick testing
+  // ── Dev Helpers ──────────────────────────────────────────────
   ipcMain.handle('dev:seed-samples', async () => {
     try {
       const DEV_USER = 'user-123';
@@ -2186,6 +2057,7 @@ function setupIpcHandlers(): void {
   });
 
   // Open external URLs (used by OAuth flows)
+  // ── App Utilities ────────────────────────────────────────────
   ipcMain.handle('app:open-external', async (_event, url: string) => {
     try {
       await shell.openExternal(url);
@@ -2197,6 +2069,7 @@ function setupIpcHandlers(): void {
   });
 
   // API health proxy to avoid renderer CORS
+  // ── API Proxy ────────────────────────────────────────────────
   ipcMain.handle('api:health', async () => {
     try {
       const base = resolveApiBase();
@@ -2427,6 +2300,7 @@ function setupIpcHandlers(): void {
   });
 
   // Cloud storage: upload a local file to bucket/path via presigned URL, fallback to proxy
+  // ── Cloud Upload ─────────────────────────────────────────────
   ipcMain.handle('cloud:upload-file', async (_event, params: { bucket: string; path: string; filePath: string }) => {
     try {
       const { bucket, path: destPath, filePath } = params || ({} as any);
@@ -2510,6 +2384,7 @@ function setupIpcHandlers(): void {
   });
 
   // Broadcast auth state to all renderer windows
+  // ── Auth Broadcast ───────────────────────────────────────────
   ipcMain.on('auth:broadcast-state', (_event, info: { status: 'signed-in'|'signed-out'; email?: string|null; token?: string|null }) => {
     try {
       const windows = BrowserWindow.getAllWindows();
@@ -2522,6 +2397,7 @@ function setupIpcHandlers(): void {
   });
 
   // Email/password sign-in via backend auth proxy (avoids asar module resolution issues)
+  // ── Supabase Auth Proxy ─────────────────────────────────────
   ipcMain.handle('supabase:sign-in-password', async (_event, params: { email: string; password: string; url?: string; anonKey?: string }) => {
     try {
       const { email, password } = params;
@@ -2584,6 +2460,7 @@ function setupIpcHandlers(): void {
   // No duplicate handlers needed here
 
   // Media export IPC handlers
+  // ── Media Export ─────────────────────────────────────────────
   ipcMain.handle('media:export-sample', async (event, sampleId, exportDir) => {
     try {
       return await mediaCaptureService.exportSampleMedia(sampleId, exportDir);
@@ -2594,6 +2471,7 @@ function setupIpcHandlers(): void {
   });
 
   // Application settings IPC handlers
+  // ── Settings ─────────────────────────────────────────────────
   ipcMain.handle('settings:get', async () => {
     try {
       // Return combined settings from all services
@@ -2607,6 +2485,7 @@ function setupIpcHandlers(): void {
       throw error;
     }
   });
+  // ── API Key Management ──────────────────────────────────────
   // ── API Key Management IPC Handlers ──────────────────────────────────────
 
   // Generate a new API key for the authenticated user
@@ -2694,6 +2573,7 @@ function setupIpcHandlers(): void {
   // ── Multi-Farm Connection IPC Handlers ──────────────────────────────────
 
   // List all connected farms
+  // ── Farm Connections ────────────────────────────────────────
   ipcMain.handle('farm-connections:list', async () => {
     try {
       const connections = FarmConnections.getConnections();
