@@ -42,6 +42,7 @@ native/*-modules/
 # Temporary files
 *.tmp
 *.temp
+*.backup
 *~
 .DS_Store
 Thumbs.db
