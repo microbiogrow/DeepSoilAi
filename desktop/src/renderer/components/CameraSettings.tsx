@@ -281,7 +281,7 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
                           const driverLabel = d.likelyDriver === 'ToupCamDriver'
                             ? 'ToupTek/OMAX'
                             : d.likelyDriver === 'UvcCameraDriver'
-                              ? 'UVC Camera'
+                              ? 'Generic Camera'
                               : d.isUVCCompliant
                                 ? 'UVC-compatible'
                                 : 'Unknown protocol';

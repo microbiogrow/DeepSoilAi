@@ -16,6 +16,12 @@ type GenericCameraInstance = {
   startStream: (cb: (frame: FrameData) => void) => Promise<boolean> | boolean;
   stopStream: () => Promise<boolean> | boolean;
   captureStillImage: () => Promise<FrameData> | FrameData;
+  getExposure: () => Promise<number>;
+  setExposure: (value: number) => Promise<{ success: boolean }>;
+  getGain: () => Promise<number>;
+  setGain: (value: number) => Promise<{ success: boolean }>;
+  getWhiteBalance: () => Promise<number>;
+  setWhiteBalance: (value: number) => Promise<{ success: boolean }>;
 };
 
 let GenericCamera: GenericCameraWrapper | null = null;
@@ -77,7 +83,7 @@ tryLoadGenericAddon();
 export class GenericCameraDriver implements ICameraDriver {
   readonly name = 'GenericCameraDriver';
   readonly manufacturer = 'Generic';
-  readonly supportLevel = 'basic' as const;
+  readonly supportLevel = 'advanced' as const;
   readonly requiresNativeAddon = true; // Will be true for mac/win
 
   private nativeCamera: GenericCameraInstance | null = null;
@@ -211,24 +217,47 @@ export class GenericCameraDriver implements ICameraDriver {
 
   async getCapabilities(): Promise<CameraCapabilities> {
     const defaultResolution = this.lastResolution || '640x480';
+
+    // Probe actual capabilities from the native device
+    let canExp = false;
+    let canGain = false;
+    if (this.nativeCamera) {
+      try { const e = await this.nativeCamera.getExposure(); if (e >= 0) canExp = true; } catch {}
+      try { const g = await this.nativeCamera.getGain(); if (g >= 0) canGain = true; } catch {}
+    }
+
     return {
       resolutions: [defaultResolution],
-      exposure: { min: 0, max: 0, step: 0 },
-      gain: { min: 0, max: 0, step: 0 },
+      exposure: canExp ? { min: 1, max: 1000000, step: 1 } : { min: 0, max: 0, step: 0 },
+      gain: canGain ? { min: 1, max: 3200, step: 1 } : { min: 0, max: 0, step: 0 },
       focus: { min: 0, max: 0, step: 0 },
       canStream: true,
       canCapture: true,
-      canControlExposure: false,
-      canControlGain: false,
+      canControlExposure: canExp,
+      canControlGain: canGain,
       canControlFocus: false,
     };
   }
 
   async getSettings(): Promise<Partial<any>> {
-    return {};
+    if (!this.nativeCamera) return {};
+    const settings: any = {};
+    try { settings.exposure = await this.nativeCamera.getExposure(); } catch {}
+    try { settings.gain = await this.nativeCamera.getGain(); } catch {}
+    try { settings.focus = await this.nativeCamera.getWhiteBalance(); } catch {}
+    return settings;
   }
 
   async updateSettings(settings: Partial<any>): Promise<boolean> {
-    return true;
+    if (!this.nativeCamera) return false;
+    try {
+      if (settings.exposure !== undefined) await this.nativeCamera.setExposure(settings.exposure);
+      if (settings.gain !== undefined) await this.nativeCamera.setGain(settings.gain);
+      if (settings.focus !== undefined) await this.nativeCamera.setWhiteBalance(settings.focus);
+      return true;
+    } catch (err) {
+      console.warn('GenericCameraDriver.updateSettings error:', err);
+      return false;
+    }
   }
 }

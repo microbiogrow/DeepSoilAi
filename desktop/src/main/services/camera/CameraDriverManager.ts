@@ -64,10 +64,8 @@ class CameraDriverManager {
       let usbDevicesMatched = 0;
       if (driverName === 'ToupCamDriver') {
         usbDevicesMatched = usbDevices.filter(d => d.likelyDriver === 'ToupCamDriver').length;
-      } else if (driverName === 'UvcCameraDriver') {
-        usbDevicesMatched = usbDevices.filter(d => d.likelyDriver === 'UvcCameraDriver').length;
       } else if (driverName === 'GenericCameraDriver') {
-        usbDevicesMatched = usbDevices.filter(d => d.isUVCCompliant).length;
+        usbDevicesMatched = usbDevices.filter(d => d.isUVCCompliant || d.likelyDriver === 'UvcCameraDriver').length;
       }
 
       return {

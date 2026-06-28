@@ -77,6 +77,33 @@ class GenericCamera {
     async captureStillImage() {
         return this._native.captureStill();
     }
+
+    async getExposure() {
+        if (!this._native) return -1;
+        return this._native.getExposure();
+    }
+
+    async setExposure(value) {
+        return this._native.setExposure(value);
+    }
+
+    async getGain() {
+        if (!this._native) return -1;
+        return this._native.getGain();
+    }
+
+    async setGain(value) {
+        return this._native.setGain(value);
+    }
+
+    async getWhiteBalance() {
+        if (!this._native) return -1;
+        return this._native.getWhiteBalance();
+    }
+
+    async setWhiteBalance(value) {
+        return this._native.setWhiteBalance(value);
+    }
 }
 
 module.exports = { GenericCamera };

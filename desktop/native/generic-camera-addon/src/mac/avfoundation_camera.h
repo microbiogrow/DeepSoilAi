@@ -61,6 +61,12 @@ private:
     static void StartStream(const Nan::FunctionCallbackInfo<v8::Value>& info);
     static void StopStream(const Nan::FunctionCallbackInfo<v8::Value>& info);
     static void CaptureStill(const Nan::FunctionCallbackInfo<v8::Value>& info);
+    static void GetExposure(const Nan::FunctionCallbackInfo<v8::Value>& info);
+    static void SetExposure(const Nan::FunctionCallbackInfo<v8::Value>& info);
+    static void GetGain(const Nan::FunctionCallbackInfo<v8::Value>& info);
+    static void SetGain(const Nan::FunctionCallbackInfo<v8::Value>& info);
+    static void GetWhiteBalance(const Nan::FunctionCallbackInfo<v8::Value>& info);
+    static void SetWhiteBalance(const Nan::FunctionCallbackInfo<v8::Value>& info);
 
     bool openDevice(const std::string& deviceId, std::string& errorMessage);
     void cleanupSession();

@@ -31,7 +31,7 @@ export interface USBDeviceDescriptor {
   /** Whether this device appears to be UVC-compliant */
   isUVCCompliant: boolean;
   /** Which driver (if any) could likely handle this device */
-  likelyDriver?: 'ToupCamDriver' | 'UvcCameraDriver' | 'GenericCameraDriver' | 'unknown';
+  likelyDriver?: 'ToupCamDriver' | 'GenericCameraDriver' | 'unknown';
   /** USB speed (e.g. "USB 3.0", "USB 2.0") if detectable */
   usbSpeed?: string;
 }
@@ -402,7 +402,7 @@ function resolveLikelyDriver(device: USBDeviceDescriptor): 'ToupCamDriver' | 'Uv
   if (isToupTek) return 'ToupCamDriver';
 
   // UVC-compliant cameras should be handled by UvcCameraDriver or GenericCameraDriver
-  if (device.isUVCCompliant) return 'UvcCameraDriver';
+  if (device.isUVCCompliant) return 'GenericCameraDriver';
 
   // Check manufacturer/product name for clues
   const lower = `${device.manufacturer} ${device.product}`.toLowerCase();
