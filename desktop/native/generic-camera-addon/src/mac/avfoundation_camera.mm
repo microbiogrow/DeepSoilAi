@@ -370,122 +370,29 @@ void AVFCamera::CaptureStill(const Nan::FunctionCallbackInfo<v8::Value>& info) {
 }
 
 void AVFCamera::GetExposure(const Nan::FunctionCallbackInfo<v8::Value>& info) {
-    Nan::HandleScope scope;
-    AVFCamera* self = Nan::ObjectWrap::Unwrap<AVFCamera>(info.Holder());
-    if (!self->context_ || !self->context_->device) {
-        info.GetReturnValue().Set(Nan::New(-1));
-        return;
-    }
-    @autoreleasepool {
-        if ([self->context_->device respondsToSelector:@selector(exposureDuration)]) {
-            CMTime duration = self->context_->device.exposureDuration;
-            double exposureUs = CMTimeGetSeconds(duration) * 1000000.0;
-            info.GetReturnValue().Set(Nan::New(exposureUs));
-        } else {
-            info.GetReturnValue().Set(Nan::New(-1));
-        }
-    }
+    // macOS AVFoundation does not expose fine-grained exposure control.
+    // UVC camera exposure/gain is accessed via IOKit/USB directly (future: libuvc optional backend).
+    info.GetReturnValue().Set(Nan::New(-1));
 }
 
 void AVFCamera::SetExposure(const Nan::FunctionCallbackInfo<v8::Value>& info) {
-    Nan::HandleScope scope;
-    AVFCamera* self = Nan::ObjectWrap::Unwrap<AVFCamera>(info.Holder());
-    if (!self->context_ || !self->context_->device) {
-        Nan::ThrowError("Camera not opened");
-        return;
-    }
-    if (info.Length() < 1 || !info[0]->IsNumber()) {
-        Nan::ThrowError("Exposure value (number) required");
-        return;
-    }
-    double exposureUs = Nan::To<double>(info[0]).FromMaybe(0);
-    @autoreleasepool {
-        if ([self->context_->device lockForConfiguration:nil]) {
-            CMTime duration = CMTimeMakeWithSeconds(exposureUs / 1000000.0, 1000000);
-            [self->context_->device setExposureModeCustomWithDuration:duration ISO:AVCaptureISOCurrent completionHandler:nil];
-            [self->context_->device unlockForConfiguration];
-            info.GetReturnValue().Set(Nan::New(true));
-        } else {
-            info.GetReturnValue().Set(Nan::New(false));
-        }
-    }
+    info.GetReturnValue().Set(Nan::New(false));
 }
 
 void AVFCamera::GetGain(const Nan::FunctionCallbackInfo<v8::Value>& info) {
-    Nan::HandleScope scope;
-    AVFCamera* self = Nan::ObjectWrap::Unwrap<AVFCamera>(info.Holder());
-    if (!self->context_ || !self->context_->device) {
-        info.GetReturnValue().Set(Nan::New(-1));
-        return;
-    }
-    @autoreleasepool {
-        float iso = self->context_->device.ISO;
-        info.GetReturnValue().Set(Nan::New(iso));
-    }
+    info.GetReturnValue().Set(Nan::New(-1));
 }
 
 void AVFCamera::SetGain(const Nan::FunctionCallbackInfo<v8::Value>& info) {
-    Nan::HandleScope scope;
-    AVFCamera* self = Nan::ObjectWrap::Unwrap<AVFCamera>(info.Holder());
-    if (!self->context_ || !self->context_->device) {
-        Nan::ThrowError("Camera not opened");
-        return;
-    }
-    if (info.Length() < 1 || !info[0]->IsNumber()) {
-        Nan::ThrowError("Gain value (number) required");
-        return;
-    }
-    float iso = static_cast<float>(Nan::To<double>(info[0]).FromMaybe(100));
-    @autoreleasepool {
-        NSError* err = nil;
-        if ([self->context_->device lockForConfiguration:&err]) {
-            CMTime duration = self->context_->device.exposureDuration;
-            [self->context_->device setExposureModeCustomWithDuration:duration ISO:iso completionHandler:nil];
-            [self->context_->device unlockForConfiguration];
-            info.GetReturnValue().Set(Nan::New(true));
-        } else {
-            info.GetReturnValue().Set(Nan::New(false));
-        }
-    }
+    info.GetReturnValue().Set(Nan::New(false));
 }
 
 void AVFCamera::GetWhiteBalance(const Nan::FunctionCallbackInfo<v8::Value>& info) {
-    Nan::HandleScope scope;
-    AVFCamera* self = Nan::ObjectWrap::Unwrap<AVFCamera>(info.Holder());
-    if (!self->context_ || !self->context_->device) {
-        info.GetReturnValue().Set(Nan::New(-1));
-        return;
-    }
-    @autoreleasepool {
-        AVCaptureWhiteBalanceGains gains = self->context_->device.deviceWhiteBalanceGains;
-        float avg = (gains.redGain + gains.greenGain + gains.blueGain) / 3.0f;
-        info.GetReturnValue().Set(Nan::New(avg));
-    }
+    info.GetReturnValue().Set(Nan::New(-1));
 }
 
 void AVFCamera::SetWhiteBalance(const Nan::FunctionCallbackInfo<v8::Value>& info) {
-    Nan::HandleScope scope;
-    AVFCamera* self = Nan::ObjectWrap::Unwrap<AVFCamera>(info.Holder());
-    if (!self->context_ || !self->context_->device) {
-        Nan::ThrowError("Camera not opened");
-        return;
-    }
-    if (info.Length() < 1 || !info[0]->IsNumber()) {
-        Nan::ThrowError("White balance value (number) required");
-        return;
-    }
-    float value = static_cast<float>(Nan::To<double>(info[0]).FromMaybe(1.0));
-    @autoreleasepool {
-        NSError* err = nil;
-        if ([self->context_->device lockForConfiguration:&err]) {
-            AVCaptureWhiteBalanceGains gains = AVCaptureWhiteBalanceGainsMake(value, value, value);
-            [self->context_->device setWhiteBalanceModeLockedWithDeviceWhiteBalanceGains:gains completionHandler:nil];
-            [self->context_->device unlockForConfiguration];
-            info.GetReturnValue().Set(Nan::New(true));
-        } else {
-            info.GetReturnValue().Set(Nan::New(false));
-        }
-    }
+    info.GetReturnValue().Set(Nan::New(false));
 }
 
 

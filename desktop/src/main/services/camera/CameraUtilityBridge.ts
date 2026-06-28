@@ -263,6 +263,7 @@ export class CameraUtilityBridge {
   async getStillResolutions() { return this.call('getStillResolutions'); }
   async getExposure() { return this.call('getExposure'); }
   async setExposure(v: number) { return this.call('setExposure', [v]); }
+  async getSettings() { return this.call('getStatus'); }
   async updateSettings(s: any) { return this.call('updateSettings', [s]); }
   async getCameraStream() { return this.call('getCameraStream'); }
   async getLatestFrame() { return this.call('getLatestFrame'); }

@@ -2,6 +2,7 @@ import { ipcMain, BrowserWindow } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 import { ICameraDriver } from './camera/drivers/ICameraDriver';
+import { cameraDriverManager } from './camera/CameraDriverManager';
 import { uploadAndLinkMedia } from './cloudSync.js';
 
 // Drivers are registered exclusively in the camera utility process (camera-utility.ts)
