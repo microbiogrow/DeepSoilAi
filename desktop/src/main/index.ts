@@ -159,6 +159,38 @@ function resolveActiveUserId(): string|null {
 }
 
 /**
+ * Resolve API key identity from the main process via the api-fetch handler.
+ * Called after api:set-key to populate API_KEY_IDENTITY so sync can run.
+ */
+async function resolveMainIdentity(): Promise<void> {
+  try {
+    const base = resolveApiBase().replace(/\/$/, '');
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'Authorization': `ApiKey ${API_KEY}`,
+      'X-API-Key': API_KEY || '',
+    };
+    const resp = await fetch(`${base}/api/keys/whoami`, { method: 'GET', headers });
+    if (!resp.ok) {
+      console.warn('[main] identity resolution failed:', resp.status);
+      return;
+    }
+    const body = await resp.json();
+    API_KEY_IDENTITY = {
+      userId: body.userId || '',
+      email: body.email || null,
+      planId: body.planId || 'free',
+      role: body.role || 'user',
+      labs: Array.isArray(body.labs) ? body.labs : [],
+    };
+    console.log('[main] Identity resolved:', API_KEY_IDENTITY.email || 'no email', 'labs:', API_KEY_IDENTITY.labs.length);
+    broadcastApiKeyState('resolved');
+  } catch (err) {
+    console.warn('[main] identity resolution error:', err);
+  }
+}
+
+/**
  * Create the main application window
  */
 function createWindow(): void {
@@ -335,6 +367,10 @@ function initializeApp(): void {
       }
     } catch (e) {
       console.warn('⚠️ Could not load API key from Keychain:', (e as Error).message);
+    }
+    // Resolve identity if API_KEY is set (from env or Keychain)
+    if (API_KEY) {
+      resolveMainIdentity().catch(err => console.warn('[main] startup identity resolution failed:', err));
     }
 
     createWindow();
@@ -2102,6 +2138,8 @@ function setupIpcHandlers(): void {
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
       broadcastApiKeyState('applied');
+      // Resolve identity in background — populates API_KEY_IDENTITY for sync
+      resolveMainIdentity().catch(err => console.warn('[main] background identity resolution failed:', err));
       return { ok: true };
     } catch (error) {
       return { ok: false, error: (error as Error).message };

@@ -147,6 +147,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getApiKeyIdentity: () => ipcRenderer.invoke('api:get-identity'),
   getApiBase: () => ipcRenderer.invoke('api:get-base'),
   apiFetch: (path: string, options?: { method?: string; headers?: Record<string,string>; body?: string }) => ipcRenderer.invoke('api:fetch', path, options),
+  apiHealth: () => ipcRenderer.invoke('api:health'),
+  getAuthUserId: () => ipcRenderer.invoke('auth:get-user-id'),
+  getActiveLab: () => ipcRenderer.invoke('lab:get-active-lab'),
+  setActiveLab: (labId: string) => ipcRenderer.invoke('lab:set-active-lab', labId),
   // API Key management (user-facing, generates dsa_k_* keys for lab/farm connections)
   generateApiKey: (params?: { label?: string; scopes?: string[]; expiresInDays?: number }) => ipcRenderer.invoke('api-keys:generate', params || {}),
   listApiKeys: () => ipcRenderer.invoke('api-keys:list'),
