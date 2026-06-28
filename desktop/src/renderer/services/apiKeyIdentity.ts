@@ -85,6 +85,10 @@ export async function resolveApiKeyIdentity(): Promise<ApiKeyIdentity | null> {
       };
       cachedIdentity = identity;
       saveCachedIdentity(identity);
+      // Sync identity back to main process so auth:get-user-id and sync work
+      try {
+        await api.setApiKeyIdentity?.(identity);
+      } catch { /* best-effort */ }
       console.log('[ApiKeyIdentity] Resolved:', identity.email || 'no email', 'labs:', identity.labs.length);
       return identity;
     } catch (err) {

@@ -170,21 +170,32 @@ async function resolveMainIdentity(): Promise<void> {
       'Authorization': `ApiKey ${API_KEY}`,
       'X-API-Key': API_KEY || '',
     };
-    const resp = await fetch(`${base}/api/keys/whoami`, { method: 'GET', headers });
-    if (!resp.ok) {
-      console.warn('[main] identity resolution failed:', resp.status);
-      return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const resp = await fetch(`${base}/api/keys/whoami`, {
+        method: 'GET',
+        headers,
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!resp.ok) {
+        console.warn('[main] identity resolution failed:', resp.status);
+        return;
+      }
+      const body = await resp.json();
+      API_KEY_IDENTITY = {
+        userId: body.userId || '',
+        email: body.email || null,
+        planId: body.planId || 'free',
+        role: body.role || 'user',
+        labs: Array.isArray(body.labs) ? body.labs : [],
+      };
+      console.log('[main] Identity resolved:', API_KEY_IDENTITY.email || 'no email', 'labs:', API_KEY_IDENTITY.labs.length);
+      broadcastApiKeyState('resolved');
+    } finally {
+      clearTimeout(timeout);
     }
-    const body = await resp.json();
-    API_KEY_IDENTITY = {
-      userId: body.userId || '',
-      email: body.email || null,
-      planId: body.planId || 'free',
-      role: body.role || 'user',
-      labs: Array.isArray(body.labs) ? body.labs : [],
-    };
-    console.log('[main] Identity resolved:', API_KEY_IDENTITY.email || 'no email', 'labs:', API_KEY_IDENTITY.labs.length);
-    broadcastApiKeyState('resolved');
   } catch (err) {
     console.warn('[main] identity resolution error:', err);
   }
@@ -369,8 +380,13 @@ function initializeApp(): void {
       console.warn('⚠️ Could not load API key from Keychain:', (e as Error).message);
     }
     // Resolve identity if API_KEY is set (from env or Keychain)
+    // AWAITED before createWindow() so renderer sees populated identity on mount
     if (API_KEY) {
-      resolveMainIdentity().catch(err => console.warn('[main] startup identity resolution failed:', err));
+      try {
+        await resolveMainIdentity();
+      } catch (err) {
+        console.warn('[main] startup identity resolution failed:', err);
+      }
     }
 
     createWindow();
@@ -1519,6 +1535,17 @@ function setupIpcHandlers(): void {
   // ── Auth & Identity ──────────────────────────────────────────
   ipcMain.handle('api:get-identity', async () => {
     return { identity: API_KEY_IDENTITY };
+  });
+
+  // Allow renderer to push resolved identity back to main process
+  // (belt-and-suspenders: main resolves on startup, but renderer may beat it)
+  ipcMain.handle('api:set-identity', async (_event, identity: typeof API_KEY_IDENTITY) => {
+    if (identity && !API_KEY_IDENTITY) {
+      API_KEY_IDENTITY = identity;
+      console.log('[main] Identity set from renderer:', identity.email || 'no email');
+      broadcastApiKeyState('resolved');
+    }
+    return { ok: true };
   });
 
   ipcMain.handle('auth:get-user-id', async () => {

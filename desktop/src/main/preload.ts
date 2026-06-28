@@ -145,6 +145,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   storeApiKey: (apiKey: string) => ipcRenderer.invoke('api:store-key', apiKey),
   removeApiKey: () => ipcRenderer.invoke('api:remove-key'),
   getApiKeyIdentity: () => ipcRenderer.invoke('api:get-identity'),
+  setApiKeyIdentity: (identity: any) => ipcRenderer.invoke('api:set-identity', identity),
   getApiBase: () => ipcRenderer.invoke('api:get-base'),
   apiFetch: (path: string, options?: { method?: string; headers?: Record<string,string>; body?: string }) => ipcRenderer.invoke('api:fetch', path, options),
   apiHealth: () => ipcRenderer.invoke('api:health'),
