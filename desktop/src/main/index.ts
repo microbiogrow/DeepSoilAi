@@ -39,6 +39,7 @@ import {
 import { SampleCloudClient, setSampleCloudAuthState } from './sample-cloud-client.js';
 import { setupContentSecurityPolicy } from './csp.js';
 import { setupSecurity } from './security.js';
+import { CameraUtilityBridge } from './services/camera/CameraUtilityBridge.js';
 import { registerCameraIpcHandlers } from './ipc/camera.js';
 import { classifyOutbox } from './ipc/outbox-utils.js';
 
@@ -105,7 +106,7 @@ try {
   const entry = { ts: new Date().toISOString(), message: 'db:init', data: { mode: currentDbMode, path: (databaseService as any).getDbPath?.() || 'unknown' } };
   windows.forEach(win => { try { win.webContents.send('diag:log', entry); } catch {} });
 } catch {}
-let cameraService: CameraSDKService;
+let cameraService: CameraUtilityBridge;
 const mediaCaptureService = new MediaCaptureService(storageService);
 console.log('✅ Media capture service initialized');
 
@@ -392,9 +393,30 @@ function initializeApp(): void {
     // Verify persistence after window creation for visibility into DB state
     verifyPersistenceOnStartup();
 
-    // Initialize camera service — MockCameraDriver is always registered as lowest-priority fallback
-    cameraService = new CameraSDKService(storageService, databaseService, mainWindow || undefined);
-    console.log('✅ Camera service initialized');
+    // Initialize camera service via isolated utility process
+    // If libtoupcam.dylib or any native addon crashes, only the utility process dies
+    cameraService = new CameraUtilityBridge(mainWindow || undefined);
+    await cameraService.start();
+    console.log('✅ Camera utility process started');
+
+    // Forward frame data from utility process to renderer
+    cameraService.setFrameCallback((frameData: any) => {
+      if (mainWindow) {
+        mainWindow.webContents.send('camera:frame-data', {
+          data: frameData.data?.toString?.('base64') ?? frameData.data,
+          width: frameData.width,
+          height: frameData.height,
+          timestamp: frameData.timestamp,
+        });
+      }
+    });
+
+    // Forward state updates to renderer
+    cameraService.setStateCallback((camState: any) => {
+      if (mainWindow) {
+        mainWindow.webContents.send('camera:update', camState);
+      }
+    });
     
     // Initialize cloud sync module with current auth state
     refreshCloudSyncAuthState();
