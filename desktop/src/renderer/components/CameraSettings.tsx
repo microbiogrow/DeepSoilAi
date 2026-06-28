@@ -280,7 +280,7 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
                         {usbInventory.map((d, i) => {
                           const driverLabel = d.likelyDriver === 'ToupCamDriver'
                             ? 'ToupTek/OMAX'
-                            : d.likelyDriver === 'UvcCameraDriver'
+                            : d.likelyDriver === 'GenericCameraDriver'
                               ? 'Generic Camera'
                               : d.isUVCCompliant
                                 ? 'UVC-compatible'

@@ -258,13 +258,19 @@ export class CameraUtilityBridge {
   async stopCameraPreview() { return this.call('stopCameraPreview'); }
   async captureImage(opts?: any) { return this.call('captureImage', [opts]); }
   async captureStillImage(opts?: any) { return this.call('captureStillImage', [opts]); }
+  async captureVideo(duration: number, opts?: any) { return this.call('captureVideo', [duration, opts]); }
+  async captureVideoMP4(duration: number, opts?: any) { return this.call('captureVideoMP4', [duration, opts]); }
   async getStillResolutions() { return this.call('getStillResolutions'); }
   async getExposure() { return this.call('getExposure'); }
   async setExposure(v: number) { return this.call('setExposure', [v]); }
   async updateSettings(s: any) { return this.call('updateSettings', [s]); }
   async getCameraStream() { return this.call('getCameraStream'); }
   async getLatestFrame() { return this.call('getLatestFrame'); }
-  async getLatestCapturedImage() { return this.call('getLatestCapturedImage'); }
+  async getLatestCapturedImage() {
+    const frame = await this.call('getLatestFrame');
+    if (!frame || !frame.data) return null;
+    return `data:image/jpeg;base64,${frame.data}`;
+  }
   async setFrameCallbackForRenderer() { return this.call('setFrameCallbackForRenderer'); }
   async setFrameSkipInterval(i: number) { return this.call('setFrameSkipInterval', [i]); }
   async getFrameSkipSettings() { return this.call('getFrameSkipSettings'); }

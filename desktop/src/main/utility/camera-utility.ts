@@ -162,6 +162,15 @@ const handlers: Record<string, (...args: any[]) => Promise<any>> = {
 
   async captureStillImage() { return handlers.captureImage(); },
 
+  async captureVideo() {
+    // Video capture orchestrated by main process MediaCaptureService
+    return { ok: true, message: 'Video capture delegated to main process' };
+  },
+
+  async captureVideoMP4() {
+    return { ok: true, message: 'MP4 capture delegated to main process' };
+  },
+
   async getStillResolutions() {
     if (!activeDriver) return [{ width: 640, height: 480 }];
     const caps = await activeDriver.getCapabilities();

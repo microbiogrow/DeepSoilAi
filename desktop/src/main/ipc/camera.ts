@@ -46,17 +46,18 @@ export function registerCameraIpcHandlers(ctx: CameraIpcContext): void {
   ipcMain.handle('camera:update-settings', (_event, settings) => cameraService.updateSettings(settings));
 
   // Stream info — always available (MockCameraDriver handles fallback internally)
-  ipcMain.handle('camera:get-stream', () => (cameraService as CameraSDKService).getCameraStream());
-  ipcMain.handle('camera:get-stream-info', () => (cameraService as CameraSDKService).getCameraStream());
-  ipcMain.handle('camera:get-latest-frame', () => (cameraService as CameraSDKService).getLatestFrame());
-  ipcMain.handle('camera:get-latest-image', () => (cameraService as CameraSDKService).getLatestCapturedImage());
+  ipcMain.handle('camera:get-stream', () => cameraService.getCameraStream());
+  ipcMain.handle('camera:get-stream-info', () => cameraService.getCameraStream());
+  ipcMain.handle('camera:get-latest-frame', () => cameraService.getLatestFrame());
+  ipcMain.handle('camera:get-latest-image', () => cameraService.getLatestCapturedImage());
 
   // Frame streaming
-  ipcMain.handle('camera:set-frame-callback', (event, callbackId) => {
-    return (cameraService as CameraSDKService).setFrameCallbackForRenderer(event.sender, callbackId);
+  ipcMain.handle('camera:set-frame-callback', () => {
+    // Frame callback routing is handled centrally in index.ts via CameraUtilityBridge.setFrameCallback()
+    return true;
   });
   ipcMain.handle('camera:set-frame-skip', (_event, interval) =>
-    (cameraService as CameraSDKService).setFrameSkipInterval(interval));
+    cameraService.setFrameSkipInterval(interval));
   ipcMain.handle('camera:get-frame-skip', () =>
-    (cameraService as CameraSDKService).getFrameSkipSettings());
+    cameraService.getFrameSkipSettings());
 }

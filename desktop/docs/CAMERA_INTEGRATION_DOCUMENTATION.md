@@ -668,7 +668,7 @@ The camera system uses a priority-ordered pluggable driver registry (`CameraDriv
 ```
 CameraDriverManager (registry, priority-ordered)
 ├── 1. ToupCamDriver          → libtoupcam.dylib (ToupTek/OMAX)   [advanced]
-├── 2. UvcCameraDriver        → libuvc (BSD) any UVC camera      [advanced]
+├── 2. GenericCameraDriver    → AVFoundation/DirectShow/V4L2  [advanced]
 ├── 3. GenericCameraDriver    → AVFoundation/DirectShow/V4L2     [basic]
 └── 4. MockCameraDriver       → synthetic test patterns          [always-available]
 ```
@@ -688,10 +688,8 @@ CameraDriverManager (registry, priority-ordered)
 | `CameraDriverManager` | `CameraDriverManager.ts` | Registry + detection orchestration |
 | `USBDeviceProber` | `drivers/USBDeviceProber.ts` | OS-level USB inventory (BSD-independent) |
 | `ToupCamDriver` | `drivers/ToupCamDriver.ts` | ToupTek/OMAX proprietary cameras |
-| `UvcCameraDriver` | `drivers/UvcCameraDriver.ts` | Any UVC camera via libuvc (BSD) |
 | `GenericCameraDriver` | `drivers/GenericCameraDriver.ts` | Basic UVC via OS APIs |
 | `MockCameraDriver` | `drivers/MockCameraDriver.ts` | Test patterns, always available |
-| `uvc-addon` | `native/uvc-addon/` | Node.js native addon for libuvc |
 
 ## 🔌 Adding a New Camera SDK
 
@@ -718,7 +716,7 @@ To add support for a new camera brand (e.g., Basler, FLIR, Nikon):
 
 4. **Update documentation** — add to this file and `CAMERA_SDK_LICENSING.md`
 
-See `ToupCamDriver.ts` and `UvcCameraDriver.ts` as reference implementations.
+See `ToupCamDriver.ts` and `GenericCameraDriver.ts` as reference implementations.
 
 ## 💼 Commercial Independence Strategy
 
@@ -727,7 +725,7 @@ See `ToupCamDriver.ts` and `UvcCameraDriver.ts` as reference implementations.
 | Driver | SDK License | Commercial Safe? |
 |--------|------------|------------------|
 | ToupCamDriver | ToupTek (free with hardware) | ✅ (email confirmation pending) |
-| UvcCameraDriver | libuvc (BSD) | ✅ |
+| GenericCameraDriver | AVFoundation/DirectShow/V4L2 (system APIs) | ✅ |
 | GenericCameraDriver | System APIs | ✅ |
 | MockCameraDriver | Proprietary (our code) | ✅ |
 

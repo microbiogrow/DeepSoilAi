@@ -10,7 +10,6 @@ try {
 import * as path from 'path';
 import * as fs from 'fs';
 import * as crypto from 'crypto';
-import { CameraSDKService } from './services/camera';
 import { cameraDriverManager } from './services/camera/CameraDriverManager';
 import { fileSystemService } from './services/filesystem';
 import { StorageService } from './services/storage';

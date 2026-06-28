@@ -1,20 +1,11 @@
 import { ipcMain, BrowserWindow } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
-import { cameraDriverManager } from './camera/CameraDriverManager';
-import { ToupCamDriver } from './camera/drivers/ToupCamDriver';
-import { GenericCameraDriver } from './camera/drivers/GenericCameraDriver';
-import { MockCameraDriver } from './camera/drivers/MockCameraDriver';
 import { ICameraDriver } from './camera/drivers/ICameraDriver';
 import { uploadAndLinkMedia } from './cloudSync.js';
 
-// Register drivers in priority order:
-// 1. ToupCamDriver — ToupTek/OMAX proprietary (highest quality, most features)
-// 2. GenericCameraDriver — AVFoundation/DirectShow/V4L2 with full exposure/gain/WB control
-// 3. MockCameraDriver — synthetic test patterns (always available, lowest priority)
-cameraDriverManager.registerDriver(new ToupCamDriver());
-cameraDriverManager.registerDriver(new GenericCameraDriver());
-cameraDriverManager.registerDriver(new MockCameraDriver());
+// Drivers are registered exclusively in the camera utility process (camera-utility.ts)
+// CameraUtilityBridge delegates all operations to that process.
 
 // Camera device interface
 export interface CameraDevice {

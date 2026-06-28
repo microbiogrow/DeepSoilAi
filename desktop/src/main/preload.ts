@@ -227,7 +227,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
 
   onCameraFrame: (callback: (event: any, frameData: any) => void) => {
-    ipcRenderer.on('camera:frame-data', (event, data) => callback(event, data.frameData));
+    ipcRenderer.on('camera:frame-data', (event, data) => callback(event, data));
   },
   
   onSampleUpdate: (callback: (data: any) => void) => {

@@ -226,7 +226,7 @@ async function probeMacOS(): Promise<USBDeviceDescriptor[]> {
             product: modelId,
             busLocation: 'SPCameraDataType',
             isUVCCompliant: true,
-            likelyDriver: 'UvcCameraDriver',
+            likelyDriver: 'GenericCameraDriver',
           });
         }
       }
@@ -392,7 +392,7 @@ function deviceFromRaw(raw: {
 
 // ── Post-processing ──────────────────────────────────────────────────────────
 
-function resolveLikelyDriver(device: USBDeviceDescriptor): 'ToupCamDriver' | 'UvcCameraDriver' | 'GenericCameraDriver' | 'unknown' {
+function resolveLikelyDriver(device: USBDeviceDescriptor): 'ToupCamDriver' | 'GenericCameraDriver' | 'unknown' {
   // Check against known ToupTek VID:PID pairs
   const isToupTek = TOUPTEK_COMPATIBLE.some(
     t => t.vid.toUpperCase() === device.vid.toUpperCase() &&
@@ -401,7 +401,7 @@ function resolveLikelyDriver(device: USBDeviceDescriptor): 'ToupCamDriver' | 'Uv
 
   if (isToupTek) return 'ToupCamDriver';
 
-  // UVC-compliant cameras should be handled by UvcCameraDriver or GenericCameraDriver
+  // UVC-compliant cameras should be handled by GenericCameraDriver
   if (device.isUVCCompliant) return 'GenericCameraDriver';
 
   // Check manufacturer/product name for clues

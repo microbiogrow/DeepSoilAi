@@ -10,8 +10,7 @@
 | Driver | SDK | License | Commercial Safety | Notes |
 | --- | --- | --- | --- | --- |
 | **ToupCamDriver** | ToupCam SDK (`libtoupcam.dylib`) | Free with hardware (ToupTek) | ✅ Pending email confirmation | Industry-standard model — all competitors (Basler, FLIR, Allied Vision) provide free SDK redistribution with hardware purchase. No license terms found in SDK package. |
-| **UvcCameraDriver** | libuvc | BSD 2-Clause | ✅ Fully permissive | No copyleft. No redistribution restrictions. Commercial use explicitly allowed. |
-| **GenericCameraDriver** | AVFoundation / DirectShow / V4L2 | System APIs | ✅ No dependency | Native OS camera frameworks. No third-party code bundled. |
+| **GenericCameraDriver** | AVFoundation / DirectShow / V4L2 | System APIs | ✅ No dependency | Native OS camera frameworks. Enhanced with full exposure, gain, and white balance control via AVFoundation properties. No third-party code bundled. |
 | **MockCameraDriver** | Custom (our code) | Proprietary (MBG) | ✅ We own it | Generated test pattern frames. No external dependencies. |
 
 ---
