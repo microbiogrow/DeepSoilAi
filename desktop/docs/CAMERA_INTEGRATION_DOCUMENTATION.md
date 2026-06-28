@@ -13,12 +13,15 @@ This document provides comprehensive documentation for the **OMAX Microscope Cam
 1. [Problem Statement](#problem-statement)
 2. [Technical Challenges](#technical-challenges)
 3. [Architecture Overview](#architecture-overview)
-4. [Implementation Journey](#implementation-journey)
-5. [Technical Decisions & Rationale](#technical-decisions--rationale)
-6. [File Structure & Components](#file-structure--components)
-7. [Performance Characteristics](#performance-characteristics)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Future Development](#future-development)
+4. [Multi-SDK Architecture](#multi-sdk-architecture)
+5. [Implementation Journey](#implementation-journey)
+6. [Technical Decisions & Rationale](#technical-decisions--rationale)
+7. [File Structure & Components](#file-structure--components)
+8. [Performance Characteristics](#performance-characteristics)
+9. [Troubleshooting Guide](#troubleshooting-guide)
+10. [Adding a New Camera SDK](#adding-a-new-camera-sdk)
+11. [Commercial Independence Strategy](#commercial-independence-strategy)
+12. [Future Development](#future-development)
 
 ---
 
@@ -652,6 +655,99 @@ The solution provides a **robust, professional-grade microscopy platform** integ
 **Performance**: Production-ready quality suitable for extended laboratory use
 
 This documentation should enable any developer to understand, maintain, and extend this camera integration system for years to come.
+
+
+---
+
+## 🏗️ Multi-SDK Architecture
+
+### Driver Priority System
+
+The camera system uses a priority-ordered pluggable driver registry (`CameraDriverManager`). When detecting cameras, drivers are probed in registration order. The first driver that successfully claims a device handles it.
+
+```
+CameraDriverManager (registry, priority-ordered)
+├── 1. ToupCamDriver          → libtoupcam.dylib (ToupTek/OMAX)   [advanced]
+├── 2. UvcCameraDriver        → libuvc (BSD) any UVC camera      [advanced]
+├── 3. GenericCameraDriver    → AVFoundation/DirectShow/V4L2     [basic]
+└── 4. MockCameraDriver       → synthetic test patterns          [always-available]
+```
+
+### Detection Flow
+
+1. **USBDeviceProber** runs first — queries the OS USB tree for imaging devices regardless of UVC compliance
+2. **All drivers are probed** in priority order via `detect()`
+3. **Devices are cross-referenced** — USB inventory tells the user what's plugged in even if no driver can claim it
+4. **Fallback is automatic** — MockCameraDriver is always available as lowest priority
+
+### Key Components
+
+| Component | Path | Purpose |
+|-----------|------|---------|
+| `ICameraDriver` | `drivers/ICameraDriver.ts` | Pluggable driver interface |
+| `CameraDriverManager` | `CameraDriverManager.ts` | Registry + detection orchestration |
+| `USBDeviceProber` | `drivers/USBDeviceProber.ts` | OS-level USB inventory (BSD-independent) |
+| `ToupCamDriver` | `drivers/ToupCamDriver.ts` | ToupTek/OMAX proprietary cameras |
+| `UvcCameraDriver` | `drivers/UvcCameraDriver.ts` | Any UVC camera via libuvc (BSD) |
+| `GenericCameraDriver` | `drivers/GenericCameraDriver.ts` | Basic UVC via OS APIs |
+| `MockCameraDriver` | `drivers/MockCameraDriver.ts` | Test patterns, always available |
+| `uvc-addon` | `native/uvc-addon/` | Node.js native addon for libuvc |
+
+## 🔌 Adding a New Camera SDK
+
+To add support for a new camera brand (e.g., Basler, FLIR, Nikon):
+
+1. **Create a native addon** in `native/<vendor>-addon/` with:
+   - `binding.gyp` — node-gyp build configuration
+   - `index.js` — JavaScript wrapper with clean async API
+   - `src/<wrapper>.cpp` — C++ NAN/node-addon-api implementation
+
+2. **Implement `ICameraDriver`** in `src/main/services/camera/drivers/<Vendor>CameraDriver.ts`:
+   - `detect()` — enumerate devices
+   - `connect()` / `disconnect()` — lifecycle
+   - `startPreview()` / `stopPreview()` — streaming
+   - `capture()` — still image capture
+   - `getCapabilities()` — feature reporting
+   - `getSettings()` / `updateSettings()` — exposure/gain/etc.
+
+3. **Register the driver** in `src/main/services/camera.ts`:
+   ```typescript
+   import { NewCameraDriver } from './camera/drivers/NewCameraDriver';
+   cameraDriverManager.registerDriver(new NewCameraDriver());
+   ```
+
+4. **Update documentation** — add to this file and `CAMERA_SDK_LICENSING.md`
+
+See `ToupCamDriver.ts` and `UvcCameraDriver.ts` as reference implementations.
+
+## 💼 Commercial Independence Strategy
+
+### Licensing Summary
+
+| Driver | SDK License | Commercial Safe? |
+|--------|------------|------------------|
+| ToupCamDriver | ToupTek (free with hardware) | ✅ (email confirmation pending) |
+| UvcCameraDriver | libuvc (BSD) | ✅ |
+| GenericCameraDriver | System APIs | ✅ |
+| MockCameraDriver | Proprietary (our code) | ✅ |
+
+### Independence Path
+
+- **Today**: ToupTek/OMAX + UVC + system APIs all supported
+- **Short-term**: ToupTek OEM license confirmed via email
+- **Medium-term**: Evaluate UVC-compatible microscope cameras as hardware alternative
+- **Long-term**: Add individual brand SDKs as customer demand materializes
+
+### Evaluated & Rejected SDKs
+
+| SDK | Reason Rejected |
+|-----|----------------|
+| Micro-Manager | LGPL copyleft; its ToupCam adapter still depends on libtoupcam.dylib |
+| OpenCV VideoCapture | Redundant — GenericCameraDriver provides equivalent UVC support |
+| libgphoto2 | LGPL; DSLR cameras only, not microscope cameras |
+| Aravis (GenICam) | LGPL; industrial cameras only, standard not used by ToupTek |
+| Python-Microscope | GPL-3.0; commercially unusable |
+
 
 ---
 
