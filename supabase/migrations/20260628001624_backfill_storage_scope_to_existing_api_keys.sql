@@ -4,11 +4,12 @@
 -- VALID_SCOPES when API keys were originally created.
 
 -- Backfill: Append 'storage' to any api_key row that doesn't have it.
+-- scopes is text[], not jsonb — use PostgreSQL array operators.
 UPDATE public.api_keys
-SET scopes = scopes || '["storage"]'::jsonb
-WHERE NOT (scopes @> '["storage"]'::jsonb);
+SET scopes = array_append(scopes, 'storage')
+WHERE NOT ('storage' = ANY(scopes));
 
 -- Verify (run in a separate query after applying):
 -- SELECT id, tenant, scopes FROM public.api_keys
--- WHERE NOT (scopes @> '["storage"]'::jsonb);
+-- WHERE NOT ('storage' = ANY(scopes));
 -- (Should return zero rows)
