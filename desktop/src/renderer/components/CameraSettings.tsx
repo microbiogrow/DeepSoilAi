@@ -36,9 +36,15 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [diagnostics, setDiagnostics] = useState<Array<{
-    name: string; loaded: boolean; deviceCount: number; error?: string;
+    name: string; loaded: boolean; deviceCount: number; error?: string; usbDevicesMatched?: number;
   }> | null>(null);
   const [showDiagnostics, setShowDiagnostics] = useState(false);
+  // USB device inventory — shows what's physically plugged in regardless of SDK support
+  const [usbInventory, setUsbInventory] = useState<Array<{
+    product: string; manufacturer: string; vid: string; pid: string;
+    isUVCCompliant: boolean; likelyDriver?: string;
+  }> | null>(null);
+  const [showUSBDevices, setShowUSBDevices] = useState(false);
   const [settings, setSettings] = useState<CameraSettings>({
     exposure: 100,
     gain: 1.0,
@@ -72,6 +78,14 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
         setDiagnostics(diag);
       } catch (_) {
         setDiagnostics(null);
+      }
+
+      // Fetch USB device inventory — shows what's physically plugged in
+      try {
+        const inv = await window.electronAPI.getUSBDeviceInventory();
+        setUsbInventory(inv?.devices ?? null);
+      } catch (_) {
+        setUsbInventory(null);
       }
       
       console.log('Available cameras:', availableCameras);
@@ -248,6 +262,48 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
                         <div className="pt-1 mt-1 border-t border-gray-200 text-gray-400">
                           Check DevTools console for detailed logs.
                         </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {/* USB Device Inventory — shows what's physically plugged in regardless of SDK */}
+                {usbInventory && usbInventory.length > 0 && (
+                  <div className="mt-4">
+                    <button
+                      onClick={() => setShowUSBDevices(!showUSBDevices)}
+                      className="text-xs text-blue-500 hover:text-blue-700 underline"
+                    >
+                      {showUSBDevices ? 'Hide' : 'Show'} USB device inventory ({usbInventory.length} plugged in)
+                    </button>
+                    {showUSBDevices && (
+                      <div className="mt-2 text-left bg-blue-50 rounded border border-blue-200 p-3 text-xs space-y-2">
+                        {usbInventory.map((d, i) => {
+                          const driverLabel = d.likelyDriver === 'ToupCamDriver'
+                            ? 'ToupTek/OMAX'
+                            : d.likelyDriver === 'UvcCameraDriver'
+                              ? 'UVC Camera'
+                              : d.isUVCCompliant
+                                ? 'UVC-compatible'
+                                : 'Unknown protocol';
+                          return (
+                            <div key={i} className="flex flex-col gap-0.5">
+                              <div className="flex justify-between items-start">
+                                <span className="font-medium text-gray-800">{d.product}</span>
+                                <span className="text-gray-400">{driverLabel}</span>
+                              </div>
+                              <div className="text-gray-500">
+                                {d.manufacturer !== 'Unknown' ? `${d.manufacturer} · ` : ''}
+                                VID:{d.vid} PID:{d.pid}
+                                {!d.isUVCCompliant && d.likelyDriver !== 'ToupCamDriver' && (
+                                  <span className="text-amber-600 ml-1">— May require vendor SDK</span>
+                                )}
+                                {d.likelyDriver === 'ToupCamDriver' && (
+                                  <span className="text-amber-600 ml-1">— Requires ToupCam SDK (check installation)</span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>

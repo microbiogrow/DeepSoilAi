@@ -105,8 +105,7 @@ try {
   const entry = { ts: new Date().toISOString(), message: 'db:init', data: { mode: currentDbMode, path: (databaseService as any).getDbPath?.() || 'unknown' } };
   windows.forEach(win => { try { win.webContents.send('diag:log', entry); } catch {} });
 } catch {}
-// Use a more general type to accommodate both real and mock camera services
-let cameraService: any;
+let cameraService: CameraSDKService;
 const mediaCaptureService = new MediaCaptureService(storageService);
 console.log('✅ Media capture service initialized');
 
@@ -393,20 +392,9 @@ function initializeApp(): void {
     // Verify persistence after window creation for visibility into DB state
     verifyPersistenceOnStartup();
 
-    // Initialize camera service - try real camera service first, fallback to mock if it fails
-    let isRealCamera = false;
-    try {
-      // Try to initialize the real camera service regardless of environment
-      cameraService = new CameraSDKService(storageService, databaseService, mainWindow || undefined);
-      isRealCamera = true;
-      console.log('✅ Camera service initialized (real)');
-    } catch (error) {
-      // If the real camera service fails, use the mock camera service as fallback
-      console.warn('⚠️ Could not initialize real camera service:', error);
-      const MockCameraService = require('./services/mock-camera').default;
-      cameraService = new MockCameraService(storageService, databaseService, mainWindow || undefined);
-      console.log('✅ Camera service initialized (mock fallback)');
-    }
+    // Initialize camera service — MockCameraDriver is always registered as lowest-priority fallback
+    cameraService = new CameraSDKService(storageService, databaseService, mainWindow || undefined);
+    console.log('✅ Camera service initialized');
     
     // Initialize cloud sync module with current auth state
     refreshCloudSyncAuthState();
@@ -424,7 +412,7 @@ function initializeApp(): void {
     }
 
     // Register central IPC handlers for camera operations
-    registerCameraIpcHandlers({ cameraService, isRealCamera });
+    registerCameraIpcHandlers({ cameraService });
     console.log('✅ Camera IPC handlers registered');
     
     console.log('🎉 All services initialized successfully');

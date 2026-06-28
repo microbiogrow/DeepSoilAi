@@ -3,13 +3,21 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { cameraDriverManager } from './camera/CameraDriverManager';
 import { ToupCamDriver } from './camera/drivers/ToupCamDriver';
+import { UvcCameraDriver } from './camera/drivers/UvcCameraDriver';
 import { GenericCameraDriver } from './camera/drivers/GenericCameraDriver';
+import { MockCameraDriver } from './camera/drivers/MockCameraDriver';
 import { ICameraDriver } from './camera/drivers/ICameraDriver';
 import { uploadAndLinkMedia } from './cloudSync.js';
 
-// Register drivers
+// Register drivers in priority order:
+// 1. ToupCamDriver — ToupTek/OMAX proprietary (highest quality, most features)
+// 2. UvcCameraDriver — libuvc (BSD) any UVC camera with full property control
+// 3. GenericCameraDriver — AVFoundation/DirectShow/V4L2 basic fallback
+// 4. MockCameraDriver — synthetic test patterns (always available, lowest priority)
 cameraDriverManager.registerDriver(new ToupCamDriver());
+cameraDriverManager.registerDriver(new UvcCameraDriver());
 cameraDriverManager.registerDriver(new GenericCameraDriver());
+cameraDriverManager.registerDriver(new MockCameraDriver());
 
 // Camera device interface
 export interface CameraDevice {
@@ -133,13 +141,31 @@ class CameraSDKService {
   }
 
   /**
-   * Get available cameras from all registered drivers
+   * Get available cameras from all registered drivers.
+   * Also probes raw USB devices in parallel so diagnostics are always available.
    */
   async getAvailableCameras(): Promise<CameraDevice[]> {
     console.log('🔍 Detecting cameras via CameraDriverManager...');
-    const devices = await cameraDriverManager.detectCameras();
-    console.log(`✅ Found ${devices.length} devices.`);
+
+    // Run USB prober in parallel with driver detection for speed
+    const [, devices] = await Promise.all([
+      cameraDriverManager.probeRawUSB().catch(err => {
+        console.warn('⚠️ USB device probe failed (non-critical):', err);
+        return null;
+      }),
+      cameraDriverManager.detectCameras(),
+    ]);
+
+    console.log(`✅ Found ${devices.length} camera device(s) via drivers.`);
     return devices;
+  }
+
+  /**
+   * Get raw USB device inventory (independent of camera SDKs).
+   * Returns devices that the OS can see, even if no driver can claim them.
+   */
+  async getUSBDeviceInventory() {
+    return cameraDriverManager.probeRawUSB();
   }
 
   /**

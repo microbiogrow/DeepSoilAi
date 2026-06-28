@@ -34,6 +34,21 @@ export function useCameraConnection(onConnected?: () => Promise<void>) {
   // Guard to prevent overlapping connections
   const connectingRef = useRef(false);
 
+  // USB device inventory — shows what's physically plugged in regardless of SDK
+  const [usbInventory, setUsbInventory] = useState<Array<{
+    product: string; vid: string; pid: string; manufacturer: string;
+    isUVCCompliant: boolean; likelyDriver?: string;
+  }> | null>(null);
+
+  const fetchUSBInventory = useCallback(async () => {
+    try {
+      const inv = await window.electronAPI.getUSBDeviceInventory();
+      setUsbInventory(inv?.devices ?? null);
+    } catch {
+      setUsbInventory(null);
+    }
+  }, []);
+
   const openCameraSelector = useCallback(async () => {
     try {
       setError(null);
@@ -43,12 +58,14 @@ export function useCameraConnection(onConnected?: () => Promise<void>) {
         name: c.name ?? c.label ?? 'Camera',
       }));
       setAvailableCameras(items);
+      // Also fetch USB inventory alongside camera detection
+      fetchUSBInventory();
       setShowCameraSelector(true);
     } catch (e) {
       console.error('Failed to enumerate cameras:', e);
       setError('Unable to list cameras. Please check connections.');
     }
-  }, []);
+  }, [fetchUSBInventory]);
 
   const connectSelectedCamera = useCallback(async (cameraId: string) => {
     if (connectingRef.current) return;
@@ -137,5 +154,7 @@ export function useCameraConnection(onConnected?: () => Promise<void>) {
     openCameraSelector,
     connectSelectedCamera,
     checkCameraStatus,
+    usbInventory,
+    fetchUSBInventory,
   };
 }
