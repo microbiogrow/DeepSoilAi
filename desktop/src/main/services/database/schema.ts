@@ -180,6 +180,29 @@ export function applySchema(db: Database.Database): void {
       payload TEXT,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS media_upload_outbox (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      media_file_id TEXT NOT NULL,
+      local_file_path TEXT NOT NULL,
+      filename TEXT NOT NULL,
+      file_size INTEGER NOT NULL DEFAULT 0,
+      bucket TEXT NOT NULL,
+      cloud_path TEXT NOT NULL,
+      sample_id TEXT,
+      slide_id TEXT,
+      grid_position TEXT,
+      depth_level INTEGER,
+      media_number INTEGER,
+      metadata_json TEXT,
+      status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending','uploading','uploaded','linking','synced','failed')),
+      retry_count INTEGER NOT NULL DEFAULT 0,
+      last_error TEXT,
+      last_attempt_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
 
   // Indexes
@@ -196,5 +219,6 @@ export function applySchema(db: Database.Database): void {
     CREATE INDEX IF NOT EXISTS idx_org_annotations_media_id ON organism_annotations (media_id);
     CREATE INDEX IF NOT EXISTS idx_microscope_settings_media_id ON microscope_settings (media_id);
     CREATE INDEX IF NOT EXISTS idx_slide_defaults_slide_id ON slide_defaults (slide_id);
+    CREATE INDEX IF NOT EXISTS idx_media_upload_outbox_status ON media_upload_outbox (status, retry_count);
   `);
 }

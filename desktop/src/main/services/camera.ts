@@ -602,8 +602,9 @@ class CameraSDKService {
           
           console.log('✅ Media file record created in database:', mediaFile);
           
-          // Trigger background cloud upload + link immediately after DB insert
-          if (this.cloudSyncConfig) {
+          // Insert into durable upload outbox — survives restarts and network loss.
+          // A background worker processes the outbox with retry/backoff.
+          if (this.cloudSyncConfig && this.databaseService) {
             const cloudPath = this.cloudSyncConfig.buildCloudPath({
               filename: path.basename(result.filepath),
               sampleId: options.metadata.sampleId,
@@ -611,54 +612,64 @@ class CameraSDKService {
               gridPosition: options.metadata.gridPosition,
               depthLevel: options.metadata.depthLevel
             }, this.cloudSyncConfig.userId);
-            
-            // Fire and forget — don't block the capture
-            uploadAndLinkMedia({
-              filePath: result.filepath,
-              filename: path.basename(result.filepath),
-              fileSize: mediaFile.fileSize || 0,
-              bucket: this.cloudSyncConfig.bucket,
-              cloudPath,
-              metadata: options.metadata || {},
-              sampleId: options.metadata.sampleId,
-              slideId: options.metadata.slideId,
-              gridPosition: options.metadata.gridPosition,
-              depthLevel: options.metadata.depthLevel || 1,
-              mediaNumber: options.metadata.mediaNumber || 1
-            }).then(uploadResult => {
-              const statusId = String(mediaFile?.id || path.basename(result.filepath));
-              if (uploadResult.ok) {
-                console.log('☁️✅ Background upload+link successful for', path.basename(result.filepath));
-                if (this.mainWindow) {
-                  this.mainWindow.webContents.send('media:upload-status', {
-                    id: statusId,
-                    ok: true,
-                    path: cloudPath,
-                    error: null
-                  });
-                }
-              } else {
-                console.warn('☁️⚠️ Background upload+link failed:', uploadResult.error);
-                if (this.mainWindow) {
-                  this.mainWindow.webContents.send('media:upload-status', {
-                    id: statusId,
-                    ok: false,
-                    path: cloudPath,
-                    error: uploadResult.error || 'Upload/link failed'
-                  });
-                }
-              }
-            }).catch(err => {
-              console.error('☁️❌ Background upload+link error:', err);
+
+            try {
+              await this.databaseService.addToMediaUploadOutbox({
+                media_file_id: mediaFile.id,
+                local_file_path: result.filepath,
+                filename: path.basename(result.filepath),
+                file_size: mediaFile.fileSize || 0,
+                bucket: this.cloudSyncConfig.bucket,
+                cloud_path: cloudPath,
+                sample_id: options.metadata.sampleId,
+                slide_id: options.metadata.slideId,
+                grid_position: options.metadata.gridPosition,
+                depth_level: options.metadata.depthLevel || 1,
+                media_number: options.metadata.mediaNumber || 1,
+                metadata_json: JSON.stringify(options.metadata || {}),
+              });
+              console.log('📤 Media upload enqueued to durable outbox:', path.basename(result.filepath));
+
+              // Notify renderer that upload is pending
               if (this.mainWindow) {
                 this.mainWindow.webContents.send('media:upload-status', {
-                  id: String(mediaFile?.id || path.basename(result.filepath)),
-                  ok: false,
+                  id: mediaFile.id,
+                  ok: null,
+                  status: 'pending',
                   path: cloudPath,
-                  error: err instanceof Error ? err.message : String(err)
+                  error: null
                 });
               }
-            });
+            } catch (outboxErr) {
+              console.warn('⚠️ Failed to enqueue media upload to outbox:', outboxErr);
+              // Fall back to fire-and-forget if outbox is broken
+              uploadAndLinkMedia({
+                filePath: result.filepath,
+                filename: path.basename(result.filepath),
+                fileSize: mediaFile.fileSize || 0,
+                bucket: this.cloudSyncConfig.bucket,
+                cloudPath,
+                metadata: options.metadata || {},
+                sampleId: options.metadata.sampleId,
+                slideId: options.metadata.slideId,
+                gridPosition: options.metadata.gridPosition,
+                depthLevel: options.metadata.depthLevel || 1,
+                mediaNumber: options.metadata.mediaNumber || 1
+              }).then(uploadResult => {
+                const statusId = String(mediaFile?.id || path.basename(result.filepath));
+                if (uploadResult.ok) {
+                  console.log('☁️✅ Fallback upload+link successful for', path.basename(result.filepath));
+                  if (this.mainWindow) {
+                    this.mainWindow.webContents.send('media:upload-status', {
+                      id: statusId,
+                      ok: true,
+                      path: cloudPath,
+                      error: null
+                    });
+                  }
+                }
+              });
+            }
           } else {
             console.warn('☁️⚠️ Cloud sync not configured, media will not upload automatically');
           }
