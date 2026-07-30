@@ -187,6 +187,7 @@ export function applySchema(db: Database.Database): void {
       local_file_path TEXT NOT NULL,
       filename TEXT NOT NULL,
       file_size INTEGER NOT NULL DEFAULT 0,
+      checksum TEXT,
       bucket TEXT NOT NULL,
       cloud_path TEXT NOT NULL,
       sample_id TEXT,

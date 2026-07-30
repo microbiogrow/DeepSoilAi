@@ -204,6 +204,7 @@ export async function linkMediaToFrame(params: {
   path: string;
   mime?: string | null;
   size?: number | null;
+  checksum?: string | null;
   metadata?: unknown;
   sampleId?: string | null;
   slideId?: string | null;
@@ -229,6 +230,7 @@ export async function linkMediaToFrame(params: {
       path: params.path,
       mime: params.mime || null,
       size: typeof params.size === 'number' && params.size >= 0 ? params.size : null,
+      checksum: params.checksum || null,
       metadata: params.metadata ?? null,
       entityType,
       entityId,
@@ -279,7 +281,8 @@ export async function linkMediaToFrame(params: {
 }
 
 /**
- * Complete upload and link workflow
+ * Complete upload and link workflow.
+ * Computes SHA-256 checksum before upload for integrity verification.
  */
 export async function uploadAndLinkMedia(params: {
   filePath: string;
@@ -293,7 +296,18 @@ export async function uploadAndLinkMedia(params: {
   depthLevel: number;
   mediaNumber: number;
   metadata?: unknown;
-}): Promise<{ ok: boolean; error?: string }> {
+}): Promise<{ ok: boolean; error?: string; checksum?: string }> {
+  // Step 0: Compute local checksum before upload
+  let checksum: string | undefined;
+  try {
+    const fileBuffer = await fs.promises.readFile(params.filePath);
+    checksum = crypto.createHash('sha256').update(fileBuffer).digest('hex');
+    console.log('[cloudSync] 🔐 Local SHA-256:', checksum.slice(0, 12) + '...');
+  } catch (checksumErr) {
+    console.warn('[cloudSync] ⚠️ Could not compute checksum:', checksumErr);
+    // Continue without checksum — not fatal
+  }
+
   // Step 1: Upload to storage
   const uploadResult = await uploadMediaToCloud({
     bucket: params.bucket,
@@ -303,17 +317,18 @@ export async function uploadAndLinkMedia(params: {
 
   if (!uploadResult.ok) {
     console.error('[cloudSync] Upload failed:', uploadResult.error);
-    return { ok: false, error: uploadResult.error };
+    return { ok: false, error: uploadResult.error, checksum };
   }
 
   console.log('[cloudSync] ✅ Upload successful:', uploadResult.path);
 
-  // Step 2: Link to backend
+  // Step 2: Link to backend (with checksum for idempotency)
   const linkResult = await linkMediaToFrame({
     bucket: params.bucket,
     path: uploadResult.path || params.cloudPath,
     mime: detectMimeType(params.filePath),
     size: params.fileSize,
+    checksum: checksum || null,
     metadata: params.metadata,
     sampleId: params.sampleId,
     slideId: params.slideId,
@@ -324,7 +339,7 @@ export async function uploadAndLinkMedia(params: {
 
   if (!linkResult.ok) {
     console.error('[cloudSync] Link failed:', linkResult.error);
-    return { ok: false, error: linkResult.error };
+    return { ok: false, error: linkResult.error, checksum };
   }
 
   console.log('[cloudSync] ✅ Media linked to backend');
@@ -334,5 +349,5 @@ export async function uploadAndLinkMedia(params: {
       console.error('[cloudSync] ⚠️ Media row bridge FAILED — cloud will not show image. Bridge:', JSON.stringify(b, null, 2));
     }
   }
-  return { ok: true };
+  return { ok: true, checksum };
 }
