@@ -1,6 +1,8 @@
 # DeepSoilAI Project — Comprehensive Debug & Audit Report
 
 **Date:** 2026-07-02  
+**Last reviewed:** 2026-07-02 (initial creation)  
+**Next review required:** Before next Electron Desktop code change or release  
 **Author:** AI-assisted audit  
 **Scope:** All four services (DSAI_backend, DSAI_frontend, MBG_xylo, DeepSoilAI/desktop)
 
@@ -21,6 +23,15 @@
 ---
 
 ## 1. Component Health Matrix
+
+This report is the **master audit**. Companion docs for deeper dives:
+| Doc | Purpose |
+|---|---|
+| [`DESKTOP_APP_TS_ERRORS_RESEARCH.md`](./DESKTOP_APP_TS_ERRORS_RESEARCH.md) | Deep-dive on all 32 Electron app errors with evidence, file paths, and decision points |
+
+When revisiting in the future, check these docs first.
+
+Also verify ARCHITECTURE.md (root) is current — we updated it this session to fix stale mobile entry point, line counts, and xylo proxy counts.
 
 ### ✅ DSAI_backend (Express API — Port 8000)
 
@@ -193,6 +204,33 @@ Sample (1) ──┬── Slide (many)
 3. M2: Add expiry date to `/api/samples` migration alias  
 4. M3: Document `/api/labs` dual-mount middleware ordering explicitly
 5. Consolidate the 5 copies of tsconfigs in Electron + monorepo
+
+---
+
+## ⚠️ Pending Decisions (Must Resolve Before Any Code Changes)
+
+These are open questions from this session that block us from fixing any errors:
+
+| # | Question | Needed By |
+|---|---|---|
+| 1 | `better-sqlite3` types — install `@types` package or write manual stub? | DESKTOP_APP_TS_ERRORS_RESEARCH.md Group A |
+| 2 | `getUSBDeviceInventory` — does main process IPC handler exist for this? | DESKTOP_APP_TS_ERRORS_RESEARCH.md Group B2 |
+| 3 | Does `missingGridPositions` actually come back from `getAlignmentDetails()`? | DESKTOP_APP_TS_ERRORS_RESEARCH.md Group C1 |
+| 4 | Camera.ts params — make downstream optional or add fallback defaults? | DESKTOP_APP_TS_ERRORS_RESEARCH.md Group D2 |
+| 5 | Dashboard.tsx:305 always-true if — was intent to call the function? | DESKTOP_APP_TS_ERRORS_RESEARCH.md Group F |
+
+---
+
+## 🧹 Staleness Prevention (Checklist on Future Revisits)
+
+When you revisit this audit later, verify these first:
+
+1. **Line counts in ARCHITECTURE.md** — Run `wc -l` on `server.ts`, `index.ts`, and verify xylo proxy file count still matches.
+2. **Electron ts errors count** — Re-run: `cd DeepSoilAI/desktop && npx tsc --noEmit 2>&1 | grep "error TS" | wc -l`
+3. **Route mount order** — Verify `/api/stripe/*` and `/api/labs` mounts still in same order.
+4. **Mobile entry file** — Confirm `DeepSoilAI/mobile/app/_layout.tsx` exists (was stale App.tsx before our fix).
+
+*If any of the above checks fail, please re-run this audit or update affected sections.*
 
 ---
 
