@@ -45,7 +45,7 @@ jobs:
           rm -rf ./* ./.??* || true
           git init
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
 
           ATTEMPTS=8
           DELAY=10
