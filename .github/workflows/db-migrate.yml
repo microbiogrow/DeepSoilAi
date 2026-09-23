@@ -25,8 +25,11 @@ jobs:
   migrate:
     name: Push Migrations
     runs-on: ubuntu-latest
-    # Use manual input if available, otherwise default to production for push events
-    environment: ${{ inputs.environment || 'production' }}
+    # NOTE: no `environment:` key here. GitHub's job `environment:` selects
+    # env-scoped secrets; on Forgejo/act_runner it is instead treated as a
+    # runner-LABEL requirement (no runner is labelled 'production'), which would
+    # leave the job queued forever. Secrets resolve from groot/DeepSoilAI repo
+    # secrets (SUPABASE_ACCESS_TOKEN / SUPABASE_DB_PASSWORD / SUPABASE_PROJECT_REF).
 
     steps:
       - name: Checkout repository

@@ -6,6 +6,9 @@ on:
 jobs:
   echo:
     name: Sanity Echo
+    # Dormant: diagnostic workflow kept for manual dispatch debugging only.
+    # Superseded by real pipelines; re-enable by flipping if to true.
+    if: false
     runs-on: ubuntu-latest
     steps:
       - name: Print context

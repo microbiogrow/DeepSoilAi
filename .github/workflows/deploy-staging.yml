@@ -13,6 +13,10 @@ on:
 jobs:
   deploy-compose:
     name: Sync Compose and Restart Services
+    # Dormant: staging environment has no deploy target yet. Forgejo runs this
+    # file only on push to branch staging/dev (or manual dispatch). Disabled per
+    # migration decision — flip to true once a staging host/compose exists.
+    if: false
     runs-on: ubuntu-latest
 
     permissions:

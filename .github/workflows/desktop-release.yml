@@ -12,6 +12,9 @@ permissions:
 jobs:
   # ─── macOS ───────────────────────────────────────────────────────────────────
   build-mac:
+    # GitHub-only: requires macOS notarization runners; Forgejo has none.
+    # Guard keeps it inert on Forgejo while it still runs on GitHub.
+    if: ${{ github.server_url == 'https://github.com' }}
     runs-on: macos-latest
     env:
       CSC_LINK: ${{ secrets.CSC_LINK }}
@@ -42,6 +45,7 @@ jobs:
 
   # ─── Windows ─────────────────────────────────────────────────────────────────
   build-win:
+    if: ${{ github.server_url == 'https://github.com' }}
     runs-on: windows-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -65,6 +69,7 @@ jobs:
 
   # ─── Linux ───────────────────────────────────────────────────────────────────
   build-linux:
+    if: ${{ github.server_url == 'https://github.com' }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -94,7 +99,7 @@ jobs:
   create-release:
     needs: [build-mac, build-win, build-linux]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    if: ${{ github.server_url == 'https://github.com' && startsWith(github.ref, 'refs/tags/') }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
