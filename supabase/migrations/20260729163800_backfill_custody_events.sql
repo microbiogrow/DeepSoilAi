@@ -120,3 +120,5 @@ WHERE e.id = o.id
 -- no-op trigger comment (Forgejo dispatch check); content change, same version, safe for db push
 
 -- diag marker v2 (Forgejo repair-step visibility check)
+
+-- diag marker v3 (post password-rotation auth check)
