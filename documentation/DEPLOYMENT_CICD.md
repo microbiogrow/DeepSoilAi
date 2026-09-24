@@ -393,7 +393,7 @@ The v1 binary path issue should have been fixed by switching from `docker-compos
 
 ## Required Secrets
 
-**Important (April 2026):** All repos run on the Forgejo self-hosted runner AND mirror to GitHub Actions.
+**Important (updated Sept 2026):** Repos live on the Forgejo self-hosted runner (`groot/*`) and mirror push to GitHub. **Active pipelines (db-migrate, compose deploy, backend/frontend/xylo builds) now run on Forgejo; the GitHub mirror workflows are dormant/disabled** (see [DB_MIGRATE_FORGEJO_INCIDENT_RECORD.md](DB_MIGRATE_FORGEJO_INCIDENT_RECORD.md) and the workflow-state matrix in the runbook). `desktop-release.yml` is the exception: gated to GitHub only.
 `GITHUB_TOKEN` is auto-provided by both systems but means different things:
 - On **GitHub Actions**: has `write:packages` scope → can push to GHCR automatically
 - On **Forgejo runner**: is a Forgejo token → **cannot** authenticate to `ghcr.io`
@@ -423,7 +423,12 @@ Set in ALL FOUR Forgejo repos (same token value):
 | `STAGING_SSH_HOST` | ✅ | ✅ | Staging server IP |
 | `STAGING_SSH_USERNAME` | ✅ | ✅ | Staging SSH username |
 | `STAGING_SSH_PRIVATE_KEY` | ✅ | ✅ | Staging SSH private key |
+| `SUPABASE_ACCESS_TOKEN` | ✅ required | — | Supabase Management API token (db-migrate) |
+| `SUPABASE_DB_PASSWORD` | ✅ required | — | Live Supabase DB password (db-migrate; repo-level, NOT env-scoped) |
+| `SUPABASE_PROJECT_REF` | ✅ required | — | Supabase project ref (db-migrate) |
 | `GHCR_PAT` | ✅ required | optional | GHCR push auth on Forgejo runner |
+
+> **Database Migrate (`db-migrate.yml`) runs on Forgejo only.** Its `SUPABASE_*` secrets are **repo-level** (Forgejo → Settings → Actions → Secrets). Do **not** add a job `environment:` key to db-migrate — act_runner treats it as a runner-label requirement and queues the job forever. Full operational detail: [SUPABASE_MIGRATIONS_RUNBOOK.md](SUPABASE_MIGRATIONS_RUNBOOK.md); forensics: [DB_MIGRATE_FORGEJO_INCIDENT_RECORD.md](DB_MIGRATE_FORGEJO_INCIDENT_RECORD.md).
 
 ### Backend repo (DSAI_backend)
 
@@ -509,16 +514,18 @@ Added April 2026. All repos are hosted on a self-managed Forgejo instance at `lo
 ```
 Developer pushes
       ↓
-Forgejo (localhost:3000) — primary git server
+Forgejo (192.168.10.95:3000) — primary git server; runs active workflows
       ↓  (push mirror, "sync on commit")
-GitHub (github.com/microbiogrow/*) — backup + GitHub Actions also runs
+GitHub (github.com/microbiogrow/*) — backup + dormant/disabled workflows
       ↓
-act_runner on Proxmox — picks up Forgejo jobs
+Forgejo runner ('forgejo-runner', healthy) on Proxmox — exec jobs
       ↓
-Builds Docker image on host → pushes to ghcr.io → SSHs to DigitalOcean droplet
+Builds Docker image → pushes to ghcr.io → SSHs to DigitalOcean droplet
 ```
 
-Both Forgejo runner and GitHub Actions run the same workflow files (`.github/workflows/`). Forgejo reads `.github/workflows/` and `.gitea/workflows/` — both work. Whichever finishes first wins; the second run is idempotent.
+Forgejo executes workflow files from `.github/workflows/` (and `.gitea/workflows/` — both are read). Active pipelines (db-migrate, compose deploy, and the backend/frontend/xylo image builds) run **only on Forgejo**; matching GitHub workflows are dormant/disabled so they cannot double-fire against production.
+
+> **Sept 2026 runner update:** two runners are registered in Forgejo — `forgejo-runner` (**healthy**, container-mapped label `ubuntu-latest → docker://catthehacker/ubuntu:act-latest`, runs db-migrate jobs) and `romantic_darwin` (**broken**, reports `instance address is empty` — ignore). The table below documents the legacy `proxmox-runner` config; if a db-migrate job hangs "queued", suspect the runner instead of the workflow.
 
 ### Runner setup
 
