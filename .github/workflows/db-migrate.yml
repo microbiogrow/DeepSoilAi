@@ -83,14 +83,10 @@ jobs:
       - name: Install Supabase CLI (binary download)
         run: |
           set -euo pipefail
-          echo "Installing Supabase CLI..."
-          SUPABASE_VERSION="1.187.8"
-          ARCH="linux_amd64"
-          URL="https://github.com/supabase/cli/releases/download/v${SUPABASE_VERSION}/supabase_${ARCH}.tar.gz"
-          
-          echo "Downloading from: $URL"
-          curl -fsSL "$URL" | tar -xz -C /usr/local/bin supabase
-          
+          echo "Installing Supabase CLI (latest)..."
+          curl -fsSL -o /tmp/supabase.tar.gz \
+            https://github.com/supabase/cli/releases/latest/download/supabase_linux_amd64.tar.gz
+          tar -xzf /tmp/supabase.tar.gz -C /usr/local/bin
           chmod +x /usr/local/bin/supabase
           supabase --version
           echo "Supabase CLI installed successfully"
@@ -120,9 +116,11 @@ jobs:
       - name: Link Supabase project
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         working-directory: supabase
         run: |
-          supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+          supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" \
+            --password "${{ secrets.SUPABASE_DB_PASSWORD }}"
           echo "Project linked successfully"
 
       - name: Repair orphaned remote migrations
@@ -136,13 +134,13 @@ jobs:
           # This step detects those orphaned remote versions and marks them as
           # reverted so the push can proceed.
           echo "Scanning for remote migrations with no local .sql file..."
-          ORPHANS=$(supabase migration list --password "${{ secrets.SUPABASE_DB_PASSWORD }}" 2>&1 \
-            | grep -oE '[0-9]{14}' | sort -u)
+          ORPHANS=$(supabase migration list --linked --password "${{ secrets.SUPABASE_DB_PASSWORD }}" 2>&1 \
+            | grep -oE '[0-9]{14}' | sort -u || true)
           REPAIRED=0
           for version in $ORPHANS; do
             if ! ls "migrations/${version}_"*.sql 2>/dev/null | grep -q .; then
               echo "  Repairing remote-only migration: ${version}"
-              supabase migration repair --status reverted "${version}" \
+              supabase migration repair --linked --status reverted "${version}" \
                 --password "${{ secrets.SUPABASE_DB_PASSWORD }}"
               REPAIRED=$((REPAIRED + 1))
             fi
