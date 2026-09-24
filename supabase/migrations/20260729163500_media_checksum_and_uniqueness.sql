@@ -43,6 +43,27 @@ COMMENT ON INDEX public.uq_media_assets_entity_file
 --    Prevents duplicate frame-media links for the same frame+bucket+path.
 -- ============================================================================
 
+-- ----------------------------------------------------------------------------
+-- 3.0 DEDUPE FIRST
+--     bucket/path are nullable here, and NULLS NOT DISTINCT treats every
+--     (frame_id, NULL, NULL) placeholder row as equal. Production contains
+--     duplicates, which made CREATE UNIQUE INDEX fail with SQLSTATE 23505.
+--     Keep exactly one row per (frame_id, bucket, path) before indexing.
+-- ----------------------------------------------------------------------------
+DELETE FROM public.sample_frame_media
+WHERE ctid IN (
+  SELECT ctid
+  FROM (
+    SELECT ctid,
+           row_number() OVER (
+             PARTITION BY frame_id, bucket, path
+             ORDER BY ctid
+           ) AS rn
+    FROM public.sample_frame_media
+  ) dupes
+  WHERE rn > 1
+);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sample_frame_media_link
   ON public.sample_frame_media (frame_id, bucket, path)
   NULLS NOT DISTINCT;
