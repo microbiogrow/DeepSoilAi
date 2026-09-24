@@ -2,10 +2,10 @@
 -- Slide-Level Batch Analysis — Phase 1 migration
 -- File: supabase/migrations/20260924120000_slide_batch_analysis.sql
 --
--- Canonical copy of DSAI_backend/sql/2026-09-17_slide_batch_analysis.sql,
--- registered here so the db-migrate GitHub Action (supabase link + db push)
--- actually applies it to the remote database. The backend copy is kept in
--- sync but is NOT the applied source of truth.
+-- The ONLY source of truth for this schema (supabase db push via the
+-- db-migrate Action). A legacy synced copy once lived at
+-- DSAI_backend/sql/2026-09-17_slide_batch_analysis.sql; it was removed
+-- 2026-09-24 so schema changes can only originate here.
 --
 -- Adds:
 --   1. slides.analysis_status / analysis_summary / analysis_completed_at
