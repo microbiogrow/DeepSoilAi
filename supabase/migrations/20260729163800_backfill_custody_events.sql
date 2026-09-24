@@ -116,9 +116,3 @@ SET prior_event_id = o.prev_id
 FROM ordered o
 WHERE e.id = o.id
   AND o.prev_id IS NOT NULL;
-
--- no-op trigger comment (Forgejo dispatch check); content change, same version, safe for db push
-
--- diag marker v2 (Forgejo repair-step visibility check)
-
--- diag marker v3 (post password-rotation auth check)
