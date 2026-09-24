@@ -118,3 +118,5 @@ WHERE e.id = o.id
   AND o.prev_id IS NOT NULL;
 
 -- no-op trigger comment (Forgejo dispatch check); content change, same version, safe for db push
+
+-- diag marker v2 (Forgejo repair-step visibility check)

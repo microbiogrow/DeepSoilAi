@@ -134,8 +134,15 @@ jobs:
           # This step detects those orphaned remote versions and marks them as
           # reverted so the push can proceed.
           echo "Scanning for remote migrations with no local .sql file..."
-          ORPHANS=$(supabase migration list --linked --password "${{ secrets.SUPABASE_DB_PASSWORD }}" 2>&1 \
-            | grep -oE '[0-9]{14}' | sort -u || true)
+          set +e
+          LIST_OUTPUT="$(supabase migration list --linked --password "${{ secrets.SUPABASE_DB_PASSWORD }}" 2>&1)"
+          LIST_STATUS=$?
+          set -e
+          if [ "$LIST_STATUS" -ne 0 ]; then
+            echo "WARNING: supabase migration list exited with status ${LIST_STATUS}. Output:"
+            printf '%s\n' "$LIST_OUTPUT"
+          fi
+          ORPHANS=$(printf '%s\n' "$LIST_OUTPUT" | grep -oE '[0-9]{14}' | sort -u)
           REPAIRED=0
           for version in $ORPHANS; do
             if ! ls "migrations/${version}_"*.sql 2>/dev/null | grep -q .; then
