@@ -111,7 +111,7 @@
 ## 6. Known Limitations & Open Items
 
 - **No Forgejo API write token** for this repo → cannot `workflow_dispatch` via API. UI dispatch and push-trigger work. (MCP proxy holds a server-side token only.)
-- **CLI is pinned to `latest`** in step 3 → reproducibility could be improved by pinning (e.g. `2.117.0`). Tarball URL: `https://github.com/supabase/cli/releases/latest/download/supabase_linux_amd64.tar.gz` (flat `supabase` + `supabase-go` binaries).
+- **CLI is pinned to `v2.117.0`** in step 3 → reproducible. To upgrade, bump the version in the workflow (see runbook "Pinning the Supabase CLI"). Tarball URL: `https://github.com/supabase/cli/releases/download/v2.117.0/supabase_linux_amd64.tar.gz` (flat `supabase` + `supabase-go` binaries).
 - **`actions/checkout@v4`** clones the Forgejo mirror via HTTPS+token. For supply-chain hygiene it could be pinned to a full SHA commit. Fallback step covers rare checkout failures with retries.
 - **`environment` input is informational** — all environments map to the same linked project (production). Env-segregated links would require future work if `dev`/`staging` targeting is truly needed.
 - **Successful-run logs can stay buffered** (`log_in_storage=false`); do not panic, use `action_task_step` to verify.

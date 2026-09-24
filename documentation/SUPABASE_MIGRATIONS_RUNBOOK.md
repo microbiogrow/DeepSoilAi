@@ -168,7 +168,7 @@ The workflow (`db-migrate.yml`) runs these steps in order:
 | 0 | Checkout repository | `actions/checkout@v4`; on failure falls through to step 1 |
 | 1 | Fallback checkout with retry | Manual `git init` + `https://x-access-token:${GH_TOKEN}@${GITHUB_SERVER_URL}...` clone, 8 attempts, increasing backoff. Only runs if step 0 failed (status 4 = skipped when checkout OK). |
 | 2 | Identify target environment | Emits `environment` for the summary; prints trigger reason |
-| 3 | Install Supabase CLI (binary download) | Downloads **latest** `supabase_linux_amd64.tar.gz` from GitHub Releases → `/usr/local/bin/supabase`. **Not** `supabase/setup-cli@v1` — that Action cannot resolve on Forgejo (Blocker 10). |
+| 3 | Install Supabase CLI (binary download) | Downloads **pinned v2.117.0** `supabase_linux_amd64.tar.gz` from GitHub Releases → `/usr/local/bin/supabase`. **Not** `supabase/setup-cli@v1` — that Action cannot resolve on Forgejo (Blocker 10). To upgrade: bump the version in this step (see "Pinning the Supabase CLI"). |
 | 4 | Validate secrets | Fails fast if any Supabase secret is missing |
 | 5 | Link Supabase project | `supabase link --project-ref ... --password ...` (non-interactive override) |
 | 6 | Repair orphaned remote migrations | `supabase migration list --linked` → detect remote-only versions → `migration repair --status reverted`. Errors are **captured and surfaced** (no `|| true` masking — Blocker 12). |
@@ -255,7 +255,7 @@ See `DB_MIGRATE_FORGEJO_INCIDENT_RECORD.md → Workflow state` for the full matr
 | `FATAL: Missing secrets` | Secret empty in Forgejo repo secrets | Add to `groot/DeepSoilAI` → Settings → Actions → Secrets |
 | `SQLSTATE 28P01` | Wrong `SUPABASE_DB_PASSWORD` | Rotate DB password, update secret, fresh run |
 | `SQLSTATE 23505` | Unique index on nullable col w/ duplicates | Dedupe rows first (see rule 2 above) |
-| `Unknown config fields for "config.toml"` | Old CLI | Use latest CLI binary (step 3 handles this) |
+| `Unknown config fields for "config.toml"` | Old CLI | Use current pinned CLI version (step 3) |
 | Migration silently skipped | Wrong filename format | Rename to `YYYYMMDDHHmmss_name.sql` |
 | `relation "..." does not exist` | Table renamed in earlier migration | Grep for `RENAME TO` |
 | `Network is unreachable` / `failed SASL auth` | Someone reintroduced `--db-url` | Revert to `supabase link` + `--linked` |
@@ -305,6 +305,21 @@ No Forgejo API write token exists for this repo (MCP proxy has one server-side, 
 - Or use the UI **Run workflow** button (needs no token).
 
 The dispatch API endpoint exists (`POST /api/v1/repos/{owner}/{repo}/actions/workflows/{workflowname}/dispatches`) but requires a write token.
+
+---
+
+## Pinning the Supabase CLI
+
+Step 3 downloads the CLI from a **pinned** release URL. To upgrade intentionally:
+
+1. Check the latest release: `https://github.com/supabase/cli/releases`
+2. Update the URL in step 3 of `.github/workflows/db-migrate.yml`:
+   ```bash
+   https://github.com/supabase/cli/releases/download/v2.117.0/supabase_linux_amd64.tar.gz
+   ```
+3. Push the `.github/workflows/db-migrate.yml` change and **dispatch a fresh run** (do not re-run the old run) to verify — the pinned version must still parse this repo's `config.toml` (an old CLI emits `Unknown config fields` warnings and can misbehave).
+
+Why pin (vs `.../latest/download/...`): reproducibility and controlled upgrades. `latest` silently changes behavior and made Run #60-era debugging harder to reason about.
 
 ---
 
