@@ -68,6 +68,32 @@ services:
     networks:
       - sharednet
 
+  # =============================================================================
+  # MCP GATEWAY — Staging instance (see docs/mcp-server-plan/ in workspace root)
+  # =============================================================================
+  mcp-staging:
+    image: ghcr.io/microbiogrow/dsaimcp:latest
+    container_name: deepsoil_mcp_staging
+    restart: always
+    env_file:
+      - ./.env.staging
+    environment:
+      - NODE_ENV=staging
+      - PORT=8200
+      - BACKEND_URL=http://backend-staging:${BACKEND_PORT:-8000}
+      - PAID_PLAN_IDS=beginner,gropro,pro,enterprise
+      - UPGRADE_URL=https://www.deepsoil.ai/pricing
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8200/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      - backend-staging
+    networks:
+      - sharednet
+
   # Ollama service for staging: local Apache-2.0 LLMs
   # For cloud-only staging, comment out this service and 'ollama-init'
   # ollama (disabled for demo)

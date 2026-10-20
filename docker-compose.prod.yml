@@ -104,6 +104,38 @@ services:
     networks:
       - sharednet
 
+  # =============================================================================
+  # MCP GATEWAY — gated Model Context Protocol server for paid-tier agents
+  # (docs/mcp-server-plan/PLAN.md). Public entry: https://mcp.deepsoil.ai/mcp
+  # served by the nginx vhost → this container; no host port binding.
+  # =============================================================================
+  mcp-service:
+    image: ghcr.io/microbiogrow/dsaimcp:${MCP_TAG:-prod}
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+    container_name: deepsoil_mcp_prod
+    restart: always
+    env_file:
+      - ./.env
+    environment:
+      - NODE_ENV=production
+      - PORT=8200
+      - BACKEND_URL=http://backend-prod:${BACKEND_PORT:-8000}
+      - PAID_PLAN_IDS=beginner,gropro,pro,enterprise
+      - UPGRADE_URL=https://www.deepsoil.ai/pricing
+      - MCP_PUBLIC_HOST=mcp.deepsoil.ai
+      - ALLOWED_ORIGINS=https://mcp.deepsoil.ai,https://www.deepsoil.ai
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8200/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      - backend-prod
+    networks:
+      - sharednet
+
   # Ollama service for production: local Apache-2.0 LLMs
   # For cloud-only operation, comment out this service and 'ollama-init'
   # ollama (disabled for demo)
