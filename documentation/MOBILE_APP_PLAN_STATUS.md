@@ -19,6 +19,7 @@ Because the workspace root is not a git repo, those files are not committed here
 | 2 — Recipe / ingredient builder | ✅ Code complete | `75f56f2` |
 | 3 — Activation, buildout, telemetry | ✅ Code complete | `d38e291` |
 | 4 — EAS profiles, contract smoke, build/deploy docs | ✅ Committed | `0242b81` |
+| 4 — Verification deps, moisture envelope, docs | ✅ Committed | `f1bf526` |
 
 ## Phase 4 status
 
