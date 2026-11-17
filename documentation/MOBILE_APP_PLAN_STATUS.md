@@ -19,13 +19,20 @@ Because the workspace root is not a git repo, those files are not committed here
 | 2 — Recipe / ingredient builder | ✅ Code complete | `75f56f2` |
 | 3 — Activation, buildout, telemetry | ✅ Code complete | `d38e291` |
 
+## Phase 4 started (uncommitted working tree)
+
+- `eas.json` with development/preview/production profiles.
+- Package scripts: `typecheck`, `smoke:contract`, `build:preview`, `build:production`.
+- `scripts/contract-smoke.mjs` — 7 contract checks, all passing.
+- `docs/BUILD_AND_DEPLOY.md` — env vars, device smoke checklist, EAS beta/production steps.
+
 ## Current gaps
 
 - Mobile device UI smoke (iOS/Android) is still pending.
-- Phase 4 deploy path (EAS, store beta/TestFlight/APK, testing) is starting.
+- Preview/production EAS build verification is still pending.
 - Alerts panel, safety report, and cookbook browsing UI are not built.
 - Garden, samples, Xylo, camera/microscopy, offline, and notifications remain deferred.
 
 ## Next
 
-Phase 4 — MVP verification and deploy path.
+Device smoke and EAS build verification, then commit Phase 4.
