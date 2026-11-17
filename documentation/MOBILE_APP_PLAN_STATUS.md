@@ -18,8 +18,9 @@ Because the workspace root is not a git repo, those files are not committed here
 | 1 — Compost pile core | ✅ Code complete | `75f56f2` |
 | 2 — Recipe / ingredient builder | ✅ Code complete | `75f56f2` |
 | 3 — Activation, buildout, telemetry | ✅ Code complete | `d38e291` |
+| 4 — EAS profiles, contract smoke, build/deploy docs | ✅ Committed | `0242b81` |
 
-## Phase 4 started (uncommitted working tree)
+## Phase 4 status
 
 - `eas.json` with development/preview/production profiles.
 - Package scripts: `typecheck`, `smoke:contract`, `build:preview`, `build:production`.
@@ -35,4 +36,4 @@ Because the workspace root is not a git repo, those files are not committed here
 
 ## Next
 
-Device smoke and EAS build verification, then commit Phase 4.
+Device smoke and EAS build verification to close Phase 4.
