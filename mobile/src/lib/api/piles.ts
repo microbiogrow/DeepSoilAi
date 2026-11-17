@@ -109,9 +109,10 @@ export async function fetchMoistureReadings(
 
   const qs = search.toString();
   const path = `piles/${pileId}/moisture-readings${qs ? `?${qs}` : ''}`;
-  const data = await apiGet<unknown>(path);
-  if (!Array.isArray(data)) throw new Error('Invalid response: expected array');
-  return data as MoistureReading[];
+  const data = await apiGet<MoistureReading[] | { data: MoistureReading[] }>(path);
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === 'object' && Array.isArray(data.data)) return data.data;
+  throw new Error('Invalid response: expected moisture readings array');
 }
 
 export async function logMoisture(

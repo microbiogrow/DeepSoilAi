@@ -6,7 +6,7 @@
 
 Set these in EAS project env or local `.env`:
 
-- `EXPO_PUBLIC_API_URL` — backend API base (e.g. `https://www.deepsoil.ai/api` or the backend host)
+- `EXPO_PUBLIC_API_URL` — backend API root, without `/api` (e.g. `https://api.deepsoil.ai` or `https://www.deepsoil.ai`)
 - `EXPO_PUBLIC_SUPABASE_URL`
 - `EXPO_PUBLIC_SUPABASE_ANON_KEY`
 - optional: `EXPO_PUBLIC_API_DEBUG`
@@ -31,6 +31,14 @@ Device smoke checklist:
 8. Log temperature, moisture, and turn.
 9. Confirm detail page refreshes and turn/progress data changes.
 10. Confirm free-tier locked pile shows `PILE_LOCKED` error.
+
+## Verified locally (2026-11-17)
+
+- `npm run typecheck` passed.
+- `npm run smoke:contract` passed 7/7.
+- Expo web UI smoke against prod API passed: login, create pile, add first ingredient/recipe, log buildout, log temperature, log moisture, log turn.
+- `npx expo export --platform all` produced web + iOS + Android bundles.
+- Native device smoke and EAS preview/production builds are still pending. EAS requires `eas login` or `EXPO_TOKEN` plus an EAS project ID.
 
 ## Beta / preview builds
 

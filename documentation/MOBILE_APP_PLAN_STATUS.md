@@ -26,14 +26,18 @@ Because the workspace root is not a git repo, those files are not committed here
 - Package scripts: `typecheck`, `smoke:contract`, `build:preview`, `build:production`.
 - `scripts/contract-smoke.mjs` — 7 contract checks, all passing.
 - `docs/BUILD_AND_DEPLOY.md` — env vars, device smoke checklist, EAS beta/production steps.
+- Expo web UI smoke against prod API passed: login, create pile, add first ingredient/recipe, log buildout, log temperature, log moisture, log turn.
+- Local `npx expo export --platform all` succeeded for web, iOS, and Android bundles.
+- Added runtime dependencies found by smoke/build: `react-native-svg`, `react-native-web`, `react-dom`, `expo-linear-gradient`, `react-native-worklets`.
+- Fixed moisture GET envelope: backend returns `{ data, count }`; mobile unwraps `data`.
 
 ## Current gaps
 
-- Mobile device UI smoke (iOS/Android) is still pending.
-- Preview/production EAS build verification is still pending.
+- Native iOS/Android device smoke is still pending (no simulator/device available).
+- Preview/production EAS build verification is still pending; EAS is blocked by missing Expo login/project credentials.
 - Alerts panel, safety report, and cookbook browsing UI are not built.
 - Garden, samples, Xylo, camera/microscopy, offline, and notifications remain deferred.
 
 ## Next
 
-Device smoke and EAS build verification to close Phase 4.
+User supplies Expo/EAS login or `EXPO_TOKEN` plus project ID for preview/production build; native device smoke when a simulator/device is available. Then close Phase 4.
