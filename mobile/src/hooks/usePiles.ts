@@ -23,6 +23,7 @@ import type {
   FetchMoistureReadingsParams,
   CompostTurn,
   LogTurnPayload,
+  LogBuildoutPayload,
 } from '@/types';
 
 // ── Pile List ───────────────────────────────────────────────────────────────
@@ -111,6 +112,32 @@ export function useMarkRecipeComplete() {
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.piles.detail(id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.piles.recipe(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.piles.list() });
+    },
+  });
+}
+
+export function useActivatePile() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => pilesApi.activatePile(id),
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.piles.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.piles.recipe(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.piles.list() });
+    },
+  });
+}
+
+export function useLogBuildout() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, ...payload }: { id: string } & LogBuildoutPayload) =>
+      pilesApi.logBuildout(id, payload.buildout_date),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.piles.detail(variables.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.piles.list() });
     },
   });

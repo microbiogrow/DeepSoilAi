@@ -50,6 +50,19 @@ export async function markRecipeComplete(pileId: string): Promise<void> {
   await apiPatch<unknown>(`piles/${pileId}/complete-recipe`);
 }
 
+export async function activatePile(pileId: string): Promise<PileDetails> {
+  return apiPatch<PileDetails>(`piles/${pileId}/activate`);
+}
+
+export async function logBuildout(
+  pileId: string,
+  buildoutDateIso: string,
+): Promise<PileDetails> {
+  return apiPatch<PileDetails>(`piles/${pileId}/buildout`, {
+    buildout_date: buildoutDateIso,
+  });
+}
+
 export async function deletePile(pileId: string): Promise<void> {
   await apiDelete(`piles/${pileId}`);
 }

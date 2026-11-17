@@ -162,6 +162,10 @@ export interface LogTurnPayload {
   notes?: string | null;
 }
 
+export interface LogBuildoutPayload {
+  buildout_date: string;
+}
+
 // ── Recipes (legacy — superseded by cookbook) ────────────────────────────────
 
 export interface Ingredient {

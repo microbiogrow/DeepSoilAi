@@ -5,7 +5,7 @@ export type {
   PileDetails, CreatePilePayload, UpdatePilePayload,
   TemperatureReading, LogTemperaturePayload, FetchTemperatureParams,
   MoistureReading, LogMoisturePayload, FetchMoistureReadingsParams,
-  CompostTurn, LogTurnPayload,
+  CompostTurn, LogTurnPayload, LogBuildoutPayload,
   Ingredient, Recipe,
 } from './compost';
 

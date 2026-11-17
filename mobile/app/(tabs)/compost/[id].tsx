@@ -23,11 +23,16 @@ import {
   useTurns,
   useUpdatePileStage,
   useMarkRecipeComplete,
+  useActivatePile,
   useDeletePile,
 } from '@/hooks/usePiles';
 import {
   AddIngredientModal,
   EditPileModal,
+  LogBuildoutModal,
+  LogMoistureModal,
+  LogTemperatureModal,
+  LogTurnModal,
   RecipeSection,
   StageBadge,
   TemperatureChart,
@@ -57,6 +62,10 @@ export default function PileDetailScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [showAddIngredient, setShowAddIngredient] = useState(false);
+  const [showLogBuildout, setShowLogBuildout] = useState(false);
+  const [showLogTemperature, setShowLogTemperature] = useState(false);
+  const [showLogMoisture, setShowLogMoisture] = useState(false);
+  const [showLogTurn, setShowLogTurn] = useState(false);
 
   const {
     data: pile,
@@ -73,6 +82,7 @@ export default function PileDetailScreen() {
 
   const updateStage = useUpdatePileStage();
   const markRecipeComplete = useMarkRecipeComplete();
+  const activatePile = useActivatePile();
   const deletePile = useDeletePile();
 
   const onRefresh = useCallback(async () => {
@@ -96,6 +106,48 @@ export default function PileDetailScreen() {
           text: 'Advance',
           onPress: () => {
             updateStage.mutate({ id: pile.id, stage: nextStage });
+          },
+        },
+      ],
+    );
+  };
+
+  const handleActivatePile = () => {
+    if (!pile) return;
+
+    if (pile.current_stage !== 'Prep') {
+      Alert.alert(
+        'Activate Pile',
+        `Pile must be in Recipe Prep. Current stage: ${PILE_STAGE_LABELS[pile.current_stage]}.`,
+      );
+      return;
+    }
+    if (!pile.is_recipe_complete) {
+      Alert.alert('Activate Pile', 'Mark the recipe complete before activating the pile.');
+      return;
+    }
+    if (pile.activation_timestamp) {
+      Alert.alert('Activate Pile', 'Pile is already activated.');
+      return;
+    }
+
+    Alert.alert(
+      'Activate Pile',
+      'Activate this pile and begin active composting?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Activate',
+          onPress: () => {
+            activatePile.mutate(pile.id, {
+              onSuccess: () => Alert.alert('Pile Activated', 'Active composting has begun.'),
+              onError: (err) => {
+                Alert.alert(
+                  'Error',
+                  err instanceof Error ? err.message : 'Failed to activate pile',
+                );
+              },
+            });
           },
         },
       ],
@@ -218,13 +270,14 @@ export default function PileDetailScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
-            onPress={() => Alert.alert('Log Buildout', 'Buildout logging arrives in Phase 3.')}
+            onPress={() => setShowLogBuildout(true)}
           >
             <Text style={styles.actionText}>Log Buildout</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
-            onPress={() => Alert.alert('Activate Pile', 'Activation arrives in Phase 3.')}
+            onPress={handleActivatePile}
+            disabled={activatePile.isPending}
           >
             <Text style={styles.actionText}>Activate</Text>
           </TouchableOpacity>
@@ -232,19 +285,19 @@ export default function PileDetailScreen() {
         <View style={styles.actionsRow}>
           <TouchableOpacity
             style={styles.actionButton}
-            onPress={() => Alert.alert('Log Temperature', 'Temperature logging arrives in Phase 3.')}
+            onPress={() => setShowLogTemperature(true)}
           >
             <Text style={styles.actionText}>Log Temp</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
-            onPress={() => Alert.alert('Log Moisture', 'Moisture logging arrives in Phase 3.')}
+            onPress={() => setShowLogMoisture(true)}
           >
             <Text style={styles.actionText}>Log Moisture</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
-            onPress={() => Alert.alert('Log Turn', 'Turn logging arrives in Phase 3.')}
+            onPress={() => setShowLogTurn(true)}
           >
             <Text style={styles.actionText}>Log Turn</Text>
           </TouchableOpacity>
@@ -421,6 +474,38 @@ export default function PileDetailScreen() {
             refetchRecipe();
             refetchPile();
           }}
+        />
+      )}
+
+      {showLogBuildout && (
+        <LogBuildoutModal
+          pileId={pile.id}
+          onClose={() => setShowLogBuildout(false)}
+          onSaved={() => refetchPile()}
+        />
+      )}
+
+      {showLogTemperature && (
+        <LogTemperatureModal
+          pileId={pile.id}
+          onClose={() => setShowLogTemperature(false)}
+          onSaved={() => refetchPile()}
+        />
+      )}
+
+      {showLogMoisture && (
+        <LogMoistureModal
+          pileId={pile.id}
+          onClose={() => setShowLogMoisture(false)}
+          onSaved={() => refetchPile()}
+        />
+      )}
+
+      {showLogTurn && (
+        <LogTurnModal
+          pileId={pile.id}
+          onClose={() => setShowLogTurn(false)}
+          onSaved={() => refetchPile()}
         />
       )}
     </ScrollView>
