@@ -24,16 +24,15 @@ import {
   useDeletePile,
 } from '@/hooks/usePiles';
 import { StageBadge, TemperatureChart, TurnLogItem } from '@/components';
-import type { PileStage } from '@/types';
+import { PILE_STAGE_LABELS, type PileStage } from '@/types';
 
 const STAGE_ORDER: PileStage[] = [
   'New',
   'Prep',
   'Active',
-  'Pre-Cook',
   'Thermophilic',
-  'Mesophilic (Cooling)',
-  'Maturation (Curing)',
+  'Mesophilic',
+  'Maturation',
   'Finished',
 ];
 
@@ -76,7 +75,7 @@ export default function PileDetailScreen() {
 
     Alert.alert(
       'Advance Stage',
-      `Move pile from "${pile.current_stage}" to "${nextStage}"?`,
+      `Move pile from "${PILE_STAGE_LABELS[pile.current_stage]}" to "${PILE_STAGE_LABELS[nextStage]}"?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -187,8 +186,7 @@ export default function PileDetailScreen() {
                   ]}
                   numberOfLines={1}
                 >
-                  {stage === 'Mesophilic (Cooling)' ? 'Cooling' :
-                   stage === 'Maturation (Curing)' ? 'Curing' : stage}
+                  {PILE_STAGE_LABELS[stage]}
                 </Text>
               </View>
             );
@@ -205,8 +203,7 @@ export default function PileDetailScreen() {
               <ActivityIndicator size="small" color={colors.white} />
             ) : (
               <Text style={styles.advanceButtonText}>
-                Advance to {nextStage === 'Mesophilic (Cooling)' ? 'Cooling' :
-                            nextStage === 'Maturation (Curing)' ? 'Curing' : nextStage}
+                Advance to {PILE_STAGE_LABELS[nextStage]}
               </Text>
             )}
           </TouchableOpacity>

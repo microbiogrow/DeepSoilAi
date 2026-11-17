@@ -7,27 +7,16 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors, typography } from '@/theme';
 import type { PileStage } from '@/types';
+import { PILE_STAGE_LABELS } from '@/types';
 
 const stageColors: Record<PileStage, string> = {
-  'New': colors.stageNew,
-  'Prep': colors.stagePrep,
-  'Active': colors.stageActive,
-  'Pre-Cook': colors.stagePreCook,
-  'Thermophilic': colors.stageThermophilic,
-  'Mesophilic (Cooling)': colors.stageMesophilic,
-  'Maturation (Curing)': colors.stageMaturation,
-  'Finished': colors.stageFinished,
-};
-
-const stageLabels: Record<PileStage, string> = {
-  'New': 'New',
-  'Prep': 'Prep',
-  'Active': 'Active',
-  'Pre-Cook': 'Pre-Cook',
-  'Thermophilic': 'Thermophilic',
-  'Mesophilic (Cooling)': 'Cooling',
-  'Maturation (Curing)': 'Curing',
-  'Finished': 'Done',
+  New: colors.stageNew,
+  Prep: colors.stagePrep,
+  Active: colors.stageActive,
+  Thermophilic: colors.stageThermophilic,
+  Mesophilic: colors.stageMesophilic,
+  Maturation: colors.stageMaturation,
+  Finished: colors.stageFinished,
 };
 
 interface StageBadgeProps {
@@ -37,7 +26,7 @@ interface StageBadgeProps {
 
 export function StageBadge({ stage, size = 'md' }: StageBadgeProps) {
   const bgColor = stageColors[stage] ?? colors.stageNew;
-  const label = stageLabels[stage] ?? stage;
+  const label = PILE_STAGE_LABELS[stage] ?? stage;
 
   return (
     <View

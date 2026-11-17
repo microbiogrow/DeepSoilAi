@@ -1,4 +1,5 @@
 # DeepSoil AI — Platform Vision & Strategic Pillars
+> **Historical/planning document** — reflects the state at time of writing, not current mobile status. Current audit: `docs/mobile-app-plan/CURRENT_STATE.md` and active tracker `docs/mobile-app-plan/PROGRESS.md`.
 
 **Document date:** May 28, 2026
 **Status:** Living document — v1 (alignment draft)
@@ -165,8 +166,8 @@ This is the first pass at separating **core**, **supporting**, **deferred**, and
 
 ### 4.3 Deferred — on the backburner, do not invest right now
 
-- **DeepSoil Mobile (v1)** — previously reported as ~95% complete; in reality on the backburner. Treat as **paused**, not "almost done." Re-evaluate after gov pilot.
-- **DeepSoil Mobile v2** — early scaffold, also paused.
+- **DeepSoil Mobile (v1)** — historical; earlier ~95% claim was overstated. Treat as backburner, not “almost done.”
+- **DeepSoil Mobile v2** — early scaffold; **active compost-first rebuild**, not paused (see `docs/mobile-app-plan/`).
 - Consultant features.
 - Xylo gamification (knowledge points, avatar progression, level-up).
 - Ollama self-host path — keep documented, defer rollout unless a deployment requires it.

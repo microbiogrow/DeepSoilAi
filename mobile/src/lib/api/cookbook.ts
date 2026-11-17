@@ -2,8 +2,14 @@
  * Cookbook API client — mirrors DSAI_frontend/src/lib/api/cookbook.ts pattern.
  */
 
-import { apiGet } from './client';
-import type { CookbookRecipe, CookbookRecipeDetail, CookbookListParams } from '@/types';
+import { apiGet, apiPost } from './client';
+import type {
+  CookbookRecipe,
+  CookbookRecipeDetail,
+  CookbookListParams,
+  CreateCookbookRecipePayload,
+  PileBuildWithRecipe,
+} from '@/types';
 
 export async function fetchCookbookRecipes(params: CookbookListParams = {}): Promise<CookbookRecipe[]> {
   const search = new URLSearchParams();
@@ -14,11 +20,33 @@ export async function fetchCookbookRecipes(params: CookbookListParams = {}): Pro
   if (params.limit) search.set('limit', String(params.limit));
 
   const qs = search.toString();
-  const data = await apiGet<unknown>(`cookbook${qs ? `?${qs}` : ''}`);
-  if (!Array.isArray(data)) throw new Error('Invalid response: expected array');
-  return data as CookbookRecipe[];
+  const data = await apiGet<{ recipes: CookbookRecipe[] }>(
+    `cookbook${qs ? `?${qs}` : ''}`,
+  );
+  return data.recipes ?? [];
 }
 
 export async function fetchCookbookRecipeDetail(recipeId: string): Promise<CookbookRecipeDetail> {
-  return apiGet<CookbookRecipeDetail>(`cookbook/${recipeId}`);
+  const data = await apiGet<{ recipe: CookbookRecipeDetail }>(`cookbook/${recipeId}`);
+  return data.recipe;
+}
+
+export async function fetchBuildByPile(pileId: string): Promise<PileBuildWithRecipe | null> {
+  const data = await apiGet<{ build: PileBuildWithRecipe | null }>(
+    `cookbook/builds/by-pile/${pileId}`,
+  );
+  return data.build ?? null;
+}
+
+export async function createCookbookRecipe(
+  payload: CreateCookbookRecipePayload,
+): Promise<CookbookRecipe> {
+  const data = await apiPost<{ recipe: CookbookRecipe }>('cookbook', payload);
+  return data.recipe;
+}
+
+export async function buildFromRecipe(recipeId: string, pileId: string): Promise<void> {
+  await apiPost<{ build: unknown }>(`cookbook/${recipeId}/build`, {
+    pile_id: pileId,
+  });
 }

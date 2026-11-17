@@ -64,6 +64,33 @@ export interface CookbookRecipeDetail extends CookbookRecipe {
   pile_builds: PileBuildSummary[];
 }
 
+export interface PileBuildWithRecipe extends PileBuildSummary {
+  cookbook_recipe_id: string | null;
+  cookbook_recipes: {
+    id: string;
+    recipe_name: string;
+    recipe_code: string;
+    description: string | null;
+  } | null;
+}
+
+export interface CreateCookbookRecipeIngredientPayload {
+  material_name: string;
+  material_category: CookbookMaterialCategory;
+  amount: number;
+  unit?: string | null;
+  notes?: string | null;
+}
+
+export interface CreateCookbookRecipePayload {
+  recipe_name: string;
+  measurement_unit: string;
+  description?: string | null;
+  target_cn_ratio?: number | null;
+  season_tag?: string[];
+  ingredients: CreateCookbookRecipeIngredientPayload[];
+}
+
 export type CookbookSort = 'last_run' | 'success_rate' | 'run_count' | 'updated';
 
 export interface SimilarRecipeSummary {

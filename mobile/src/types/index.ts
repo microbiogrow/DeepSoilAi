@@ -9,10 +9,14 @@ export type {
   Ingredient, Recipe,
 } from './compost';
 
+export { PILE_STAGE_LABELS } from './compost';
+
 export type {
   CookbookMaterialCategory, CookbookRecipeIngredient, CookbookRecipe,
   PileBuildSummary, WeatherSnapshot, CookbookRecipeDetail,
-  CookbookSort, SimilarRecipeSummary, CookbookListParams,
+  PileBuildWithRecipe, CreateCookbookRecipeIngredientPayload,
+  CreateCookbookRecipePayload, CookbookSort, SimilarRecipeSummary,
+  CookbookListParams,
 } from './cookbook';
 
 export type { Profile } from './profile';

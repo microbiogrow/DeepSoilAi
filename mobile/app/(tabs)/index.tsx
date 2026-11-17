@@ -28,7 +28,7 @@ export default function DashboardScreen() {
 
   // Compute stats
   const activePiles = piles?.filter((p) =>
-    ['Active', 'Pre-Cook', 'Thermophilic', 'Mesophilic (Cooling)'].includes(p.current_stage),
+    ['Active', 'Thermophilic', 'Mesophilic', 'Maturation'].includes(p.current_stage),
   ).length ?? 0;
   const totalPiles = piles?.length ?? 0;
   const totalBeds = beds?.length ?? 0;

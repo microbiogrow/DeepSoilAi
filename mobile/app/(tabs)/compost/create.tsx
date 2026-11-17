@@ -29,16 +29,22 @@ export default function CreatePileScreen() {
 
   const handleCreate = async () => {
     const trimmedName = name.trim();
+    const trimmedLocation = location.trim();
+
     if (!trimmedName) {
       Alert.alert('Required', 'Please enter a name for your pile.');
+      return;
+    }
+    if (!trimmedLocation) {
+      Alert.alert('Required', 'Please enter a location for your pile.');
       return;
     }
 
     createPile.mutate(
       {
-        name: trimmedName,
+        pileName: trimmedName,
         description: description.trim() || null,
-        location: location.trim() || null,
+        location: trimmedLocation,
       },
       {
         onSuccess: () => {
@@ -93,7 +99,7 @@ export default function CreatePileScreen() {
         </View>
 
         <View style={styles.field}>
-          <Text style={styles.label}>Location</Text>
+          <Text style={styles.label}>Location *</Text>
           <TextInput
             style={styles.input}
             value={location}

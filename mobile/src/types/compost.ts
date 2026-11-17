@@ -7,11 +7,20 @@ export type PileStage =
   | 'New'
   | 'Prep'
   | 'Active'
-  | 'Pre-Cook'
   | 'Thermophilic'
-  | 'Mesophilic (Cooling)'
-  | 'Maturation (Curing)'
+  | 'Mesophilic'
+  | 'Maturation'
   | 'Finished';
+
+export const PILE_STAGE_LABELS: Record<PileStage, string> = {
+  New: 'New',
+  Prep: 'Recipe Prep',
+  Active: 'Active',
+  Thermophilic: 'Thermophilic',
+  Mesophilic: 'Mesophilic (Cooling)',
+  Maturation: 'Maturation (Curing)',
+  Finished: 'Finished',
+};
 
 export type MaterialCategory = 'Hi-Nitrogen' | 'Greens' | 'Woody' | 'Other';
 
@@ -34,12 +43,9 @@ export interface PileDetails {
   updated_at: string;
   activation_timestamp?: string | null;
   buildout_timestamp?: string | null;
-  last_turned_timestamp?: string | null;
+  last_turn_timestamp?: string | null;
   last_turned_at?: string | null;
-  finished_timestamp?: string | null;
-  target_c_n_ratio?: number | null;
-  current_c_n_ratio?: number | null;
-  volume_cubic_yards?: number | null;
+  completed_at?: string | null;
   is_recipe_complete?: boolean;
   recipe_completed_at?: string | null;
   // Turn coach fields
@@ -54,9 +60,9 @@ export interface PileDetails {
 }
 
 export interface CreatePilePayload {
-  name: string;
+  pileName: string;
   description?: string | null;
-  location?: string | null;
+  location: string;
 }
 
 export interface UpdatePilePayload {
@@ -64,9 +70,6 @@ export interface UpdatePilePayload {
   description?: string | null;
   location?: string | null;
   current_stage?: PileStage;
-  target_c_n_ratio?: number | null;
-  volume_cubic_yards?: number | null;
-  last_turned_timestamp?: string;
   buildout_timestamp?: string | null;
   activation_timestamp?: string | null;
 }
@@ -89,12 +92,12 @@ export interface TemperatureReading {
 
 export interface LogTemperaturePayload {
   date: string;
-  temperature_1: number;
-  temperature_2: number;
-  temperature_3: number;
+  temperature_1?: number | null;
+  temperature_2?: number | null;
+  temperature_3?: number | null;
   temperature_avg: number;
-  unit: string;
-  notes?: string;
+  unit: 'F' | 'C' | 'Fahrenheit' | 'Celsius';
+  notes?: string | null;
 }
 
 export interface FetchTemperatureParams {
@@ -120,7 +123,9 @@ export interface MoistureReading {
 
 export interface LogMoisturePayload {
   reading_date: string;
-  moisture_avg: number;
+  moisture_1?: number | null;
+  moisture_2?: number | null;
+  moisture_3?: number | null;
   notes?: string | null;
 }
 
@@ -151,8 +156,9 @@ export interface CompostTurn {
 }
 
 export interface LogTurnPayload {
-  date: string;
+  turn_date: string;
   turn_started_at?: string | null;
+  temperature_at_turn?: number | null;
   notes?: string | null;
 }
 

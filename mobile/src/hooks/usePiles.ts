@@ -10,6 +10,7 @@ import {
 } from '@/lib/api';
 import type {
   PileDetails,
+  PileStage,
   CreatePilePayload,
   UpdatePilePayload,
   TemperatureReading,
@@ -75,7 +76,7 @@ export function useUpdatePileStage() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, stage }: { id: string; stage: string }) =>
+    mutationFn: ({ id, stage }: { id: string; stage: PileStage }) =>
       pilesApi.updatePileStage(id, stage),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.piles.detail(variables.id) });

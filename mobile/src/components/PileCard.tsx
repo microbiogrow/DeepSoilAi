@@ -15,7 +15,7 @@ interface PileCardProps {
 }
 
 export function PileCard({ pile, onPress }: PileCardProps) {
-  const lastTurned = pile.last_turned_timestamp || pile.last_turned_at;
+  const lastTurned = pile.last_turn_timestamp || pile.last_turned_at;
   const formattedDate = lastTurned
     ? new Date(lastTurned).toLocaleDateString('en-US', {
         month: 'short',

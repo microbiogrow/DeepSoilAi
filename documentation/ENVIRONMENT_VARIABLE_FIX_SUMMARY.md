@@ -1,4 +1,5 @@
 # Environment Variable Fix - Implementation Summary
+> **Historical/planning document** — reflects the state at time of writing, not current mobile status. Current audit: `docs/mobile-app-plan/CURRENT_STATE.md` and active tracker `docs/mobile-app-plan/PROGRESS.md`.
 
 **Date:** January 2025  
 **Issue Resolved:** Mobile app environment variable loading  
@@ -106,7 +107,7 @@ declare module '@env' {
 
 ### **1. Mobile App Status - CORRECTED ASSESSMENT**
 - **Previous Assessment**: 75% complete, camera integration blocked
-- **Actual Status**: 95% complete, environment configuration blocked
+- **Actual Status (historical 2025 claim)**: 95% complete, environment configuration blocked; current audit says early scaffold
 - **Impact**: This was a configuration issue, not a development issue
 
 ### **2. Project Quality - EXCELLENT**
@@ -160,7 +161,7 @@ declare module '@env' {
 - **Timeline**: 6-8 weeks
 
 ### **Corrected Assessment**
-- **Mobile App**: 95% complete, environment configuration fixed
+- **Mobile App**: historical 95% claim; environment configuration fixed, but contract/runtime gaps remain
 - **Funding Needed**: $15K-$25K
 - **Timeline**: 3-4 weeks
 - **Environment Fix**: ✅ COMPLETED (1 hour)
@@ -207,7 +208,7 @@ cd mobile && npx expo start
 ### **Business Impact**
 - **Development Time Saved**: 1-2 weeks (camera was already done)
 - **Configuration Issue**: Resolved in 1 hour
-- **Project Status**: Upgraded from 75% to 95% complete
+- **Project Status**: historical claim upgraded from 75% to 95% complete; current audit is early scaffold
 - **Funding Required**: Reduced by $10K-$15K
 
 ---
@@ -217,7 +218,7 @@ cd mobile && npx expo start
 ### **What We Accomplished**
 1. **Identified the Real Issue**: Environment variable loading, not camera integration
 2. **Implemented the Fix**: Added dotenv plugin and updated configuration
-3. **Corrected Project Assessment**: Mobile app is 95% complete, not 75%
+3. **Corrected Project Assessment (historical)**: Mobile app was claimed 95% complete, not 75%; current audit says early scaffold
 4. **Reduced Funding Requirements**: From $25K-$40K to $15K-$25K
 5. **Accelerated Timeline**: From 6-8 weeks to 3-4 weeks
 
@@ -235,7 +236,7 @@ cd mobile && npx expo start
 
 ---
 
-**Status**: Environment variable issue ✅ RESOLVED. Mobile app is now 95% complete and ready for backend integration testing. The "camera integration problem" was a misdiagnosis - the camera functionality is already implemented and working.
+**Status (historical 2025)**: Environment variable issue ✅ RESOLVED. Mobile app was claimed 95% complete and ready for backend integration testing. Current audit shows early scaffold with contract gaps; camera/microscopy is not part of the compost MVP.
 
 ---
 

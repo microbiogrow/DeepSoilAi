@@ -2,9 +2,10 @@
  * Piles API client — mirrors DSAI_frontend/src/lib/api/piles.ts pattern.
  */
 
-import { apiGet, apiPost, apiPut, apiDelete } from './client';
+import { apiGet, apiPost, apiPatch, apiDelete } from './client';
 import type {
   PileDetails,
+  PileStage,
   CreatePilePayload,
   UpdatePilePayload,
   TemperatureReading,
@@ -30,15 +31,19 @@ export async function fetchPileDetail(pileId: string): Promise<PileDetails> {
 }
 
 export async function createPile(payload: CreatePilePayload): Promise<PileDetails> {
-  return apiPost<PileDetails>('piles', payload);
+  const data = await apiPost<{ pile: PileDetails } | PileDetails>('piles', payload);
+  if (data && typeof data === 'object' && 'pile' in data && data.pile) {
+    return data.pile;
+  }
+  return data as PileDetails;
 }
 
 export async function updatePile(pileId: string, payload: UpdatePilePayload): Promise<PileDetails> {
-  return apiPut<PileDetails>(`piles/${pileId}`, payload);
+  return apiPatch<PileDetails>(`piles/${pileId}`, payload);
 }
 
-export async function updatePileStage(pileId: string, stage: string): Promise<PileDetails> {
-  return apiPut<PileDetails>(`piles/${pileId}`, { current_stage: stage });
+export async function updatePileStage(pileId: string, stage: PileStage): Promise<PileDetails> {
+  return apiPatch<PileDetails>(`piles/${pileId}`, { current_stage: stage });
 }
 
 export async function deletePile(pileId: string): Promise<void> {
@@ -108,5 +113,12 @@ export async function fetchTurns(pileId: string): Promise<CompostTurn[]> {
 }
 
 export async function logTurn(pileId: string, payload: LogTurnPayload): Promise<CompostTurn> {
-  return apiPost<CompostTurn>(`piles/${pileId}/turns`, payload);
+  const data = await apiPost<{ new_turn: CompostTurn } | CompostTurn>(
+    `piles/${pileId}/turns`,
+    payload,
+  );
+  if (data && typeof data === 'object' && 'new_turn' in data && data.new_turn) {
+    return data.new_turn;
+  }
+  return data as CompostTurn;
 }

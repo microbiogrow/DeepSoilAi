@@ -1,4 +1,5 @@
 # DeepSoil AI Project - Configuration & Versioning Analysis
+> **Historical/planning document** — reflects the state at time of writing, not current mobile status. Current audit: `docs/mobile-app-plan/CURRENT_STATE.md` and active tracker `docs/mobile-app-plan/PROGRESS.md`.
 
 **Date:** September 10, 2025 (Updated)  
 **Original Date:** January 2025  
@@ -11,7 +12,7 @@
 
 This analysis reveals that the DeepSoil AI project has a sophisticated, well-structured configuration and versioning system, but the mobile app is missing a critical piece: environment variable loading configuration. The project uses modern development practices with Docker containerization, Git version control, and comprehensive environment management.
 
-**Key Finding:** The mobile app is 95% complete and functional, but cannot read environment variables from the `.env` file, preventing Supabase connectivity.
+**Key Finding (historical 2025 claim):** The mobile app was described as 95% complete and functional, but could not read environment variables from the `.env` file. Current 2026-11-16 audit shows it is an early scaffold with contract gaps (`docs/mobile-app-plan/CURRENT_STATE.md`).
 
 **Configuration Status:**
 - ✅ **Backend**: Fully configured with environment variables + TypeScript build system optimized
@@ -410,7 +411,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 - **Timeline**: 6-8 weeks
 
 ### **Corrected Assessment**
-- **Mobile App**: 95% complete, environment configuration blocked
+- **Mobile App**: historical 2025 claim of 95% complete; current audit is early scaffold with contract gaps
 - **Funding Needed**: $20K-$30K
 - **Timeline**: 4-6 weeks
 - **Configuration Fix**: 1-2 hours
@@ -437,7 +438,7 @@ The DeepSoil AI project demonstrates **excellent configuration and versioning pr
 - **Easy to fix** (1-2 hours)
 - **Well-documented** (multiple solutions available)
 - **Low risk** (configuration, not development)
-- **Immediately impactful** (unlocks 95% complete mobile app)
+- **Immediately impactful** (historical claim: unlocks 95% complete mobile app; current audit says scaffold)
 
 **Recommendation**: Fix the environment variable loading configuration immediately, then proceed with the remaining 5% of mobile app development. The project's configuration infrastructure is production-ready and demonstrates senior-level development practices.
 

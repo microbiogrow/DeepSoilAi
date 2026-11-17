@@ -1,5 +1,7 @@
 # Staging Environment Setup Checklist
 
+**Status (2026-11-16): not completed.** The Proxmox staging stack was planned but never finished/deployed; `docker-compose.staging.yml` exists and `deploy-staging.yml` is dormant.
+
 This document outlines the steps required to set up and configure the staging environment for DeepSoilAi.
 
 ## I. Prerequisites & Initial Setup
