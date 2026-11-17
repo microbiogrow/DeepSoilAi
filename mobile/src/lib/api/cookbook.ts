@@ -2,12 +2,13 @@
  * Cookbook API client — mirrors DSAI_frontend/src/lib/api/cookbook.ts pattern.
  */
 
-import { apiGet, apiPost } from './client';
+import { apiGet, apiPost, apiPatch } from './client';
 import type {
   CookbookRecipe,
   CookbookRecipeDetail,
   CookbookListParams,
   CreateCookbookRecipePayload,
+  UpdateCookbookRecipePayload,
   PileBuildWithRecipe,
 } from '@/types';
 
@@ -42,6 +43,17 @@ export async function createCookbookRecipe(
   payload: CreateCookbookRecipePayload,
 ): Promise<CookbookRecipe> {
   const data = await apiPost<{ recipe: CookbookRecipe }>('cookbook', payload);
+  return data.recipe;
+}
+
+export async function updateCookbookRecipe(
+  recipeId: string,
+  payload: UpdateCookbookRecipePayload,
+): Promise<CookbookRecipeDetail> {
+  const data = await apiPatch<{ recipe: CookbookRecipeDetail }>(
+    `cookbook/${recipeId}`,
+    payload,
+  );
   return data.recipe;
 }
 

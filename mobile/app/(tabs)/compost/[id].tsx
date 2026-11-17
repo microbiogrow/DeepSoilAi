@@ -17,13 +17,22 @@ import { useCallback, useState } from 'react';
 import { colors, spacing, typography } from '@/theme';
 import {
   usePileDetail,
+  usePileRecipe,
   useTemperatureReadings,
   useMoistureReadings,
   useTurns,
   useUpdatePileStage,
+  useMarkRecipeComplete,
   useDeletePile,
 } from '@/hooks/usePiles';
-import { StageBadge, TemperatureChart, TurnLogItem } from '@/components';
+import {
+  AddIngredientModal,
+  EditPileModal,
+  RecipeSection,
+  StageBadge,
+  TemperatureChart,
+  TurnLogItem,
+} from '@/components';
 import { PILE_STAGE_LABELS, type PileStage } from '@/types';
 
 const STAGE_ORDER: PileStage[] = [
@@ -46,6 +55,8 @@ export default function PileDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
+  const [showAddIngredient, setShowAddIngredient] = useState(false);
 
   const {
     data: pile,
@@ -55,18 +66,21 @@ export default function PileDetailScreen() {
     refetch: refetchPile,
   } = usePileDetail(id);
 
+  const { data: recipe, isLoading: recipeLoading, refetch: refetchRecipe } = usePileRecipe(id);
   const { data: temperatures } = useTemperatureReadings(id);
   const { data: moistures } = useMoistureReadings(id);
   const { data: turns } = useTurns(id);
 
   const updateStage = useUpdatePileStage();
+  const markRecipeComplete = useMarkRecipeComplete();
   const deletePile = useDeletePile();
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await refetchPile();
+    await refetchRecipe();
     setRefreshing(false);
-  }, [refetchPile]);
+  }, [refetchPile, refetchRecipe]);
 
   const handleAdvanceStage = () => {
     if (!pile) return;
@@ -82,6 +96,31 @@ export default function PileDetailScreen() {
           text: 'Advance',
           onPress: () => {
             updateStage.mutate({ id: pile.id, stage: nextStage });
+          },
+        },
+      ],
+    );
+  };
+
+  const handleMarkRecipeComplete = () => {
+    if (!pile) return;
+    Alert.alert(
+      'Mark Recipe Complete',
+      'Mark this pile recipe as complete? You can then activate the pile.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Mark Complete',
+          onPress: () => {
+            markRecipeComplete.mutate(pile.id, {
+              onSuccess: () => Alert.alert('Recipe Complete', 'Recipe marked complete.'),
+              onError: (err) => {
+                Alert.alert(
+                  'Error',
+                  err instanceof Error ? err.message : 'Failed to mark recipe complete',
+                );
+              },
+            });
           },
         },
       ],
@@ -158,6 +197,93 @@ export default function PileDetailScreen() {
         {pile.location ? (
           <Text style={styles.meta}>📍 {pile.location}</Text>
         ) : null}
+      </View>
+
+      {/* ── Recipe ─────────────────────────────────────────── */}
+      <RecipeSection
+        recipe={recipe ?? null}
+        isLoading={recipeLoading}
+        isRecipeComplete={!!pile.is_recipe_complete}
+        onAddIngredient={() => setShowAddIngredient(true)}
+        onMarkComplete={handleMarkRecipeComplete}
+        isMarkingComplete={markRecipeComplete.isPending}
+      />
+
+      {/* ── Actions ───────────────────────────────────────── */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Compost Actions</Text>
+        <View style={styles.actionsRow}>
+          <TouchableOpacity style={styles.actionButton} onPress={() => setShowEdit(true)}>
+            <Text style={styles.actionText}>Edit Details</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => Alert.alert('Log Buildout', 'Buildout logging arrives in Phase 3.')}
+          >
+            <Text style={styles.actionText}>Log Buildout</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => Alert.alert('Activate Pile', 'Activation arrives in Phase 3.')}
+          >
+            <Text style={styles.actionText}>Activate</Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.actionsRow}>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => Alert.alert('Log Temperature', 'Temperature logging arrives in Phase 3.')}
+          >
+            <Text style={styles.actionText}>Log Temp</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => Alert.alert('Log Moisture', 'Moisture logging arrives in Phase 3.')}
+          >
+            <Text style={styles.actionText}>Log Moisture</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => Alert.alert('Log Turn', 'Turn logging arrives in Phase 3.')}
+          >
+            <Text style={styles.actionText}>Log Turn</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* ── Recipe & Milestones ─────────────────────────────── */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Recipe &amp; Milestones</Text>
+        <View style={styles.milestoneRow}>
+          <Text style={styles.milestoneLabel}>Recipe</Text>
+          <Text style={styles.milestoneValue}>
+            {pile.is_recipe_complete ? 'Complete' : 'In progress'}
+          </Text>
+        </View>
+        <View style={styles.milestoneRow}>
+          <Text style={styles.milestoneLabel}>Activated</Text>
+          <Text style={styles.milestoneValue}>
+            {pile.activation_timestamp
+              ? new Date(pile.activation_timestamp).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })
+              : 'Not yet activated'}
+          </Text>
+        </View>
+        <View style={styles.milestoneRow}>
+          <Text style={styles.milestoneLabel}>Buildout</Text>
+          <Text style={styles.milestoneValue}>
+            {pile.buildout_timestamp
+              ? new Date(pile.buildout_timestamp).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })
+              : 'Not yet logged'}
+          </Text>
+        </View>
       </View>
 
       {/* ── Stage Progress ─────────────────────────────────── */}
@@ -281,6 +407,22 @@ export default function PileDetailScreen() {
           </Text>
         </TouchableOpacity>
       </View>
+
+      {showEdit && (
+        <EditPileModal pile={pile} onClose={() => setShowEdit(false)} />
+      )}
+
+      {showAddIngredient && (
+        <AddIngredientModal
+          pileId={pile.id}
+          recipe={recipe ?? null}
+          onClose={() => setShowAddIngredient(false)}
+          onSaved={() => {
+            refetchRecipe();
+            refetchPile();
+          }}
+        />
+      )}
     </ScrollView>
   );
 }
@@ -347,6 +489,45 @@ const styles = StyleSheet.create({
   meta: {
     ...typography.caption,
     color: colors.textMuted,
+  },
+
+  // Actions
+  actionsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  actionButton: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+  },
+  actionText: {
+    ...typography.bodySmall,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+
+  // Milestones
+  milestoneRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: spacing.xs + 2,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.divider,
+  },
+  milestoneLabel: {
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+  },
+  milestoneValue: {
+    ...typography.bodySmall,
+    color: colors.text,
+    fontWeight: '600',
   },
 
   // Card

@@ -17,6 +17,7 @@ export const queryKeys = {
     all: ['piles'] as const,
     list: () => [...queryKeys.piles.all, 'list'] as const,
     detail: (id: string) => [...queryKeys.piles.all, 'detail', id] as const,
+    recipe: (pileId: string) => [...queryKeys.piles.all, 'recipe', pileId] as const,
     temperatures: (pileId: string) => [...queryKeys.piles.all, 'temperatures', pileId] as const,
     moisture: (pileId: string) => [...queryKeys.piles.all, 'moisture', pileId] as const,
     turns: (pileId: string) => [...queryKeys.piles.all, 'turns', pileId] as const,

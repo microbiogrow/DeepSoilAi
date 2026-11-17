@@ -6,11 +6,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   pilesApi,
+  cookbookApi,
   queryKeys,
 } from '@/lib/api';
 import type {
   PileDetails,
   PileStage,
+  CookbookRecipeDetail,
   CreatePilePayload,
   UpdatePilePayload,
   TemperatureReading,
@@ -41,6 +43,20 @@ export function usePileDetail(pileId: string | undefined) {
     queryFn: () => pilesApi.fetchPileDetail(pileId!),
     enabled: !!pileId,
     staleTime: 1000 * 60, // 1 min
+  });
+}
+
+export function usePileRecipe(pileId: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.piles.recipe(pileId!),
+    queryFn: async (): Promise<CookbookRecipeDetail | null> => {
+      if (!pileId) return null;
+      const build = await cookbookApi.fetchBuildByPile(pileId);
+      if (!build?.cookbook_recipe_id) return null;
+      return cookbookApi.fetchCookbookRecipeDetail(build.cookbook_recipe_id);
+    },
+    enabled: !!pileId,
+    staleTime: 1000 * 60,
   });
 }
 
@@ -86,6 +102,19 @@ export function useUpdatePileStage() {
 }
 
 // ── Delete Pile ─────────────────────────────────────────────────────────────
+
+export function useMarkRecipeComplete() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => pilesApi.markRecipeComplete(id),
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.piles.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.piles.recipe(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.piles.list() });
+    },
+  });
+}
 
 export function useDeletePile() {
   const queryClient = useQueryClient();

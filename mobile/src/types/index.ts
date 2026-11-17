@@ -15,8 +15,8 @@ export type {
   CookbookMaterialCategory, CookbookRecipeIngredient, CookbookRecipe,
   PileBuildSummary, WeatherSnapshot, CookbookRecipeDetail,
   PileBuildWithRecipe, CreateCookbookRecipeIngredientPayload,
-  CreateCookbookRecipePayload, CookbookSort, SimilarRecipeSummary,
-  CookbookListParams,
+  CreateCookbookRecipePayload, UpdateCookbookRecipePayload,
+  CookbookSort, SimilarRecipeSummary, CookbookListParams,
 } from './cookbook';
 
 export type { Profile } from './profile';

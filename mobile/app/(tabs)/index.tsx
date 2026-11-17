@@ -90,7 +90,7 @@ export default function DashboardScreen() {
       <View style={styles.actionsGrid}>
         <TouchableOpacity
           style={styles.actionCard}
-          onPress={() => router.push('/(tabs)/compost')}
+          onPress={() => router.push('/(tabs)/compost/create')}
           activeOpacity={0.7}
         >
           <Text style={styles.actionIcon}>🌱</Text>
@@ -98,7 +98,7 @@ export default function DashboardScreen() {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.actionCard}
-          onPress={() => router.push('/(tabs)/garden')}
+          onPress={() => router.push('/(tabs)/garden/create')}
           activeOpacity={0.7}
         >
           <Text style={styles.actionIcon}>🏡</Text>
@@ -114,11 +114,11 @@ export default function DashboardScreen() {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.actionCard}
-          onPress={() => router.push('/(tabs)/compost/create')}
+          onPress={() => router.push('/(tabs)/compost')}
           activeOpacity={0.7}
         >
-          <Text style={styles.actionIcon}>➕</Text>
-          <Text style={styles.actionLabel}>Log Turn</Text>
+          <Text style={styles.actionIcon}>📋</Text>
+          <Text style={styles.actionLabel}>View Piles</Text>
         </TouchableOpacity>
       </View>
 

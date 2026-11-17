@@ -91,6 +91,16 @@ export interface CreateCookbookRecipePayload {
   ingredients: CreateCookbookRecipeIngredientPayload[];
 }
 
+export interface UpdateCookbookRecipePayload {
+  recipe_name?: string;
+  description?: string | null;
+  measurement_unit?: string;
+  target_cn_ratio?: number | null;
+  season_tag?: string[];
+  ingredients?: CreateCookbookRecipeIngredientPayload[];
+  is_archived?: boolean;
+}
+
 export type CookbookSort = 'last_run' | 'success_rate' | 'run_count' | 'updated';
 
 export interface SimilarRecipeSummary {

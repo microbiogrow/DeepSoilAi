@@ -46,6 +46,10 @@ export async function updatePileStage(pileId: string, stage: PileStage): Promise
   return apiPatch<PileDetails>(`piles/${pileId}`, { current_stage: stage });
 }
 
+export async function markRecipeComplete(pileId: string): Promise<void> {
+  await apiPatch<unknown>(`piles/${pileId}/complete-recipe`);
+}
+
 export async function deletePile(pileId: string): Promise<void> {
   await apiDelete(`piles/${pileId}`);
 }

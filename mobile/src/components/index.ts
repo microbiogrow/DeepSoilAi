@@ -4,6 +4,9 @@
 
 export { StageBadge } from './StageBadge';
 export { PileCard } from './PileCard';
+export { EditPileModal } from './EditPileModal';
+export { AddIngredientModal } from './AddIngredientModal';
+export { RecipeSection } from './RecipeSection';
 export { TemperatureChart } from './TemperatureChart';
 export { TurnLogItem } from './TurnLogItem';
 export { ChatBubble } from './ChatBubble';

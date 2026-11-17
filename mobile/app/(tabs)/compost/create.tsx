@@ -47,8 +47,8 @@ export default function CreatePileScreen() {
         location: trimmedLocation,
       },
       {
-        onSuccess: () => {
-          router.back();
+        onSuccess: (pile) => {
+          router.replace(`/(tabs)/compost/${pile.id}`);
         },
         onError: (err) => {
           Alert.alert('Error', err instanceof Error ? err.message : 'Failed to create pile');
