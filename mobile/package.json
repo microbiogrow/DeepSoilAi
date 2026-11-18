@@ -45,6 +45,10 @@
     "typecheck": "tsc --noEmit --incremental false",
     "smoke:contract": "node --test scripts/contract-smoke.mjs",
     "build:preview": "npx eas-cli build --profile preview --platform all",
+    "build:preview:ios": "npx eas-cli build --profile preview --platform ios",
+    "build:preview:android": "npx eas-cli build --profile preview --platform android",
+    "build:android:local": "CI=1 npx expo prebuild --platform android --clean && cd android && ./gradlew assembleRelease",
+    "export:web": "npx expo export --platform web --output-dir dist/web",
     "build:production": "npx eas-cli build --profile production --platform all"
   },
   "private": true

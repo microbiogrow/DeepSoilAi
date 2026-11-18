@@ -1,6 +1,6 @@
 # Mobile App Plan Status (Compost-First)
 
-**Last updated:** 2026-11-17
+**Last updated:** 2026-11-18
 
 The authoritative mobile plan and tracker live in the workspace docs:
 
@@ -21,24 +21,36 @@ Because the workspace root is not a git repo, those files are not committed here
 | 4 — EAS profiles, contract smoke, build/deploy docs | ✅ Committed | `0242b81` |
 | 4 — Verification deps, moisture envelope, docs | ✅ Committed | `f1bf526` |
 
+## Pending changes
+
+- `.github/workflows/mobile-preview.yml` — hybrid Forgejo Android/web + EAS iOS preview workflow.
+- `mobile/package.json` — preview/export scripts.
+- `mobile/docs/BUILD_AND_DEPLOY.md` — hybrid build instructions.
+- `documentation/MOBILE_APP_PLAN_STATUS.md` — status update.
+
 ## Phase 4 status
 
 - `eas.json` with development/preview/production profiles.
-- Package scripts: `typecheck`, `smoke:contract`, `build:preview`, `build:production`.
+- Package scripts: `typecheck`, `smoke:contract`, `build:preview`, `build:preview:ios`, `build:preview:android`, `build:android:local`, `export:web`, `build:production`.
 - `scripts/contract-smoke.mjs` — 7 contract checks, all passing.
-- `docs/BUILD_AND_DEPLOY.md` — env vars, device smoke checklist, EAS beta/production steps.
+- `docs/BUILD_AND_DEPLOY.md` — env vars, device smoke checklist, hybrid Forgejo/EAS preview steps, and production steps.
 - Expo web UI smoke against prod API passed: login, create pile, add first ingredient/recipe, log buildout, log temperature, log moisture, log turn.
 - Local `npx expo export --platform all` succeeded for web, iOS, and Android bundles.
 - Added runtime dependencies found by smoke/build: `react-native-svg`, `react-native-web`, `react-dom`, `expo-linear-gradient`, `react-native-worklets`.
 - Fixed moisture GET envelope: backend returns `{ data, count }`; mobile unwraps `data`.
+- Added hybrid preview path:
+  - `.github/workflows/mobile-preview.yml`: Forgejo checks/web export + Android APK.
+  - EAS iOS preview job when `EXPO_TOKEN` is configured.
+  - Android local build script and iOS-specific EAS script.
 
 ## Current gaps
 
+- Forgejo workflow has not yet been run to produce web/Android artifacts.
+- EAS iOS preview has not yet been run; requires `EXPO_TOKEN`, EAS project ID, and iOS credentials.
 - Native iOS/Android device smoke is still pending (no simulator/device available).
-- Preview/production EAS build verification is still pending; EAS is blocked by missing Expo login/project credentials.
 - Alerts panel, safety report, and cookbook browsing UI are not built.
 - Garden, samples, Xylo, camera/microscopy, offline, and notifications remain deferred.
 
 ## Next
 
-User supplies Expo/EAS login or `EXPO_TOKEN` plus project ID for preview/production build; native device smoke when a simulator/device is available. Then close Phase 4.
+Configure Forgejo secrets and run `mobile-preview.yml`; configure Expo/EAS `EXPO_TOKEN` and project ID for iOS preview; then do native device smoke. Close Phase 4 after artifacts are installed and tested.

@@ -4,7 +4,7 @@
 
 ## Required environment variables
 
-Set these in EAS project env or local `.env`:
+Set these in Forgejo Actions secrets, EAS project env, or local `.env`:
 
 - `EXPO_PUBLIC_API_URL` — backend API root, without `/api` (e.g. `https://api.deepsoil.ai` or `https://www.deepsoil.ai`)
 - `EXPO_PUBLIC_SUPABASE_URL`
@@ -38,17 +38,43 @@ Device smoke checklist:
 - `npm run smoke:contract` passed 7/7.
 - Expo web UI smoke against prod API passed: login, create pile, add first ingredient/recipe, log buildout, log temperature, log moisture, log turn.
 - `npx expo export --platform all` produced web + iOS + Android bundles.
-- Native device smoke and EAS preview/production builds are still pending. EAS requires `eas login` or `EXPO_TOKEN` plus an EAS project ID.
+- Native device smoke and build executions are still pending. Forgejo workflow and EAS iOS preview require configured secrets/credentials.
 
-## Beta / preview builds
+## Hybrid preview path (Forgejo Android/web + EAS iOS)
+
+Forgejo Actions workflow: `.github/workflows/mobile-preview.yml`
+
+Required Forgejo secrets:
+
+- `EXPO_PUBLIC_API_URL` (optional default: `https://api.deepsoil.ai`)
+- `EXPO_PUBLIC_SUPABASE_URL` (optional default: `https://ddsrypwylgrutelawafo.supabase.co`)
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+- `EXPO_TOKEN` for the iOS EAS job
+
+What the workflow does:
+
+- Runs typecheck and contract smoke.
+- Exports the web app and uploads `mobile-web-export`.
+- Builds the Android preview APK locally on the Linux Forgejo runner and uploads `android-preview-apk`.
+- Runs the iOS preview through EAS cloud and prints the EAS build URL. If `EXPO_TOKEN` is missing, the iOS job is skipped.
+
+Android preview APK:
 
 ```bash
 cd mobile
-npm run build:preview
+npm run build:android:local
 ```
 
-- iOS: use the EAS/TestFlight build link.
-- Android: use the EAS APK/internal distribution link.
+This local script requires JDK 17 and Android SDK; the Forgejo job installs those. Or let Forgejo build it via `mobile-preview.yml`. Install the uploaded APK on an Android device.
+
+iOS preview via EAS:
+
+```bash
+cd mobile
+npm run build:preview:ios
+```
+
+Configure the EAS project ID and iOS credentials first. This is an **internal ad hoc build**, not TestFlight. Registered iPhone UDIDs must be added with `eas device:create` before the build. Use the EAS build link to install on a registered device.
 
 ## Production builds
 
@@ -57,7 +83,7 @@ cd mobile
 npm run build:production
 ```
 
-`eas.json` has `development`, `preview`, and `production` profiles. Configure the EAS project ID/credentials before the first build.
+`eas.json` has `development`, `preview`, and `production` profiles. Configure the EAS project ID/credentials before the first build. Production/TestFlight distribution uses EAS `production` plus `eas submit`.
 
 ## Notes
 
