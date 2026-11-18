@@ -44,7 +44,7 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
   isOpen,
   onClose,
   slideId,
-  sampleId,
+  sampleId: _sampleId,
   currentGridPosition,
   onGridPositionSelect,
   media,
@@ -55,7 +55,7 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
   const [gridMediaStats, setGridMediaStats] = useState<GridMediaStats>({});
   const [selectedGridPosition, setSelectedGridPosition] = useState<string | null>(null);
   const [selectedGridMedia, setSelectedGridMedia] = useState<MediaFile[]>([]);
-  const [isLoadingMedia, setIsLoadingMedia] = useState(false);
+  const [isLoadingMedia] = useState(false);
   // Default to gallery view for browse mode; keep grid for navigation mode
   const [viewMode, setViewMode] = useState<'grid' | 'gallery'>(mode === 'browse' ? 'gallery' : 'grid');
   const [fullScreenMedia, setFullScreenMedia] = useState<MediaFile | null>(null);
@@ -114,6 +114,30 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
   const formatFileSize = (bytes: number): string => {
     const mb = bytes / (1024 * 1024);
     return `${mb.toFixed(1)} MB`;
+  };
+
+  const exportMedia = async (mediaItem: MediaFile) => {
+    try {
+      const result = await window.electronAPI.showSaveDialog({
+        title: 'Export Media',
+        defaultPath: mediaItem.filename,
+        filters: [
+          { name: 'All Files', extensions: ['*'] },
+        ],
+      });
+
+      if (result.canceled || !result.filePath) return;
+
+      const success = await window.electronAPI.copyFile(mediaItem.filePath, result.filePath);
+      if (success) {
+        alert(`Media exported to ${result.filePath}`);
+      } else {
+        alert('Failed to export media');
+      }
+    } catch (error) {
+      console.error('Failed to export media:', error);
+      alert('Failed to export media');
+    }
   };
 
   const formatTimestamp = (timestamp: string): string => {
@@ -428,9 +452,7 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
                           👁️ View
                         </button>
                         <button 
-                          onClick={() => {
-                            console.log('Export media:', mediaItem.filename);
-                          }}
+                          onClick={() => exportMedia(mediaItem)}
                           className="px-3 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
                         >
                           📥 Export

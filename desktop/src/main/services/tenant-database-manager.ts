@@ -245,6 +245,16 @@ export class TenantDatabaseManager implements DatabaseServiceInterface {
     return svc.getMediaForSlide(sampleId, slideId);
   }
 
+  async getMediaFile(id: string): Promise<any | null> {
+    const svc = this.getOrCreateService();
+    return svc.getMediaFile(id);
+  }
+
+  async deleteMediaFile(id: string): Promise<boolean> {
+    const svc = this.getOrCreateService();
+    return svc.deleteMediaFile(id);
+  }
+
   async createOrganismAnnotation(annotation: any): Promise<any> {
     const svc = this.getOrCreateService();
     return svc.createOrganismAnnotation(annotation);

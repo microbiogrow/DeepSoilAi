@@ -175,6 +175,13 @@ export default class MockDatabaseService implements DatabaseServiceInterface {
     return this.media.find(m => m.id === id) || null;
   }
 
+  async deleteMediaFile(id: string): Promise<boolean> {
+    const index = this.media.findIndex(m => m.id === id);
+    if (index === -1) return false;
+    this.media.splice(index, 1);
+    return true;
+  }
+
   // New metadata methods (mocked)
   async createOrganismAnnotation(annotation: any): Promise<any> {
     console.warn('Database features disabled in this build');

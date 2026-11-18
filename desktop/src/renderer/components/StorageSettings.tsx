@@ -139,7 +139,7 @@ const StorageSettings: React.FC = () => {
   };
 
   const handleCleanupStorage = async () => {
-    if (!confirm('This will delete all media files and reset storage statistics. This action cannot be undone. Continue?')) {
+    if (!confirm('This will delete temporary storage files. Media files are preserved. Continue?')) {
       return;
     }
 

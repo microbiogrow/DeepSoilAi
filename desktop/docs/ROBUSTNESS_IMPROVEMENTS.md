@@ -238,3 +238,20 @@ metadata: {
 **Status**: **ROBUSTNESS IMPROVEMENTS COMPLETE** ✅  
 **Next Phase**: Implementation of actual file operations  
 **Team**: Excellent work on making the code production-ready! 🚀
+
+---
+
+## 2026-11-18 Update: Placeholders Replaced
+
+Several placeholder/TODO operations from this document are now implemented:
+
+- `deleteMediaFile` validates containment and deletes the file plus its DB media record.
+- `getStorageStats` recursively counts real files and size.
+- `cleanupStorage` removes temporary storage files.
+- `exportSampleData` copies media files and writes a manifest.
+- `media:export-sample` now uses the real export path.
+- `EnhancedGridModal` export saves a real file.
+- Cloud signed-download is implemented via `cloud:download-file`.
+- IPC/preload contract gaps were closed.
+
+See `documentation/DESKTOP_HARDENING_2026-11-18.md` for the full record.

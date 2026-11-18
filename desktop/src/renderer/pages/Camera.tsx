@@ -1135,11 +1135,22 @@ const Camera: React.FC = () => {
       }
     }
 
-    const loadAllSamples = async () => {
-      const samples = await window.electronAPI.getSamples(authUserId);
+    const loadAllSamples = async (userId: string) => {
+      const samples = await window.electronAPI.getSamples(userId);
       setAllSamples(samples.map(s => ({ id: s.id, name: s.name })));
     };
-    loadAllSamples();
+
+    (async () => {
+      let userId = 'user-123';
+      try {
+        const result = await window.electronAPI.getAuthUserId();
+        if (result?.userId) {
+          userId = result.userId;
+          setAuthUserId(userId);
+        }
+      } catch { /* fallback */ }
+      await loadAllSamples(userId);
+    })();
   }, []);
 
   const loadSampleContext = async (sampleId: string | undefined, slideId: string | null, gridPosition: string | null) => {

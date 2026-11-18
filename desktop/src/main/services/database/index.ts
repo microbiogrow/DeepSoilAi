@@ -183,6 +183,14 @@ export class DatabaseService {
     return Promise.resolve(this.mediaRepo.getRecent(limit));
   }
 
+  async deleteMediaFile(id: string): Promise<boolean> {
+    return Promise.resolve(this.mediaRepo.deleteById(id));
+  }
+
+  async deleteMediaByFilePath(filePath: string): Promise<number> {
+    return Promise.resolve(this.mediaRepo.deleteByFilePath(filePath));
+  }
+
   // ─── Analysis ───────────────────────────────────────
 
   async createAnalysis(data: Analysis): Promise<Analysis> {

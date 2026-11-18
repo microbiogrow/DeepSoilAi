@@ -22,6 +22,8 @@ export interface DatabaseServiceInterface {
   createMediaFile(mediaFile: any): Promise<any>;
   getMediaForGridPosition(sampleId: string, slideId: string, gridPosition: string): Promise<any[]>;
   getMediaForSlide(sampleId: string, slideId: string): Promise<any[]>;
+  getMediaFile(id: string): Promise<any | null>;
+  deleteMediaFile(id: string): Promise<boolean>;
   // New metadata methods
   createOrganismAnnotation(annotation: any): Promise<any>;
   getOrganismsForMedia(mediaId: string): Promise<any[]>;

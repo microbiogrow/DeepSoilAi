@@ -34,7 +34,6 @@ const Dashboard: React.FC = () => {
   const [hoveredAction, setHoveredAction] = useState<null | 'camera' | 'new_sample' | 'view_samples'>(null);
   const [equipment, setEquipment] = useState<CurrentEquipment>({});
   const [editingEq, setEditingEq] = useState(false);
-  const [authUserId, setAuthUserId] = useState<string>('user-123');
   const [eqForm, setEqForm] = useState<CurrentEquipment>({ objectives: [{}] });
   const has40xObjective = (objs: NonNullable<CurrentEquipment['objectives']>) => {
     try {
@@ -168,14 +167,15 @@ const Dashboard: React.FC = () => {
 
   // Load dashboard statistics
   useEffect(() => {
-    // Resolve auth user ID
+    // Resolve auth user ID first, then load stats for that user
     (async () => {
+      let userId = 'user-123';
       try {
         const result = await window.electronAPI.getAuthUserId();
-        if (result?.userId) setAuthUserId(result.userId);
+        if (result?.userId) userId = result.userId;
       } catch { /* fallback */ }
+      await loadDashboardStats(userId);
     })();
-    loadDashboardStats();
     // Load current equipment
     (async () => {
       try {
@@ -211,17 +211,28 @@ const Dashboard: React.FC = () => {
     };
   }, []);
 
-  const loadDashboardStats = async () => {
+  const loadDashboardStats = async (userId: string) => {
     try {
       setLoading(true);
       
       // Get samples count
-      const samples = await window.electronAPI.getSamples(authUserId);
+      const samples = await window.electronAPI.getSamples(userId);
       
-      // Count images and videos from captures directory
-      // For now, we'll estimate based on file patterns
-      const imagesCaptured = samples.length * 2; // Mock: 2 images per sample
-      const videosRecorded = samples.length; // Mock: 1 video per sample
+      // Count real media from database-backed slide records
+      let imagesCaptured = 0;
+      let videosRecorded = 0;
+      for (const sample of samples) {
+        try {
+          const slides = await window.electronAPI.getSlides(sample.id);
+          for (const slide of slides) {
+            const media = await window.electronAPI.getMediaForSlide(sample.id, slide.id);
+            imagesCaptured += media.filter((m: any) => m.fileType === 'image').length;
+            videosRecorded += media.filter((m: any) => m.fileType === 'video').length;
+          }
+        } catch (err) {
+          console.warn('Failed to load media counts for sample:', sample.id, err);
+        }
+      }
       
       // Create recent activity from samples
       const recentActivity = samples.slice(0, 5).map(sample => ({

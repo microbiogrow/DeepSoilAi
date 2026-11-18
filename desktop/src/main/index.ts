@@ -33,6 +33,7 @@ import {
   detectMimeType,
   buildCloudMediaPath,
   performCloudUpload,
+  performCloudDownload,
   linkUploadedMedia,
 } from './cloud-upload.js';
 import { SampleCloudClient, setSampleCloudAuthState } from './sample-cloud-client.js';
@@ -41,6 +42,19 @@ import { setupSecurity } from './security.js';
 import { CameraUtilityBridge } from './services/camera/CameraUtilityBridge.js';
 import { registerCameraIpcHandlers } from './ipc/camera.js';
 import { classifyOutbox } from './ipc/outbox-utils.js';
+
+// Register the custom media scheme before app readiness/privilege setup.
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'media',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+    },
+  },
+]);
 
 // Create single, shared instances of our services
 const storageService = new StorageService();
@@ -141,7 +155,7 @@ function refreshCloudSyncAuthState(): void {
 function broadcastApiKeyState(status: 'resolved' | 'applied' | 'cleared'): void {
   BrowserWindow.getAllWindows().forEach((win) => {
     try {
-      win.webContents.send('apikey:state', { status });
+      win.webContents.send('apikey:state', { status, identity: API_KEY_IDENTITY });
     } catch { /* window may be closing */ }
   });
 }
@@ -162,6 +176,10 @@ function resolveActiveUserId(): string|null {
  * Called after api:set-key to populate API_KEY_IDENTITY so sync can run.
  */
 async function resolveMainIdentity(): Promise<void> {
+  if (!API_KEY) {
+    API_KEY_IDENTITY = null;
+    return;
+  }
   try {
     const base = resolveApiBase().replace(/\/$/, '');
     const headers: Record<string, string> = {
@@ -180,6 +198,8 @@ async function resolveMainIdentity(): Promise<void> {
       clearTimeout(timeout);
       if (!resp.ok) {
         console.warn('[main] identity resolution failed:', resp.status);
+        API_KEY_IDENTITY = null;
+        broadcastApiKeyState('cleared');
         return;
       }
       const body = await resp.json();
@@ -301,12 +321,6 @@ function createWindow(): void {
   if (process.env.NODE_ENV === 'production') {
     autoUpdaterService = new AutoUpdaterService(mainWindow);
     console.log('✅ Auto-updater service initialized');
-    
-    // Register update status handler at the app level as well
-    // This provides a fallback if the service handler is not called
-    ipcMain.handle('get-update-status', () => {
-      return { updateAvailable: false, updateDownloaded: false };
-    });
   } else {
     // In development mode, provide mock handlers for updates
     ipcMain.handle('get-update-status', () => {
@@ -388,6 +402,38 @@ function initializeApp(): void {
       }
     }
 
+    await fileSystemService.init();
+
+    // Register a custom protocol to securely serve media files.
+    // This allows a strict CSP while still loading local resources.
+    protocol.registerFileProtocol('media', (request, callback) => {
+      const mediaDir = path.resolve(app.getPath('userData'), 'media');
+      const rawPath = request.url.startsWith('media://')
+        ? request.url.slice('media://'.length)
+        : request.url.slice('media:'.length);
+
+      let decodedPath: string;
+      try {
+        decodedPath = decodeURIComponent(rawPath);
+      } catch {
+        return callback({ error: -6 });
+      }
+
+      const absolutePath = path.resolve(mediaDir, decodedPath);
+      const relativePath = path.relative(mediaDir, absolutePath);
+
+      if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+        console.error('❌ Security violation: Attempted to access file outside of media directory:', absolutePath);
+        return callback({ error: -6 });
+      }
+
+      callback({ path: absolutePath });
+    });
+
+    setupContentSecurityPolicy();
+    setupIpcHandlers();
+    setupSecurity();
+
     createWindow();
     // Verify persistence after window creation for visibility into DB state
     verifyPersistenceOnStartup();
@@ -437,28 +483,6 @@ function initializeApp(): void {
     console.log('✅ Camera IPC handlers registered');
     
     console.log('🎉 All services initialized successfully');
-    
-    // Register a custom protocol to securely serve media files
-    // This allows us to use a strict CSP while still loading local resources
-    protocol.registerFileProtocol('media', (request, callback) => {
-      const url = request.url.substr(8); // Strip away the 'media://'
-      const decodedPath = decodeURI(url);
-      const absolutePath = path.normalize(path.join(app.getPath('userData'), 'media', decodedPath));
-      
-      // Ensure the path is within the allowed media directory to prevent directory traversal attacks
-      const mediaDir = path.normalize(path.join(app.getPath('userData'), 'media'));
-      if (!absolutePath.startsWith(mediaDir)) {
-        console.error('❌ Security violation: Attempted to access file outside of media directory:', absolutePath);
-        return callback({ error: -6 }); // -6 corresponds to FILE_NOT_FOUND
-      }
-      
-      callback({ path: absolutePath });
-    });
-
-    // Set up content security policy now that the app is ready
-    setupContentSecurityPolicy();
-    setupIpcHandlers();
-    setupSecurity();
 
     // On macOS, re-create window when dock icon is clicked
     app.on('activate', () => {
@@ -1103,9 +1127,16 @@ function setupIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle('filesystem:delete-media', async (event, filePath) => {
+  ipcMain.handle('filesystem:delete-media', async (event, mediaId) => {
     try {
-      return await fileSystemService.deleteMediaFile(filePath);
+      const media = await databaseService.getMediaFile(mediaId);
+      if (!media) return false;
+
+      const deleted = await fileSystemService.deleteMediaFile(media.filePath);
+      if (deleted) {
+        await databaseService.deleteMediaFile(mediaId);
+      }
+      return deleted;
     } catch (error) {
       console.error('Error deleting media file:', error);
       throw error;
@@ -1562,6 +1593,17 @@ function setupIpcHandlers(): void {
     return { userId };
   });
 
+  // Legacy token bridge — kept for renderer compatibility, but API key auth is primary.
+  ipcMain.handle('auth:set-token', async (_event, token?: string) => {
+    AUTH_TOKEN = (token || '').trim() || null;
+    refreshCloudSyncAuthState();
+    return { ok: true };
+  });
+
+  ipcMain.handle('auth:get-token', async () => {
+    return { token: AUTH_TOKEN };
+  });
+
   // Token refresh — deprecated, always returns error since we removed JWT
   ipcMain.handle('auth:refresh-token', async () => {
     return { ok: false, error: 'JWT auth removed — use API key only' };
@@ -1688,9 +1730,11 @@ function setupIpcHandlers(): void {
       if (!value) return { ok: false, error: 'Empty key' };
       await keytar.setPassword(KEYTAR_SERVICE, 'api-key', value);
       API_KEY = value;
+      API_KEY_IDENTITY = null;
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
       broadcastApiKeyState('applied');
+      resolveMainIdentity().catch(err => console.warn('[main] background identity resolution failed:', err));
       console.log('🔐 API key stored in Keychain and applied');
       return { ok: true };
     } catch (error) {
@@ -1704,6 +1748,8 @@ function setupIpcHandlers(): void {
       if (!keytar) return { ok: false, error: 'Keytar not available' };
       await keytar.deletePassword(KEYTAR_SERVICE, 'api-key');
       API_KEY = null;
+      API_KEY_IDENTITY = null;
+      AUTH_TOKEN = null;
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
       broadcastApiKeyState('cleared');
@@ -2171,6 +2217,7 @@ function setupIpcHandlers(): void {
   ipcMain.handle('api:set-key', async (_event, apiKey: string) => {
     try {
       API_KEY = (apiKey || '').trim() || null;
+      API_KEY_IDENTITY = null;
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
       broadcastApiKeyState('applied');
@@ -2197,7 +2244,17 @@ function setupIpcHandlers(): void {
   ipcMain.handle('api:fetch', async (_event, path: string, options?: { method?: string; headers?: Record<string,string>; body?: string; farmId?: string }) => {
     try {
       const base = resolveApiBase().replace(/\/$/, '');
-      const url = path.startsWith('http') ? path : `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+      const baseUrl = new URL(base);
+      let url: string;
+      if (path.startsWith('http')) {
+        const requestedUrl = new URL(path);
+        if (requestedUrl.origin !== baseUrl.origin) {
+          return { ok: false, status: 0, error: 'API fetch path must stay on the configured API host', auth: 'none' };
+        }
+        url = requestedUrl.toString();
+      } else {
+        url = `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+      }
       const headers: Record<string,string> = {
         'Content-Type': 'application/json',
         ...(options?.headers || {})
@@ -2229,7 +2286,8 @@ function setupIpcHandlers(): void {
         const resp = await fetch(url, {
           method: options?.method || 'GET',
           headers,
-          body: options?.body
+          body: options?.body,
+          signal: AbortSignal.timeout(20000)
         });
         const contentType = resp.headers.get('content-type') || '';
         const body = contentType.includes('application/json') ? await resp.json().catch(() => null) : await resp.text();
@@ -2246,7 +2304,8 @@ function setupIpcHandlers(): void {
         const resp = await fetch(url, {
           method: options?.method || 'GET',
           headers,
-          body: options?.body
+          body: options?.body,
+          signal: AbortSignal.timeout(20000)
         });
         const contentType = resp.headers.get('content-type') || '';
         const body = contentType.includes('application/json') ? await resp.json().catch(() => null) : await resp.text();
@@ -2262,7 +2321,8 @@ function setupIpcHandlers(): void {
           const retryResp = await fetch(url, {
             method: options?.method || 'GET',
             headers,
-            body: options?.body
+            body: options?.body,
+          signal: AbortSignal.timeout(20000)
           });
           const retryContentType = retryResp.headers.get('content-type') || '';
           const retryBody = retryContentType.includes('application/json') ? await retryResp.json().catch(() => null) : await retryResp.text();
@@ -2296,7 +2356,8 @@ function setupIpcHandlers(): void {
       const resp = await fetch(url, {
         method: options?.method || 'GET',
         headers,
-        body: options?.body
+        body: options?.body,
+          signal: AbortSignal.timeout(20000)
       });
       const contentType = resp.headers.get('content-type') || '';
       let body = contentType.includes('application/json') ? await resp.json().catch(() => null) : await resp.text();
@@ -2312,7 +2373,8 @@ function setupIpcHandlers(): void {
         const retryResp = await fetch(url, {
           method: options?.method || 'GET',
           headers,
-          body: options?.body
+          body: options?.body,
+          signal: AbortSignal.timeout(20000)
         });
         const retryCT = retryResp.headers.get('content-type') || '';
         body = retryCT.includes('application/json') ? await retryResp.json().catch(() => null) : await retryResp.text();
@@ -2332,6 +2394,9 @@ function setupIpcHandlers(): void {
       const { bucket, path: destPath, filePath } = params || ({} as any);
       if (!bucket || !destPath || !filePath) {
         return { ok: false, error: 'Missing bucket, path or filePath' };
+      }
+      if (!fileSystemService.isInsideMediaDirectory(filePath)) {
+        return { ok: false, error: 'filePath must be inside the media directory' };
       }
       const fileStat = await fs.promises.stat(filePath);
       const expectedSizeBytes = Math.max(0, Number(fileStat.size || 0));
@@ -2404,6 +2469,23 @@ function setupIpcHandlers(): void {
       } catch (err) {
         return { ok: false, error: (err as Error).message };
       }
+    } catch (error) {
+      return { ok: false, error: (error as Error).message };
+    }
+  });
+
+  // Cloud storage: download an object via signed URL into the media directory
+  ipcMain.handle('cloud:download-file', async (_event, params: { bucket: string; path: string; destinationPath: string; farmId?: string }) => {
+    try {
+      const { bucket, path: objectPath, destinationPath, farmId } = params || ({} as any);
+      if (!bucket || !objectPath || !destinationPath) {
+        return { ok: false, error: 'Missing bucket, path or destinationPath' };
+      }
+      if (!fileSystemService.isInsideMediaDirectory(destinationPath)) {
+        return { ok: false, error: 'destinationPath must be inside the media directory' };
+      }
+      const farmKey = farmId ? FarmConnections.getConnection(farmId)?.apiKey || undefined : undefined;
+      return await performCloudDownload(bucket, objectPath, destinationPath, farmKey);
     } catch (error) {
       return { ok: false, error: (error as Error).message };
     }
@@ -2485,7 +2567,7 @@ function setupIpcHandlers(): void {
   // ── Media Export ─────────────────────────────────────────────
   ipcMain.handle('media:export-sample', async (event, sampleId, exportDir) => {
     try {
-      return await mediaCaptureService.exportSampleMedia(sampleId, exportDir);
+      return await fileSystemService.exportSampleData(sampleId, exportDir);
     } catch (error) {
       console.error('Error exporting sample media:', error);
       throw error;
@@ -2498,7 +2580,7 @@ function setupIpcHandlers(): void {
     try {
       // Return combined settings from all services
       return {
-        camera: await cameraService.getSettings(),
+        camera: cameraService ? await cameraService.getSettings() : {},
         storage: await storageService.getConfiguration(),
         // Add more service settings as needed
       };

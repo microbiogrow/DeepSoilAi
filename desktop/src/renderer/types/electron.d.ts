@@ -49,6 +49,7 @@ interface ElectronAPIBridge {
   // Camera operations
   getAvailableCameras: () => Promise<any[]>;
   getCameraDiagnostics: () => Promise<Array<{ name: string; loaded: boolean; deviceCount: number; error?: string }>>;
+  getUSBDeviceInventory: () => Promise<{ devices: any[]; timestamp: number; platform: string }>;
   connectCamera: (cameraId: string) => Promise<void>;
   disconnectCamera: () => Promise<void>;
   startCameraPreview: () => Promise<void>;
@@ -110,10 +111,11 @@ interface ElectronAPIBridge {
   // File system operations
   saveMediaFile: (sourcePath: string, params: any) => Promise<any>;
   getSampleMedia: (sampleId: string) => Promise<any[]>;
-  deleteMediaFile: (filePath: string) => Promise<boolean>;
+  deleteMediaFile: (mediaId: string) => Promise<boolean>;
   getStorageStats: () => Promise<any>;
   exportSampleData: (sampleId: string, exportPath: string) => Promise<boolean>;
   importMediaFiles: (sourcePaths: string[], params: any) => Promise<any[]>;
+  copyFile: (sourcePath: string, destinationPath: string) => Promise<boolean>;
   
   // File system operations (to be implemented)
   openFile: () => Promise<any>;
@@ -140,6 +142,7 @@ interface ElectronAPIBridge {
   onCameraUpdate: (callback: (data: any) => void) => void;
   onCameraFrame: (callback: (event: any, frameData: any) => void) => void;
   onSampleUpdate: (callback: (data: any) => void) => void;
+  onSlideUpdate: (callback: (data: any) => void) => void;
   onMediaUpdate: (callback: (data: any) => void) => void;
   removeAllListeners: (channel: string) => void;
 
@@ -163,6 +166,10 @@ interface ElectronAPIBridge {
   saveCredentials: (email: string, password: string) => Promise<void>;
   deleteCredentials: (email?: string) => Promise<void>;
   onAuthState: (callback: (info: { status: 'signed-in' | 'signed-out'; token?: string | null }) => void) => (() => void) | void;
+  onAccountSwitched: (callback: (info: { previousEmail: string; currentEmail: string; message: string }) => void) => (() => void) | void;
+  onAuthRequired: (callback: () => void) => (() => void) | void;
+  onOAuthCallback: (callback: (url: string) => void) => (() => void) | void;
+  getSupabaseUser: (token?: string) => Promise<any>;
   
   // Lab workflow operations
   setActiveLab: (labId: string) => Promise<any>;
@@ -185,8 +192,12 @@ interface ElectronAPIBridge {
   apiFetch: (path: string, options?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<any>;
 
   // Cloud operations
-  uploadCloudFile: (params: { bucket: string; path: string; filePath: string }) => Promise<any>;
+  uploadCloudFile: (bucket: string, path: string, filePath: string) => Promise<any>;
   uploadMediaById: (mediaId: string) => Promise<any>;
+  downloadCloudFile: (bucket: string, path: string, destinationPath: string, farmId?: string) => Promise<any>;
+  cloudGet: (path: string, options?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<any>;
+  syncNow: () => Promise<any>;
+  labClaimSample: (sampleId: string) => Promise<any>;
   openExternalUrl: (url: string) => Promise<void>;
 }
 

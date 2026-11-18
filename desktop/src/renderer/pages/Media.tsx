@@ -7,11 +7,17 @@ import MicroscopeSettingsPanel from '../components/MicroscopeSettingsPanel';
 interface MediaFile {
   id: string;
   filename: string;
-  filepath: string;
-  type: 'image' | 'video';
-  size: number;
-  created_at: string;
-  sample_id?: string;
+  filePath: string;
+  fileType: 'image' | 'video';
+  fileSize: number;
+  timestamp: string;
+  created_at?: string;
+  sampleId: string;
+  slideId: string;
+  gridPosition: string;
+  depthLevel: number;
+  mediaNumber: number;
+  organisms?: string[];
 }
 
 interface StorageStats {
@@ -34,20 +40,20 @@ const Media: React.FC = () => {
   const [slides, setSlides] = useState<any[]>([]);
   const [showGridModal, setShowGridModal] = useState(false);
   const [expandedMedia, setExpandedMedia] = useState<Record<string, boolean>>({});
-  const [annotationsByMediaId, setAnnotationsByMediaId] = useState<Record<string, any[]>>({});
-  const [settingsByMediaId, setSettingsByMediaId] = useState<Record<string, any>>({});
-  const [authUserId, setAuthUserId] = useState<string>('user-123');
 
-  // Load storage statistics and sample list
+  const [settingsByMediaId, setSettingsByMediaId] = useState<Record<string, any>>({});
+
+
+  // Load storage statistics and sample list after resolving identity
   useEffect(() => {
     loadStorageStats();
-    loadSamples();
-    // Resolve auth user ID
     (async () => {
+      let userId = 'user-123';
       try {
         const result = await window.electronAPI.getAuthUserId();
-        if (result?.userId) setAuthUserId(result.userId);
+        if (result?.userId) userId = result.userId;
       } catch { /* fallback */ }
+      await loadSamples(userId);
     })();
   }, []);
 
@@ -62,10 +68,10 @@ const Media: React.FC = () => {
     }
   }, [selectedSample]);
 
-  // Load media files when slide changes
+  // Load media files for the selected slide
   useEffect(() => {
     if (selectedSample && selectedSlide) {
-      loadSampleMedia(selectedSample);
+      loadSampleMedia(selectedSample, selectedSlide);
     } else {
       setMediaFiles([]);
     }
@@ -81,9 +87,9 @@ const Media: React.FC = () => {
     }
   };
 
-  const loadSamples = async () => {
+  const loadSamples = async (userId: string) => {
     try {
-      const samplesData = await window.electronAPI.getSamples(authUserId);
+      const samplesData = await window.electronAPI.getSamples(userId);
       setSamples(samplesData);
     } catch (err) {
       console.error('Error loading samples:', err);
@@ -103,14 +109,14 @@ const Media: React.FC = () => {
     }
   };
 
-  const loadSampleMedia = async (sampleId: string) => {
+  const loadSampleMedia = async (sampleId: string, slideId: string) => {
     try {
       setLoading(true);
-      const media = await window.electronAPI.getSampleMedia(sampleId);
+      const media = await window.electronAPI.getMediaForSlide(sampleId, slideId);
       setMediaFiles(media);
       // Reset expanded and metadata caches on sample change
       setExpandedMedia({});
-      setAnnotationsByMediaId({});
+
       setSettingsByMediaId({});
     } catch (err) {
       console.error('Error loading sample media:', err);
@@ -125,9 +131,7 @@ const Media: React.FC = () => {
     setExpandedMedia(prev => ({ ...prev, [fileId]: nextExpanded }));
     if (nextExpanded) {
       try {
-        const anns = await window.electronAPI.getOrganismsForMedia(fileId);
         const sets = await window.electronAPI.getMicroscopeSettingsForMedia(fileId);
-        setAnnotationsByMediaId(prev => ({ ...prev, [fileId]: anns || [] }));
         if (sets) setSettingsByMediaId(prev => ({ ...prev, [fileId]: sets }));
       } catch (err) {
         console.warn('Failed to load media metadata:', err);
@@ -135,17 +139,15 @@ const Media: React.FC = () => {
     }
   };
 
-  const handleDeleteMedia = async (filePath: string) => {
+  const handleDeleteMedia = async (mediaId: string) => {
     if (window.confirm('Are you sure you want to delete this media file?')) {
       try {
-        const success = await window.electronAPI.deleteMediaFile(filePath);
+        const success = await window.electronAPI.deleteMediaFile(mediaId);
         if (success) {
-          // Reload media files
-          if (selectedSample) {
-            loadSampleMedia(selectedSample);
+          if (selectedSample && selectedSlide) {
+            await loadSampleMedia(selectedSample, selectedSlide);
           }
-          // Reload storage stats
-          loadStorageStats();
+          await loadStorageStats();
         }
       } catch (err) {
         console.error('Error deleting media file:', err);
@@ -183,12 +185,12 @@ const Media: React.FC = () => {
         return;
       }
       
-      if (selectedSample) {
-        const exportDir = result.filePaths[0];
-        if (exportDir) {
-          const exportResult = await window.electronAPI.getSampleMedia(selectedSample);
-          console.log('Export result:', exportResult);
-        }
+      const exportDir = result.filePaths[0];
+      const exportResult = await window.electronAPI.exportSampleData(selectedSample, exportDir);
+      if (exportResult) {
+        alert(`Media exported successfully to ${exportDir}`);
+      } else {
+        setError('No media files were exported');
       }
       
     } catch (err) {
@@ -214,14 +216,18 @@ const Media: React.FC = () => {
         sample,
         mediaFiles,
         captureStats: {
-          totalImages: mediaFiles.filter(m => m.type === 'image').length,
-          totalVideos: mediaFiles.filter(m => m.type === 'video').length,
-          totalSize: mediaFiles.reduce((sum, m) => sum + m.size, 0),
+          totalImages: mediaFiles.filter(m => m.fileType === 'image').length,
+          totalVideos: mediaFiles.filter(m => m.fileType === 'video').length,
+          totalSize: mediaFiles.reduce((sum, m) => sum + m.fileSize, 0),
           dateRange: {
-            earliest: mediaFiles.reduce((earliest, m) => 
-              !earliest || m.created_at < earliest ? m.created_at : earliest, ''),
-            latest: mediaFiles.reduce((latest, m) => 
-              !latest || m.created_at > latest ? m.created_at : latest, '')
+            earliest: mediaFiles.reduce((earliest, m) => {
+              const value = m.timestamp || m.created_at || '';
+              return !earliest || value < earliest ? value : earliest;
+            }, ''),
+            latest: mediaFiles.reduce((latest, m) => {
+              const value = m.timestamp || m.created_at || '';
+              return !latest || value > latest ? value : latest;
+            }, '')
           }
         },
         generatedAt: new Date().toISOString()
@@ -527,7 +533,7 @@ const Media: React.FC = () => {
                     <div className="flex items-center space-x-4">
                       <div className="flex-shrink-0">
                         <span className="text-2xl">
-                          {file.type === 'image' ? '📷' : '🎬'}
+                          {file.fileType === 'image' ? '📷' : '🎬'}
                         </span>
                       </div>
                       <div className="flex-1">
@@ -535,9 +541,9 @@ const Media: React.FC = () => {
                           {file.filename}
                         </h4>
                         <div className="flex items-center space-x-4 text-sm" style={{ color: theme.colors.text.secondary }}>
-                          <span>{formatFileSize(file.size)}</span>
-                          <span>{formatDate(file.created_at)}</span>
-                          <span className="capitalize">{file.type}</span>
+                          <span>{formatFileSize(file.fileSize)}</span>
+                          <span>{formatDate(file.timestamp || file.created_at || '')}</span>
+                          <span className="capitalize">{file.fileType}</span>
                         </div>
                         {/* file.metadata is not defined in the current MediaFile interface */}
                         {/* {file.metadata && (
@@ -555,7 +561,7 @@ const Media: React.FC = () => {
                         ℹ️ Details
                       </button>
                       <button
-                        onClick={() => handleDeleteMedia(file.filepath)}
+                        onClick={() => handleDeleteMedia(file.id)}
                         className="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200"
                       >
                         🗑️ Delete
@@ -593,7 +599,7 @@ const Media: React.FC = () => {
         sampleId={selectedSample}
         currentGridPosition="A1"
         onGridPositionSelect={() => {}} // Not used in browse mode
-        media={[]}
+        media={mediaFiles}
         mode="browse"
       />
     </div>

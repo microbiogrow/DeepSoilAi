@@ -11,7 +11,7 @@ import { BrowserWindow } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 import { resolveApiBase } from './config.js';
-import { getDeviceFingerprint } from './device-fingerprint.js';
+
 
 // These are injected by the main process via setCloudAuthState()
 let apiKey: string | null = null;
@@ -236,6 +236,64 @@ export async function linkUploadedMedia(params: {
       return { ok: false, error: `Link failed: ${resp.status} ${t}` };
     }
     return { ok: true };
+  } catch (err) {
+    return { ok: false, error: (err as Error).message };
+  }
+}
+
+// ── Cloud Download ───────────────────────────────────────────────────────
+
+export async function performCloudDownload(
+  bucket: string,
+  objectPath: string,
+  destinationPath: string,
+  farmKey?: string,
+): Promise<{ ok: boolean; path?: string; size?: number; error?: string }> {
+  try {
+    const base = resolveApiBase().replace(/\/$/, '');
+    const authHeaders: Record<string, string> = {};
+    if (farmKey) {
+      authHeaders['X-API-Key'] = farmKey;
+      authHeaders['Authorization'] = `ApiKey ${farmKey}`;
+    } else if (apiKey) {
+      authHeaders['X-API-Key'] = apiKey;
+      authHeaders['Authorization'] = `ApiKey ${apiKey}`;
+    } else if (authToken) {
+      authHeaders['Authorization'] = `Bearer ${authToken}`;
+    }
+
+    const signedResp = await fetch(`${base}/storage/signed-download`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
+      body: JSON.stringify({ bucket, path: objectPath }),
+      signal: AbortSignal.timeout(30000),
+    });
+
+    if (!signedResp.ok) {
+      const text = await signedResp.text().catch(() => '');
+      return { ok: false, error: `Signed download request failed: ${signedResp.status} ${text}` };
+    }
+
+    const signedBody = await signedResp.json().catch(() => null) as { url?: string } | null;
+    if (!signedBody?.url) {
+      return { ok: false, error: 'Signed download response missing URL' };
+    }
+
+    const downloadResp = await fetch(signedBody.url, {
+      signal: AbortSignal.timeout(120000),
+    });
+    if (!downloadResp.ok) {
+      const text = await downloadResp.text().catch(() => '');
+      return { ok: false, error: `Download failed: ${downloadResp.status} ${text}` };
+    }
+
+    const buffer = Buffer.from(await downloadResp.arrayBuffer());
+    await fs.promises.mkdir(path.dirname(destinationPath), { recursive: true });
+    const tempPath = `${destinationPath}.part-${Date.now()}`;
+    await fs.promises.writeFile(tempPath, buffer);
+    await fs.promises.rename(tempPath, destinationPath);
+
+    return { ok: true, path: destinationPath, size: buffer.length };
   } catch (err) {
     return { ok: false, error: (err as Error).message };
   }

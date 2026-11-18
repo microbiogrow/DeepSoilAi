@@ -101,7 +101,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // File system operations
   saveMediaFile: (sourcePath: string, params: any) => ipcRenderer.invoke('filesystem:save-media', sourcePath, params),
   getSampleMedia: (sampleId: string) => ipcRenderer.invoke('filesystem:get-sample-media', sampleId),
-  deleteMediaFile: (filePath: string) => ipcRenderer.invoke('filesystem:delete-media', filePath),
+  deleteMediaFile: (mediaId: string) => ipcRenderer.invoke('filesystem:delete-media', mediaId),
   getStorageStats: () => ipcRenderer.invoke('filesystem:get-storage-stats'),
   exportSampleData: (sampleId: string, exportPath: string) => ipcRenderer.invoke('filesystem:export-sample', sampleId, exportPath),
   importMediaFiles: (sourcePaths: string[], params: any) => ipcRenderer.invoke('filesystem:import-media', sourcePaths, params),
@@ -151,6 +151,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
   apiFetch: (path: string, options?: { method?: string; headers?: Record<string,string>; body?: string }) => ipcRenderer.invoke('api:fetch', path, options),
   apiHealth: () => ipcRenderer.invoke('api:health'),
   getAuthUserId: () => ipcRenderer.invoke('auth:get-user-id'),
+  setAuthToken: (token: string) => ipcRenderer.invoke('auth:set-token', token),
+  getAuthToken: () => ipcRenderer.invoke('auth:get-token'),
+  refreshAuthToken: () => ipcRenderer.invoke('auth:refresh-token'),
+  getUserProfile: () => ipcRenderer.invoke('auth:get-user-profile'),
+  getUserOrgs: () => ipcRenderer.invoke('auth:get-user-orgs'),
+  getSavedCredentials: () => ipcRenderer.invoke('auth:get-saved-credentials'),
+  saveCredentials: (email: string, password: string) => ipcRenderer.invoke('auth:save-credentials', email, password),
+  deleteCredentials: (email?: string) => ipcRenderer.invoke('auth:delete-credentials', email),
+  getSupabaseUser: (token?: string) => ipcRenderer.invoke('supabase:get-user', token),
+  claimSample: (sampleId: string) => ipcRenderer.invoke('lab:claim-sample', sampleId),
+  labClaimSample: (sampleId: string) => ipcRenderer.invoke('lab:claim-sample', sampleId),
+  openExternalUrl: (url: string) => ipcRenderer.invoke('app:open-external', url),
   getActiveLab: () => ipcRenderer.invoke('lab:get-active-lab'),
   setActiveLab: (labId: string) => ipcRenderer.invoke('lab:set-active-lab', labId),
   // API Key management (user-facing, generates dsa_k_* keys for lab/farm connections)
@@ -165,14 +177,43 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getFarmConnection: (id: string) => ipcRenderer.invoke('farm-connections:get', id),
   getFarmConnectionByOwner: (ownerId: string) => ipcRenderer.invoke('farm-connections:get-by-owner', ownerId),
   updateFarmConnection: (params: { id: string; farmLabel?: string }) => ipcRenderer.invoke('farm-connections:update', params),
-  // Cloud uploads
+  // Cloud uploads/downloads
   uploadCloudFile: (bucket: string, path: string, filePath: string) => ipcRenderer.invoke('cloud:upload-file', { bucket, path, filePath }),
   uploadMediaById: (mediaId: string) => ipcRenderer.invoke('cloud:upload-media-by-id', mediaId),
+  cloudGet: (path: string, options?: { method?: string; headers?: Record<string,string>; body?: string }) => ipcRenderer.invoke('api:fetch', path, options),
+  downloadCloudFile: (bucket: string, path: string, destinationPath: string, farmId?: string) =>
+    ipcRenderer.invoke('cloud:download-file', { bucket, path, destinationPath, farmId }),
+  syncNow: () => ipcRenderer.invoke('sync:flush-outbox'),
+  copyFile: (sourcePath: string, destinationPath: string) => ipcRenderer.invoke('filesystem:copy-file', sourcePath, destinationPath),
   // API Key identity state broadcast (replaces auth:state)
   onApiKeyState: (callback: (info: { status: string; identity?: any }) => void) => {
     const listener = (_event: Electron.IpcRendererEvent, info: { status: string; identity?: any }) => callback(info);
     ipcRenderer.on('apikey:state', listener);
     return () => ipcRenderer.removeListener('apikey:state', listener);
+  },
+  onAuthState: (callback: (info: { status: 'signed-in' | 'signed-out'; email?: string | null; token?: string | null }) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, info: any) => callback(info);
+    ipcRenderer.on('auth:state', listener);
+    return () => ipcRenderer.removeListener('auth:state', listener);
+  },
+  onAccountSwitched: (callback: (info: { previousEmail: string; currentEmail: string; message: string }) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, info: any) => callback({
+      previousEmail: info?.previousEmail || '',
+      currentEmail: info?.identity?.email || info?.email || '',
+      message: info?.message || 'Account switched',
+    });
+    ipcRenderer.on('apikey:state', listener);
+    return () => ipcRenderer.removeListener('apikey:state', listener);
+  },
+  onAuthRequired: (callback: () => void) => {
+    const listener = () => callback();
+    ipcRenderer.on('sync:auth-required', listener);
+    return () => ipcRenderer.removeListener('sync:auth-required', listener);
+  },
+  onOAuthCallback: (callback: (url: string) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, url: string) => callback(url);
+    ipcRenderer.on('oauth:callback', listener);
+    return () => ipcRenderer.removeListener('oauth:callback', listener);
   },
   onMediaUploadStatus: (callback: (info: { id: string; ok: boolean; path?: string; error?: string|null }) => void) => {
     ipcRenderer.on('media:upload-status', (_event, info) => callback(info));
@@ -251,17 +292,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
   showOpenDialog: (options: Electron.OpenDialogOptions) => ipcRenderer.invoke('dialog:open', options),
   showSaveDialog: (options: Electron.SaveDialogOptions) => ipcRenderer.invoke('dialog:save', options),
   writeFile: (path: string, content: string) => ipcRenderer.invoke('fs:writeFile', { path, content }),
+  isPackaged: process.env.NODE_ENV === 'production',
+  checkCameraConnection: async () => {
+    const status = await ipcRenderer.invoke('camera:get-status');
+    return Boolean(status?.isConnected);
+  },
 });
 
 /**
  * Type definitions for the exposed API
  * This ensures type safety when using the API in the renderer process
  */
-interface StreamInfo {
-  type: string;
-  useWebAPI?: boolean;
-  captureMethod?: string;
-  resolution?: string;
-}
-
 // Type declarations are handled in src/renderer/types/electron.d.ts 

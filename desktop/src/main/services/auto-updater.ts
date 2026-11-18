@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { BrowserWindow, ipcMain } from 'electron';
 
 // Lazy-load electron-updater so the app still launches when the module
 // is not bundled inside the ASAR (e.g. during development or if excluded).
@@ -18,6 +18,7 @@ export class AutoUpdaterService {
   private updateCheckInterval: NodeJS.Timeout | null = null;
   private updateAvailable: boolean = false;
   private updateDownloaded: boolean = false;
+  private downloadInProgress: boolean = false;
 
   /**
    * Initialize the auto updater service
@@ -36,29 +37,31 @@ export class AutoUpdaterService {
   private setupAutoUpdater(): void {
     if (!autoUpdater) return;
 
-    // Configure logging
+    // Configure logging and explicit manual-download behaviour
     autoUpdater.logger = console;
+    autoUpdater.autoDownload = false;
+    autoUpdater.autoInstallOnAppQuit = false;
     
     // Set up event handlers
     autoUpdater.on('checking-for-update', () => {
       this.sendStatusToWindow('Checking for update...');
     });
 
-    autoUpdater.on('update-available', (info) => {
+    autoUpdater.on('update-available', (info: any) => {
       this.updateAvailable = true;
       this.sendStatusToWindow('Update available.', info);
       this.mainWindow?.webContents.send('update-available', info);
     });
 
-    autoUpdater.on('update-not-available', (info) => {
+    autoUpdater.on('update-not-available', (info: any) => {
       this.sendStatusToWindow('Update not available.', info);
     });
 
-    autoUpdater.on('error', (err) => {
+    autoUpdater.on('error', (err: any) => {
       this.sendStatusToWindow('Error in auto-updater. ' + err);
     });
 
-    autoUpdater.on('download-progress', (progressObj) => {
+    autoUpdater.on('download-progress', (progressObj: any) => {
       let log_message = 'Download speed: ' + progressObj.bytesPerSecond;
       log_message = log_message + ' - Downloaded ' + progressObj.percent + '%';
       log_message = log_message + ' (' + progressObj.transferred + "/" + progressObj.total + ')';
@@ -68,8 +71,9 @@ export class AutoUpdaterService {
       this.mainWindow?.webContents.send('download-progress', progressObj);
     });
 
-    autoUpdater.on('update-downloaded', (info) => {
+    autoUpdater.on('update-downloaded', (info: any) => {
       this.updateDownloaded = true;
+      this.downloadInProgress = false;
       this.sendStatusToWindow('Update downloaded', info);
       this.mainWindow?.webContents.send('update-downloaded', info);
     });
@@ -99,12 +103,30 @@ export class AutoUpdaterService {
       return this.checkForUpdates();
     });
     
-    ipcMain.handle('download-update', () => {
-      if (this.updateAvailable && !this.updateDownloaded) {
-        // If update is already being downloaded, do nothing
-        return Promise.resolve({ status: 'downloading' });
+    ipcMain.handle('download-update', async () => {
+      if (!autoUpdater) {
+        return { status: 'no-updater' };
       }
-      return Promise.resolve({ status: 'no-update' });
+      if (this.updateDownloaded) {
+        return { status: 'downloaded' };
+      }
+      if (!this.updateAvailable) {
+        return { status: 'no-update' };
+      }
+      if (this.downloadInProgress) {
+        return { status: 'downloading' };
+      }
+
+      this.downloadInProgress = true;
+      try {
+        await autoUpdater.downloadUpdate();
+        return { status: 'downloading' };
+      } catch (error) {
+        this.downloadInProgress = false;
+        const message = error instanceof Error ? error.message : String(error);
+        this.sendStatusToWindow('Download failed: ' + message);
+        return { status: 'error', error: message };
+      }
     });
     
     ipcMain.handle('install-update', () => {

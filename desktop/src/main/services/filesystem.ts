@@ -32,8 +32,14 @@ class FileSystemService {
   private tempDirectory: string;
 
   constructor() {
-    this.mediaDirectory = path.join(app.getPath('userData'), 'media');
-    this.tempDirectory = path.join(app.getPath('temp'), 'deepsoilai-temp');
+    this.mediaDirectory = path.resolve(app.getPath('userData'), 'media');
+    this.tempDirectory = path.resolve(app.getPath('temp'), 'deepsoilai-temp');
+  }
+
+  isInsideMediaDirectory(targetPath: string): boolean {
+    const resolved = path.resolve(targetPath);
+    const relative = path.relative(this.mediaDirectory, resolved);
+    return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
   }
 
   async init() {
@@ -86,7 +92,10 @@ class FileSystemService {
       timestamp = new Date().toISOString().replace(/[:.]/g, '-')
     } = params;
 
-    return `${userId}_${sampleId}_${slideId}_${frameX}_${frameY}_${depthLevel}_${imageNumber}_${timestamp}.${fileType}`;
+    const safe = (value: string | number): string =>
+      String(value).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const safeExtension = String(fileType).replace(/[^a-zA-Z0-9]/g, '');
+    return `${safe(userId)}_${safe(sampleId)}_${safe(slideId)}_${safe(frameX)}_${safe(frameY)}_${safe(depthLevel)}_${safe(imageNumber)}_${timestamp}.${safeExtension}`;
   }
 
   /**
@@ -111,7 +120,7 @@ class FileSystemService {
       const filename = this.generateFilename(params);
       
       // Determine target directory based on file type
-      const isVideo = ['mp4', 'avi'].includes(params.fileType);
+      const isVideo = ['mp4', 'avi', 'webm', 'mov'].includes(String(params.fileType));
       const targetDir = isVideo 
         ? path.join(this.mediaDirectory, 'videos')
         : path.join(this.mediaDirectory, 'images');
@@ -156,61 +165,65 @@ class FileSystemService {
   async getSampleMedia(sampleId: string): Promise<MediaFile[]> {
     try {
       const mediaFiles: MediaFile[] = [];
-      
-      // Scan images directory
-      const imagesDir = path.join(this.mediaDirectory, 'images');
-      let imageFiles: string[] = [];
-      try {
-        imageFiles = await fs.readdir(imagesDir);
-      } catch (error: any) {
-        if (error.code !== 'ENOENT') throw error;
-      }
-      for (const file of imageFiles) {
-        if (file.includes(sampleId)) {
-          const filePath = path.join(imagesDir, file);
-          const stats = await fs.stat(filePath);
-          
+      const safeSampleId = String(sampleId || '').trim();
+      if (!safeSampleId) return [];
+
+      const imageExtensions = new Set(['.jpg', '.jpeg', '.png', '.tif', '.tiff', '.webp', '.bmp']);
+      const videoExtensions = new Set(['.mp4', '.mov', '.avi', '.webm']);
+
+      const walk = async (dir: string): Promise<void> => {
+        let entries: string[] = [];
+        try {
+          entries = await fs.readdir(dir);
+        } catch (error: any) {
+          if (error.code !== 'ENOENT') throw error;
+          return;
+        }
+
+        for (const file of entries) {
+          const filePath = path.join(dir, file);
+          let stats;
+          try {
+            stats = await fs.stat(filePath);
+          } catch {
+            continue;
+          }
+
+          if (stats.isDirectory()) {
+            // Skip export/temp folders; walk real media directories recursively.
+            if (file === 'exports' || file === 'temp') continue;
+            await walk(filePath);
+            continue;
+          }
+
+          if (!stats.isFile()) continue;
+          if (!file.includes(safeSampleId)) continue;
+
+          const ext = path.extname(file).toLowerCase();
+          const fileType: 'image' | 'video' = imageExtensions.has(ext)
+            ? 'image'
+            : videoExtensions.has(ext)
+              ? 'video'
+              : 'image';
+
+          const relativePath = path.relative(this.mediaDirectory, filePath);
           mediaFiles.push({
-            id: `media-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            id: relativePath,
             filename: file,
             filePath,
-            fileType: 'image',
+            fileType,
             fileSize: stats.size,
             timestamp: stats.mtime.toISOString(),
             sampleId
           });
         }
-      }
-      
-      // Scan videos directory
-      const videosDir = path.join(this.mediaDirectory, 'videos');
-      let videoFiles: string[] = [];
-      try {
-        videoFiles = await fs.readdir(videosDir);
-      } catch (error: any) {
-        if (error.code !== 'ENOENT') throw error;
-      }
-      for (const file of videoFiles) {
-        if (file.includes(sampleId)) {
-          const filePath = path.join(videosDir, file);
-          const stats = await fs.stat(filePath);
-          
-          mediaFiles.push({
-            id: `media-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-            filename: file,
-            filePath,
-            fileType: 'video',
-            fileSize: stats.size,
-            timestamp: stats.mtime.toISOString(),
-            sampleId
-          });
-        }
-      }
-      
-      return mediaFiles.sort((a, b) => 
+      };
+
+      await walk(this.mediaDirectory);
+
+      return mediaFiles.sort((a, b) =>
         new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
       );
-      
     } catch (error) {
       console.error('Error getting sample media:', error);
       throw error;
@@ -222,18 +235,22 @@ class FileSystemService {
    */
   async deleteMediaFile(filePath: string): Promise<boolean> {
     try {
-      console.log(`🗑️ Deleting media file: ${filePath}`);
-      
-      // TODO: Implement actual media file deletion
-      // This will involve:
-      // 1. Validating file path
-      // 2. Removing file from file system
-      // 3. Updating database records
-      // 4. Cleaning up metadata
-      
-      console.log('✅ Media file deleted (placeholder)');
-      return true;
-      
+      if (!this.isInsideMediaDirectory(filePath)) {
+        throw new Error(`Media path is outside the media directory: ${filePath}`);
+      }
+
+      const absolutePath = path.resolve(filePath);
+      try {
+        await fs.unlink(absolutePath);
+        console.log(`✅ Media file deleted: ${absolutePath}`);
+        return true;
+      } catch (error: any) {
+        if (error.code === 'ENOENT') {
+          console.log(`ℹ️ Media file already missing: ${absolutePath}`);
+          return false;
+        }
+        throw error;
+      }
     } catch (error) {
       console.error('❌ Failed to delete media file:', error);
       return false;
@@ -285,31 +302,88 @@ class FileSystemService {
   }
 
   /**
+   * Copy an approved media file to a user-selected destination.
+   */
+  async copyFile(sourcePath: string, destinationPath: string): Promise<boolean> {
+    try {
+      if (!this.isInsideMediaDirectory(sourcePath)) {
+        throw new Error(`Source path is outside the media directory: ${sourcePath}`);
+      }
+
+      const resolvedSource = path.resolve(sourcePath);
+      const resolvedDestination = path.resolve(destinationPath);
+      await fs.mkdir(path.dirname(resolvedDestination), { recursive: true });
+      await fs.copyFile(resolvedSource, resolvedDestination);
+      return true;
+    } catch (error) {
+      console.error('❌ Failed to copy media file:', error);
+      return false;
+    }
+  }
+
+  /**
    * Get storage statistics
    */
   async getStorageStats(): Promise<any> {
     try {
-      console.log('📊 Getting storage statistics...');
-      
-      // TODO: Implement actual storage statistics
-      // This will involve:
-      // 1. Counting files in media directories
-      // 2. Calculating total storage usage
-      // 3. Getting available space
-      // 4. Returning organized statistics
-      
-      const stats = {
-        totalFiles: 0,
-        totalSize: 0,
-        imagesCount: 0,
-        videosCount: 0,
-        availableSpace: 0,
-        lastCleanup: 'Never'
+      const imageExtensions = new Set(['.jpg', '.jpeg', '.png', '.tif', '.tiff', '.webp', '.bmp']);
+      const videoExtensions = new Set(['.mp4', '.mov', '.avi', '.webm']);
+
+      let totalFiles = 0;
+      let totalSize = 0;
+      let imagesCount = 0;
+      let videosCount = 0;
+
+      const walk = async (dir: string): Promise<void> => {
+        let entries: string[] = [];
+        try {
+          entries = await fs.readdir(dir);
+        } catch (error: any) {
+          if (error.code !== 'ENOENT') throw error;
+          return;
+        }
+
+        for (const file of entries) {
+          const filePath = path.join(dir, file);
+          let stats;
+          try {
+            stats = await fs.stat(filePath);
+          } catch {
+            continue;
+          }
+
+          if (stats.isDirectory()) {
+            if (file === 'exports' || file === 'temp') continue;
+            await walk(filePath);
+          } else if (stats.isFile()) {
+            totalFiles += 1;
+            totalSize += stats.size;
+            const ext = path.extname(file).toLowerCase();
+            if (imageExtensions.has(ext)) imagesCount += 1;
+            if (videoExtensions.has(ext)) videosCount += 1;
+          }
+        }
       };
-      
-      console.log('✅ Storage statistics retrieved (placeholder)');
-      return stats;
-      
+
+      await walk(this.mediaDirectory);
+
+      let availableSpace = 0;
+      try {
+        const fsStats = await (fs as any).statfs(this.mediaDirectory);
+        availableSpace = Number(fsStats.bavail) * Number(fsStats.bsize);
+      } catch {
+        // statfs is platform/build dependent
+      }
+
+      return {
+        totalFiles,
+        totalSize,
+        imagesCount,
+        videosCount,
+        availableSpace,
+        lastCleanup: 'Never',
+        mediaDirectory: this.mediaDirectory
+      };
     } catch (error) {
       console.error('❌ Failed to get storage stats:', error);
       throw error;
@@ -321,18 +395,44 @@ class FileSystemService {
    */
   async exportSampleData(sampleId: string, exportPath: string): Promise<boolean> {
     try {
-      console.log(`📦 Exporting sample data: ${sampleId} to ${exportPath}`);
-      
-      // TODO: Implement actual sample data export
-      // This will involve:
-      // 1. Getting all media files for the sample
-      // 2. Creating organized directory structure
-      // 3. Copying files with proper naming
-      // 4. Creating metadata and manifest files
-      
-      console.log('✅ Sample data export completed (placeholder)');
-      return true;
-      
+      const files = await this.getSampleMedia(sampleId);
+      if (files.length === 0) {
+        console.warn('No media files found for sample:', sampleId);
+        return false;
+      }
+
+      const targetDir = path.resolve(exportPath);
+      await fs.mkdir(targetDir, { recursive: true });
+
+      const copied: Array<{ filename: string; sourcePath: string; destinationPath: string }> = [];
+      for (const file of files) {
+        if (!this.isInsideMediaDirectory(file.filePath)) continue;
+        const relativePath = path.relative(this.mediaDirectory, file.filePath);
+        const destinationPath = path.join(targetDir, relativePath);
+        await fs.mkdir(path.dirname(destinationPath), { recursive: true });
+        await fs.copyFile(file.filePath, destinationPath);
+        copied.push({
+          filename: file.filename,
+          sourcePath: file.filePath,
+          destinationPath
+        });
+      }
+
+      const safeSampleId = String(sampleId || 'sample').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const manifest = {
+        sampleId,
+        exportedAt: new Date().toISOString(),
+        mediaDirectory: this.mediaDirectory,
+        files: copied
+      };
+      await fs.writeFile(
+        path.join(targetDir, `sample-${safeSampleId}-manifest.json`),
+        JSON.stringify(manifest, null, 2),
+        'utf8'
+      );
+
+      console.log(`✅ Exported ${copied.length} media file(s) for sample ${sampleId}`);
+      return copied.length > 0;
     } catch (error) {
       console.error('❌ Failed to export sample data:', error);
       return false;
@@ -342,7 +442,7 @@ class FileSystemService {
   /**
    * Import media files from external sources
    */
-  async importMediaFiles(sourcePaths: string[], params: any): Promise<any[]> {
+  async importMediaFiles(sourcePaths: string[], _params: any): Promise<any[]> {
     try {
       console.log(`📥 Importing media files: ${sourcePaths.length} files`);
       
@@ -463,7 +563,7 @@ class FileSystemService {
   /**
    * Save storage settings to configuration file
    */
-  async saveStorageSettings(settings: any): Promise<void> {
+  async saveStorageSettings(_settings: any): Promise<void> {
     try {
       console.log('💾 Saving storage settings...');
       
@@ -484,16 +584,63 @@ class FileSystemService {
 }
 
 export const fileSystemService = new FileSystemService();
-// Call fileSystemService.init() in an async context, e.g., in main index.ts async function
+// fileSystemService.init() is called from the main index startup path.
+
+let lastSaveDialogPath: string | null = null;
 
 ipcMain.handle('dialog:open', async (event, options) => {
   return dialog.showOpenDialog(options);
 });
 
 ipcMain.handle('dialog:save', async (event, options) => {
-  return dialog.showSaveDialog(options);
+  lastSaveDialogPath = null;
+  const result = await dialog.showSaveDialog(options);
+  if (!result.canceled && result.filePath) {
+    lastSaveDialogPath = path.resolve(result.filePath);
+  }
+  return result;
 });
 
-ipcMain.handle('fs:writeFile', async (event, { path, content }) => {
-  await fs.writeFile(path, content, 'utf8');
+ipcMain.handle('fs:writeFile', async (event, { path: targetPath, content }) => {
+  const resolved = path.resolve(targetPath);
+  const tempDir = path.resolve(app.getPath('temp'), 'deepsoilai-temp');
+  const allowed =
+    fileSystemService.isInsideMediaDirectory(resolved) ||
+    (lastSaveDialogPath !== null && lastSaveDialogPath === resolved) ||
+    resolved.startsWith(tempDir + path.sep);
+
+  if (!allowed) {
+    throw new Error(`Write path is not allowed: ${resolved}`);
+  }
+
+  if (typeof content !== 'string') {
+    throw new Error('Write content must be a string');
+  }
+
+  if (Buffer.byteLength(content, 'utf8') > 20 * 1024 * 1024) {
+    throw new Error('Write content exceeds 20 MB limit');
+  }
+
+  await fs.mkdir(path.dirname(resolved), { recursive: true });
+  const tempPath = `${resolved}.tmp-${Date.now()}`;
+  await fs.writeFile(tempPath, content, 'utf8');
+  await fs.rename(tempPath, resolved);
+  lastSaveDialogPath = null;
+});
+
+ipcMain.handle('filesystem:copy-file', async (event, sourcePath, destinationPath) => {
+  const resolvedDestination = path.resolve(destinationPath);
+  const tempDir = path.resolve(app.getPath('temp'), 'deepsoilai-temp');
+  const allowed =
+    fileSystemService.isInsideMediaDirectory(resolvedDestination) ||
+    (lastSaveDialogPath !== null && lastSaveDialogPath === resolvedDestination) ||
+    resolvedDestination.startsWith(tempDir + path.sep);
+
+  if (!allowed) {
+    throw new Error(`Copy destination is not allowed: ${resolvedDestination}`);
+  }
+
+  const copied = await fileSystemService.copyFile(sourcePath, resolvedDestination);
+  lastSaveDialogPath = null;
+  return copied;
 }); 

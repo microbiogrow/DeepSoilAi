@@ -79,5 +79,22 @@
 - Roadmap & status: [README.md](../README.md), [ROADMAP.md](../ROADMAP.md), [TODO.md](../TODO.md), [CURRENT_CONTEXT.md](../CURRENT_CONTEXT.md)
 
 ---
-Last updated: 2026-01-29
+
+## 2026-11-18 Implementation Update
+
+This audit's storage/media/download and IPC risks were addressed in the desktop codebase.
+
+- Auto-updater duplicate `get-update-status` handler removed; `downloadUpdate()` now calls `autoUpdater.downloadUpdate()`.
+- Missing preload/IPC bridge methods added (`onAuthState`, auth/keychain methods, `cloudGet`, `syncNow`, `claimSample`, `copyFile`, `downloadCloudFile`, etc.).
+- Auth identity races fixed in `Media`, `Dashboard`, and `Camera`; stale identity cleared on API-key changes.
+- Media page now uses DB-backed `getMediaForSlide` and corrected `MediaFile` fields.
+- Real media export/copy and cloud signed-download implemented.
+- Storage stats and temporary cleanup implemented.
+- Media protocol path containment, write/copy allowlists, `api:fetch` host restriction, upload path validation, and startup security ordering hardened.
+- ESLint config fixed; residual lint/type errors are pre-existing.
+
+Full record: [../documentation/DESKTOP_HARDENING_2026-11-18.md](../../documentation/DESKTOP_HARDENING_2026-11-18.md)
+
+---
+Last updated: 2026-11-18
 Owner: Engineering

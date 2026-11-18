@@ -110,8 +110,6 @@ class StorageService {
    * Register IPC handlers for this service
    */
   registerIpcHandlers(): void {
-    const { ipcMain } = require('electron');
-    
     // Storage settings IPC handlers
     ipcMain.handle('storage:get-settings', () => this.getStorageSettings());
     ipcMain.handle('storage:save-settings', (_event: any, settings: StorageConfiguration) => this.saveStorageSettings(settings));
@@ -187,24 +185,64 @@ class StorageService {
   /**
    * Get storage statistics
    */
+  private computeMediaStats(root: string): {
+    totalFiles: number;
+    totalSize: number;
+    imagesCount: number;
+    videosCount: number;
+  } {
+    let totalFiles = 0;
+    let totalSize = 0;
+    let imagesCount = 0;
+    let videosCount = 0;
+
+    const imageExtensions = new Set(['.jpg', '.jpeg', '.png', '.tif', '.tiff', '.webp', '.bmp']);
+    const videoExtensions = new Set(['.mp4', '.mov', '.avi', '.webm']);
+
+    const walk = (dir: string): void => {
+      if (!fs.existsSync(dir)) return;
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(fullPath);
+        } else if (entry.isFile()) {
+          totalFiles += 1;
+          try {
+            totalSize += fs.statSync(fullPath).size;
+          } catch {
+            // ignore unreadable files
+          }
+          const ext = path.extname(entry.name).toLowerCase();
+          if (imageExtensions.has(ext)) imagesCount += 1;
+          if (videoExtensions.has(ext)) videosCount += 1;
+        }
+      }
+    };
+
+    walk(root);
+    return { totalFiles, totalSize, imagesCount, videosCount };
+  }
+
   getStorageStats(): any {
     try {
       const config = this.loadConfiguration();
-      const stats = {
-        totalFiles: 0,
-        totalSize: 0,
-        imagesCount: 0,
-        videosCount: 0,
-        availableSpace: 0,
+      const counts = this.computeMediaStats(config.mediaDirectory);
+
+      let availableSpace = 0;
+      try {
+        const fsStats = fs.statfsSync(config.mediaDirectory);
+        availableSpace = Number(fsStats.bavail) * Number(fsStats.bsize);
+      } catch {
+        // statfs may not be available on all platforms/builds
+      }
+
+      return {
+        ...counts,
+        availableSpace,
         lastCleanup: 'Never',
         mediaDirectory: config.mediaDirectory,
         configPath: this.configPath
       };
-      
-      // TODO: Implement actual file counting and size calculation
-      // This is a placeholder for now
-      
-      return stats;
     } catch (error) {
       console.error('❌ Failed to get storage stats:', error);
       return {};
@@ -264,7 +302,6 @@ class StorageService {
       console.log(`📁 Selecting ${type} media directory...`);
       
       // Use Electron's dialog API to open system directory picker
-      const { dialog } = require('electron');
       const result = dialog.showOpenDialogSync({
         title: `Select ${type} Media Storage Directory`,
         message: 'Choose a directory to store captured images and videos',
@@ -312,9 +349,6 @@ class StorageService {
    */
   private createMediaSubdirectories(basePath: string): void {
     try {
-      const fs = require('fs');
-      const path = require('path');
-      
       // Create main media subdirectories
       const subdirs = ['images', 'videos', 'temp', 'backups'];
       
@@ -347,7 +381,6 @@ class StorageService {
       }
       
       // Use Electron's shell API to open directory in system file manager
-      const { shell } = require('electron');
       shell.openPath(mediaDir);
       
       console.log('✅ Storage directory opened:', mediaDir);
@@ -364,17 +397,17 @@ class StorageService {
   cleanupStorage(): void {
     try {
       console.log('🧹 Starting storage cleanup...');
-      
-      // TODO: Implement actual storage cleanup
-      // This will involve:
-      // 1. Identifying temporary files
-      // 2. Removing old backup files
-      // 3. Compressing old media files
-      // 4. Updating storage statistics
-      // 5. Logging cleanup results
-      
-      console.log('✅ Storage cleanup completed (placeholder)');
-      
+      const config = this.loadConfiguration();
+      const tempDir = path.join(config.mediaDirectory, 'temp');
+
+      if (fs.existsSync(tempDir)) {
+        for (const entry of fs.readdirSync(tempDir)) {
+          fs.rmSync(path.join(tempDir, entry), { recursive: true, force: true });
+        }
+        console.log('✅ Temporary storage cleaned:', tempDir);
+      } else {
+        console.log('ℹ️ No temporary storage directory found');
+      }
     } catch (error) {
       console.error('❌ Failed to cleanup storage:', error);
       throw error;
@@ -413,7 +446,6 @@ class StorageService {
   }): string {
     const config = this.loadConfiguration();
     const { 
-      userId = 'user', 
       sampleId = 'sample', 
       slideId = 'slide',
       gridPosition = 'A1',
@@ -510,7 +542,9 @@ class StorageService {
         console.log(`🔍 [STORAGE DEBUG] No sample name available, using fallback: "${sampleDirName}"`);
       }
       
-      const sampleDir = path.join(this.defaultConfig.mediaDirectory, sampleDirName);
+      const mediaDirectory = this.loadConfiguration().mediaDirectory;
+      const safeSampleDirName = sampleDirName.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const sampleDir = path.join(mediaDirectory, safeSampleDirName);
       await fs.promises.mkdir(sampleDir, { recursive: true });
       
       console.log(`📁 Created sample directory: ${sampleDir}`);
@@ -527,6 +561,7 @@ class StorageService {
   async createSlideDirectory(sampleId: string, slideId: string, slideDescription?: string, sampleName?: string, slideNumber?: number): Promise<string> {
     try {
       const sampleDir = await this.getSampleDirectory(sampleId, sampleName);
+      const safeSlideId = String(slideId || 'slide').replace(/[^a-zA-Z0-9_-]/g, '_');
       
       // Create slide directory name using slide number: SampleName-Slide XX
       let slideDirName: string;
@@ -538,10 +573,10 @@ class StorageService {
       } else if (slideDescription && slideDescription.trim()) {
         // Fallback to description if no sample name or slide number
         const cleanDescription = slideDescription.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
-        slideDirName = `${cleanDescription}-${slideId}`;
+        slideDirName = `${cleanDescription}-${safeSlideId}`;
       } else {
         // Ultimate fallback to just slide ID
-        slideDirName = `Slide_${slideId}`;
+        slideDirName = `Slide_${safeSlideId}`;
       }
       
       const slideDir = path.join(sampleDir, slideDirName);
@@ -586,11 +621,12 @@ class StorageService {
    */
   async getSampleDirectory(sampleId: string, sampleName?: string): Promise<string> {
     try {
-      const mediaDir = this.defaultConfig.mediaDirectory;
+      const mediaDir = this.loadConfiguration().mediaDirectory;
       const sampleDirs = await fs.promises.readdir(mediaDir);
       
       // Find directory that ends with the sample ID (new format: SampleName-ID)
-      const sampleDir = sampleDirs.find(dir => dir.endsWith(`-${sampleId}`));
+      const safeSampleId = String(sampleId || 'sample').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const sampleDir = sampleDirs.find(dir => dir.endsWith(`-${safeSampleId}`));
       
       if (sampleDir) {
         return path.join(mediaDir, sampleDir);
@@ -631,7 +667,7 @@ class StorageService {
       const paddedSlideNumber = slideNumber.toString().padStart(2, '0');
       
       // Use simple directory structure: SampleName-ID/Slide Directory
-      const mediaDir = this.defaultConfig.mediaDirectory;
+      const mediaDir = this.loadConfiguration().mediaDirectory;
       
       // Find the sample directory (should already exist)
       const sampleDirs = await fs.promises.readdir(mediaDir);
@@ -651,7 +687,11 @@ class StorageService {
       await fs.promises.mkdir(slideDirPath, { recursive: true });
       
       // Generate filename according to our specification: SampleName_SlideXX_Grid_depth_Sequence
-      const filename = `${cleanSampleName}_Slide${slideNumber}_${gridPosition}_depth${depth}_${imageNumber.toString().padStart(3, '0')}.${extension}`;
+      const safeGrid = String(gridPosition || 'A1').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const safeDepth = Number.isFinite(Number(depth)) ? Number(depth) : 0;
+      const safeSequence = Number.isFinite(Number(imageNumber)) ? Number(imageNumber) : 1;
+      const safeExtension = String(extension || 'jpg').replace(/[^a-zA-Z0-9]/g, '');
+      const filename = `${cleanSampleName}_Slide${slideNumber}_${safeGrid}_depth${safeDepth}_${safeSequence.toString().padStart(3, '0')}.${safeExtension}`;
       const fullPath = path.join(slideDirPath, filename);
       
       console.log(`📁 Saving media to: ${fullPath}`);

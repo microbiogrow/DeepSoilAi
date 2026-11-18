@@ -44,4 +44,14 @@ export class MediaRepository {
       'SELECT * FROM media_files ORDER BY timestamp DESC, updated_at DESC LIMIT ?'
     ).all(limit) as MediaFile[];
   }
+
+  deleteById(id: string): boolean {
+    const result = this.db.prepare('DELETE FROM media_files WHERE id = ?').run(id);
+    return result.changes > 0;
+  }
+
+  deleteByFilePath(filePath: string): number {
+    const result = this.db.prepare('DELETE FROM media_files WHERE filePath = ?').run(filePath);
+    return result.changes;
+  }
 }

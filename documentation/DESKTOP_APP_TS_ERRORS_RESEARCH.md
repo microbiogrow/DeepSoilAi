@@ -159,3 +159,15 @@ When we return to fix these, the following files will need live inspection first
 ---
 
 *This document should be reviewed every time Electron app changes are made to ensure findings match current state.*
+
+---
+
+## 2026-11-18 Update
+
+- **B1 `onSlideUpdate`** — fixed: added to `src/renderer/types/electron.d.ts`; preload already emitted the bridge event.
+- **B2 `getUSBDeviceInventory`** — fixed: added to `electron.d.ts` with the actual `{ devices, timestamp, platform }` return shape.
+- **Group C `missingGridPositions`** — still open; current `npm run type-check` reports this as a pre-existing SyncTest typing issue.
+- **Group A `better-sqlite3` declarations** — still open; type-check still reports TS7016 errors.
+- **ESLint config** — fixed in `desktop/.eslintrc.json`; lint now loads, though many pre-existing lint errors remain.
+
+See `DESKTOP_HARDENING_2026-11-18.md` for the implementation record.
