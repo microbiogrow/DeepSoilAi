@@ -35,7 +35,7 @@ Device smoke checklist:
 ## Verified locally (2026-11-17)
 
 - `npm run typecheck` passed.
-- `npm ci` resolves cleanly after pinning `react-native-worklets` to `^0.8.3` for `react-native-reanimated@4.3.1`.
+- `npm ci` resolves cleanly after pinning `react-native-worklets` to `0.8.3` for `react-native-reanimated@4.3.1`.
 - `npm run smoke:contract` passed 7/7.
 - Expo web UI smoke against prod API passed: login, create pile, add first ingredient/recipe, log buildout, log temperature, log moisture, log turn.
 - `npx expo export --platform all` produced web + iOS + Android bundles.
