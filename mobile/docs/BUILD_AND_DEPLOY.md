@@ -55,8 +55,9 @@ Required Forgejo secrets:
 What the workflow does:
 
 - Runs typecheck and contract smoke.
-- Exports the web app and uploads `mobile-web-export`.
-- Builds the Android preview APK locally on the Linux Forgejo runner and uploads `android-preview-apk`.
+- Exports the web app into `mobile-web-export.zip`.
+- Builds the Android preview APK locally on the Linux Forgejo runner.
+- Publishes a Forgejo release tag `mobile-preview-<sha>-<run>` with `mobile-web-export.zip` and `android-preview.apk`.
 - Runs the iOS preview through EAS cloud and prints the EAS build URL. If `EXPO_TOKEN` is missing, the iOS job is skipped.
 
 Android preview APK:
@@ -66,7 +67,7 @@ cd mobile
 npm run build:android:local
 ```
 
-This local script requires JDK 17 and Android SDK; the Forgejo job installs those. Or let Forgejo build it via `mobile-preview.yml`. Install the uploaded APK on an Android device.
+This local script requires JDK 17 and Android SDK; the Forgejo job installs those. Or let Forgejo build it via `mobile-preview.yml`. Download `android-preview.apk` from the Forgejo release and install it on an Android device.
 
 iOS preview via EAS:
 

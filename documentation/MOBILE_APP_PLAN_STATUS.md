@@ -39,13 +39,13 @@ Because the workspace root is not a git repo, those files are not committed here
 - Added runtime dependencies found by smoke/build: `react-native-svg`, `react-native-web`, `react-dom`, `expo-linear-gradient`, and `react-native-worklets@0.8.3` (exact pin for `react-native-reanimated@4.3.1`; earlier `0.13.1` broke `npm ci`).
 - Fixed moisture GET envelope: backend returns `{ data, count }`; mobile unwraps `data`.
 - Added hybrid preview path:
-  - `.github/workflows/mobile-preview.yml`: Forgejo checks/web export + Android APK.
+  - `.github/workflows/mobile-preview.yml`: Forgejo checks/web export + Android APK, published as a Forgejo release.
   - EAS iOS preview job when `EXPO_TOKEN` is configured.
   - Android local build script and iOS-specific EAS script.
 
 ## Current gaps
 
-- Forgejo workflow has not yet been run to produce web/Android artifacts.
+- Latest Forgejo workflow run is pending; earlier runs failed on `npm ci` and artifact upload. Workflow now publishes web/Android artifacts as Forgejo release assets.
 - EAS iOS preview has not yet been run; requires `EXPO_TOKEN`, EAS project ID, and iOS credentials.
 - Native iOS/Android device smoke is still pending (no simulator/device available).
 - Alerts panel, safety report, and cookbook browsing UI are not built.
