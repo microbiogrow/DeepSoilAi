@@ -9,7 +9,10 @@
     "scheme": "deepsoilai",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.deepsoilai.mobile"
+      "bundleIdentifier": "com.deepsoilai.mobile",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {

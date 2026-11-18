@@ -45,8 +45,8 @@ Because the workspace root is not a git repo, those files are not committed here
 
 ## Current gaps
 
-- Latest Forgejo workflow run is pending; earlier runs failed on `npm ci` and artifact upload. Workflow now publishes web/Android artifacts as Forgejo release assets.
-- EAS iOS preview has not yet been run; requires `EXPO_TOKEN`, EAS project ID, and iOS credentials.
+- Latest Forgejo workflow run is pending; earlier runs failed on `npm ci`, artifact upload, and Android SDK license acceptance. Workflow now publishes web/Android artifacts as Forgejo release assets and accepts SDK licenses separately.
+- EAS iOS preview has not yet succeeded; it requires `EXPO_TOKEN`, EAS project ID, and reusable internal-distribution iOS credentials. Non-interactive CI fails if credentials are not set up.
 - Native iOS/Android device smoke is still pending (no simulator/device available).
 - Alerts panel, safety report, and cookbook browsing UI are not built.
 - Garden, samples, Xylo, camera/microscopy, offline, and notifications remain deferred.

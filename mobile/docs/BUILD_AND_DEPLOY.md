@@ -78,6 +78,17 @@ npm run build:preview:ios
 
 Configure the EAS project ID and iOS credentials first. This is an **internal ad hoc build**, not TestFlight. Registered iPhone UDIDs must be added with `eas device:create` before the build. Use the EAS build link to install on a registered device.
 
+For CI, EAS must have reusable internal-distribution credentials. If the workflow reports `Failed to set up credentials` / `couldn't find any credentials suitable for internal distribution`, run one interactive iOS preview build once on your machine:
+
+```bash
+cd mobile
+npx eas-cli login
+npx eas-cli device:create
+npx eas-cli build --profile preview --platform ios
+```
+
+Then the non-interactive Forgejo EAS job can reuse the Expo-managed credentials. For refreshing the ad hoc device list in CI, add `--refresh-ad-hoc-provisioning-profile` and provide an App Store Connect API key through `EXPO_ASC_API_KEY_PATH`, `EXPO_ASC_KEY_ID`, and `EXPO_ASC_ISSUER_ID`, or store the key in Expo Services.
+
 ## Production builds
 
 ```bash
