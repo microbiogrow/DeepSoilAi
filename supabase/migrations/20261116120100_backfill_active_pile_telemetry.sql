@@ -42,6 +42,6 @@ SET
   thermophilic_entry_timestamp = e.entry_at,
   thermophilic_turn_count = COALESCE(tc.thermophilic_count, 0)
 FROM entry e
-LEFT JOIN turn_counts tc ON tc.pile_id = p.id
+LEFT JOIN turn_counts tc ON tc.pile_id = e.pile_id
 WHERE p.id = e.pile_id
   AND p.current_stage IN ('Active', 'Thermophilic', 'Mesophilic', 'Maturation');
