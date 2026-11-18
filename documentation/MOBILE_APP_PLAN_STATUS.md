@@ -45,7 +45,7 @@ Because the workspace root is not a git repo, those files are not committed here
 
 ## Current gaps
 
-- Latest Forgejo workflow run is pending; earlier runs failed on `npm ci`, artifact upload, and Android SDK license acceptance. Workflow now publishes web/Android artifacts as Forgejo release assets and accepts SDK licenses separately.
+- Forgejo workflow run 85 succeeded for Android/web and published release `mobile-preview-d06d793e-85` with `android-preview.apk` and `mobile-web-export.zip`. Earlier runs failed on `npm ci`, artifact upload, Android SDK license acceptance, release-token auth, and `expo-linear-gradient` autolinking.
 - EAS iOS preview has not yet succeeded; it requires `EXPO_TOKEN`, EAS project ID, reusable internal-distribution iOS credentials, and `EAS_IOS_READY=true`. Non-interactive CI fails if credentials are not set up, so the iOS job is now gated/skipped until ready.
 - Native iOS/Android device smoke is still pending (no simulator/device available).
 - Alerts panel, safety report, and cookbook browsing UI are not built.
@@ -53,4 +53,4 @@ Because the workspace root is not a git repo, those files are not committed here
 
 ## Next
 
-Configure Forgejo secrets and run `mobile-preview.yml`; configure Expo/EAS `EXPO_TOKEN` and project ID for iOS preview; then do native device smoke. Close Phase 4 after artifacts are installed and tested.
+Forgejo Android/web artifacts are available. Next: configure reusable iOS credentials, set `EAS_IOS_READY=true`, run EAS iOS preview, install both artifacts on devices, and do native smoke. Close Phase 4 after artifacts are installed and tested.

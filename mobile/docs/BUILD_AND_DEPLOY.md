@@ -39,7 +39,8 @@ Device smoke checklist:
 - `npm run smoke:contract` passed 7/7.
 - Expo web UI smoke against prod API passed: login, create pile, add first ingredient/recipe, log buildout, log temperature, log moisture, log turn.
 - `npx expo export --platform all` produced web + iOS + Android bundles.
-- Native device smoke and build executions are still pending. Forgejo workflow and EAS iOS preview require configured secrets/credentials.
+- Forgejo run 85 succeeded for Android/web and published `mobile-preview-d06d793e-85` with `android-preview.apk` and `mobile-web-export.zip`.
+- Native device smoke and EAS iOS preview are still pending; EAS requires reusable iOS credentials and `EAS_IOS_READY=true`.
 
 ## Hybrid preview path (Forgejo Android/web + EAS iOS)
 
