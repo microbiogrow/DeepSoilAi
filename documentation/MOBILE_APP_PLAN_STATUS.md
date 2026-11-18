@@ -40,13 +40,13 @@ Because the workspace root is not a git repo, those files are not committed here
 - Fixed moisture GET envelope: backend returns `{ data, count }`; mobile unwraps `data`.
 - Added hybrid preview path:
   - `.github/workflows/mobile-preview.yml`: Forgejo checks/web export + Android APK, published as a Forgejo release.
-  - EAS iOS preview job when `EXPO_TOKEN` is configured.
+  - EAS iOS preview job when `EXPO_TOKEN` is configured and `EAS_IOS_READY=true`.
   - Android local build script and iOS-specific EAS script.
 
 ## Current gaps
 
 - Latest Forgejo workflow run is pending; earlier runs failed on `npm ci`, artifact upload, and Android SDK license acceptance. Workflow now publishes web/Android artifacts as Forgejo release assets and accepts SDK licenses separately.
-- EAS iOS preview has not yet succeeded; it requires `EXPO_TOKEN`, EAS project ID, and reusable internal-distribution iOS credentials. Non-interactive CI fails if credentials are not set up.
+- EAS iOS preview has not yet succeeded; it requires `EXPO_TOKEN`, EAS project ID, reusable internal-distribution iOS credentials, and `EAS_IOS_READY=true`. Non-interactive CI fails if credentials are not set up, so the iOS job is now gated/skipped until ready.
 - Native iOS/Android device smoke is still pending (no simulator/device available).
 - Alerts panel, safety report, and cookbook browsing UI are not built.
 - Garden, samples, Xylo, camera/microscopy, offline, and notifications remain deferred.

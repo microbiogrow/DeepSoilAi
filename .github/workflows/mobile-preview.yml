@@ -84,22 +84,24 @@ jobs:
         working-directory: mobile
 
       - name: Publish Forgejo preview release
+        env:
+          FORGEJO_TOKEN: ${{ github.token }}
         run: |
           TAG="mobile-preview-${GITHUB_SHA::8}-${GITHUB_RUN_NUMBER}"
-          RELEASE_JSON=$(curl -sS -X POST \
+          RELEASE_JSON=$(curl -sSf -X POST \
             -H "Authorization: token $FORGEJO_TOKEN" \
             -H "Content-Type: application/json" \
             "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/releases" \
             -d "{\"tag_name\":\"$TAG\",\"name\":\"Mobile Preview $TAG\",\"body\":\"Forgejo Android/web artifacts; iOS preview via EAS\"}")
           RELEASE_ID=$(python3 -c 'import sys,json; print(json.load(sys.stdin)["id"])' <<< "$RELEASE_JSON")
 
-          curl -sS -X POST \
+          curl -sSf -X POST \
             -H "Authorization: token $FORGEJO_TOKEN" \
             -H "Content-Type: application/octet-stream" \
             "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=mobile-web-export.zip" \
             --data-binary @mobile/mobile-web-export.zip
 
-          curl -sS -X POST \
+          curl -sSf -X POST \
             -H "Authorization: token $FORGEJO_TOKEN" \
             -H "Content-Type: application/octet-stream" \
             "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=android-preview.apk" \
@@ -110,7 +112,7 @@ jobs:
   ios-preview:
     name: iOS preview via EAS
     runs-on: ubuntu-latest
-    if: ${{ secrets.EXPO_TOKEN != '' }}
+    if: ${{ secrets.EXPO_TOKEN != '' && secrets.EAS_IOS_READY == 'true' }}
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL || 'https://api.deepsoil.ai' }}

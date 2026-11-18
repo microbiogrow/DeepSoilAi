@@ -51,6 +51,7 @@ Required Forgejo secrets:
 - `EXPO_PUBLIC_SUPABASE_URL` (optional default: `https://ddsrypwylgrutelawafo.supabase.co`)
 - `EXPO_PUBLIC_SUPABASE_ANON_KEY`
 - `EXPO_TOKEN` for the iOS EAS job
+- `EAS_IOS_READY=true` after reusable iOS internal-distribution credentials are configured; otherwise the iOS job is skipped
 
 What the workflow does:
 
@@ -58,7 +59,7 @@ What the workflow does:
 - Exports the web app into `mobile-web-export.zip`.
 - Builds the Android preview APK locally on the Linux Forgejo runner.
 - Publishes a Forgejo release tag `mobile-preview-<sha>-<run>` with `mobile-web-export.zip` and `android-preview.apk`.
-- Runs the iOS preview through EAS cloud and prints the EAS build URL. If `EXPO_TOKEN` is missing, the iOS job is skipped.
+- Runs the iOS preview through EAS cloud and prints the EAS build URL. If `EXPO_TOKEN` is missing or `EAS_IOS_READY` is not `true`, the iOS job is skipped.
 
 Android preview APK:
 
