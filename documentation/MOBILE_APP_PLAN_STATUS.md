@@ -36,7 +36,7 @@ Because the workspace root is not a git repo, those files are not committed here
 - `docs/BUILD_AND_DEPLOY.md` — env vars, device smoke checklist, hybrid Forgejo/EAS preview steps, and production steps.
 - Expo web UI smoke against prod API passed: login, create pile, add first ingredient/recipe, log buildout, log temperature, log moisture, log turn.
 - Local `npx expo export --platform all` succeeded for web, iOS, and Android bundles.
-- Added runtime dependencies found by smoke/build: `react-native-svg`, `react-native-web`, `react-dom`, `expo-linear-gradient`, `react-native-worklets`.
+- Added runtime dependencies found by smoke/build: `react-native-svg`, `react-native-web`, `react-dom`, `expo-linear-gradient`, and `react-native-worklets@0.8.3` (pinned for `react-native-reanimated@4.3.1`; earlier `0.13.1` broke `npm ci`).
 - Fixed moisture GET envelope: backend returns `{ data, count }`; mobile unwraps `data`.
 - Added hybrid preview path:
   - `.github/workflows/mobile-preview.yml`: Forgejo checks/web export + Android APK.
