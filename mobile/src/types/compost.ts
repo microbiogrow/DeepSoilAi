@@ -46,17 +46,24 @@ export interface PileDetails {
   last_turn_timestamp?: string | null;
   last_turned_at?: string | null;
   completed_at?: string | null;
+  maturation_entry_timestamp?: string | null;
   is_recipe_complete?: boolean;
   recipe_completed_at?: string | null;
   // Turn coach fields
   thermophilic_entry_timestamp?: string | null;
   time_continuously_above_131_start_timestamp?: string | null;
   thermophilic_turn_count?: number;
+  stage_override?: boolean;
+  ambient_temperature_threshold?: number | null;
+  ambient_temperature_unit?: 'F' | 'C';
   next_turn_due_at?: string | null;
   turn_severity?: TurnSeverity | null;
   safety_flag?: SafetyFlag;
   turn_policy_reason?: string | null;
   turn_policy_evaluated_at?: string | null;
+  review_status?: 'not_requested' | 'requested' | 'in_review' | 'approved' | 'rejected';
+  review_requested_at?: string | null;
+  review_completed_at?: string | null;
 }
 
 export interface CreatePilePayload {
@@ -70,8 +77,11 @@ export interface UpdatePilePayload {
   description?: string | null;
   location?: string | null;
   current_stage?: PileStage;
+  stage_override?: boolean;
   buildout_timestamp?: string | null;
   activation_timestamp?: string | null;
+  ambient_temperature_threshold?: number | null;
+  ambient_temperature_unit?: 'F' | 'C';
 }
 
 // ── Temperature ──────────────────────────────────────────────────────────────
@@ -150,6 +160,8 @@ export interface CompostTurn {
   turn_completed_at?: string | null;
   turn_duration_seconds?: number | null;
   temperature_at_turn?: number | null;
+  temperature_unit?: 'F' | 'C' | null;
+  stage_at_turn?: PileStage | null;
   date?: string;
   notes?: string | null;
   pile_turn_number?: number;
@@ -159,6 +171,7 @@ export interface LogTurnPayload {
   turn_date: string;
   turn_started_at?: string | null;
   temperature_at_turn?: number | null;
+  temperature_unit?: 'F' | 'C' | null;
   notes?: string | null;
 }
 

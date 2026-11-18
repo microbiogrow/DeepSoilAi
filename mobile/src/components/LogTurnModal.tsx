@@ -38,6 +38,7 @@ export function LogTurnModal({ pileId, onClose, onSaved }: LogTurnModalProps) {
   const [turnDate, setTurnDate] = useState(new Date().toISOString());
   const [turnStartedAt, setTurnStartedAt] = useState('');
   const [temperatureAtTurn, setTemperatureAtTurn] = useState('');
+  const [temperatureUnit, setTemperatureUnit] = useState<'F' | 'C'>('F');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -65,6 +66,10 @@ export function LogTurnModal({ pileId, onClose, onSaved }: LogTurnModalProps) {
         turn_date: parsedTurnDate.toISOString(),
         turn_started_at: parsedStartedAt,
         temperature_at_turn: parseOptionalNumber(temperatureAtTurn),
+        temperature_unit:
+          parseOptionalNumber(temperatureAtTurn) != null
+            ? temperatureUnit
+            : null,
         notes: notes.trim() || null,
       },
       {
@@ -127,6 +132,26 @@ export function LogTurnModal({ pileId, onClose, onSaved }: LogTurnModalProps) {
                 keyboardType="decimal-pad"
                 editable={!logTurn.isPending}
               />
+            </View>
+
+            <View style={styles.field}>
+              <Text style={styles.label}>Temperature Unit</Text>
+              <View style={styles.unitRow}>
+                {(['F', 'C'] as const).map((u) => (
+                  <TouchableOpacity
+                    key={u}
+                    style={[styles.unitButton, temperatureUnit === u && styles.unitButtonActive]}
+                    onPress={() => setTemperatureUnit(u)}
+                    disabled={logTurn.isPending}
+                  >
+                    <Text
+                      style={[styles.unitText, temperatureUnit === u && styles.unitTextActive]}
+                    >
+                      {u === 'F' ? 'Fahrenheit' : 'Celsius'}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
 
             <View style={styles.field}>
@@ -260,5 +285,29 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.white,
     fontWeight: '600',
+  },
+  unitRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  unitButton: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+  },
+  unitButtonActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  unitText: {
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+    fontWeight: '600',
+  },
+  unitTextActive: {
+    color: colors.white,
   },
 });
