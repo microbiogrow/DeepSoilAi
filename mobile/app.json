@@ -32,6 +32,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "69e7d9f3-1483-44cc-ab6b-d3b69e11ff22"
+      }
+    },
+    "owner": "microbiogrow"
   }
 }
