@@ -62,7 +62,7 @@ services:
       # - OLLAMA_HOST=http://ollama:11434
       - XYLO_DISABLE_OLLAMA=true
       # Enable provider fallback across OpenAI/Anthropic when one fails
-      - XYLO_ENABLE_PROVIDER_FALLBACK=true
+      - XYLO_ENABLE_PROVIDER_FALLBACK=false
       # Enable per-tenant media dedupe gate when set (comma-separated tenant names)
       - MEDIA_DEDUPE_TENANTS=${MEDIA_DEDUPE_TENANTS}
       # Other variables (PORT, SUPABASE_URL, etc.) are loaded from .env
@@ -90,7 +90,7 @@ services:
       # Shared secret for service-to-service auth (must match INTERNAL_SERVICE_KEY in backend)
       - INTERNAL_SERVICE_KEY=${INTERNAL_SERVICE_KEY}
       - XYLO_DISABLE_OLLAMA=true
-      - XYLO_ENABLE_PROVIDER_FALLBACK=true
+      - XYLO_ENABLE_PROVIDER_FALLBACK=false
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:8100/health"]
       interval: 30s

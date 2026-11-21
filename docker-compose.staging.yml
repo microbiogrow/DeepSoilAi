@@ -56,7 +56,7 @@ services:
       - MAIN_BACKEND_URL=http://backend-staging:${BACKEND_PORT:-8000}
       - INTERNAL_SERVICE_KEY=${INTERNAL_SERVICE_KEY}
       - XYLO_DISABLE_OLLAMA=true
-      - XYLO_ENABLE_PROVIDER_FALLBACK=true
+      - XYLO_ENABLE_PROVIDER_FALLBACK=false
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:8100/health"]
       interval: 30s
