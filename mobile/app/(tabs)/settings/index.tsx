@@ -3,18 +3,27 @@
  */
 
 import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useAuth } from '@/lib/auth';
 import { colors, spacing, typography } from '@/theme';
 import { useDashboardData } from '@/hooks/useDashboard';
 
 export default function SettingsScreen() {
+  const router = useRouter();
   const { user, signOut } = useAuth();
   const { entitlements, profile } = useDashboardData();
 
   const handleSignOut = () => {
     Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: signOut },
+      {
+        text: 'Sign Out',
+        style: 'destructive',
+        onPress: async () => {
+          await signOut();
+          router.replace('/(auth)/login');
+        },
+      },
     ]);
   };
 
@@ -28,7 +37,7 @@ export default function SettingsScreen() {
         <Text style={styles.sectionTitle}>Account</Text>
         <View style={styles.row}>
           <Text style={styles.label}>Email</Text>
-          <Text style={styles.value}>{user?.email ?? 'Unknown'}</Text>
+          <Text style={styles.value}>{user?.email ?? 'Not signed in'}</Text>
         </View>
         {userProfile?.user_role && (
           <View style={styles.row}>
@@ -92,6 +101,15 @@ export default function SettingsScreen() {
         </View>
       </View>
 
+      {!user && (
+        <TouchableOpacity
+          style={styles.signInButton}
+          onPress={() => router.replace('/(auth)/login')}
+        >
+          <Text style={styles.signInText}>Sign In</Text>
+        </TouchableOpacity>
+      )}
+
       {/* Sign Out */}
       <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
         <Text style={styles.signOutText}>Sign Out</Text>
@@ -121,6 +139,11 @@ const styles = StyleSheet.create({
   label: { ...typography.body, color: colors.text },
   value: { ...typography.body, color: colors.textSecondary },
   banked: { color: colors.success, fontWeight: '600' },
+  signInButton: {
+    backgroundColor: colors.primary, borderRadius: 8,
+    paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.md,
+  },
+  signInText: { ...typography.body, color: colors.white, fontWeight: '600' },
   signOutButton: {
     backgroundColor: colors.error, borderRadius: 8,
     paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.md,

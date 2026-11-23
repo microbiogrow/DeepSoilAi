@@ -106,6 +106,7 @@ export async function apiRequest<T = unknown>(
   // Attach auth token
   if (!skipAuth) {
     const token = await getAccessToken();
+    log(`auth token: ${token ? 'present' : 'missing'}`);
     if (token) {
       requestHeaders['Authorization'] = `Bearer ${token}`;
     }

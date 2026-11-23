@@ -11,35 +11,35 @@ export const colors = {
   secondary: '#F5A623', // warm amber/accent
   secondaryLight: '#F7C15E',
 
-  background: '#FAFBF9',
-  surface: '#FFFFFF',
-  surfaceVariant: '#F0F4EF',
+  background: '#0B1210',
+  surface: '#16251B',
+  surfaceVariant: '#1F3327',
 
-  text: '#1C1C1C',
-  textSecondary: '#5C6B5E',
-  textMuted: '#8A9A8C',
+  text: '#E7F0E7',
+  textSecondary: '#A8B9AA',
+  textMuted: '#7C8E80',
 
-  border: '#DDE5DC',
-  divider: '#EBF0EA',
+  border: '#2A3D32',
+  divider: '#213329',
 
-  error: '#D32F2F',
-  warning: '#ED6C02',
-  success: '#2E7D32',
-  info: '#0288D1',
+  error: '#E57373',
+  warning: '#FFB74D',
+  success: '#81C784',
+  info: '#64B5F6',
 
   white: '#FFFFFF',
   black: '#000000',
   transparent: 'transparent',
 
   // Stage-specific colors
-  stageNew: '#90A4AE',
-  stagePrep: '#42A5F5',
-  stageActive: '#66BB6A',
-  stagePreCook: '#FFA726',
-  stageThermophilic: '#EF5350',
-  stageMesophilic: '#AB47BC',
-  stageMaturation: '#8D6E63',
-  stageFinished: '#43A047',
+  stageNew: '#B0BEC5',
+  stagePrep: '#64B5F6',
+  stageActive: '#81C784',
+  stagePreCook: '#FFB74D',
+  stageThermophilic: '#FF7043',
+  stageMesophilic: '#BA68C8',
+  stageMaturation: '#A1887F',
+  stageFinished: '#66BB6A',
 } as const;
 
 export type ColorKey = keyof typeof colors;

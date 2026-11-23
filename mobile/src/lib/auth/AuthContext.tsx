@@ -82,8 +82,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) return { error: error.message };
+
+      const session = data.session ?? null;
+      if (session?.access_token) setCachedToken(session.access_token);
+      setState({
+        user: session?.user ?? null,
+        session,
+        isLoading: false,
+        isAuthenticated: !!session,
+      });
+
       return {};
     } catch (err) {
       return { error: err instanceof Error ? err.message : 'Sign in failed' };
@@ -96,12 +106,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     metadata?: Record<string, unknown>,
   ) => {
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: { data: metadata as Record<string, string | number | boolean> },
       });
       if (error) return { error: error.message };
+
+      const session = data.session ?? null;
+      if (session?.access_token) setCachedToken(session.access_token);
+      setState({
+        user: session?.user ?? null,
+        session,
+        isLoading: false,
+        isAuthenticated: !!session,
+      });
+
       return {};
     } catch (err) {
       return { error: err instanceof Error ? err.message : 'Sign up failed' };
@@ -109,8 +129,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    clearCachedToken();
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      clearCachedToken();
+      setState({
+        user: null,
+        session: null,
+        isLoading: false,
+        isAuthenticated: false,
+      });
+    }
   }, []);
 
   const value: AuthContextValue = {
