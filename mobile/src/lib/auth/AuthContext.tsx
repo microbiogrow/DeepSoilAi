@@ -6,7 +6,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { Session, User, AuthChangeEvent } from '@supabase/supabase-js';
 import { supabase } from '../supabase/client';
-import { setCachedToken, clearCachedToken } from '../api/client';
+import { apiRequest, setCachedToken, clearCachedToken } from '../api/client';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -19,8 +19,27 @@ interface AuthState {
 
 interface AuthContextValue extends AuthState {
   signIn: (email: string, password: string) => Promise<{ error?: string }>;
-  signUp: (email: string, password: string, metadata?: Record<string, unknown>) => Promise<{ error?: string }>;
+  signUp: (
+    email: string,
+    password: string,
+    metadata?: Record<string, unknown>,
+  ) => Promise<{ error?: string; message?: string }>;
   signOut: () => Promise<void>;
+}
+
+interface GatewaySession {
+  access_token: string;
+  refresh_token: string;
+  expires_at?: number;
+  user?: User;
+}
+
+interface GatewaySignupResponse {
+  success: boolean;
+  user: User;
+  session: GatewaySession | null;
+  requiresEmailConfirmation: boolean;
+  message: string;
 }
 
 // ── Context ──────────────────────────────────────────────────────────────────
@@ -82,7 +101,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const auth = await apiRequest<GatewaySession>('auth/login', {
+        method: 'POST',
+        body: { email, password },
+        skipAuth: true,
+      });
+
+      if (!auth.access_token || !auth.refresh_token) {
+        return { error: 'Login failed: no session returned.' };
+      }
+
+      const { data, error } = await supabase.auth.setSession({
+        access_token: auth.access_token,
+        refresh_token: auth.refresh_token,
+      });
+
       if (error) return { error: error.message };
 
       const session = data.session ?? null;
@@ -106,11 +139,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     metadata?: Record<string, unknown>,
   ) => {
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: metadata as Record<string, string | number | boolean> },
+      const result = await apiRequest<GatewaySignupResponse>('auth/signup', {
+        method: 'POST',
+        body: { email, password, metadata },
+        skipAuth: true,
       });
+
+      if (!result.success) {
+        return { error: result.message || 'Sign up failed' };
+      }
+
+      if (!result.session) {
+        return {
+          message: result.message,
+        };
+      }
+
+      const { data, error } = await supabase.auth.setSession({
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+      });
+
       if (error) return { error: error.message };
 
       const session = data.session ?? null;

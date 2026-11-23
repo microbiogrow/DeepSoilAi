@@ -32,12 +32,14 @@ export default function LoginScreen() {
 
     setIsSubmitting(true);
     try {
-      const result = isSignUp
+      const result: { error?: string; message?: string } = isSignUp
         ? await signUp(email.trim(), password)
         : await signIn(email.trim(), password);
 
       if (result.error) {
         Alert.alert('Error', result.error);
+      } else if (result.message) {
+        Alert.alert('Account created', result.message);
       }
     } finally {
       setIsSubmitting(false);
