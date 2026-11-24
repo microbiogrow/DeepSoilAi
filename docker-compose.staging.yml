@@ -31,9 +31,9 @@ services:
       - ./.env.staging # Staging-specific environment variables
     environment:
       - NODE_ENV=production # Staging should mimic production
-      # Local LLM endpoint disabled for demo (cloud-only staging)
-      # - OLLAMA_HOST=http://ollama:11434
-      - XYLO_DISABLE_OLLAMA=true
+      # Local LLM endpoint (frontier adapters retired; local Ollama is the runtime)
+      - OLLAMA_HOST=http://ollama:11434
+      - XYLO_DISABLE_OLLAMA=false
       # Enable per-tenant media dedupe gate when set (comma-separated tenant names)
       - MEDIA_DEDUPE_TENANTS=${MEDIA_DEDUPE_TENANTS}
     ports:
@@ -55,7 +55,8 @@ services:
       - PORT=8100
       - MAIN_BACKEND_URL=http://backend-staging:${BACKEND_PORT:-8000}
       - INTERNAL_SERVICE_KEY=${INTERNAL_SERVICE_KEY}
-      - XYLO_DISABLE_OLLAMA=true
+      - OLLAMA_HOST=http://ollama:11434
+      - XYLO_DISABLE_OLLAMA=false
       - XYLO_ENABLE_PROVIDER_FALLBACK=false
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:8100/health"]
@@ -95,50 +96,46 @@ services:
       - sharednet
 
   # Ollama service for staging: local Apache-2.0 LLMs
-  # For cloud-only staging, comment out this service and 'ollama-init'
-  # ollama (disabled for demo)
-  # ollama:
-  #   image: ollama/ollama:latest
-  #   container_name: deepsoil_ollama_staging
-  #   restart: always
-  #   ports:
-  #     - "11434:11434"
-  #   environment:
-  #     - OLLAMA_KEEP_ALIVE=24h
-  #   healthcheck:
-  #     test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 12
-  #   volumes:
-  #     - ollama_data_staging:/root/.ollama
-  #   networks:
-  #     - sharednet
+  ollama:
+    image: ollama/ollama:latest
+    container_name: deepsoil_ollama_staging
+    restart: always
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - ollama_data_staging:/root/.ollama
+    networks:
+      - sharednet
+
   # Preload models in staging once the Ollama service is healthy
-  # For cloud-only staging, comment out this preloader
-  # ollama-init (disabled for demo)
-  # ollama-init:
-  #   image: ollama/ollama:latest
-  #   depends_on:
-  #     ollama:
-  #       condition: service_healthy
-  #   environment:
-  #     - OLLAMA_PRELOAD=${OLLAMA_PRELOAD}
-  #     - OLLAMA_HOST=http://ollama:11434
-  #     - OLLAMA_MODELS=${OLLAMA_MODELS}
-  #   command: >
-  #     /bin/sh -c "
-  #     if [ \"${OLLAMA_PRELOAD:-false}\" != \"true\" ]; then echo 'Skipping Ollama model preload (staging)'; exit 0; fi; \
-  #     echo 'Preloading Ollama models (staging)...'; \
-  #       MODELS=\"${OLLAMA_MODELS:-tinyllama nomic-embed-text}\"; \
-  #     for m in $MODELS; do echo \"Pulling $m...\"; ollama pull \"$m\" || { echo \"Failed to pull $m\"; exit 1; }; done; \
-  #     echo 'Model preload complete.'
-  #     "
-  #   volumes:
-  #     - ollama_data_staging:/root/.ollama
-  #   networks:
-  #     - sharednet
-  #   restart: "no"
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      - OLLAMA_PRELOAD=${OLLAMA_PRELOAD:-true}
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODELS=qwen3.8 nomic-embed-text
+    command: >
+      /bin/sh -c "
+      if [ \"${OLLAMA_PRELOAD:-true}\" != \"true\" ]; then echo 'Skipping Ollama model preload (staging)'; exit 0; fi; \
+      echo 'Preloading Ollama models (staging)...'; \
+      MODELS=\"${OLLAMA_MODELS:-qwen3.8 nomic-embed-text}\"; \
+      for m in $$MODELS; do echo \"Pulling $$m...\"; ollama pull \"$$m\" || { echo \"Failed to pull $$m\"; exit 1; }; done; \
+      echo 'Model preload complete.'
+      "
+    volumes:
+      - ollama_data_staging:/root/.ollama
+    networks:
+      - sharednet
+    restart: "no"
 
 networks:
   sharednet:

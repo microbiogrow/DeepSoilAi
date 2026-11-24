@@ -2,10 +2,17 @@
  * Auth group layout — unauthenticated screens (login, signup).
  */
 
-import { Stack } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
 import { colors } from '@/theme';
+import { useAuth } from '@/lib/auth';
 
 export default function AuthLayout() {
+  const { isAuthenticated } = useAuth();
+
+  if (isAuthenticated) {
+    return <Redirect href="/(tabs)" />;
+  }
+
   return (
     <Stack
       screenOptions={{

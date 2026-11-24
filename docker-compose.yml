@@ -36,9 +36,9 @@ services:
       - PORT=${BACKEND_PORT}
       # - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       # - OPENAI_API_KEY=${OPENAI_API_KEY}
-      # Local LLM endpoint disabled for demo (cloud-only mode)
-      # - OLLAMA_HOST=http://ollama:11434
-      - XYLO_DISABLE_OLLAMA=true
+      # Local LLM endpoint (frontier adapters retired; local Ollama is the runtime)
+      - OLLAMA_HOST=http://ollama:11434
+      - XYLO_DISABLE_OLLAMA=false
     depends_on:
       - db
     networks:
@@ -82,49 +82,46 @@ services:
   # Local LLM runtime for Apache-2.0 models (Mixtral, Mistral, Qwen2.5, etc.).
   # Exposes HTTP API on port 11434 and persists model data in a named volume.
   # To run cloud-only (no local LLM), comment out the two services below
-  # ollama (disabled for demo)
-  # ollama:
-  #   image: ollama/ollama:latest
-  #   ports:
-  #     - "11434:11434"
-  #   environment:
-  #     - OLLAMA_KEEP_ALIVE=24h
-  #   healthcheck:
-  #     test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 12
-  #   volumes:
-  #     - ollama_data:/root/.ollama
-  #   networks:
-  #     - deepsoil_network
+  ollama:
+    image: ollama/ollama:latest
+    container_name: deepsoil_ollama_dev
+    restart: always
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - deepsoil_network
 
   # Ephemeral init container to preload selected Apache-2.0 models into Ollama.
   # This runs once, pulls models, then exits. It shares the same models volume.
-  # Preloader: comment out for cloud-only mode
-  # ollama-init (disabled for demo)
-  # ollama-init:
-  #   image: ollama/ollama:latest
-  #   depends_on:
-  #     ollama:
-  #       condition: service_healthy
-  #   environment:
-  #     - OLLAMA_PRELOAD=${OLLAMA_PRELOAD}
-  #     - OLLAMA_HOST=http://ollama:11434
-  #     - OLLAMA_MODELS=${OLLAMA_MODELS}
-  #   command: >
-  #     /bin/sh -c "
-  #     if [ \"${OLLAMA_PRELOAD:-false}\" != \"true\" ]; then echo 'Skipping Ollama model preload (OLLAMA_PRELOAD!=true)'; exit 0; fi; \
-  #     echo 'Preloading Ollama models...'; \
-  #       MODELS=\"${OLLAMA_MODELS:-tinyllama nomic-embed-text}\"; \
-  #     for m in $MODELS; do echo \"Pulling $m...\"; ollama pull \"$m\" || { echo \"Failed to pull $m\"; exit 1; }; done; \
-  #     echo 'Model preload complete.'
-  #     "
-  #   volumes:
-  #     - ollama_data:/root/.ollama
-  #   networks:
-  #     - deepsoil_network
-  #   restart: "no"
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      - OLLAMA_PRELOAD=${OLLAMA_PRELOAD:-true}
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODELS=qwen3.8 nomic-embed-text
+    command: >
+      /bin/sh -c "
+      if [ \"${OLLAMA_PRELOAD:-true}\" != \"true\" ]; then echo 'Skipping Ollama model preload (OLLAMA_PRELOAD!=true)'; exit 0; fi; \
+      echo 'Preloading Ollama models...'; \
+      MODELS=\"${OLLAMA_MODELS:-qwen3.8 nomic-embed-text}\"; \
+      for m in $$MODELS; do echo \"Pulling $$m...\"; ollama pull \"$$m\" || { echo \"Failed to pull $$m\"; exit 1; }; done; \
+      echo 'Model preload complete.'
+      "
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - deepsoil_network
+    restart: "no"
 
   # =============================================================================
   # MOBILE APP DEVELOPMENT SERVICE (EXPO GO QR CODE WORKFLOW)
@@ -188,7 +185,8 @@ services:
       - INTERNAL_SERVICE_KEY=${INTERNAL_SERVICE_KEY}
       # - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       # - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - XYLO_DISABLE_OLLAMA=true
+      - OLLAMA_HOST=http://ollama:11434
+      - XYLO_DISABLE_OLLAMA=false
       - XYLO_ENABLE_PROVIDER_FALLBACK=false
     command: ["npm", "run", "dev"]
     healthcheck:
