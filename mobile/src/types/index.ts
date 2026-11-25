@@ -42,3 +42,11 @@ export type {
   SendMessagePayload as XyloSendMessagePayload,
   SendMessageResponse as XyloSendMessageResponse,
 } from './xylo';
+
+export type {
+  InventoryCategory, InventoryMoisture, InventoryReadiness, InventorySource,
+  InventoryStatus, InventoryQuery, MaterialDefinition, InventoryLot, InventoryTotals,
+  InventoryListResult, AddInventoryInput, InventorySettings, VolumeTemplate,
+  PlannedLine, BatchPlanStatus, BatchPlan, InventoryBatch, BatchPreviewResult,
+  InventoryBuildResult,
+} from './inventory';

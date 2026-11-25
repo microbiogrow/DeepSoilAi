@@ -103,3 +103,81 @@ test('cookbook list and detail envelopes are handled', () => {
   assert.equal(listEnvelope.recipes[0].id, 'r1');
   assert.equal(detailEnvelope.recipe.id, 'r1');
 });
+
+test('inventory pieces payload uses piece unit and piece_count', () => {
+  const payload = {
+    material_name: 'Melon rind',
+    material_category: 'Greens',
+    amount: 3,
+    unit: 'piece',
+    piece_count: 3,
+    moisture_state: 'fresh',
+    readiness: 'ready',
+    source: 'kitchen',
+  };
+  assert.equal(payload.unit, 'piece');
+  assert.equal(payload.piece_count, payload.amount);
+});
+
+test('inventory volume payload keeps bucket unit', () => {
+  const payload = {
+    material_name: 'Grass clippings',
+    material_category: 'Greens',
+    amount: 0.25,
+    unit: 'bucket',
+  };
+  assert.equal(payload.unit, 'bucket');
+  assert.equal(payload.piece_count, undefined);
+});
+
+test('inventory weight payload keeps mass unit', () => {
+  const payload = {
+    material_name: 'Coffee grounds',
+    material_category: 'Greens',
+    amount: 2,
+    unit: 'kg',
+  };
+  assert.equal(payload.unit, 'kg');
+});
+
+test('inventory list envelope carries lots and totals', () => {
+  const envelope = {
+    lots: [{ id: 'lot-1', bucket_equiv: 0.1189 }],
+    totals: { buckets: 0.1189, byCategory: { 'Hi-Nitrogen': 0.1189 } },
+  };
+  assert.equal(envelope.lots[0].id, 'lot-1');
+  assert.equal(envelope.totals.buckets, 0.1189);
+});
+
+test('readiness response unwraps plan', () => {
+  const envelope = {
+    plan: {
+      targetBuckets: 50,
+      availableBuckets: 0.1189,
+      status: 'insufficient',
+      allocation: [],
+    },
+  };
+  assert.equal(envelope.plan.status, 'insufficient');
+  assert.equal(envelope.plan.targetBuckets, 50);
+});
+
+test('batch preview unwraps batch and plan', () => {
+  const envelope = {
+    batch: { id: 'batch-1', status: 'proposed' },
+    plan: { targetBuckets: 50 },
+  };
+  assert.equal(envelope.batch.id, 'batch-1');
+  assert.equal(envelope.batch.status, 'proposed');
+});
+
+test('build response unwraps pile/build/batch', () => {
+  const envelope = {
+    pile: { id: 'pile-1', name: 'Inventory pile', current_stage: 'Prep' },
+    build: { id: 'build-1' },
+    batch: { id: 'batch-1', status: 'built' },
+  };
+  assert.equal(envelope.pile.id, 'pile-1');
+  assert.equal(envelope.pile.current_stage, 'Prep');
+  assert.equal(envelope.batch.status, 'built');
+});

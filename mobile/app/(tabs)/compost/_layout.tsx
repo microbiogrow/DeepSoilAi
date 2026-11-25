@@ -3,7 +3,7 @@
  */
 
 import { Stack, router } from 'expo-router';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import { colors } from '@/theme';
 
 export default function CompostLayout() {
@@ -21,13 +21,22 @@ export default function CompostLayout() {
         options={{
           title: 'Compost Piles',
           headerRight: () => (
-            <TouchableOpacity
-              onPress={() => router.push('/(tabs)/compost/create')}
-              style={headerStyles.button}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Text style={headerStyles.buttonText}>+ New</Text>
-            </TouchableOpacity>
+            <View style={headerStyles.row}>
+              <TouchableOpacity
+                onPress={() => router.push('/(tabs)/compost/inventory')}
+                style={headerStyles.button}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={headerStyles.buttonText}>Inventory</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => router.push('/(tabs)/compost/create')}
+                style={headerStyles.button}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={headerStyles.buttonText}>+ New</Text>
+              </TouchableOpacity>
+            </View>
           ),
         }}
       />
@@ -40,11 +49,17 @@ export default function CompostLayout() {
           headerBackTitle: 'Cancel',
         }}
       />
+      <Stack.Screen name="inventory" options={{ headerShown: false }} />
     </Stack>
   );
 }
 
 const headerStyles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   button: {
     paddingHorizontal: 4,
     paddingVertical: 4,

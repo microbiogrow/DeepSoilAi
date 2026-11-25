@@ -1,12 +1,12 @@
 # FEATURE: Compost Materials Inventory & Volume Batch Builder
 
 **Date:** 2026-11-24 (migration authored) / 2026-11-25 (applied to Supabase)
-**Repos:** `DeepSoilAI` (migration), `DSAI_backend`, `DSAI_Frontend`, `DSAI_mcp`
+**Repos:** `DeepSoilAI` (migration + mobile), `DSAI_backend`, `DSAI_Frontend`, `DSAI_mcp`
 **Branches:** `feature/compost-inventory` on all four repos (main untouched)
 
 ## Intent
 
-Let a user — through the web UI or a paid-tier MCP agent — record actual compost feedstocks, convert mixed volume/weight/piece inputs into **US 5-gallon bucket equivalents**, detect when a 50-bucket pile is possible, and build the pile from inventory.
+Let a user — through the web UI, the mobile app, or a paid-tier MCP agent — record actual compost feedstocks, convert mixed volume/weight/piece inputs into **US 5-gallon bucket equivalents**, detect when a 50-bucket pile is possible, and build the pile from inventory.
 
 This enables the “walk the farm/garden/kitchen and add material as you go” workflow, with the agent doing the bookkeeping.
 
@@ -73,6 +73,18 @@ Key endpoints: list/add/update/delete lots, definitions search, settings, volume
 - Backend provider `compostInventory` (tools: listInventory, addInventoryItem, updateInventoryItem, removeInventoryItem, checkBatchReadiness, previewBatch, buildBatchFromInventory)
 - Paid gateway tools in `DSAI_mcp/src/tools/inventory.ts`: `list_inventory`, `add_inventory_item`, `update_inventory_item`, `delete_inventory_item`, `list_material_definitions`, `check_batch_readiness`, `preview_inventory_batch`, `build_pile_from_inventory`, `list_inventory_batches`
 
+## Mobile (`DeepSoilAI/mobile`)
+
+Inventory is a stack inside the Compost tab:
+
+- `app/(tabs)/compost/inventory/index.tsx` — lots, bucket totals, readiness, preview/build
+- `app/(tabs)/compost/inventory/[lotId].tsx` — edit/delete a lot
+- Components: `InventoryLotCard`, `AddInventoryItemModal`, `BatchReadinessPanel`, `BuildBatchModal`
+- Data: `src/types/inventory.ts`, `src/lib/api/inventory.ts`, `src/hooks/useInventory.ts`
+- Entry points: Compost header button, dashboard quick action, Settings toggles
+- Build navigates to `/(tabs)/compost/{pile.id}` and invalidates inventory + piles
+- Auto-build remains a preference toggle; scheduler not wired
+
 ## Learning loop
 
 Every built batch stores baseline vs. actual allocation, deviation, blended C:N, hot/cool green weighting, weather snapshot, and later outcome telemetry (peak temp, days to finish, turns, success rate). Joined with pile telemetry, MBG can calibrate recipes over time instead of enforcing fixed 1/3/6.
@@ -98,7 +110,7 @@ Bug fixed: `piece_count` scaling to 0 violated `CHECK (piece_count > 0)`; constr
 - Batch-ready calendar/notification event
 - Photo-based material ID
 - Cross-site / facility inventory flow
-- Mobile inventory UI
+- Mobile inventory UI (built in `DeepSoilAI/mobile`; remaining: batch history/cancel, auto-build scheduler)
 - API-key scope enforcement (`read:inventory` / `write:inventory`)
 - Bulk import / QR / barcode
 
@@ -108,3 +120,4 @@ Bug fixed: `piece_count` scaling to 0 violated `CHECK (piece_count > 0)`; constr
 - `DSAI_backend/docs/planning/compost-materials-inventory-progress.md`
 - `DSAI_Frontend/docs/features/compost-materials-inventory.md`
 - `DSAI_mcp/docs/COMPOST_INVENTORY_TOOLS.md`
+- `DeepSoilAI/mobile/docs/COMPOST_INVENTORY.md`

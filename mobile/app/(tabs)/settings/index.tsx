@@ -7,6 +7,10 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '@/lib/auth';
 import { colors, spacing, typography } from '@/theme';
 import { useDashboardData } from '@/hooks/useDashboard';
+import {
+  useInventorySettings,
+  useUpdateInventorySettings,
+} from '@/hooks/useInventory';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -29,6 +33,9 @@ export default function SettingsScreen() {
 
   const tokens = entitlements.data;
   const userProfile = profile.data;
+
+  const inventorySettings = useInventorySettings();
+  const updateSettings = useUpdateInventorySettings();
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -88,6 +95,64 @@ export default function SettingsScreen() {
         )}
       </View>
 
+      {/* Inventory */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Compost Inventory</Text>
+        {inventorySettings.data ? (
+          <>
+            <View style={styles.row}>
+              <Text style={styles.label}>Target buckets</Text>
+              <Text style={styles.value}>
+                {inventorySettings.data.target_bucket_count}
+              </Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Guideline</Text>
+              <Text style={styles.value}>
+                {inventorySettings.data.guideline_hi_n_per_10} /{' '}
+                {inventorySettings.data.guideline_green_per_10} /{' '}
+                {inventorySettings.data.guideline_woody_per_10} per 10
+              </Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Dry-down lots</Text>
+              <TouchableOpacity
+                style={styles.toggleButton}
+                onPress={() =>
+                  updateSettings.mutate({
+                    include_needs_dry_down:
+                      !inventorySettings.data.include_needs_dry_down,
+                  })
+                }
+                disabled={updateSettings.isPending}
+              >
+                <Text style={styles.toggleText}>
+                  {inventorySettings.data.include_needs_dry_down ? 'Included' : 'Excluded'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Auto-build</Text>
+              <TouchableOpacity
+                style={styles.toggleButton}
+                onPress={() =>
+                  updateSettings.mutate({
+                    auto_build_enabled: !inventorySettings.data.auto_build_enabled,
+                  })
+                }
+                disabled={updateSettings.isPending}
+              >
+                <Text style={styles.toggleText}>
+                  {inventorySettings.data.auto_build_enabled ? 'On' : 'Off'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        ) : (
+          <Text style={styles.value}>Not configured yet</Text>
+        )}
+      </View>
+
       {/* App */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>App</Text>
@@ -139,6 +204,20 @@ const styles = StyleSheet.create({
   label: { ...typography.body, color: colors.text },
   value: { ...typography.body, color: colors.textSecondary },
   banked: { color: colors.success, fontWeight: '600' },
+  toggleButton: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs + 2,
+    backgroundColor: colors.surface,
+  },
+  toggleText: {
+    ...typography.caption,
+    color: colors.text,
+    fontWeight: '600',
+  },
+
   signInButton: {
     backgroundColor: colors.primary, borderRadius: 8,
     paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.md,

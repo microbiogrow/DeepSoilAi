@@ -57,4 +57,16 @@ export const queryKeys = {
     conversations: () => [...queryKeys.xylo.all, 'conversations'] as const,
     messages: (conversationId: string) => ['xylo', 'messages', conversationId] as const,
   },
+
+  // ── Compost Inventory ──────────────────────────────────────────────────
+  inventory: {
+    all: ['inventory'] as const,
+    list: (params?: Record<string, unknown>) => ['inventory', 'list', params ?? {}] as const,
+    detail: (id: string) => ['inventory', 'detail', id] as const,
+    readiness: (target?: number) => ['inventory', 'readiness', target] as const,
+    batches: () => [...queryKeys.inventory.all, 'batches'] as const,
+    batch: (id: string) => ['inventory', 'batch', id] as const,
+    settings: () => ['inventory', 'settings'] as const,
+    definitions: (search?: string) => ['inventory', 'definitions', search] as const,
+  },
 } as const;

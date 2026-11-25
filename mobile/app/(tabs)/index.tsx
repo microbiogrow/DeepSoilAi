@@ -12,6 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { useDashboardData } from '@/hooks/useDashboard';
 import { usePileList } from '@/hooks/usePiles';
 import { useGardenBedList } from '@/hooks/useGarden';
+import { useInventoryList } from '@/hooks/useInventory';
 
 export default function DashboardScreen() {
   const router = useRouter();
@@ -19,6 +20,7 @@ export default function DashboardScreen() {
   const { profile, entitlements, isLoading, isError, refresh } = useDashboardData();
   const { data: piles } = usePileList();
   const { data: beds } = useGardenBedList();
+  const { data: inventory } = useInventoryList();
 
   const onRefresh = useCallback(async () => {
     refresh();
@@ -77,6 +79,13 @@ export default function DashboardScreen() {
           <Text style={styles.statLabel}>Garden Beds</Text>
         </View>
         <View style={styles.statCard}>
+          <Text style={styles.statValue}>
+            {Number(inventory?.totals?.buckets ?? 0).toFixed(1)}
+          </Text>
+          <Text style={styles.statLabel}>Inventory</Text>
+          <Text style={styles.statSub}>bucket equivalents</Text>
+        </View>
+        <View style={styles.statCard}>
           <Text style={styles.statValue}>{(bankedTokens + monthlyRemaining).toLocaleString()}</Text>
           <Text style={styles.statLabel}>Tokens</Text>
           {entitlements.data?.plan_name && (
@@ -119,6 +128,14 @@ export default function DashboardScreen() {
         >
           <Text style={styles.actionIcon}>📋</Text>
           <Text style={styles.actionLabel}>View Piles</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.actionCard}
+          onPress={() => router.push('/(tabs)/compost/inventory')}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.actionIcon}>🧺</Text>
+          <Text style={styles.actionLabel}>Inventory</Text>
         </TouchableOpacity>
       </View>
 
@@ -168,9 +185,9 @@ const styles = StyleSheet.create({
   role: { ...typography.bodySmall, color: colors.primary, fontWeight: '600' },
 
   // Stats
-  statsGrid: { flexDirection: 'row', gap: spacing.sm },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   statCard: {
-    flex: 1, backgroundColor: colors.surface, borderRadius: 12,
+    flex: 1, minWidth: 100, backgroundColor: colors.surface, borderRadius: 12,
     padding: spacing.md, borderWidth: 1, borderColor: colors.border,
     alignItems: 'center',
   },
@@ -180,9 +197,9 @@ const styles = StyleSheet.create({
 
   // Quick Actions
   sectionTitle: { ...typography.label, color: colors.textSecondary, textTransform: 'none', letterSpacing: 0, marginTop: spacing.sm },
-  actionsGrid: { flexDirection: 'row', gap: spacing.sm },
+  actionsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   actionCard: {
-    flex: 1, backgroundColor: colors.surface, borderRadius: 12,
+    flex: 1, minWidth: 100, backgroundColor: colors.surface, borderRadius: 12,
     padding: spacing.md, borderWidth: 1, borderColor: colors.border,
     alignItems: 'center', gap: spacing.xs,
   },
