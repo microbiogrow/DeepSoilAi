@@ -108,7 +108,7 @@ CREATE TABLE IF NOT EXISTS public.material_inventory (
 
   amount                NUMERIC NOT NULL CHECK (amount >= 0),
   unit                  TEXT NOT NULL,
-  piece_count           NUMERIC CHECK (piece_count IS NULL OR piece_count > 0),
+  piece_count           NUMERIC CHECK (piece_count IS NULL OR piece_count >= 0),
 
   volume_m3             NUMERIC CHECK (volume_m3 IS NULL OR volume_m3 > 0),
   bucket_equiv          NUMERIC CHECK (bucket_equiv IS NULL OR bucket_equiv >= 0),
@@ -498,6 +498,7 @@ DECLARE
   v_batch public.inventory_batches%ROWTYPE;
   v_item  public.inventory_batch_items%ROWTYPE;
   v_lot   public.material_inventory%ROWTYPE;
+  v_ratio NUMERIC;
 BEGIN
   IF p_user_id IS NULL OR p_batch_id IS NULL THEN
     RAISE EXCEPTION 'consume_inventory_lots: user_id and batch_id are required';
@@ -537,15 +538,16 @@ BEGIN
     -- canonical planning value. Decrement by the batch item's bucket_equiv.
     -- Decrement bucket_equiv and proportionally shrink amount so the original
     -- unit stays meaningful for partially consumed lots.
-    IF v_lot.bucket_equiv >= v_item.bucket_equiv THEN
+    IF v_lot.bucket_equiv >= v_item.bucket_equiv AND v_lot.bucket_equiv > 0 THEN
+      v_ratio := (v_lot.bucket_equiv - v_item.bucket_equiv) / v_lot.bucket_equiv;
       UPDATE public.material_inventory
-      SET amount = v_lot.amount * ((v_lot.bucket_equiv - v_item.bucket_equiv) / v_lot.bucket_equiv),
+      SET amount = v_lot.amount * v_ratio,
           bucket_equiv = v_lot.bucket_equiv - v_item.bucket_equiv,
           piece_count = CASE WHEN v_lot.piece_count IS NOT NULL
-                            THEN v_lot.piece_count * ((v_lot.bucket_equiv - v_item.bucket_equiv) / v_lot.bucket_equiv)
+                            THEN NULLIF(v_lot.piece_count * v_ratio, 0)
                             ELSE NULL END,
           mass_kg = CASE WHEN v_lot.mass_kg IS NOT NULL
-                         THEN v_lot.mass_kg * ((v_lot.bucket_equiv - v_item.bucket_equiv) / v_lot.bucket_equiv)
+                         THEN NULLIF(v_lot.mass_kg * v_ratio, 0)
                          ELSE NULL END,
           status = CASE WHEN v_lot.bucket_equiv - v_item.bucket_equiv <= 0
                         THEN 'consumed' ELSE 'available' END,
@@ -627,10 +629,17 @@ BEGIN
   INSERT INTO public.pile_builds (
     pile_id, user_id, cookbook_recipe_id, build_name, measurement_unit, build_notes
   ) VALUES (
-    v_pile.id, p_user_id, v_batch.recipe_id, v_batch.template_id::TEXT,
+    v_pile.id, p_user_id, v_batch.recipe_id, 'Inventory batch',
     'bucket', 'Built from inventory batch'
   )
   RETURNING * INTO v_build;
+
+  -- Link the batch to the new pile/build.
+  UPDATE public.inventory_batches
+  SET pile_id = v_pile.id,
+      build_id = v_build.id,
+      updated_at = now()
+  WHERE id = p_batch_id AND user_id = p_user_id;
 
   -- Copy batch items into pile_build_ingredients as bucket amounts.
   FOR v_item IN
@@ -663,7 +672,8 @@ BEGIN
   SET current_stage = 'Prep'::public.pile_stage
   WHERE id = v_pile.id AND current_stage = 'New'::public.pile_stage;
 
-  -- Reload the batch so the returned JSON reflects the consumed status.
+  -- Reload pile + batch so the returned JSON reflects the final state.
+  SELECT * INTO v_pile FROM public.piles WHERE id = v_pile.id;
   SELECT * INTO v_batch
   FROM public.inventory_batches
   WHERE id = p_batch_id AND user_id = p_user_id;
