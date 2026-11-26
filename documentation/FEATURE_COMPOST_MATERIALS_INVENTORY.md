@@ -113,6 +113,7 @@ Bug fixed: `piece_count` scaling to 0 violated `CHECK (piece_count > 0)`; constr
 - Mobile inventory UI (built in `DeepSoilAI/mobile`; remaining: batch history/cancel, auto-build scheduler)
 - API-key scope enforcement (`read:inventory` / `write:inventory`)
 - Bulk import / QR / barcode
+- `db-migrate.yml` fallback URL fix + Forgejo corrupt `libtoupcam.so` object (see `DB_MIGRATE_CORRUPT_OBJECT_2026-11-26.md`)
 
 ## Documentation locations
 
