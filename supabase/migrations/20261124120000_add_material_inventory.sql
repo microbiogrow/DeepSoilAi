@@ -831,4 +831,3 @@ $$;
 
 COMMIT;
 
--- Retrigger note: migration re-push test (2026-11-30)
