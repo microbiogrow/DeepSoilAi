@@ -33,6 +33,7 @@ services:
       - NODE_ENV=production # Staging should mimic production
       # Local LLM endpoint (frontier adapters retired; local Ollama is the runtime)
       - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_CHAT_MODEL=tinyllama
       - XYLO_DISABLE_OLLAMA=false
       # Enable per-tenant media dedupe gate when set (comma-separated tenant names)
       - MEDIA_DEDUPE_TENANTS=${MEDIA_DEDUPE_TENANTS}
@@ -56,6 +57,7 @@ services:
       - MAIN_BACKEND_URL=http://backend-staging:${BACKEND_PORT:-8000}
       - INTERNAL_SERVICE_KEY=${INTERNAL_SERVICE_KEY}
       - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_CHAT_MODEL=tinyllama
       - XYLO_DISABLE_OLLAMA=false
       - XYLO_ENABLE_PROVIDER_FALLBACK=false
     healthcheck:
@@ -122,12 +124,13 @@ services:
     environment:
       - OLLAMA_PRELOAD=${OLLAMA_PRELOAD:-true}
       - OLLAMA_HOST=http://ollama:11434
-      - OLLAMA_MODELS=qwen3.8 nomic-embed-text
+      - OLLAMA_CHAT_MODEL=tinyllama
+      - OLLAMA_MODELS=tinyllama nomic-embed-text
     command: >
       /bin/sh -c "
       if [ \"${OLLAMA_PRELOAD:-true}\" != \"true\" ]; then echo 'Skipping Ollama model preload (staging)'; exit 0; fi; \
       echo 'Preloading Ollama models (staging)...'; \
-      MODELS=\"${OLLAMA_MODELS:-qwen3.8 nomic-embed-text}\"; \
+      MODELS=\"${OLLAMA_MODELS:-tinyllama nomic-embed-text}\"; \
       for m in $$MODELS; do echo \"Pulling $$m...\"; ollama pull \"$$m\" || { echo \"Failed to pull $$m\"; exit 1; }; done; \
       echo 'Model preload complete.'
       "

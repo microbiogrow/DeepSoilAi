@@ -38,6 +38,7 @@ services:
       # - OPENAI_API_KEY=${OPENAI_API_KEY}
       # Local LLM endpoint (frontier adapters retired; local Ollama is the runtime)
       - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_CHAT_MODEL=tinyllama
       - XYLO_DISABLE_OLLAMA=false
     depends_on:
       - db
@@ -108,12 +109,13 @@ services:
     environment:
       - OLLAMA_PRELOAD=${OLLAMA_PRELOAD:-true}
       - OLLAMA_HOST=http://ollama:11434
-      - OLLAMA_MODELS=qwen3.8 nomic-embed-text
+      - OLLAMA_CHAT_MODEL=tinyllama
+      - OLLAMA_MODELS=tinyllama nomic-embed-text
     command: >
       /bin/sh -c "
       if [ \"${OLLAMA_PRELOAD:-true}\" != \"true\" ]; then echo 'Skipping Ollama model preload (OLLAMA_PRELOAD!=true)'; exit 0; fi; \
       echo 'Preloading Ollama models...'; \
-      MODELS=\"${OLLAMA_MODELS:-qwen3.8 nomic-embed-text}\"; \
+      MODELS=\"${OLLAMA_MODELS:-tinyllama nomic-embed-text}\"; \
       for m in $$MODELS; do echo \"Pulling $$m...\"; ollama pull \"$$m\" || { echo \"Failed to pull $$m\"; exit 1; }; done; \
       echo 'Model preload complete.'
       "
@@ -186,6 +188,7 @@ services:
       # - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       # - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_CHAT_MODEL=tinyllama
       - XYLO_DISABLE_OLLAMA=false
       - XYLO_ENABLE_PROVIDER_FALLBACK=false
     command: ["npm", "run", "dev"]

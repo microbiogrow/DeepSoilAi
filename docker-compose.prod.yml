@@ -60,6 +60,7 @@ services:
       - FRONTEND_URL=https://www.deepsoil.ai
       # Local LLM endpoint (frontier adapters retired; local Ollama is the runtime)
       - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_CHAT_MODEL=tinyllama
       - XYLO_DISABLE_OLLAMA=false
       # Enable provider fallback across OpenAI/Anthropic when one fails
       - XYLO_ENABLE_PROVIDER_FALLBACK=false
@@ -90,6 +91,7 @@ services:
       # Shared secret for service-to-service auth (must match INTERNAL_SERVICE_KEY in backend)
       - INTERNAL_SERVICE_KEY=${INTERNAL_SERVICE_KEY}
       - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_CHAT_MODEL=tinyllama
       - XYLO_DISABLE_OLLAMA=false
       - XYLO_ENABLE_PROVIDER_FALLBACK=false
     healthcheck:
@@ -166,12 +168,13 @@ services:
     environment:
       - OLLAMA_PRELOAD=${OLLAMA_PRELOAD:-true}
       - OLLAMA_HOST=http://ollama:11434
-      - OLLAMA_MODELS=qwen3.8 nomic-embed-text
+      - OLLAMA_CHAT_MODEL=tinyllama
+      - OLLAMA_MODELS=tinyllama nomic-embed-text
     command: >
       /bin/sh -c "
       if [ \"${OLLAMA_PRELOAD:-true}\" != \"true\" ]; then echo 'Skipping Ollama model preload (prod)'; exit 0; fi; \
       echo 'Preloading Ollama models (prod)...'; \
-      MODELS=\"${OLLAMA_MODELS:-qwen3.8 nomic-embed-text}\"; \
+      MODELS=\"${OLLAMA_MODELS:-tinyllama nomic-embed-text}\"; \
       for m in $$MODELS; do echo \"Pulling $$m...\"; ollama pull \"$$m\" || { echo \"Failed to pull $$m\"; exit 1; }; done; \
       echo 'Model preload complete.'
       "
