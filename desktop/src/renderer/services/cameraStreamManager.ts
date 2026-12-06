@@ -237,15 +237,9 @@ class CameraStreamManager {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
           } catch (_) {}
         }
-        if (canvas.parentNode) {
-          try {
-            canvas.parentNode.removeChild(canvas);
-          } catch (_) {
-            try {
-              canvas.style.display = 'none';
-            } catch (_) {}
-          }
-        }
+        // The canvas is owned by React. Removing it here makes React's
+        // virtual DOM point at a detached node, so the next live frame is
+        // drawn off-screen and the preview stays black. Only clear it.
       }
     } catch (_) {}
   }

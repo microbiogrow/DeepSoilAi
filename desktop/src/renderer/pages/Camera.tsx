@@ -385,6 +385,18 @@ const Camera: React.FC = () => {
             console.log('Preview already active, syncing frontend state...');
             setIsPreviewActive(true);
             setIsLoading(false);
+            // The preview may have been started before this page mounted
+            // (utility keeps streaming). Attach the canvas frame pipeline so
+            // the already-running stream is actually rendered here.
+            try {
+              const info = await window.electronAPI.getCameraStreamInfo();
+              setDebugStreamInfo(info);
+              if (!info?.useWebAPI) {
+                await setupToupCamSDKStream(info);
+              }
+            } catch (attachErr) {
+              console.warn('⚠️ Could not attach preview pipeline to active stream:', attachErr);
+            }
             // Mark that stream is already setup to prevent redundant setup
             isStreamAlreadySetup.current = true;
             console.log('✅ Camera preview state synchronized');
@@ -1205,6 +1217,15 @@ const Camera: React.FC = () => {
     // Also check if preview is already active
     if (isPreviewActive) {
       console.log('Preview already active, skipping duplicate call');
+      return;
+    }
+
+    // The stream (canvas + frame handler) has already been attached in this
+    // mount. React state can lag behind a fast connect -> preview sequence,
+    // so rely on the ref too instead of re-running setup and tearing down the
+    // live canvas.
+    if (isStreamAlreadySetup.current) {
+      console.log('Preview stream already set up, skipping duplicate call');
       return;
     }
     

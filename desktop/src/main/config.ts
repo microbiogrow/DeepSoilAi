@@ -82,6 +82,18 @@ export function resolveApiBase(): string {
   return DEFAULT_API_BASE;
 }
 
+/**
+ * Base URL for the versioned API (`/api/v1`), used by storage, media and
+ * sync endpoints. `resolveApiBase()` may point at the bare host
+ * (e.g. `https://api.deepsoil.ai`) because some endpoints live under
+ * `/api/...`; normalize so `/api/v1` is never duplicated.
+ */
+export function resolveApiV1Base(): string {
+  const base = resolveApiBase().replace(/\/$/, '');
+  if (/\/api\/v1$/.test(base)) return base;
+  return `${base}/api/v1`;
+}
+
 /** Resolve API key from env or .env.local */
 export function resolveApiKey(): string | null {
   try {

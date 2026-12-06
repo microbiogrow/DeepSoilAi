@@ -27,7 +27,7 @@ describe('cameraStreamManager DOM helpers', () => {
     expect(container.firstElementChild).toBe(video);
   });
 
-  test('cleanupAllPreviewElements removes video/canvas/img artifacts', () => {
+  test('cleanupAllPreviewElements clears artifacts without detaching the React-owned canvas', () => {
     const container = cameraStreamManager.ensureContainer('camera-preview-container');
     // Add video
     const video = document.createElement('video');
@@ -57,8 +57,10 @@ describe('cameraStreamManager DOM helpers', () => {
     if (foundImg) {
       expect(foundImg.getAttribute('src')).toBe(null);
     }
-    // Canvas should be removed or hidden
+    // The canvas is owned by React; it must stay mounted (removing it leaves
+    // React pointing at a detached node and the preview renders black).
     const foundCanvas = document.getElementById('toupcam-canvas') as HTMLCanvasElement | null;
-    expect(foundCanvas === null || foundCanvas.style.display === 'none').toBe(true);
+    expect(foundCanvas).not.toBeNull();
+    expect(foundCanvas?.parentElement).toBe(container);
   });
 });

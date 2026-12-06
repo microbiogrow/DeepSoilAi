@@ -3,7 +3,7 @@
  * the cloud sync changes API. Used as a "cloud-first" write path
  * for planned samples before they're saved locally.
  */
-import { resolveApiBase } from './config.js';
+import { resolveApiV1Base } from './config.js';
 import { getDeviceFingerprint } from './device-fingerprint.js';
 
 // Injected from main process
@@ -35,7 +35,7 @@ export class SampleCloudClient {
     version?: number | null;
   }): Promise<{ ok: boolean; status: number; error?: string }> {
     try {
-      const base = resolveApiBase().replace(/\/$/, '');
+      const base = resolveApiV1Base();
       const nowIso = new Date().toISOString();
       const version = typeof sample.version === 'number' ? sample.version : 1;
       const payload = {
@@ -97,7 +97,7 @@ export class SampleCloudClient {
     data: Record<string, any>;
   }): Promise<{ ok: boolean; status: number; error?: string }> {
     try {
-      const base = resolveApiBase().replace(/\/$/, '');
+      const base = resolveApiV1Base();
       const nowIso = new Date().toISOString();
       const payload = {
         created: [],

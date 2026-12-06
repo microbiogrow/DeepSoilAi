@@ -232,9 +232,9 @@ const handlers: Record<string, (...args: any[]) => Promise<any>> = {
       try { await activeDriver.disconnect(); } catch { /* ok */ }
     }
 
-    const driver = cameraDriverManager.getDriverForDevice(cameraId);
-    if (!driver) throw new Error(`No driver for camera ${cameraId}`);
-
+    // Detection populates the driver/device map, so always run it before
+    // resolving the driver. Connecting straight from a known id (for example
+    // right after launch) previously failed with "No driver for camera".
     const devices = await cameraDriverManager.detectCameras();
     let device = devices.find((d: any) => d.id === cameraId);
     if (!device && cameraId === 'omax-sdk') {
@@ -247,6 +247,10 @@ const handlers: Record<string, (...args: any[]) => Promise<any>> = {
       };
     }
     if (!device) throw new Error(`Camera ${cameraId} not found`);
+
+    const driver = cameraDriverManager.getDriverForDevice(cameraId)
+      || cameraDriverManager.getDriverForDevice(device.id);
+    if (!driver) throw new Error(`No driver for camera ${cameraId}`);
 
     const connected = await driver.connect(cameraId);
     if (!connected) throw new Error('Driver failed to connect');

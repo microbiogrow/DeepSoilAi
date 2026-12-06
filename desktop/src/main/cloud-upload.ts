@@ -10,7 +10,7 @@
 import { BrowserWindow } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
-import { resolveApiBase } from './config.js';
+import { resolveApiV1Base } from './config.js';
 
 
 // These are injected by the main process via setCloudAuthState()
@@ -82,7 +82,7 @@ export async function performCloudUpload(
   try {
     const fileStat = await fs.promises.stat(filePath);
     const expectedSizeBytes = Math.max(0, Number(fileStat.size || 0));
-    const base = resolveApiBase().replace(/\/$/, '');
+    const base = resolveApiV1Base();
     const authHeaders: Record<string, string> = {};
     // Prefer farm-specific API key for media uploads
     if (farmKey) {
@@ -201,7 +201,7 @@ export async function linkUploadedMedia(params: {
   farmKey?: string;
 }): Promise<{ ok: boolean; error?: string }> {
   try {
-    const base = resolveApiBase().replace(/\/$/, '');
+    const base = resolveApiV1Base();
     const authHeaders: Record<string, string> = {};
     if (params.farmKey) {
       authHeaders['X-API-Key'] = params.farmKey;
@@ -250,7 +250,7 @@ export async function performCloudDownload(
   farmKey?: string,
 ): Promise<{ ok: boolean; path?: string; size?: number; error?: string }> {
   try {
-    const base = resolveApiBase().replace(/\/$/, '');
+    const base = resolveApiV1Base();
     const authHeaders: Record<string, string> = {};
     if (farmKey) {
       authHeaders['X-API-Key'] = farmKey;

@@ -23,6 +23,7 @@ import * as FarmConnections from './services/farmConnections.js';
 // ── Extracted modules (architectural debt cleanup Phase 1) ──
 import {
   resolveApiBase,
+  resolveApiV1Base,
   resolveApiKey,
   resolveSupabaseEnv,
   resolveMediaBucket,
@@ -142,7 +143,7 @@ function refreshCloudSyncAuthState(): void {
   setSampleCloudAuthState(API_KEY, AUTH_TOKEN);
 
   initCloudSync({
-    apiBase: API_BASE,
+    apiBase: resolveApiV1Base(),
     apiKey: API_KEY,
   });
 }
@@ -1670,7 +1671,7 @@ function setupIpcHandlers(): void {
         const gDeleted = groupItems.filter((p: any) => p.op === 'deleted').map((p: any) => ({ id: p.entity_id, type: p.type, deletedAt: p.updated_at, version: p.version ?? 1, user_id: activeUserId || null }));
 
         const headers = buildSyncHeaders(group.authMode, group.farmKey);
-        const resp = await fetch(`${API_BASE}/sync/changes`, {
+        const resp = await fetch(`${resolveApiV1Base()}/sync/changes`, {
           method: 'POST',
           headers,
           body: JSON.stringify({ created: gCreated, updated: gUpdated, deleted: gDeleted }),
@@ -1834,7 +1835,7 @@ function setupIpcHandlers(): void {
     try {
       if (!AUTH_TOKEN) return { ok: false, error: 'Not authenticated' };
       if (!ACTIVE_LAB_ID) return { ok: false, error: 'No active lab set' };
-      const base = resolveApiBase().replace(/\/$/, '');
+      const base = resolveApiV1Base();
       const resp = await fetch(`${base}/labs/${ACTIVE_LAB_ID}/claim-sample`, {
         method: 'POST',
         headers: {
@@ -2584,7 +2585,7 @@ function setupIpcHandlers(): void {
       const fileStat = await fs.promises.stat(filePath);
       const expectedSizeBytes = Math.max(0, Number(fileStat.size || 0));
       // First, request a presigned upload token from the API
-      const base = resolveApiBase().replace(/\/$/, '');
+      const base = resolveApiV1Base();
       const authHeaders: Record<string,string> = {};
       // Prefer JWT for storage routes
       if (AUTH_TOKEN) {
