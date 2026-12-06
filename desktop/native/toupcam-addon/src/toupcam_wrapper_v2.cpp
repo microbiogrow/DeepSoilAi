@@ -32,11 +32,12 @@ std::mutex queue_mutex;
 static void __stdcall EventCallback(unsigned nEvent, void* pCallbackCtx) {
     if (TOUPCAM_EVENT_IMAGE == nEvent) {
         ToupcamFrameInfoV4 info = { 0 };
-        HRESULT hr = Toupcam_PullImageV4(g_hcam, g_pImageData, 0, 24, 0, &info);
+        // rowPitch = -1 requests a tightly packed buffer (width * 3 per row).
+        HRESULT hr = Toupcam_PullImageV4(g_hcam, g_pImageData, 0, 24, -1, &info);
         
         if (SUCCEEDED(hr)) {
-            // Calculate image size for 24-bit RGB
-            size_t imageSize = TDIBWIDTHBYTES(24 * info.v3.width) * info.v3.height;
+            // Tightly packed 24-bit RGB (3 bytes per pixel, no row padding)
+            size_t imageSize = static_cast<size_t>(info.v3.width) * info.v3.height * 3;
             
             // Copy image data and metadata to a new FrameData object
             FrameData frame;
@@ -151,9 +152,18 @@ NAN_METHOD(OpenCamera) {
         return;
     }
 
-    // Allocate image buffer
-    unsigned bitsPerPixel = 24; // RGB
-    size_t imageSize = TDIBWIDTHBYTES(bitsPerPixel * g_width) * g_height;
+    // Normalize the output format before allocating/streaming so the frame
+    // layout is identical on macOS, Windows and Linux:
+    //   RGB24 pixel order, RGB byte order, top-down rows.
+    HRESULT optRgb = Toupcam_put_Option(g_hcam, TOUPCAM_OPTION_RGB, 0);
+    HRESULT optByteOrder = Toupcam_put_Option(g_hcam, TOUPCAM_OPTION_BYTEORDER, 0);
+    HRESULT optUpsideDown = Toupcam_put_Option(g_hcam, TOUPCAM_OPTION_UPSIDE_DOWN, 0);
+    std::cout << "🔧 ToupCam options: rgb=" << (long)optRgb
+              << " byteorder=" << (long)optByteOrder
+              << " upsidedown=" << (long)optUpsideDown << std::endl;
+
+    // Allocate image buffer (tightly packed 24-bit RGB)
+    size_t imageSize = static_cast<size_t>(g_width) * g_height * 3;
     g_pImageData = malloc(imageSize);
     
     if (g_pImageData == NULL) {
@@ -360,8 +370,8 @@ NAN_METHOD(SaveCurrentFrame) {
     std::string filePath(*utf8_value);
 
     try {
-        // Calculate image size (24-bit RGB)
-        size_t imageSize = TDIBWIDTHBYTES(24 * g_width) * g_height;
+        // Tightly packed 24-bit RGB frame
+        size_t imageSize = static_cast<size_t>(g_width) * g_height * 3;
         
         // Write raw frame data to file (can be converted to various formats later)
         std::ofstream file(filePath, std::ios::binary);

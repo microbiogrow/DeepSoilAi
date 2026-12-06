@@ -124,7 +124,7 @@ services:
       - NODE_ENV=production
       - PORT=8200
       - BACKEND_URL=http://backend-prod:${BACKEND_PORT:-8000}
-      - PAID_PLAN_IDS=beginner,gropro,pro,enterprise
+      - PAID_PLAN_IDS=beginner,gropro,labpro,pro,enterprise
       - UPGRADE_URL=https://www.deepsoil.ai/pricing
       - MCP_PUBLIC_HOST=mcp.deepsoil.ai
       - ALLOWED_ORIGINS=https://mcp.deepsoil.ai,https://www.deepsoil.ai

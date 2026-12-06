@@ -84,7 +84,7 @@ services:
       - NODE_ENV=staging
       - PORT=8200
       - BACKEND_URL=http://backend-staging:${BACKEND_PORT:-8000}
-      - PAID_PLAN_IDS=beginner,gropro,pro,enterprise
+      - PAID_PLAN_IDS=beginner,gropro,labpro,pro,enterprise
       - UPGRADE_URL=https://www.deepsoil.ai/pricing
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:8200/health"]

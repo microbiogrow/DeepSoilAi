@@ -593,15 +593,49 @@ function initializeApp(): void {
     cameraService.setCaptureHandler(saveCapturedFrame);
     console.log('📸 Capture handler registered');
 
-    // Forward frame data from utility process to renderer
+    // Forward frame data from utility process to renderer.
+    // The utility already downscales/encodes preview frames; forward as-is.
+    let forwardedFrames = 0;
+    let droppedFrames = 0;
+    let forwardedBytes = 0;
+    let lastFrameStatsAt = Date.now();
+
     cameraService.setFrameCallback((frameData: any) => {
-      if (mainWindow) {
-        mainWindow.webContents.send('camera:frame-data', {
-          data: frameData.data?.toString?.('base64') ?? frameData.data,
-          width: frameData.width,
-          height: frameData.height,
-          timestamp: frameData.timestamp,
-        });
+      if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isDestroyed()) {
+        droppedFrames++;
+        return;
+      }
+
+      const payload = {
+        encoding: frameData.encoding || 'rgb24',
+        data:
+          typeof frameData.data === 'string'
+            ? frameData.data
+            : frameData.data?.toString?.('base64') ?? '',
+        width: frameData.width,
+        height: frameData.height,
+        sourceWidth: frameData.sourceWidth || frameData.width,
+        sourceHeight: frameData.sourceHeight || frameData.height,
+        timestamp: frameData.timestamp,
+      };
+
+      forwardedFrames++;
+      forwardedBytes += payload.data.length;
+
+      mainWindow.webContents.send('camera:frame-data', payload);
+
+      const now = Date.now();
+      if (now - lastFrameStatsAt >= 10000) {
+        const mbps = (forwardedBytes / 1024 / 1024) / ((now - lastFrameStatsAt) / 1000);
+        console.log(
+          `📷 [main] frames forwarded=${forwardedFrames} dropped=${droppedFrames} ` +
+            `~${mbps.toFixed(2)} MB/s encoding=${payload.encoding} ` +
+            `${payload.sourceWidth}x${payload.sourceHeight}->${payload.width}x${payload.height}`
+        );
+        forwardedFrames = 0;
+        droppedFrames = 0;
+        forwardedBytes = 0;
+        lastFrameStatsAt = now;
       }
     });
 

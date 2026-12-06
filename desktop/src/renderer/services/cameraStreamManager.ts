@@ -1,5 +1,18 @@
 type FrameHandler = (event: any, frameData: any) => void;
 
+function base64ToUint8Array(base64: string): Uint8Array | null {
+  try {
+    const binary = atob(base64);
+    const out = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      out[i] = binary.charCodeAt(i);
+    }
+    return out;
+  } catch (_) {
+    return null;
+  }
+}
+
 function toUint8Array(data: any): Uint8Array | null {
   if (!data) {
     return null;
@@ -17,11 +30,23 @@ function toUint8Array(data: any): Uint8Array | null {
     return Uint8Array.from(data);
   }
 
+  if (typeof data === 'string') {
+    // Main process forwards frames as base64 strings over IPC.
+    return base64ToUint8Array(data);
+  }
+
   if (typeof data === 'object' && Array.isArray((data as any).data)) {
     return Uint8Array.from((data as any).data);
   }
 
   return null;
+}
+
+function isJpegFrame(frameData: any): boolean {
+  if (!frameData) return false;
+  const encoding = String(frameData.encoding || '').toLowerCase();
+  if (encoding === 'jpeg' || encoding === 'jpg' || encoding === 'image/jpeg') return true;
+  return typeof frameData.data === 'string' && frameData.data.startsWith('/9j/');
 }
 
 class CameraStreamManager {
@@ -281,7 +306,95 @@ class CameraStreamManager {
     let lastLogTime = 0;
     let didLogFirstValidFrame = false;
 
+    // JPEG preview path (encoded in the camera utility process)
+    let jpegInFlight = false;
+    let pendingJpegFrame: any = null;
+    let lastJpegErrorAt = 0;
+
+    const computeTargetSize = (srcW: number, srcH: number) => {
+      const safeW = srcW > 0 ? srcW : 1280;
+      const safeH = srcH > 0 ? srcH : 960;
+      let boxW = Number(options?.previewWidth) || canvas.clientWidth || safeW;
+      let boxH = Number(options?.previewHeight) || canvas.clientHeight || safeH;
+      if (getPreviewSize) {
+        try {
+          const next = getPreviewSize();
+          if (next && next.width > 0) boxW = next.width;
+          if (next && next.height > 0) boxH = next.height;
+        } catch (_) {
+          // ignore sizing errors
+        }
+      }
+      let width = Math.min(safeW, Math.max(320, Math.floor(boxW)));
+      let height = Math.round(width * (safeH / safeW));
+      if (boxH > 0 && height > boxH) {
+        height = Math.floor(boxH);
+        width = Math.round(height * (safeW / safeH));
+      }
+      return { width: Math.max(1, width), height: Math.max(1, height) };
+    };
+
+    const drawJpegFrame = async (frameData: any) => {
+      jpegInFlight = true;
+      try {
+        if (getPaused()) return;
+        const base64 = typeof frameData.data === 'string' ? frameData.data : '';
+        if (!base64) return;
+        const bytes = base64ToUint8Array(base64);
+        if (!bytes || bytes.length === 0) return;
+
+        const blob = new Blob([bytes], { type: 'image/jpeg' });
+        const bitmap = await createImageBitmap(blob);
+        try {
+          const srcW = Number(frameData.width) || bitmap.width;
+          const srcH = Number(frameData.height) || bitmap.height;
+          const target = computeTargetSize(srcW, srcH);
+          if (canvas.width !== target.width || canvas.height !== target.height) {
+            canvas.width = target.width;
+            canvas.height = target.height;
+          }
+          if (ctx) {
+            ctx.drawImage(bitmap, 0, 0, target.width, target.height);
+          }
+          if (!didLogFirstValidFrame) {
+            console.log(
+              `✅ First JPEG frame rendered: ${srcW}x${srcH} -> ${target.width}x${target.height}, ` +
+                `${Math.round(bytes.length / 1024)}KB`
+            );
+            didLogFirstValidFrame = true;
+          }
+        } finally {
+          bitmap.close?.();
+        }
+      } catch (err) {
+        const now = Date.now();
+        if (now - lastJpegErrorAt > logIntervalMs) {
+          lastJpegErrorAt = now;
+          try { console.error('❌ Error decoding JPEG frame:', err); } catch (_) {}
+        }
+      } finally {
+        jpegInFlight = false;
+        const next = pendingJpegFrame;
+        pendingJpegFrame = null;
+        if (next) void drawJpegFrame(next);
+      }
+    };
+
     return (_event: any, frameData: any) => {
+      if (isJpegFrame(frameData)) {
+        if (getPaused()) return;
+        const now = Date.now();
+        if (now - lastFrameTime < getMinInterval()) return;
+        lastFrameTime = now;
+        if (jpegInFlight) {
+          // Latest-frame-wins: keep only the newest frame queued.
+          pendingJpegFrame = frameData;
+          return;
+        }
+        void drawJpegFrame(frameData);
+        return;
+      }
+
       // Respect pause state
       if (getPaused()) {
         if (lastFrameTime === 0) {

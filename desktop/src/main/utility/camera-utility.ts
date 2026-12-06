@@ -42,25 +42,161 @@ const state: CameraState = {
 let activeDriver: any = null;
 let latestFrame: any = null;
 
+// ── Preview frame encoding ───────────────────────────────────────────────
+//
+// A full OMAX frame is 3328x2548 RGB24 (~25 MB, ~34 MB as base64). Sending
+// that through child-process IPC and then renderer IPC saturates both and
+// stalls the UI. Preview frames are therefore downscaled and JPEG-encoded
+// inside this process, throttled to a fixed rate, with latest-frame-wins
+// backpressure. Full-resolution frames are still kept for still capture.
+
+const PREVIEW_MAX_WIDTH = 1280;
+const PREVIEW_MAX_FPS = 12;
+const PREVIEW_JPEG_QUALITY = 80;
+const PREVIEW_MIN_INTERVAL_MS = Math.floor(1000 / PREVIEW_MAX_FPS);
+const PREVIEW_RAW_FALLBACK_LIMIT_BYTES = 4 * 1024 * 1024;
+
+let sharpModule: any = null;
+let sharpLoadError: string | null = null;
+let previewStreaming = false;
+let encodeInFlight = false;
+let lastEncodeAt = 0;
+let framesEncoded = 0;
+let framesDropped = 0;
+let lastStatsAt = Date.now();
+let lastEncodeMs = 0;
+
 // ── Outgoing messages ────────────────────────────────────────────────────
 
 function send(msg: any): void {
   if (process.send) process.send(msg);
 }
 
+function getSharp(): any {
+  if (sharpModule) return sharpModule;
+  if (sharpLoadError) return null;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    sharpModule = require('sharp');
+    return sharpModule;
+  } catch (err: any) {
+    sharpLoadError = err?.message || String(err);
+    console.error(
+      `📷 Camera utility: sharp unavailable for preview encoding (${sharpLoadError}); using throttled raw fallback`
+    );
+    return null;
+  }
+}
+
+/**
+ * Return a tightly packed RGB24 buffer. The SDK pads rows to a 4-byte
+ * boundary (TDIBWIDTHBYTES), so repack when the stride is wider than width*3.
+ */
+function rawRgbBuffer(frameData: any): { buffer: Buffer; width: number; height: number } | null {
+  const width = Number(frameData?.width || 0);
+  const height = Number(frameData?.height || 0);
+  const data = frameData?.data;
+  if (!width || !height || !Buffer.isBuffer(data) || data.length === 0) return null;
+
+  const expected = width * height * 3;
+  if (data.length === expected) return { buffer: data, width, height };
+
+  const stride = Math.floor(data.length / height);
+  if (stride < width * 3) return null;
+
+  const packed = Buffer.allocUnsafe(expected);
+  for (let y = 0; y < height; y++) {
+    data.copy(packed, y * width * 3, y * stride, y * stride + width * 3);
+  }
+  return { buffer: packed, width, height };
+}
+
+function sendEncodedFrame(payload: any): void {
+  framesEncoded++;
+  send({ type: 'frame', ...payload });
+}
+
+function logPreviewStats(force = false): void {
+  const now = Date.now();
+  if (!force && now - lastStatsAt < 10000) return;
+  lastStatsAt = now;
+  console.log(
+    `📷 Camera utility: preview ${framesEncoded} encoded, ${framesDropped} dropped, last encode ${lastEncodeMs}ms`
+  );
+}
+
 function sendFrame(frameData: any): void {
   if (!frameData) return;
+
+  // Always retain the full-resolution frame for still capture.
   latestFrame = frameData;
-  const dataStr = Buffer.isBuffer(frameData.data)
-    ? frameData.data.toString('base64')
-    : '';
-  send({
-    type: 'frame',
-    data: dataStr,
-    width: frameData.width,
-    height: frameData.height,
-    timestamp: frameData.timestamp,
-  });
+
+  if (!previewStreaming) return;
+
+  const now = Date.now();
+  if (encodeInFlight || now - lastEncodeAt < PREVIEW_MIN_INTERVAL_MS) {
+    framesDropped++;
+    logPreviewStats();
+    return;
+  }
+
+  const raw = rawRgbBuffer(frameData);
+  if (!raw) {
+    framesDropped++;
+    logPreviewStats();
+    return;
+  }
+
+  lastEncodeAt = now;
+  const startedAt = Date.now();
+  const sharp = getSharp();
+
+  if (!sharp) {
+    // Fallback only for frames small enough not to saturate the IPC channel.
+    if (raw.buffer.length > PREVIEW_RAW_FALLBACK_LIMIT_BYTES) {
+      framesDropped++;
+      logPreviewStats();
+      return;
+    }
+    lastEncodeMs = Date.now() - startedAt;
+    sendEncodedFrame({
+      encoding: 'rgb24',
+      data: raw.buffer.toString('base64'),
+      width: raw.width,
+      height: raw.height,
+      sourceWidth: raw.width,
+      sourceHeight: raw.height,
+      timestamp: frameData.timestamp,
+    });
+    logPreviewStats();
+    return;
+  }
+
+  encodeInFlight = true;
+  sharp(raw.buffer, { raw: { width: raw.width, height: raw.height, channels: 3 } })
+    .resize({ width: PREVIEW_MAX_WIDTH, withoutEnlargement: true })
+    .jpeg({ quality: PREVIEW_JPEG_QUALITY, chromaSubsampling: '4:2:0' })
+    .toBuffer({ resolveWithObject: true })
+    .then(({ data, info }: any) => {
+      lastEncodeMs = Date.now() - startedAt;
+      sendEncodedFrame({
+        encoding: 'jpeg',
+        data: data.toString('base64'),
+        width: info.width,
+        height: info.height,
+        sourceWidth: raw.width,
+        sourceHeight: raw.height,
+        timestamp: frameData.timestamp,
+      });
+    })
+    .catch((err: any) => {
+      framesDropped++;
+      console.error('📷 Camera utility: preview encode failed:', err?.message || err);
+    })
+    .finally(() => {
+      encodeInFlight = false;
+      logPreviewStats();
+    });
 }
 
 function sendState(): void {
@@ -120,6 +256,9 @@ const handlers: Record<string, (...args: any[]) => Promise<any>> = {
     state.isPreviewActive = false;
     state.currentCamera = { ...device, connected: true };
     latestFrame = null;
+    previewStreaming = false;
+    framesEncoded = 0;
+    framesDropped = 0;
     sendState();
     return true;
   },
@@ -132,24 +271,31 @@ const handlers: Record<string, (...args: any[]) => Promise<any>> = {
     state.isPreviewActive = false;
     activeDriver = null;
     latestFrame = null;
+    previewStreaming = false;
     sendState();
     return true;
   },
 
   async startCameraPreview() {
     if (!activeDriver || !state.isConnected) throw new Error('Not connected');
+    previewStreaming = true;
     const started = await activeDriver.startPreview((frameData: any) => sendFrame(frameData));
-    if (!started) throw new Error('Preview start failed');
+    if (!started) {
+      previewStreaming = false;
+      throw new Error('Preview start failed');
+    }
     state.isPreviewActive = true;
     sendState();
     return true;
   },
 
   async stopCameraPreview() {
+    previewStreaming = false;
     if (!activeDriver || !state.isPreviewActive) return true;
     try { await activeDriver.stopPreview(); } catch { /* ok */ }
     state.isPreviewActive = false;
     sendState();
+    logPreviewStats(true);
     return true;
   },
 
@@ -270,6 +416,14 @@ process.on('uncaughtException', (err) => {
   console.error('📷 Camera utility CRASH:', err.message, err.stack);
   send({ type: 'crash', error: err.message });
   process.exit(1);
+});
+
+// Never outlive the parent. If the main process dies, the IPC channel is
+// closed — exit so we release the camera instead of leaving an orphan that
+// blocks the next launch (Toupcam_Open then fails).
+process.on('disconnect', () => {
+  console.log('📷 Camera utility: parent disconnected, exiting');
+  process.exit(0);
 });
 
 send({ type: 'ready' });

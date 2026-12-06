@@ -107,17 +107,21 @@ export class CameraUtilityBridge {
           }
 
           if (msg.type === 'frame' && this.frameCallback) {
-            // Decode base64 frame data back to Buffer for the renderer pipeline
+            // The utility encodes preview frames (JPEG) or sends packed RGB24.
+            // Pass the payload through untouched — re-encoding a 25 MB buffer
+            // here is pure overhead.
             try {
-              const frame = {
-                data: msg.data ? Buffer.from(msg.data, 'base64') : Buffer.alloc(0),
+              this.frameCallback({
+                encoding: msg.encoding || 'rgb24',
+                data: msg.data,
                 width: msg.width || 0,
                 height: msg.height || 0,
+                sourceWidth: msg.sourceWidth || msg.width || 0,
+                sourceHeight: msg.sourceHeight || msg.height || 0,
                 timestamp: msg.timestamp || Date.now(),
-              };
-              this.frameCallback(frame);
+              });
             } catch (err) {
-              // Frame decode error — non-fatal
+              // Frame handling error — non-fatal
             }
             return;
           }

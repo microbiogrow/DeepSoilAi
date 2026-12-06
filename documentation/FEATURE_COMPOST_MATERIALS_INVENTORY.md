@@ -91,11 +91,11 @@ Every built batch stores baseline vs. actual allocation, deviation, blended C:N,
 
 ## Applied to Supabase
 
-Applied as three migrations via Supabase MCP:
+Applied from the canonical migration:
 
-- `add_material_inventory_schema`
-- `add_material_inventory_functions`
-- `fix_inventory_consumption_constraints`
+- `DeepSoilAI/supabase/migrations/20261124120000_add_material_inventory.sql`
+
+The Forgejo **Database Migrate** workflow applied it with `supabase db push` (run #100). It is recorded in `supabase_migrations.schema_migrations` as version `20261124120000`, name `add_material_inventory`.
 
 Verified: 6 tables, 41 definitions, 1 `TPL-VOL-50` template, 4 RPCs, 6 enum labels.
 
@@ -113,12 +113,12 @@ Bug fixed: `piece_count` scaling to 0 violated `CHECK (piece_count > 0)`; constr
 - Mobile inventory UI (built in `DeepSoilAI/mobile`; remaining: batch history/cancel, auto-build scheduler)
 - API-key scope enforcement (`read:inventory` / `write:inventory`)
 - Bulk import / QR / barcode
-- `db-migrate.yml` fallback URL fix + Forgejo corrupt `libtoupcam.so` object (see `DB_MIGRATE_CORRUPT_OBJECT_2026-11-26.md`)
+- Resolved 2026-12-01: `db-migrate.yml` fallback URL fixed; the `libtoupcam.so` inflate failure was transient — Database Migrate run #100 succeeded (see `DB_MIGRATE_CORRUPT_OBJECT_2026-11-26.md`)
 
 ## Documentation locations
 
 - `DSAI_backend/docs/features/compost-materials-inventory.md`
 - `DSAI_backend/docs/planning/compost-materials-inventory-progress.md`
-- `DSAI_Frontend/docs/features/compost-materials-inventory.md`
+- `DSAI_frontend/docs/features/compost-materials-inventory.md`
 - `DSAI_mcp/docs/COMPOST_INVENTORY_TOOLS.md`
 - `DeepSoilAI/mobile/docs/COMPOST_INVENTORY.md`
