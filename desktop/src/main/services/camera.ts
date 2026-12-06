@@ -17,6 +17,7 @@ export interface CameraDevice {
   resolution?: string;
   connected: boolean;
   driverName?: string; // Add driver name to identify which driver to use
+  camId?: string; // Native SDK camera ID where applicable
 }
 
 // Camera state

@@ -28,7 +28,8 @@ let GenericCamera: GenericCameraWrapper | null = null;
 let genericAddonLoaded = false;
 
 const tryLoadGenericAddon = () => {
-  const isDev = process.env.NODE_ENV === 'development' || !process.resourcesPath;
+  const resourcesPath = process.env.DEEPSOIL_RESOURCES_PATH || process.resourcesPath;
+  const isDev = process.env.NODE_ENV === 'development' || !resourcesPath;
   const candidatePaths: string[] = [];
 
   if (isDev) {
@@ -36,10 +37,10 @@ const tryLoadGenericAddon = () => {
       path.resolve(__dirname, '../../../../native/generic-camera-addon'),
       path.resolve(process.cwd(), 'native/generic-camera-addon')
     );
-  } else if (process.resourcesPath) {
+  } else {
     candidatePaths.push(
-      path.join(process.resourcesPath, 'native/generic-camera-addon'),
-      path.join(process.resourcesPath, 'app.asar.unpacked/native/generic-camera-addon'),
+      path.join(resourcesPath!, 'native/generic-camera-addon'),
+      path.join(resourcesPath!, 'app.asar.unpacked/native/generic-camera-addon'),
       path.join(path.dirname(process.execPath), '..', 'Resources', 'native/generic-camera-addon')
     );
   }

@@ -1,8 +1,6 @@
-const bindings = require('bindings');
-
 let addon;
 try {
-    addon = bindings('generic_camera_addon');
+    addon = require('./build/Release/generic_camera_addon.node');
 } catch (e) {
     console.error('Failed to load generic-camera-addon', e);
     addon = { AVFCamera: null };

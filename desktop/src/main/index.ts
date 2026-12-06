@@ -171,6 +171,148 @@ function resolveActiveUserId(): string|null {
   return null;
 }
 
+async function saveCapturedFrame(rawFrame: any, options?: any): Promise<any> {
+  const metadata = options?.metadata || {};
+  const sampleId = metadata.sampleId;
+  const slideId = metadata.slideId;
+  const gridPosition = metadata.gridPosition || 'A1';
+  const depthLevel = Number(metadata.depthLevel || 1);
+  const mediaNumber = Number(metadata.mediaNumber || 1);
+  const format = options?.format || 'jpg';
+  const quality = Number(options?.quality || 85);
+
+  if (!rawFrame?.data || !rawFrame?.width || !rawFrame?.height) {
+    throw new Error('Camera capture returned no frame data');
+  }
+
+  const rawBuffer = Buffer.from(rawFrame.data, 'base64');
+  const sampleName = metadata.sampleName || sampleId || 'sample';
+  const slideNumber = Number(metadata.slideNumber || 1);
+  const captureDate = new Date().toISOString().split('T')[0];
+
+  const { fullPath, filename } = await storageService.getOrganizedMediaPath(
+    sampleName,
+    slideNumber,
+    captureDate,
+    gridPosition,
+    depthLevel,
+    mediaNumber,
+    format
+  );
+
+  await fs.promises.mkdir(path.dirname(fullPath), { recursive: true });
+
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const sharp = require('sharp');
+  let image = sharp(rawBuffer, {
+    raw: {
+      width: Number(rawFrame.width),
+      height: Number(rawFrame.height),
+      channels: 3,
+    },
+  });
+
+  if (format === 'png') {
+    image = image.png({ compressionLevel: 6, quality });
+  } else if (format === 'tiff') {
+    image = image.tiff({ quality, compression: 'lzw' });
+  } else {
+    image = image.jpeg({ quality });
+  }
+
+  const outputBuffer = await image.toBuffer();
+  await fs.promises.writeFile(fullPath, outputBuffer);
+  const stats = await fs.promises.stat(fullPath);
+
+  const mediaId = `media-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  const mediaFile = await databaseService.createMediaFile({
+    id: mediaId,
+    filename,
+    filePath: fullPath,
+    fileType: 'image',
+    fileSize: stats.size,
+    timestamp: new Date().toISOString(),
+    metadata,
+    sampleId,
+    slideId,
+    gridPosition,
+    depthLevel,
+    mediaNumber,
+    organisms: metadata.organisms || [],
+  });
+
+  let ownerUserId = resolveActiveUserId();
+  let farmKey: string | undefined;
+  try {
+    const sample = await databaseService.getSample(sampleId);
+    if (sample) {
+      if ((sample as any).user_id) ownerUserId = (sample as any).user_id;
+      if ((sample as any).farm_id) {
+        const conn = FarmConnections.getConnectionByOwner((sample as any).farm_id);
+        if (conn) farmKey = conn.apiKey;
+      }
+    }
+  } catch { /* best-effort */ }
+
+  const bucket = resolveMediaBucket();
+  const cloudPath = buildCloudMediaPath(
+    { filename, sampleId, slideId, gridPosition, depthLevel },
+    ownerUserId
+  );
+
+  const upload = await performCloudUpload(bucket, cloudPath, fullPath, farmKey);
+  let linkOk = false;
+  let linkError: string | null = null;
+  if (upload.ok) {
+    const link = await linkUploadedMedia({
+      bucket,
+      path: upload.path || cloudPath,
+      mime: 'image/jpeg',
+      size: stats.size,
+      metadata,
+      entityType: 'slide',
+      entityId: slideId,
+      sampleId,
+      slideId,
+      gridPosition,
+      depthLevel,
+      mediaNumber,
+      farmKey,
+    });
+    linkOk = link.ok;
+    linkError = link.error || null;
+  }
+
+  if (mainWindow) {
+    try {
+      mainWindow.webContents.send('media:upload-status', {
+        id: mediaFile.id,
+        ok: upload.ok,
+        path: cloudPath,
+        error: upload.error || linkError || null,
+      });
+      mainWindow.webContents.send('media:link-status', {
+        id: mediaFile.id,
+        ok: linkOk,
+        path: upload.path || cloudPath,
+        error: linkError,
+      });
+    } catch { /* window may be closing */ }
+  }
+
+  return {
+    success: true,
+    filePath: fullPath,
+    filepath: fullPath,
+    filename,
+    fileSize: stats.size,
+    mediaId: mediaFile.id,
+    uploadOk: upload.ok,
+    linkOk,
+    uploadError: upload.error || linkError || null,
+  };
+}
+
 /**
  * Resolve API key identity from the main process via the api-fetch handler.
  * Called after api:set-key to populate API_KEY_IDENTITY so sync can run.
@@ -441,8 +583,15 @@ function initializeApp(): void {
     // Initialize camera service via isolated utility process
     // If libtoupcam.dylib or any native addon crashes, only the utility process dies
     cameraService = new CameraUtilityBridge(mainWindow || undefined);
-    await cameraService.start();
-    console.log('✅ Camera utility process started');
+    try {
+      await cameraService.start();
+      console.log('✅ Camera utility process started');
+    } catch (err) {
+      console.error('❌ Camera utility process failed to start:', err);
+    }
+
+    cameraService.setCaptureHandler(saveCapturedFrame);
+    console.log('📸 Capture handler registered');
 
     // Forward frame data from utility process to renderer
     cameraService.setFrameCallback((frameData: any) => {

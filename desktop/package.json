@@ -1,6 +1,6 @@
 {
   "name": "deepsoilai-desktop",
-  "version": "1.0.9",
+  "version": "1.1.2",
   "description": "A cross-platform desktop application for soil sample analysis using microscope imaging and AI-powered organism detection",
   "main": "dist/main/index.js",
   "homepage": "./",
@@ -115,8 +115,12 @@
     },
     "files": [
       "dist/**/*",
-      "!node_modules/**/*",
-      "package.json"
+      "package.json",
+      "node_modules/better-sqlite3/**/*",
+      "node_modules/keytar/**/*",
+      "node_modules/sharp/**/*",
+      "node_modules/@ffmpeg-installer/**/*",
+      "node_modules/bindings/**/*"
     ],
     "extraResources": [
       {
@@ -146,6 +150,27 @@
       },
       {
         "from": "sdk/toupcam/mac",
+        "to": "native/toupcam-addon/build/Release",
+        "filter": [
+          "libtoupcam.dylib"
+        ]
+      },
+      {
+        "from": "native/generic-camera-addon/build/Release",
+        "to": "native/generic-camera-addon/build/Release",
+        "filter": [
+          "*.node"
+        ]
+      },
+      {
+        "from": "native/generic-camera-addon",
+        "to": "native/generic-camera-addon",
+        "filter": [
+          "index.js"
+        ]
+      },
+      {
+        "from": "sdk/toupcam/mac",
         "to": "sdk/toupcam/mac",
         "filter": [
           "*.dylib"
@@ -169,12 +194,14 @@
     ],
     "electronVersion": "26.6.10",
     "npmRebuild": true,
-    "buildDependenciesFromSource": false,
+    "buildDependenciesFromSource": true,
     "asar": true,
     "asarUnpack": [
+      "dist/main/**/*",
       "native/**/*",
       "sdk/**/*",
       "node_modules/better-sqlite3/**/*",
+      "node_modules/keytar/**/*",
       "node_modules/sharp/**/*",
       "node_modules/@ffmpeg-installer/**/*"
     ],

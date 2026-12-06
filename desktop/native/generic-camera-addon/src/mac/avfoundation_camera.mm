@@ -154,6 +154,10 @@ bool AVFCamera::openDevice(const std::string& deviceId, std::string& errorMessag
         errorMessage = [[inputError localizedDescription] UTF8String];
         return false;
     }
+    if (!input) {
+        errorMessage = "Camera input missing";
+        return false;
+    }
 
     AVCaptureSession *session = [[AVCaptureSession alloc] init];
     if ([session canSetSessionPreset:AVCaptureSessionPreset1280x720]) {
@@ -177,12 +181,24 @@ bool AVFCamera::openDevice(const std::string& deviceId, std::string& errorMessag
 
     [output setSampleBufferDelegate:delegate queue:captureQueue];
 
-    if (![session canAddInput:input] || ![session canAddOutput:output]) {
-        errorMessage = "Failed to configure session";
+    if (![session canAddInput:input]) {
+        errorMessage = "Failed to add camera input";
         return false;
     }
-
     [session addInput:input];
+
+    if (![session canAddOutput:output]) {
+        // Retry with a lower, more compatible preset before failing.
+        if ([session canSetSessionPreset:AVCaptureSessionPreset640x480]) {
+            session.sessionPreset = AVCaptureSessionPreset640x480;
+            context_->width = 640;
+            context_->height = 480;
+        }
+        if (![session canAddOutput:output]) {
+            errorMessage = "Failed to add camera output";
+            return false;
+        }
+    }
     [session addOutput:output];
 
     context_->device = matchingDevice;

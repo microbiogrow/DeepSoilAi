@@ -88,12 +88,46 @@ static void AsyncCallback(uv_async_t* handle) {
     }
 }
 
+// Enumerate connected ToupCam cameras
+NAN_METHOD(Enumerate) {
+    ToupcamDeviceV2 devices[TOUPCAM_MAX];
+    unsigned count = Toupcam_EnumV2(devices);
+
+    v8::Local<v8::Array> result = Nan::New<v8::Array>(count);
+    for (unsigned i = 0; i < count; ++i) {
+        std::string id;
+        std::string displayName;
+#if defined(_WIN32)
+        std::wstring wideId(devices[i].id);
+        std::wstring wideName(devices[i].displayname);
+        id.assign(wideId.begin(), wideId.end());
+        displayName.assign(wideName.begin(), wideName.end());
+#else
+        id.assign(devices[i].id);
+        displayName.assign(devices[i].displayname);
+#endif
+
+        v8::Local<v8::Object> device = Nan::New<v8::Object>();
+        Nan::Set(device, Nan::New("id").ToLocalChecked(), Nan::New(id).ToLocalChecked());
+        Nan::Set(device, Nan::New("displayname").ToLocalChecked(), Nan::New(displayName).ToLocalChecked());
+        Nan::Set(result, i, device);
+    }
+
+    info.GetReturnValue().Set(result);
+}
+
 // Open camera
 NAN_METHOD(OpenCamera) {
     std::cout << "🔍 Opening ToupCam camera..." << std::endl;
-    
-    // Open the first available camera
-    g_hcam = Toupcam_Open(NULL);
+
+    const char* camId = NULL;
+    if (info.Length() > 0 && info[0]->IsString()) {
+        v8::String::Utf8Value utf8(info.GetIsolate(), info[0]);
+        camId = *utf8;
+    }
+
+    // Open the requested camera (or the first available camera when camId is NULL)
+    g_hcam = Toupcam_Open(camId);
     
     if (g_hcam == NULL) {
         std::cerr << "❌ ToupCam: Failed to open camera" << std::endl;
@@ -357,6 +391,9 @@ NAN_MODULE_INIT(InitAll) {
     uv_async_init(uv_default_loop(), &async_handle, AsyncCallback);
     
     // Export functions
+    Nan::Set(target, Nan::New("enumerate").ToLocalChecked(),
+        Nan::GetFunction(Nan::New<v8::FunctionTemplate>(Enumerate)).ToLocalChecked());
+
     Nan::Set(target, Nan::New("openCamera").ToLocalChecked(),
         Nan::GetFunction(Nan::New<v8::FunctionTemplate>(OpenCamera)).ToLocalChecked());
     

@@ -11,6 +11,7 @@
 
 import { fork, ChildProcess } from 'child_process';
 import * as path from 'path';
+import * as fs from 'fs';
 import { BrowserWindow } from 'electron';
 
 interface PendingRequest {
@@ -26,6 +27,7 @@ export class CameraUtilityBridge {
   private mainWindow: BrowserWindow | null = null;
   private frameCallback: ((frameData: any) => void) | null = null;
   private stateCallback: ((state: any) => void) | null = null;
+  private captureHandler: ((frameData: any, options?: any) => Promise<any>) | null = null;
   private ready = false;
   private restarting = false;
   private restartAttempts = 0;
@@ -43,9 +45,13 @@ export class CameraUtilityBridge {
     if (isDev) {
       this.utilityPath = path.resolve(__dirname, '..', '..', 'utility', 'camera-utility.js');
     } else {
-      this.utilityPath = path.join(
+      const unpackedPath = path.join(
         process.resourcesPath, 'app.asar.unpacked', 'dist', 'main', 'utility', 'camera-utility.js'
       );
+      const asarPath = path.join(
+        process.resourcesPath, 'app.asar', 'dist', 'main', 'utility', 'camera-utility.js'
+      );
+      this.utilityPath = fs.existsSync(unpackedPath) ? unpackedPath : asarPath;
     }
   }
 
@@ -60,7 +66,13 @@ export class CameraUtilityBridge {
         console.log(`📷 CameraUtilityBridge: forking utility at ${this.utilityPath}`);
         this.child = fork(this.utilityPath, [], {
           stdio: ['pipe', 'pipe', 'pipe', 'ipc'],
-          env: { ...process.env },
+          env: {
+            ...process.env,
+            // `process.resourcesPath` is Electron-main-only. The utility child
+            // is a plain Node process, so pass the packaged resource root
+            // explicitly for native addon/dylib lookup.
+            DEEPSOIL_RESOURCES_PATH: process.resourcesPath || '',
+          },
         });
 
         this.child.stdout?.on('data', (data) => {
@@ -248,6 +260,10 @@ export class CameraUtilityBridge {
     this.stateCallback = cb;
   }
 
+  setCaptureHandler(handler: (frameData: any, options?: any) => Promise<any>): void {
+    this.captureHandler = handler;
+  }
+
   async getAvailableCameras() { return this.call('getAvailableCameras'); }
   async getUSBDeviceInventory() { return this.call('getUSBDeviceInventory'); }
   async getDiagnostics() { return this.call('getDiagnostics'); }
@@ -256,8 +272,25 @@ export class CameraUtilityBridge {
   async disconnectCamera() { return this.call('disconnectCamera'); }
   async startCameraPreview() { return this.call('startCameraPreview'); }
   async stopCameraPreview() { return this.call('stopCameraPreview'); }
-  async captureImage(opts?: any) { return this.call('captureImage', [opts]); }
-  async captureStillImage(opts?: any) { return this.call('captureStillImage', [opts]); }
+  async captureImage(opts?: any) {
+    const raw = await this.call('captureImage', [opts]);
+    if (this.captureHandler) {
+      return this.captureHandler(raw, opts);
+    }
+    return raw;
+  }
+  async captureStillImage(opts?: any) {
+    const result = await this.captureImage(opts);
+    if (result && result.filePath) {
+      return {
+        success: true,
+        filepath: result.filePath,
+        filename: result.filename,
+        fileSize: result.fileSize,
+      };
+    }
+    return result;
+  }
   async captureVideo(duration: number, opts?: any) { return this.call('captureVideo', [duration, opts]); }
   async captureVideoMP4(duration: number, opts?: any) { return this.call('captureVideoMP4', [duration, opts]); }
   async getStillResolutions() { return this.call('getStillResolutions'); }

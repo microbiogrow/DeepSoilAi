@@ -2,14 +2,31 @@
 
 import * as path from 'path';
 import * as fs from 'fs';
+import { execFileSync } from 'child_process';
 import { ICameraDriver, CameraCapabilities } from './ICameraDriver';
 import { CameraDevice, FrameData } from '../../camera';
 
 let ToupCamCamera: any = null;
 let addonLoaded = false;
 
+function isToupCamUsbPresent(): boolean {
+  if (process.platform !== 'darwin') return true;
+  try {
+    const output = execFileSync('/usr/sbin/ioreg', ['-p', 'IOUSB', '-l', '-w', '0'], {
+      encoding: 'utf8',
+      timeout: 10000,
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    // ToupTek USB vendor ID is 0x0547 (1351 decimal).
+    return /"idVendor"\s*=\s*1351\b/.test(output);
+  } catch {
+    return false;
+  }
+}
+
 try {
-  const isDev = process.env.NODE_ENV === 'development' || !process.resourcesPath;
+  const resourcesPath = process.env.DEEPSOIL_RESOURCES_PATH || process.resourcesPath;
+  const isDev = process.env.NODE_ENV === 'development' || !resourcesPath;
   let possiblePaths: string[] = [];
   let sdkDylibDir: string | null = null;
 
@@ -22,12 +39,12 @@ try {
     sdkDylibDir = path.resolve(__dirname, '../../../../sdk/toupcam/mac');
   } else {
     possiblePaths = [
-      path.join(process.resourcesPath, 'native/toupcam-addon'),
-      path.join(process.resourcesPath, 'app.asar.unpacked/native/toupcam-addon'),
+      path.join(resourcesPath!, 'native/toupcam-addon'),
+      path.join(resourcesPath!, 'app.asar.unpacked/native/toupcam-addon'),
       path.join(path.dirname(process.execPath), '..', 'Resources', 'native/toupcam-addon'),
     ];
     // In production, the dylib is in Resources/sdk/toupcam/mac/
-    sdkDylibDir = path.join(process.resourcesPath, 'sdk', 'toupcam', 'mac');
+    sdkDylibDir = path.join(resourcesPath!, 'sdk', 'toupcam', 'mac');
   }
 
   // The .node links @rpath/libtoupcam.dylib where @rpath = @loader_path,
@@ -71,6 +88,7 @@ export class ToupCamDriver implements ICameraDriver {
   readonly requiresNativeAddon = true;
 
   private nativeCamera: any = null;
+  private activeCamId: string | null = null;
   private lastResolution?: string;
   private latestLiveFrame: FrameData | null = null;
   private captureListeners: Array<(frame: FrameData) => void> = [];
@@ -80,15 +98,21 @@ export class ToupCamDriver implements ICameraDriver {
       return [];
     }
 
-    // Always probe the hardware — don't cache
-    const testCamera = new ToupCamCamera();
+    // Toupcam_EnumV2 can block on some macOS/USB combinations, so first
+    // check the USB inventory for the ToupTek vendor ID (0x0547 / 1351).
+    if (!isToupCamUsbPresent()) {
+      console.log('⚠️ ToupCamDriver: No ToupTek USB device present');
+      return [];
+    }
+
+    const probeCamera = new ToupCamCamera();
     try {
-      const cameraInfo = await testCamera.open();
+      const cameraInfo = await probeCamera.open();
       if (!cameraInfo || cameraInfo.success === false) {
         console.log('⚠️ ToupCamDriver: Camera probe returned success=false');
         return [];
       }
-      await testCamera.stop();
+      await probeCamera.stop();
 
       if (cameraInfo.width && cameraInfo.height) {
         this.lastResolution = `${cameraInfo.width}x${cameraInfo.height}`;
@@ -102,6 +126,7 @@ export class ToupCamDriver implements ICameraDriver {
         resolution: this.lastResolution,
         connected: false,
         driverName: this.name,
+        camId: this.activeCamId || undefined,
       };
 
       console.log(`✅ ToupCamDriver: Detected camera ${this.lastResolution || 'unknown res'}`);
@@ -123,7 +148,7 @@ export class ToupCamDriver implements ICameraDriver {
 
     this.nativeCamera = new ToupCamCamera();
     try {
-      const cameraInfo = await this.nativeCamera.open();
+      const cameraInfo = await this.nativeCamera.open(this.activeCamId || undefined);
       if (!cameraInfo || cameraInfo.success === false) {
         this.nativeCamera = null;
         return false;

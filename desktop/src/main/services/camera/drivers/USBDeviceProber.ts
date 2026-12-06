@@ -50,6 +50,7 @@ const TOUPTEK_COMPATIBLE: Array<{ vid: string; pid: string; label: string }> = [
   // ToupTek primary
   { vid: '0x0547', pid: '0x6801', label: 'ToupTek / OMAX Microscope Camera' },
   { vid: '0x0547', pid: '0x6901', label: 'ToupTek / OMAX Microscope Camera (alt)' },
+  { vid: '0x0547', pid: '0x3850', label: 'ToupTek / OMAX USB3.0 Camera' },
   // Additional ToupTek product IDs from SDK .inf files
   { vid: '0x0547', pid: '0x8020', label: 'ToupTek Microscope Camera' },
   { vid: '0x0547', pid: '0x8030', label: 'ToupTek Microscope Camera' },

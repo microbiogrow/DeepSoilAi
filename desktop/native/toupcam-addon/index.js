@@ -13,13 +13,27 @@ class ToupCamCamera {
     }
 
     /**
+     * Enumerate connected ToupCam cameras without opening them.
+     * @returns {Promise<Array<{id: string, displayname: string}>>}
+     */
+    async enumerate() {
+        try {
+            return toupcam.enumerate();
+        } catch (error) {
+            console.error('❌ Failed to enumerate ToupCam cameras:', error.message);
+            return [];
+        }
+    }
+
+    /**
      * Open the camera and get basic information
+     * @param {string} [camId] Optional enumerated camera ID
      * @returns {Promise<Object>} Camera information (width, height, etc.)
      */
-    async open() {
+    async open(camId) {
         try {
             console.log('🔍 Opening ToupCam camera...');
-            const openResult = toupcam.openCamera();
+            const openResult = toupcam.openCamera(camId);
             if (!openResult || openResult.success === false) {
                 this.isOpen = false;
                 this.cameraInfo = null;
