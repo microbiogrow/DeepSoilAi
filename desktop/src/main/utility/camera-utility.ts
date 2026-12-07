@@ -313,7 +313,7 @@ const handlers: Record<string, (...args: any[]) => Promise<any>> = {
   async captureStillImage() { return handlers.captureImage(); },
 
   async captureVideo() {
-    // Video capture orchestrated by main process MediaCaptureService
+    // Video capture is orchestrated by the main process (see main/index.ts).
     return { ok: true, message: 'Video capture delegated to main process' };
   },
 

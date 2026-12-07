@@ -11,7 +11,7 @@ export default function SyncTest() {
   const [totals, setTotals] = useState<{ created: number; updated: number; deleted: number; cursor: string | null } | null>(null);
   const [alignment, setAlignment] = useState<Array<{ sampleId: string; name: string; slidesCount: number; framesCount: number; mediaCount: number; status: string }>>([]);
   const [selectedSample, setSelectedSample] = useState<string | null>(null);
-  const [details, setDetails] = useState<{ sampleId: string; slides: Array<{ slideId: string; name: string; gridPositions: number; frames: number; media: number; orphanMedia: number }> } | null>(null);
+  const [details, setDetails] = useState<{ sampleId: string; slides: Array<{ slideId: string; name: string; gridPositions: number; frames: number; media: number; orphanMedia: number; missingGridPositions?: string[] }> } | null>(null);
   const [conflicts, setConflicts] = useState<Array<{ id:number; type:string; entity_id:string; message:string }>>([]);
   const [outbox, setOutbox] = useState<Array<{ id:number; op:string; type:string; entity_id:string; status:string; retries:number; last_error:string|null; created_at:string; updated_at:string; reason?:string; retryable?:boolean; nextAttemptHint?:string }>>([]);
   const [authRequired, setAuthRequired] = useState<{ status:number; message:string } | null>(null);

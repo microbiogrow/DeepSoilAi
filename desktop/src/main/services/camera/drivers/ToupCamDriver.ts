@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { execFileSync } from 'child_process';
 import { ICameraDriver, CameraCapabilities } from './ICameraDriver';
-import { CameraDevice, FrameData } from '../../camera';
+import { CameraDevice, FrameData } from '../types';
 
 let ToupCamCamera: any = null;
 let addonLoaded = false;

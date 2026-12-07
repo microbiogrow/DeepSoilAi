@@ -140,9 +140,9 @@ const Samples: React.FC = () => {
           return;
         }
       } catch {
-        // ignore
+        // identity not ready — leave userId null
       }
-      setUserId('user-123');
+      setUserId(null);
     })();
   }, []);
 
@@ -160,7 +160,7 @@ const Samples: React.FC = () => {
           // ignore
         }
       }
-      setUserId('user-123');
+      setUserId(null);
     };
     const unsubscribe = window.electronAPI.onAuthState(handler);
     return () => {

@@ -1,0 +1,45 @@
+name: Desktop CI
+
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop-ci.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop-ci.yml'
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: desktop
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: desktop/package-lock.json
+
+      # --ignore-scripts: native module builds (canvas/sharp) are not needed for
+      # type-checking or unit tests and would slow the job down.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Unit tests
+        run: npm test -- --ci --silent
+
+      # Non-blocking while the pre-existing lint debt is burned down. Remove
+      # `continue-on-error` once `npm run lint` reports zero errors.
+      - name: Lint (advisory)
+        continue-on-error: true
+        run: npm run lint

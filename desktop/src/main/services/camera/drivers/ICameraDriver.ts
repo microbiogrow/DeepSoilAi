@@ -1,6 +1,6 @@
 // src/main/services/camera/drivers/ICameraDriver.ts
 
-import { CameraDevice, CameraState, FrameData } from '../../camera';
+import { CameraDevice, CameraState, FrameData } from '../types';
 
 export interface CameraCapabilities {
   resolutions: string[];

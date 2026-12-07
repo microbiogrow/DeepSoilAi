@@ -7,7 +7,7 @@
  */
 
 import { ICameraDriver, CameraCapabilities } from './ICameraDriver';
-import { CameraDevice, FrameData, CameraState } from '../../camera';
+import { CameraDevice, FrameData, CameraState } from '../types';
 
 // Generate a colored test pattern frame (not just black)
 function generateTestPattern(width = 640, height = 480): Buffer {

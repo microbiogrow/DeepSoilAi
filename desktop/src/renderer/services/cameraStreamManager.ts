@@ -337,7 +337,7 @@ class CameraStreamManager {
         const bytes = base64ToUint8Array(base64);
         if (!bytes || bytes.length === 0) return;
 
-        const blob = new Blob([bytes], { type: 'image/jpeg' });
+        const blob = new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer], { type: 'image/jpeg' });
         const bitmap = await createImageBitmap(blob);
         try {
           const srcW = Number(frameData.width) || bitmap.width;

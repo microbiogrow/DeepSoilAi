@@ -24,6 +24,17 @@ interface TenantDatabaseManagerOptions {
  * database operations to a per-tenant SQLite file based on the
  * active TenantContext (organization + farm + project).
  */
+/**
+ * Sanitise a tenant identifier before it is used as a path segment.
+ * Tenant ids come from the renderer, so `../` must never escape userData.
+ */
+function safeTenantSegment(value: string | null | undefined, fallback: string): string {
+  const raw = String(value || '').trim();
+  if (!raw) return fallback;
+  const cleaned = raw.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+$/, '_');
+  return cleaned || fallback;
+}
+
 export class TenantDatabaseManager implements DatabaseServiceInterface {
   private readonly dbFactory: DbFactory | null;
   private readonly mockFactory: MockFactory | null;
@@ -74,8 +85,8 @@ export class TenantDatabaseManager implements DatabaseServiceInterface {
 
     let service: DatabaseServiceInterface;
     if (this.mode === 'real' && this.dbFactory) {
-      const org = organizationId || 'default-org';
-      const farm = farmId || 'default-farm';
+      const org = safeTenantSegment(organizationId, 'default-org');
+      const farm = safeTenantSegment(farmId, 'default-farm');
       const dbPath = key === 'default'
         ? path.join(app.getPath('userData'), 'deepsoilai.db')
         : path.join(app.getPath('userData'), 'tenants', org, farm, 'deepsoilai.db');
@@ -127,8 +138,8 @@ export class TenantDatabaseManager implements DatabaseServiceInterface {
         dbPath = path.join(app.getPath('userData'), 'deepsoilai.db');
       } else {
         const t = this.activeTenant || {};
-        const org = t.organization_id || 'default-org';
-        const farm = t.farm_id || 'default-farm';
+        const org = safeTenantSegment(t.organization_id, 'default-org');
+        const farm = safeTenantSegment(t.farm_id, 'default-farm');
         dbPath = path.join(app.getPath('userData'), 'tenants', org, farm, 'deepsoilai.db');
       }
       service = this.dbFactory(dbPath);

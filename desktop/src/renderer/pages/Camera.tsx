@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useId, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { isValidGridPosition, getAllGridPositions, navigateGridPosition } from '../utils/gridUtils';
@@ -13,6 +13,7 @@ import { useCameraConnection } from '../hooks/useCameraConnection';
 import { useCameraKeyboardShortcuts } from '../hooks/useCameraKeyboardShortcuts';
 import { cameraStreamManager } from '../services/cameraStreamManager';
 import ErrorBoundary from '../components/ErrorBoundary';
+import { IconCapture, IconVideo, IconNext, IconPosition, IconGear, SparklineMini, IconTrendUp } from '../components/camera/CameraIcons';
 
 
 /**
@@ -115,8 +116,8 @@ const Camera: React.FC = () => {
     await startPreview();
   });
 
-  // Authenticated user ID (resolved from auth, fallback to user-123)
-  const [authUserId, setAuthUserId] = useState<string>('user-123');
+  // Authenticated user ID (resolved from the API-key identity; null until ready)
+  const [authUserId, setAuthUserId] = useState<string | null>(null);
 
   // Camera rendering state - controls what React renders in the container
   const [cameraContentType, setCameraContentType] = useState<'video' | 'canvas' | 'placeholder'>('placeholder');
@@ -165,7 +166,7 @@ const Camera: React.FC = () => {
       try {
         const result = await window.electronAPI.getAuthUserId();
         if (result?.userId) setAuthUserId(result.userId);
-      } catch { /* fallback to user-123 */ }
+      } catch { /* identity not ready yet */ }
     })();
   }, []);
 
@@ -215,92 +216,6 @@ const Camera: React.FC = () => {
   const [selectedReviewMedia, setSelectedReviewMedia] = useState<any | null>(null);
   const [reviewOrganismDetails, setReviewOrganismDetails] = useState<Record<string, any>>({});
   const [persistBacteriaAcrossFrames, setPersistBacteriaAcrossFrames] = useState(false);
-
-  // Sleek inline SVG icons for actions with hover glow
-  const useActionGlowDefs = (c1: string, c2: string) => {
-    const rawId = useId();
-    const uid = useMemo(() => String(rawId).replace(/[:]/g, '-'), [rawId]);
-    const gradId = `action-grad-${uid}`;
-    const filterId = `action-glow-${uid}`;
-    const Defs = (
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={c1} />
-          <stop offset="100%" stopColor={c2} />
-        </linearGradient>
-        <filter id={filterId} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="1.2" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-    );
-    return { gradId, filterId, Defs };
-  };
-
-  const IconCapture: React.FC<{ disabled?: boolean; hover?: boolean }> = ({ disabled, hover }) => {
-    const { gradId, filterId, Defs } = useActionGlowDefs('#5df2ff', '#a78bfa');
-    const stroke = disabled ? '#7a7a7a' : hover ? `url(#${gradId})` : theme.colors.text.primary;
-    const f = hover && !disabled ? `url(#${filterId})` : undefined;
-    return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" filter={f}>
-        {hover && !disabled && Defs}
-        <rect x="3" y="6" width="18" height="14" rx="3" />
-        <path d="M8 6l2-2h4l2 2" />
-        <circle cx="12" cy="13" r="4" />
-      </svg>
-    );
-  };
-  const IconVideo: React.FC<{ disabled?: boolean; hover?: boolean }> = ({ disabled, hover }) => {
-    const { gradId, filterId, Defs } = useActionGlowDefs('#ff8ae2', '#ffd166');
-    const stroke = disabled ? '#7a7a7a' : hover ? `url(#${gradId})` : theme.colors.text.primary;
-    const f = hover && !disabled ? `url(#${filterId})` : undefined;
-    return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" filter={f}>
-        {hover && !disabled && Defs}
-        <rect x="3" y="5" width="14" height="14" rx="2" />
-        <polygon points="17,9 22,12 17,15" />
-      </svg>
-    );
-  };
-  const IconNext: React.FC<{ disabled?: boolean; hover?: boolean }> = ({ disabled, hover }) => {
-    const { gradId, filterId, Defs } = useActionGlowDefs('#7cff85', '#5df2ff');
-    const stroke = disabled ? '#7a7a7a' : hover ? `url(#${gradId})` : theme.colors.text.primary;
-    const f = hover && !disabled ? `url(#${filterId})` : undefined;
-    return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" filter={f}>
-        {hover && !disabled && Defs}
-        <path d="M5 12h12" />
-        <path d="M13 6l6 6-6 6" />
-      </svg>
-    );
-  };
-  const IconPosition: React.FC<{ hover?: boolean }> = ({ hover }) => {
-    const { gradId, filterId, Defs } = useActionGlowDefs('#ffd166', '#ff6bb5');
-    const stroke = hover ? `url(#${gradId})` : theme.colors.text.primary;
-    const f = hover ? `url(#${filterId})` : undefined;
-    return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" filter={f}>
-        {hover && Defs}
-        <circle cx="12" cy="12" r="7" />
-        <circle cx="12" cy="12" r="2" />
-      </svg>
-    );
-  };
-  const IconGear: React.FC<{ hover?: boolean }> = ({ hover }) => {
-    const { gradId, filterId, Defs } = useActionGlowDefs('#a78bfa', '#5df2ff');
-    const stroke = hover ? `url(#${gradId})` : theme.colors.text.primary;
-    const f = hover ? `url(#${filterId})` : undefined;
-    return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" filter={f}>
-        {hover && Defs}
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a7.8 7.8 0 000-6l-2.1-.5a6.2 6.2 0 00-1.2-2l1-1.9a7.8 7.8 0 00-6 0l-1 1.9a6.2 6.2 0 00-2 1.2l-1.9-1a7.8 7.8 0 000 6l1.9 1a6.2 6.2 0 002 1.2l1 1.9a7.8 7.8 0 006 0l-1-1.9a6.2 6.2 0 001.2-2l2.1-.5z" />
-      </svg>
-    );
-  };
 
   // Enhanced error handling and validation
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -916,8 +831,17 @@ const Camera: React.FC = () => {
       const localSelectedOrganisms = overrides?.selectedOrganisms || selectedOrganisms;
       const localOrganismDetails = overrides?.organismDetails || organismDetails;
       const mediaRows = await window.electronAPI.getMediaForGridPosition(sampleId, slideId, gridPosition);
-      const matchedMedia = (mediaRows || []).find((m: any) => m.filePath === filePath) || mediaRows[mediaRows.length - 1];
-      if (matchedMedia?.id) {
+      // Match on the exact stored path. Falling back to "last row" attached
+      // annotations to the wrong image whenever the path did not match.
+      const normalizePath = (p?: string | null) => String(p || '').replace(/\\/g, '/');
+      const matchedMedia = (mediaRows || []).find(
+        (m: any) => normalizePath(m.filePath) === normalizePath(filePath)
+      );
+      if (!matchedMedia?.id) {
+        console.warn('⚠️ Could not resolve media ID for metadata persistence (post-capture):', filePath);
+        return;
+      }
+      {
         for (const orgName of localSelectedOrganisms) {
           const details = localOrganismDetails[orgName];
           try {
@@ -985,8 +909,6 @@ const Camera: React.FC = () => {
         } catch (micErr) {
           console.warn('⚠️ Failed to upsert microscope settings (post-capture):', micErr);
         }
-      } else {
-        console.warn('⚠️ Could not resolve media ID for metadata persistence (post-capture)');
       }
     } catch (metaErr) {
       console.warn('⚠️ Post-capture metadata persistence failed:', metaErr);
@@ -1153,14 +1075,18 @@ const Camera: React.FC = () => {
     };
 
     (async () => {
-      let userId = 'user-123';
+      let userId: string | null = null;
       try {
         const result = await window.electronAPI.getAuthUserId();
         if (result?.userId) {
           userId = result.userId;
           setAuthUserId(userId);
         }
-      } catch { /* fallback */ }
+      } catch { /* identity not ready */ }
+      if (!userId) {
+        console.warn('[Camera] identity not ready — sample list will load after it resolves');
+        return;
+      }
       await loadAllSamples(userId);
     })();
   }, []);
@@ -2395,32 +2321,6 @@ const Camera: React.FC = () => {
     }
     return null;
   };
-
-  // Tiny sparkline component for inline metrics
-  const SparklineMini: React.FC<{ values: number[]; width?: number; height?: number; color?: string }> = ({ values, width = 60, height = 16, color = 'var(--color-primary)' }) => {
-    if (!values || values.length < 2) return null;
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const range = max - min || 1;
-    const step = width / (values.length - 1);
-    const points = values.map((v, i) => {
-      const x = Math.round(i * step);
-      const y = Math.round(height - ((v - min) / range) * height);
-      return `${x},${y}`;
-    }).join(' ');
-    return (
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="shrink-0">
-        <polyline points={points} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  };
-
-  const IconTrendUp: React.FC<{ up?: boolean; down?: boolean }> = ({ up, down }) => (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-      {up && <path d="M3 17l6-6 4 4 8-8" />} 
-      {down && <path d="M3 7l6 6 4-4 8 8" />}
-    </svg>
-  );
 
   // Render fields for review panel using same structures, but bound to reviewOrganismDetails
   const renderReviewDetailsFields = (org: string) => {

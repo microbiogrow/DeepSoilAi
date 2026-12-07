@@ -91,6 +91,22 @@ function detectMimeType(filePath: string): string {
 }
 
 /**
+ * Build a multipart body for the server-side upload proxy.
+ * Node's `FormData` coerces non-Blob values to strings, so a `ReadStream`
+ * would upload the literal text "[object Object]".
+ */
+async function buildUploadProxyForm(fields: Record<string, string>, filePath: string): Promise<any> {
+  const FormDataCtor = (global as any).FormData;
+  const BlobCtor = (global as any).Blob;
+  if (!FormDataCtor || !BlobCtor) throw new Error('FormData/Blob unavailable in this runtime');
+  const form = new FormDataCtor();
+  for (const [key, value] of Object.entries(fields)) form.append(key, value);
+  const bytes = await fs.promises.readFile(filePath);
+  form.append('file', new BlobCtor([bytes], { type: detectMimeType(filePath) }), path.basename(filePath));
+  return form;
+}
+
+/**
  * Upload file to cloud storage
  */
 export async function uploadMediaToCloud(params: {
@@ -127,11 +143,7 @@ export async function uploadMediaToCloud(params: {
 
         // Fallback to proxy upload for non-auth failures or last auth mode
         try {
-          const FormData = (global as any).FormData;
-          const fd = new FormData();
-          fd.append('bucket', bucket);
-          fd.append('path', destPath);
-          fd.append('file', fs.createReadStream(filePath) as any);
+          const fd = await buildUploadProxyForm({ bucket, path: destPath }, filePath);
 
           const proxyResp = await fetch(`${API_BASE}/storage/upload`, {
             method: 'POST',

@@ -1,7 +1,7 @@
 // src/main/services/camera/CameraDriverManager.ts
 
 import { ICameraDriver } from './drivers/ICameraDriver';
-import { CameraDevice } from '../camera';
+import { CameraDevice } from './types';
 import {
   probeUSBImagingDevices,
   USBDeviceDescriptor,

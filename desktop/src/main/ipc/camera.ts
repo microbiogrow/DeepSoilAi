@@ -5,7 +5,6 @@
  * detection, connection, preview, capture, exposure, and streaming.
  */
 import { ipcMain } from 'electron';
-import { CameraSDKService } from '../services/camera.js';
 import { cameraDriverManager } from '../services/camera/CameraDriverManager.js';
 
 export interface CameraIpcContext {

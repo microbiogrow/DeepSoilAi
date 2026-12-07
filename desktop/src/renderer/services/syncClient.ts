@@ -57,7 +57,7 @@ export async function fetchDelta(params: { since?: string; cursor?: string; limi
     };
     // Route through the farm's API key if a farm is selected
     if (params.farmId) fetchOpts.farmId = params.farmId;
-    const r = await anyWindow.electronAPI.apiFetch('/api/v1/sync/delta', fetchOpts);
+    const r = await anyWindow.electronAPI.apiFetch('/sync/delta', fetchOpts);
     if (!r?.ok) {
       const errorCode = r?.body?.error?.code || r?.body?.error || '';
       const errorMsg = r?.body?.error?.message || r?.body?.message || '';

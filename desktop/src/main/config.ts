@@ -122,6 +122,61 @@ export function resolveSupabaseEnv(): { url: string | null; anonKey: string | nu
   return { url: null, anonKey: null };
 }
 
+/**
+ * Return the origin (scheme + host + port) of the configured API base.
+ * `resolveApiBase()` may or may not include a path (`/api/v1`), so callers
+ * must never concatenate request paths onto it directly.
+ */
+export function resolveApiOrigin(): string {
+  try {
+    const parsed = new URL(resolveApiBase());
+    return parsed.origin;
+  } catch {
+    return new URL(DEFAULT_API_BASE).origin;
+  }
+}
+
+const API_VERSION_PREFIX = '/api/v1';
+
+/**
+ * Canonical API URL builder for renderer-proxied requests.
+ *
+ * Accepts every convention currently used by the desktop renderer and maps
+ * them onto the backend's two mount styles:
+ *
+ *   /api/v1/storage/...   -> {origin}/api/v1/storage/...   (versioned routes)
+ *   /api/labs/mine        -> {origin}/api/labs/mine        (non-versioned routes)
+ *   /storage/presigned-upload -> {origin}/api/v1/storage/presigned-upload
+ *   /labs/...             -> {origin}/api/v1/labs/...      (legacy callers)
+ *
+ * Absolute `http(s)` URLs are returned untouched; callers must validate the
+ * origin separately with `isAllowedApiUrl`.
+ */
+export function buildApiUrl(pathOrUrl: string): string {
+  const raw = (pathOrUrl || '').trim();
+  const origin = resolveApiOrigin();
+  if (!raw) return `${origin}${API_VERSION_PREFIX}`;
+  if (/^https?:\/\//i.test(raw)) return raw;
+
+  const path = raw.startsWith('/') ? raw : `/${raw}`;
+  if (path === API_VERSION_PREFIX || path.startsWith(`${API_VERSION_PREFIX}/`)) {
+    return `${origin}${path}`;
+  }
+  if (path === '/api' || path.startsWith('/api/')) {
+    return `${origin}${path}`;
+  }
+  return `${origin}${API_VERSION_PREFIX}${path}`;
+}
+
+/** True when `url` points at the configured API origin (SSRF guard). */
+export function isAllowedApiUrl(url: string): boolean {
+  try {
+    return new URL(url).origin === resolveApiOrigin();
+  } catch {
+    return false;
+  }
+}
+
 /** Resolve media bucket from env or .env.local */
 export function resolveMediaBucket(): string {
   try {

@@ -93,11 +93,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   updateSlide: (id: string, slideData: any) => ipcRenderer.invoke('slide:update', id, slideData),
   deleteSlide: (id: string) => ipcRenderer.invoke('slide:delete', id),
   
-  // Additional frame operations (to be implemented)
-  getFrame: (id: string) => ipcRenderer.invoke('frame:get', id),
-  updateFrame: (id: string, frameData: any) => ipcRenderer.invoke('frame:update', id, frameData),
-  deleteFrame: (id: string) => ipcRenderer.invoke('frame:delete', id),
-  
   // File system operations
   saveMediaFile: (sourcePath: string, params: any) => ipcRenderer.invoke('filesystem:save-media', sourcePath, params),
   getSampleMedia: (sampleId: string) => ipcRenderer.invoke('filesystem:get-sample-media', sampleId),
@@ -105,18 +100,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getStorageStats: () => ipcRenderer.invoke('filesystem:get-storage-stats'),
   exportSampleData: (sampleId: string, exportPath: string) => ipcRenderer.invoke('filesystem:export-sample', sampleId, exportPath),
   importMediaFiles: (sourcePaths: string[], params: any) => ipcRenderer.invoke('filesystem:import-media', sourcePaths, params),
-  
-  // Media operations (to be implemented)
-  saveImage: (imageData: any) => ipcRenderer.invoke('media:save-image', imageData),
-  saveVideo: (videoData: any) => ipcRenderer.invoke('media:save-video', videoData),
-  getMedia: (frameId: string) => ipcRenderer.invoke('media:get-all', frameId),
-  deleteMedia: (id: string) => ipcRenderer.invoke('media:delete', id),
-  exportSampleMedia: (sampleId: string, exportDir: string) => ipcRenderer.invoke('media:export-sample', sampleId, exportDir),
-  
-  // File system operations (to be implemented)
-  openFile: () => ipcRenderer.invoke('file:open'),
-  saveFile: (data: any) => ipcRenderer.invoke('file:save', data),
-  exportData: (data: any) => ipcRenderer.invoke('file:export', data),
   
   // Settings operations (to be implemented)
   getSettings: () => ipcRenderer.invoke('settings:get'),
@@ -176,7 +159,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   removeFarmConnection: (id: string) => ipcRenderer.invoke('farm-connections:remove', id),
   getFarmConnection: (id: string) => ipcRenderer.invoke('farm-connections:get', id),
   getFarmConnectionByOwner: (ownerId: string) => ipcRenderer.invoke('farm-connections:get-by-owner', ownerId),
-  updateFarmConnection: (params: { id: string; farmLabel?: string }) => ipcRenderer.invoke('farm-connections:update', params),
+  updateFarmConnection: (params: { id: string; farmLabel?: string; autoSubmit?: boolean }) => ipcRenderer.invoke('farm-connections:update', params),
   // Cloud uploads/downloads
   uploadCloudFile: (bucket: string, path: string, filePath: string) => ipcRenderer.invoke('cloud:upload-file', { bucket, path, filePath }),
   uploadMediaById: (mediaId: string) => ipcRenderer.invoke('cloud:upload-media-by-id', mediaId),

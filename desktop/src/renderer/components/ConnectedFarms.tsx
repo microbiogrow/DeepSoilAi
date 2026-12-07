@@ -9,7 +9,7 @@ interface FarmConnection {
   farmLabel: string;
   ownerEmail: string;
   ownerId: string;
-  apiKey: string;
+  apiKeyMask: string;
   scopes: string[];
   verifiedAt: string;
   createdAt: string;
@@ -88,7 +88,7 @@ const ConnectedFarms: React.FC = () => {
 
   const toggleAutoSubmit = async (id: string, current: boolean) => {
     try {
-      const res = await api().updateFarmConnection?.(id, { autoSubmit: !current });
+      const res = await api().updateFarmConnection?.({ id, autoSubmit: !current });
       if (res?.ok) loadConnections();
     } catch { /* ignore */ }
   };
@@ -230,7 +230,7 @@ const ConnectedFarms: React.FC = () => {
 
                 {/* Row 2: Key + stats */}
                 <div className="mt-1 text-xs" style={{ color: theme.colors.text.secondary }}>
-                  Key: {conn.apiKey.slice(0, 12)}...{conn.apiKey.slice(-8)} · Samples: {conn.activeSampleCount} · Added: {new Date(conn.createdAt).toLocaleDateString()}
+                  Key: {conn.apiKeyMask} · Samples: {conn.activeSampleCount} · Added: {new Date(conn.createdAt).toLocaleDateString()}
                 </div>
 
                 {/* Row 3: Scopes */}

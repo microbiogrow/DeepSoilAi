@@ -1,7 +1,7 @@
 // src/main/services/camera/drivers/GenericCameraDriver.ts
 
 import { ICameraDriver, CameraCapabilities } from './ICameraDriver';
-import { CameraDevice, FrameData } from '../../camera';
+import { CameraDevice, FrameData } from '../types';
 import * as path from 'path';
 import * as fs from 'fs';
 

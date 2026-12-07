@@ -9,7 +9,7 @@ interface CreateSampleModalProps {
 
 const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, onSampleCreated }) => {
   const { theme } = useTheme();
-  const [userId, setUserId] = useState<string>('user-123');
+  const [userId, setUserId] = useState<string | null>(null);
   const [newSample, setNewSample] = useState({
     name: '',
     description: '',
@@ -33,6 +33,10 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
   const createSample = async () => {
     try {
       setError(null);
+      if (!userId) {
+        setError('Waiting for cloud identity — enter an API key in Settings, then retry.');
+        return;
+      }
       const sampleData = {
         user_id: userId,
         name: newSample.name,

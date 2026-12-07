@@ -23,6 +23,26 @@ export function setCloudAuthState(key: string | null, token: string | null): voi
   authToken = token;
 }
 
+// ── Upload helpers ───────────────────────────────────────────────────────
+
+/**
+ * Build a multipart body for the server-side upload proxy.
+ *
+ * Node's `FormData` coerces non-Blob values to strings, so passing a
+ * `fs.ReadStream` uploads the literal text "[object Object]". Always send a
+ * real Blob built from the file bytes.
+ */
+async function buildUploadProxyForm(fields: Record<string, string>, filePath: string): Promise<any> {
+  const FormDataCtor = (global as any).FormData;
+  const BlobCtor = (global as any).Blob;
+  if (!FormDataCtor || !BlobCtor) throw new Error('FormData/Blob unavailable in this runtime');
+  const form = new FormDataCtor();
+  for (const [key, value] of Object.entries(fields)) form.append(key, value);
+  const bytes = await fs.promises.readFile(filePath);
+  form.append('file', new BlobCtor([bytes], { type: detectMimeType(filePath) }), path.basename(filePath));
+  return form;
+}
+
 // ── MIME Detection ───────────────────────────────────────────────────────
 
 export function detectMimeType(filePath: string): string {
@@ -113,10 +133,7 @@ export async function performCloudUpload(
       const t = await presignedResp.text().catch(() => '');
       // Attempt proxy upload as fallback even if presigned failed
       try {
-        const fd = new (global as any).FormData();
-        fd.append('bucket', bucket);
-        fd.append('path', destPath);
-        fd.append('file', fs.createReadStream(filePath) as any);
+        const fd = await buildUploadProxyForm({ bucket, path: destPath }, filePath);
         const proxyResp = await fetch(`${base}/storage/upload`, {
           method: 'POST',
           headers: { ...authHeaders },
@@ -160,10 +177,7 @@ export async function performCloudUpload(
     }
     // Fallback proxy upload
     try {
-      const fd = new (global as any).FormData();
-      fd.append('bucket', bucket);
-      fd.append('path', destPath);
-      fd.append('file', fs.createReadStream(filePath) as any);
+      const fd = await buildUploadProxyForm({ bucket, path: destPath }, filePath);
       const proxyResp = await fetch(`${base}/storage/upload`, {
         method: 'POST',
         headers: { ...authHeaders },

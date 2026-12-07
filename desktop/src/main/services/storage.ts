@@ -49,6 +49,7 @@ export interface StorageStats {
 class StorageService {
   private configPath: string;
   private defaultConfig: StorageConfiguration;
+  private cachedConfig: StorageConfiguration | null = null;
 
   constructor() {
     // Set up configuration file path
@@ -125,12 +126,17 @@ class StorageService {
    * Load storage configuration from file or create default
    */
   private loadConfiguration(): StorageConfiguration {
+    // Reading + parsing this file on every capture was a hot-path cost;
+    // cache it until it is written again.
+    if (this.cachedConfig) return this.cachedConfig;
     try {
       if (fs.existsSync(this.configPath)) {
         const configData = fs.readFileSync(this.configPath, 'utf8');
         const config = JSON.parse(configData);
         console.log('📄 Loaded storage configuration from file');
-        return { ...this.defaultConfig, ...config };
+        const merged: StorageConfiguration = { ...this.defaultConfig, ...config };
+        this.cachedConfig = merged;
+        return merged;
       }
     } catch (error) {
       console.error('❌ Failed to load storage configuration:', error);
@@ -146,6 +152,7 @@ class StorageService {
    * Save storage configuration to file
    */
   private saveConfiguration(config: StorageConfiguration): void {
+    this.cachedConfig = config;
     try {
       // Ensure config directory exists
       const configDir = path.dirname(this.configPath);
@@ -651,6 +658,7 @@ class StorageService {
    * Get organized media path for a sample and slide
    */
   async getOrganizedMediaPath(
+    sampleId: string,
     sampleName: string, 
     slideNumber: number, 
     captureDate: string, 
@@ -666,18 +674,10 @@ class StorageService {
       // Pad slide number for consistent sorting
       const paddedSlideNumber = slideNumber.toString().padStart(2, '0');
       
-      // Use simple directory structure: SampleName-ID/Slide Directory
-      const mediaDir = this.loadConfiguration().mediaDirectory;
-      
-      // Find the sample directory (should already exist)
-      const sampleDirs = await fs.promises.readdir(mediaDir);
-      const sampleDir = sampleDirs.find(dir => dir.startsWith(`${cleanSampleName}-`));
-      
-      if (!sampleDir) {
-        throw new Error(`Sample directory not found for: ${cleanSampleName}`);
-      }
-      
-      const sampleDirPath = path.join(mediaDir, sampleDir);
+      // Resolve the sample directory by ID (creates it when missing). Matching
+      // by name prefix used to route captures into the wrong folder when two
+      // samples shared a name.
+      const sampleDirPath = await this.getSampleDirectory(sampleId, sampleName);
       
       // Create slide directory path: SampleName-Slide XX
       const slideDirName = `${cleanSampleName}-Slide ${paddedSlideNumber}`;

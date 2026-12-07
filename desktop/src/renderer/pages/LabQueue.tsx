@@ -116,7 +116,7 @@ const LabQueue: React.FC = () => {
         const params = new URLSearchParams();
         if (activeFilter !== 'all') params.set('status', activeFilter);
         params.set('limit', '100');
-        const result = await window.electronAPI.apiFetch(`/labs/${labId}/sample-queue?${params.toString()}`);
+        const result = await window.electronAPI.apiFetch(`/api/labs/${labId}/sample-queue?${params.toString()}`);
         if (result?.ok && result?.body) {
           const remoteSamples = result.body.samples || result.body.data || [];
           if (Array.isArray(remoteSamples)) {
@@ -128,7 +128,11 @@ const LabQueue: React.FC = () => {
         }
       }
 
-      const userId = (await window.electronAPI.getAuthUserId())?.userId || 'user-123';
+      const userId = (await window.electronAPI.getAuthUserId())?.userId;
+      if (!userId) {
+        console.warn('LabQueue: identity not ready — skipping local sample merge');
+        return;
+      }
       const allSamples = await window.electronAPI.getSamples(userId);
 
       const labSamples = allSamples
@@ -197,7 +201,7 @@ const LabQueue: React.FC = () => {
     try {
       setError(null);
       if (labId) {
-        const result = await window.electronAPI.apiFetch(`/labs/${labId}/samples/${sampleId}/status`, {
+        const result = await window.electronAPI.apiFetch(`/api/labs/${labId}/samples/${sampleId}/status`, {
           method: 'PATCH',
           body: JSON.stringify({ labStatus: newStatus })
         });

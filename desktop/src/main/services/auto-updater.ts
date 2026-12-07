@@ -1,9 +1,10 @@
-import { BrowserWindow, ipcMain } from 'electron';
+import { BrowserWindow } from 'electron';
 
 // Lazy-load electron-updater so the app still launches when the module
 // is not bundled inside the ASAR (e.g. during development or if excluded).
 let autoUpdater: any = null;
 try {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
   autoUpdater = require('electron-updater').autoUpdater;
 } catch {
   console.warn('[AutoUpdater] electron-updater not available – auto-updates disabled');
@@ -11,29 +12,42 @@ try {
 
 /**
  * AutoUpdater Service
- * This service manages automatic updates for the application
+ *
+ * Owns the electron-updater lifecycle only. IPC channels are registered
+ * exactly once by the main process and delegate here, so re-creating the
+ * app window (macOS dock activation) can never double-register a handler.
  */
 export class AutoUpdaterService {
   private mainWindow: BrowserWindow | null = null;
   private updateCheckInterval: NodeJS.Timeout | null = null;
-  private updateAvailable: boolean = false;
-  private updateDownloaded: boolean = false;
-  private downloadInProgress: boolean = false;
+  private initialCheckTimer: NodeJS.Timeout | null = null;
+  private updateAvailable = false;
+  private updateDownloaded = false;
+  private downloadInProgress = false;
 
-  /**
-   * Initialize the auto updater service
-   * @param mainWindow The main application window
-   */
   constructor(mainWindow: BrowserWindow) {
     this.mainWindow = mainWindow;
     this.setupAutoUpdater();
     this.setupUpdateCheckInterval();
-    this.setupIpcHandlers();
   }
 
-  /**
-   * Set up the auto updater event handlers
-   */
+  /** Point the service at a newly created window. */
+  setWindow(mainWindow: BrowserWindow | null): void {
+    this.mainWindow = mainWindow;
+  }
+
+  get isAvailable(): boolean {
+    return Boolean(autoUpdater);
+  }
+
+  getStatus(): { updateAvailable: boolean; updateDownloaded: boolean; downloading: boolean } {
+    return {
+      updateAvailable: this.updateAvailable,
+      updateDownloaded: this.updateDownloaded,
+      downloading: this.downloadInProgress,
+    };
+  }
+
   private setupAutoUpdater(): void {
     if (!autoUpdater) return;
 
@@ -41,8 +55,7 @@ export class AutoUpdaterService {
     autoUpdater.logger = console;
     autoUpdater.autoDownload = false;
     autoUpdater.autoInstallOnAppQuit = false;
-    
-    // Set up event handlers
+
     autoUpdater.on('checking-for-update', () => {
       this.sendStatusToWindow('Checking for update...');
     });
@@ -62,12 +75,10 @@ export class AutoUpdaterService {
     });
 
     autoUpdater.on('download-progress', (progressObj: any) => {
-      let log_message = 'Download speed: ' + progressObj.bytesPerSecond;
-      log_message = log_message + ' - Downloaded ' + progressObj.percent + '%';
-      log_message = log_message + ' (' + progressObj.transferred + "/" + progressObj.total + ')';
-      this.sendStatusToWindow(log_message);
-      
-      // Send progress to renderer
+      this.sendStatusToWindow(
+        `Download speed: ${progressObj.bytesPerSecond} - Downloaded ${progressObj.percent}% ` +
+          `(${progressObj.transferred}/${progressObj.total})`
+      );
       this.mainWindow?.webContents.send('download-progress', progressObj);
     });
 
@@ -78,107 +89,72 @@ export class AutoUpdaterService {
       this.mainWindow?.webContents.send('update-downloaded', info);
     });
   }
-  
-  /**
-   * Set up periodic update checks
-   */
+
   private setupUpdateCheckInterval(): void {
     // Check for updates periodically (every hour)
     const ONE_HOUR = 60 * 60 * 1000;
     this.updateCheckInterval = setInterval(() => {
-      this.checkForUpdates();
+      void this.checkForUpdates();
     }, ONE_HOUR);
-    
+
     // Initial update check after 2 minutes (to not slow down app startup)
-    setTimeout(() => {
-      this.checkForUpdates();
+    this.initialCheckTimer = setTimeout(() => {
+      void this.checkForUpdates();
     }, 2 * 60 * 1000);
   }
-  
-  /**
-   * Set up IPC handlers for update-related actions from renderer
-   */
-  private setupIpcHandlers(): void {
-    ipcMain.handle('check-for-updates', () => {
-      return this.checkForUpdates();
-    });
-    
-    ipcMain.handle('download-update', async () => {
-      if (!autoUpdater) {
-        return { status: 'no-updater' };
-      }
-      if (this.updateDownloaded) {
-        return { status: 'downloaded' };
-      }
-      if (!this.updateAvailable) {
-        return { status: 'no-update' };
-      }
-      if (this.downloadInProgress) {
-        return { status: 'downloading' };
-      }
 
-      this.downloadInProgress = true;
-      try {
-        await autoUpdater.downloadUpdate();
-        return { status: 'downloading' };
-      } catch (error) {
-        this.downloadInProgress = false;
-        const message = error instanceof Error ? error.message : String(error);
-        this.sendStatusToWindow('Download failed: ' + message);
-        return { status: 'error', error: message };
-      }
-    });
-    
-    ipcMain.handle('install-update', () => {
-      if (this.updateDownloaded && autoUpdater) {
-        autoUpdater.quitAndInstall();
-        return Promise.resolve({ status: 'installing' });
-      }
-      return Promise.resolve({ status: 'no-update' });
-    });
-    
-    ipcMain.handle('get-update-status', () => {
-      return Promise.resolve({ 
-        updateAvailable: this.updateAvailable,
-        updateDownloaded: this.updateDownloaded
-      });
-    });
-  }
-
-  /**
-   * Send status updates to the main window
-   * @param text Status message
-   * @param data Optional data to include
-   */
-  private sendStatusToWindow(text: string, data?: any): void {
-    console.log('[AutoUpdater]', text, data || '');
-  }
-
-  /**
-   * Check for updates
-   */
-  private async checkForUpdates(): Promise<any> {
+  async checkForUpdates(): Promise<any> {
     try {
       if (!autoUpdater || process.env.NODE_ENV === 'development') {
-        console.log('[AutoUpdater] Skipping update check (updater unavailable or dev mode)');
         return { status: 'skipped', reason: autoUpdater ? 'development' : 'no-updater' };
       }
-      
       console.log('[AutoUpdater] Checking for updates...');
       return await autoUpdater.checkForUpdates();
     } catch (error) {
       console.error('[AutoUpdater] Error checking for updates:', error);
-      return { status: 'error', error };
+      return { status: 'error', error: (error as Error).message };
     }
   }
 
-  /**
-   * Clean up resources when service is destroyed
-   */
+  async downloadUpdate(): Promise<{ status: string; error?: string }> {
+    if (!autoUpdater) return { status: 'no-updater' };
+    if (this.updateDownloaded) return { status: 'downloaded' };
+    if (!this.updateAvailable) return { status: 'no-update' };
+    if (this.downloadInProgress) return { status: 'downloading' };
+
+    this.downloadInProgress = true;
+    try {
+      await autoUpdater.downloadUpdate();
+      return { status: 'downloading' };
+    } catch (error) {
+      this.downloadInProgress = false;
+      const message = error instanceof Error ? error.message : String(error);
+      this.sendStatusToWindow('Download failed: ' + message);
+      return { status: 'error', error: message };
+    }
+  }
+
+  installUpdate(): { status: string } {
+    if (this.updateDownloaded && autoUpdater) {
+      autoUpdater.quitAndInstall();
+      return { status: 'installing' };
+    }
+    return { status: 'no-update' };
+  }
+
+  private sendStatusToWindow(text: string, data?: any): void {
+    console.log('[AutoUpdater]', text, data || '');
+  }
+
+  /** Clean up timers. IPC handlers live in the main process and stay valid. */
   public destroy(): void {
     if (this.updateCheckInterval) {
       clearInterval(this.updateCheckInterval);
       this.updateCheckInterval = null;
+    }
+    if (this.initialCheckTimer) {
+      clearTimeout(this.initialCheckTimer);
+      this.initialCheckTimer = null;
     }
   }
 }

@@ -1,4 +1,7 @@
-import { app, protocol, BrowserWindow, ipcMain, shell } from 'electron';
+// Must be the first import: installs the IPC sender guard before any module
+// below registers ipcMain handlers.
+import './ipc-guard';
+import { app, protocol, BrowserWindow, ipcMain } from 'electron';
 // Optional keytar import for Keychain integration
 let keytar: any = null;
 try {
@@ -13,7 +16,6 @@ import * as crypto from 'crypto';
 import { cameraDriverManager } from './services/camera/CameraDriverManager';
 import { fileSystemService } from './services/filesystem';
 import { StorageService } from './services/storage';
-import { MediaCaptureService } from './services/media-capture';
 import { DatabaseServiceInterface } from './services/database-interface';
 import TenantDatabaseManager, { TenantContext } from './services/tenant-database-manager';
 import { AutoUpdaterService } from './services/auto-updater';
@@ -25,8 +27,9 @@ import {
   resolveApiBase,
   resolveApiV1Base,
   resolveApiKey,
-  resolveSupabaseEnv,
   resolveMediaBucket,
+  buildApiUrl,
+  isAllowedApiUrl,
 } from './config.js';
 import { getDeviceFingerprint } from './device-fingerprint.js';
 import {
@@ -42,6 +45,10 @@ import { setupContentSecurityPolicy } from './csp.js';
 import { setupSecurity } from './security.js';
 import { CameraUtilityBridge } from './services/camera/CameraUtilityBridge.js';
 import { registerCameraIpcHandlers } from './ipc/camera.js';
+import { registerAppIpcHandlers } from './ipc/app.js';
+import { registerCloudIpcHandlers } from './ipc/cloud.js';
+import { registerDevIpcHandlers } from './ipc/dev.js';
+import { registerMetricsIpcHandlers } from './ipc/metrics.js';
 import { classifyOutbox } from './ipc/outbox-utils.js';
 
 // Register the custom media scheme before app readiness/privilege setup.
@@ -121,19 +128,26 @@ try {
   windows.forEach(win => { try { win.webContents.send('diag:log', entry); } catch {} });
 } catch {}
 let cameraService: CameraUtilityBridge;
-const mediaCaptureService = new MediaCaptureService(storageService);
-console.log('✅ Media capture service initialized');
 
 
 let mainWindow: BrowserWindow | null = null;
+let autoUpdaterService: AutoUpdaterService | null = null;
+let outboxInterval: NodeJS.Timeout | null = null;
 const API_BASE = resolveApiBase();
 let API_KEY: string | null = resolveApiKey();
 let ACTIVE_LAB_ID: string | null = null;
 // Deprecated — kept for compilation compatibility, always null. All auth via API key.
 let AUTH_TOKEN: string | null = null;
 // Cache API key identity (resolved via GET /api/keys/whoami)
-let API_KEY_IDENTITY: { userId: string; email: string | null; planId: string; role: string; labs: Array<{ id: string; name: string }> } | null = null;
-let DESKTOP_SESSION_ID: string = `desktop-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+export type ApiKeyIdentity = {
+  userId: string;
+  email: string | null;
+  planId: string;
+  role: string;
+  labs: Array<{ id: string; name: string }>;
+};
+
+let API_KEY_IDENTITY: ApiKeyIdentity | null = null;
 const KEYTAR_SERVICE = 'DeepSoilAI Desktop';
 const sampleCloudClient = new SampleCloudClient();
 
@@ -172,6 +186,73 @@ function resolveActiveUserId(): string|null {
   return null;
 }
 
+// ── Identity cache ───────────────────────────────────────────────────────
+// The resolved API-key identity is persisted so user_id stays stable when
+// the app starts offline. The cache is bound to a fingerprint of the key;
+// a different key will not load a stale identity.
+
+const IDENTITY_CACHE_FILENAME = 'identity.json';
+
+function identityCachePath(): string {
+  return path.join(app.getPath('userData'), IDENTITY_CACHE_FILENAME);
+}
+
+function keyFingerprint(key: string | null): string | null {
+  if (!key) return null;
+  return crypto.createHash('sha256').update(key).digest('hex').slice(0, 32);
+}
+
+function loadPersistedIdentity(): ApiKeyIdentity | null {
+  try {
+    if (!fs.existsSync(identityCachePath())) return null;
+    const parsed = JSON.parse(fs.readFileSync(identityCachePath(), 'utf8'));
+    if (!parsed || parsed.keyFingerprint !== keyFingerprint(API_KEY)) return null;
+    const identity = parsed.identity as ApiKeyIdentity | undefined;
+    if (!identity?.userId) return null;
+    return identity;
+  } catch (err) {
+    console.warn('[identity] failed to load cached identity:', (err as Error).message);
+    return null;
+  }
+}
+
+function persistIdentity(identity: ApiKeyIdentity | null): void {
+  try {
+    const file = identityCachePath();
+    if (!identity) {
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+      return;
+    }
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(
+      file,
+      JSON.stringify(
+        {
+          keyFingerprint: keyFingerprint(API_KEY),
+          identity,
+          savedAt: new Date().toISOString(),
+        },
+        null,
+        2
+      ),
+      'utf8'
+    );
+  } catch (err) {
+    console.warn('[identity] failed to persist identity:', (err as Error).message);
+  }
+}
+
+/**
+ * Auth headers for main-process HTTP calls.
+ * API key is the only supported credential; `AUTH_TOKEN` is a deprecated
+ * JWT bridge kept for callers that still set it.
+ */
+function apiAuthHeaders(): Record<string, string> | null {
+  if (API_KEY) return { Authorization: `ApiKey ${API_KEY}`, 'X-API-Key': API_KEY };
+  if (AUTH_TOKEN) return { Authorization: `Bearer ${AUTH_TOKEN}` };
+  return null;
+}
+
 async function saveCapturedFrame(rawFrame: any, options?: any): Promise<any> {
   const metadata = options?.metadata || {};
   const sampleId = metadata.sampleId;
@@ -191,15 +272,38 @@ async function saveCapturedFrame(rawFrame: any, options?: any): Promise<any> {
   const slideNumber = Number(metadata.slideNumber || 1);
   const captureDate = new Date().toISOString().split('T')[0];
 
-  const { fullPath, filename } = await storageService.getOrganizedMediaPath(
+  // Resolve a collision-free path. The sequence number comes from the renderer
+  // (count of existing rows), which can collide after a failed insert or a
+  // deleted file. Never overwrite an existing capture.
+  let resolvedMediaNumber = mediaNumber;
+  let organized = await storageService.getOrganizedMediaPath(
+    sampleId,
     sampleName,
     slideNumber,
     captureDate,
     gridPosition,
     depthLevel,
-    mediaNumber,
+    resolvedMediaNumber,
     format
   );
+  for (let attempt = 0; attempt < 1000 && fs.existsSync(organized.fullPath); attempt += 1) {
+    resolvedMediaNumber += 1;
+    // eslint-disable-next-line no-await-in-loop
+    organized = await storageService.getOrganizedMediaPath(
+      sampleId,
+      sampleName,
+      slideNumber,
+      captureDate,
+      gridPosition,
+      depthLevel,
+      resolvedMediaNumber,
+      format
+    );
+  }
+  const { fullPath, filename } = organized;
+  if (fs.existsSync(fullPath)) {
+    throw new Error(`Could not allocate a unique media filename for ${gridPosition} depth ${depthLevel}`);
+  }
 
   await fs.promises.mkdir(path.dirname(fullPath), { recursive: true });
 
@@ -238,7 +342,7 @@ async function saveCapturedFrame(rawFrame: any, options?: any): Promise<any> {
     slideId,
     gridPosition,
     depthLevel,
-    mediaNumber,
+    mediaNumber: resolvedMediaNumber,
     organisms: metadata.organisms || [],
   });
 
@@ -261,45 +365,51 @@ async function saveCapturedFrame(rawFrame: any, options?: any): Promise<any> {
     ownerUserId
   );
 
-  const upload = await performCloudUpload(bucket, cloudPath, fullPath, farmKey);
-  let linkOk = false;
-  let linkError: string | null = null;
-  if (upload.ok) {
-    const link = await linkUploadedMedia({
-      bucket,
-      path: upload.path || cloudPath,
-      mime: 'image/jpeg',
-      size: stats.size,
-      metadata,
-      entityType: 'slide',
-      entityId: slideId,
-      sampleId,
-      slideId,
-      gridPosition,
-      depthLevel,
-      mediaNumber,
-      farmKey,
-    });
-    linkOk = link.ok;
-    linkError = link.error || null;
-  }
-
-  if (mainWindow) {
+  // Cloud upload + link run in the background: a capture must never block on
+  // the network. Progress is reported to the renderer through the existing
+  // media:upload-status / media:link-status events.
+  void (async () => {
     try {
-      mainWindow.webContents.send('media:upload-status', {
-        id: mediaFile.id,
-        ok: upload.ok,
-        path: cloudPath,
-        error: upload.error || linkError || null,
-      });
-      mainWindow.webContents.send('media:link-status', {
-        id: mediaFile.id,
-        ok: linkOk,
-        path: upload.path || cloudPath,
-        error: linkError,
-      });
-    } catch { /* window may be closing */ }
-  }
+      const upload = await performCloudUpload(bucket, cloudPath, fullPath, farmKey);
+      let linkOk = false;
+      let linkError: string | null = null;
+      if (upload.ok) {
+        const link = await linkUploadedMedia({
+          bucket,
+          path: upload.path || cloudPath,
+          mime: detectMimeType(fullPath),
+          size: stats.size,
+          metadata,
+          entityType: 'slide',
+          entityId: slideId,
+          sampleId,
+          slideId,
+          gridPosition,
+          depthLevel,
+          mediaNumber: resolvedMediaNumber,
+          farmKey,
+        });
+        linkOk = link.ok;
+        linkError = link.error || null;
+      }
+      if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+        mainWindow.webContents.send('media:upload-status', {
+          id: mediaFile.id,
+          ok: upload.ok,
+          path: cloudPath,
+          error: upload.error || linkError || null,
+        });
+        mainWindow.webContents.send('media:link-status', {
+          id: mediaFile.id,
+          ok: linkOk,
+          path: upload.path || cloudPath,
+          error: linkError,
+        });
+      }
+    } catch (err) {
+      console.warn('[capture] background upload failed:', (err as Error).message);
+    }
+  })();
 
   return {
     success: true,
@@ -308,9 +418,8 @@ async function saveCapturedFrame(rawFrame: any, options?: any): Promise<any> {
     filename,
     fileSize: stats.size,
     mediaId: mediaFile.id,
-    uploadOk: upload.ok,
-    linkOk,
-    uploadError: upload.error || linkError || null,
+    mediaNumber: resolvedMediaNumber,
+    uploadQueued: true,
   };
 }
 
@@ -321,10 +430,10 @@ async function saveCapturedFrame(rawFrame: any, options?: any): Promise<any> {
 async function resolveMainIdentity(): Promise<void> {
   if (!API_KEY) {
     API_KEY_IDENTITY = null;
+    persistIdentity(null);
     return;
   }
   try {
-    const base = resolveApiBase().replace(/\/$/, '');
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       'Authorization': `ApiKey ${API_KEY}`,
@@ -333,7 +442,7 @@ async function resolveMainIdentity(): Promise<void> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const resp = await fetch(`${base}/api/keys/whoami`, {
+      const resp = await fetch(buildApiUrl('/api/keys/whoami'), {
         method: 'GET',
         headers,
         signal: controller.signal,
@@ -341,8 +450,14 @@ async function resolveMainIdentity(): Promise<void> {
       clearTimeout(timeout);
       if (!resp.ok) {
         console.warn('[main] identity resolution failed:', resp.status);
-        API_KEY_IDENTITY = null;
-        broadcastApiKeyState('cleared');
+        // Only discard the cached identity when the key itself is rejected.
+        // Transient errors (5xx, gateway) must keep the cached identity so
+        // the app keeps working offline.
+        if (resp.status === 401 || resp.status === 403) {
+          API_KEY_IDENTITY = null;
+          persistIdentity(null);
+          broadcastApiKeyState('cleared');
+        }
         return;
       }
       const body = await resp.json();
@@ -353,6 +468,7 @@ async function resolveMainIdentity(): Promise<void> {
         role: body.role || 'user',
         labs: Array.isArray(body.labs) ? body.labs : [],
       };
+      persistIdentity(API_KEY_IDENTITY);
       console.log('[main] Identity resolved:', API_KEY_IDENTITY.email || 'no email', 'labs:', API_KEY_IDENTITY.labs.length);
       broadcastApiKeyState('resolved');
     } finally {
@@ -458,43 +574,17 @@ function createWindow(): void {
     // Dereference the window object
     mainWindow = null;
   });
-
-  // Initialize auto-updater in production mode
-  let autoUpdaterService: AutoUpdaterService | null = null;
-  if (process.env.NODE_ENV === 'production') {
-    autoUpdaterService = new AutoUpdaterService(mainWindow);
-    console.log('✅ Auto-updater service initialized');
-  } else {
-    // In development mode, provide mock handlers for updates
-    ipcMain.handle('get-update-status', () => {
-      return { updateAvailable: false, updateDownloaded: false, environment: 'development' };
-    });
-    console.log('✅ Added mock update handlers for development');
-  }
-
-  // Handle window close event
-  mainWindow.on('close', (event) => {
-    // Prevent default close behavior to allow for cleanup
-    event.preventDefault();
-    
-    // Cleanup auto-updater
-    if (autoUpdaterService) {
-      autoUpdaterService.destroy();
-    }
-    
-    // TODO: Add cleanup logic here (save data, close connections, etc.)
-    
-    // Allow the window to close
-    if (mainWindow) {
-      mainWindow.destroy();
-    }
-  });
 }
 
 // Lightweight persistence verification on startup
 async function verifyPersistenceOnStartup() {
   try {
-    const samples = await databaseService.getSamples('user-123');
+    const userId = resolveActiveUserId();
+    if (!userId) {
+      console.log('🔍 Persistence check skipped: identity not resolved yet');
+      return;
+    }
+    const samples = await databaseService.getSamples(userId);
     const sampleCount = Array.isArray(samples) ? samples.length : 0;
     console.log(`🔍 Persistence check: ${sampleCount} samples found`);
 
@@ -534,6 +624,15 @@ function initializeApp(): void {
       }
     } catch (e) {
       console.warn('⚠️ Could not load API key from Keychain:', (e as Error).message);
+    }
+    // Restore the cached identity before the window opens so user_id is
+    // available even when the app starts offline.
+    if (API_KEY) {
+      API_KEY_IDENTITY = loadPersistedIdentity();
+      if (API_KEY_IDENTITY) {
+        console.log('[main] Identity restored from cache:', API_KEY_IDENTITY.email || 'no email');
+        broadcastApiKeyState('resolved');
+      }
     }
     // Resolve identity if API_KEY is set (from env or Keychain)
     // AWAITED before createWindow() so renderer sees populated identity on mount
@@ -580,6 +679,17 @@ function initializeApp(): void {
     createWindow();
     // Verify persistence after window creation for visibility into DB state
     verifyPersistenceOnStartup();
+
+    // Auto-updates only make sense for a packaged build. `NODE_ENV` is a
+    // build-time variable and is not present at runtime, so never use it here.
+    if (app.isPackaged && mainWindow) {
+      try {
+        autoUpdaterService = new AutoUpdaterService(mainWindow);
+        console.log('✅ Auto-updater service initialized');
+      } catch (err) {
+        console.warn('⚠️ Auto-updater failed to initialize:', (err as Error).message);
+      }
+    }
 
     // Initialize camera service via isolated utility process
     // If libtoupcam.dylib or any native addon crashes, only the utility process dies
@@ -672,6 +782,7 @@ function initializeApp(): void {
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
         createWindow();
+        autoUpdaterService?.setWindow(mainWindow);
       }
     });
   });
@@ -683,15 +794,36 @@ function initializeApp(): void {
     }
   });
 
-  // Handle app quit event
-  app.on('before-quit', () => {
-    // TODO: Add cleanup logic here
+  // Graceful teardown: stop timers, the camera utility process and the DB
+  // before the process exits. Runs once; a 3s guard prevents a hung close
+  // from blocking quit.
+  let quitting = false;
+  app.on('before-quit', (event) => {
+    if (quitting) return;
+    quitting = true;
+    event.preventDefault();
     console.log('Application is quitting...');
+    const cleanup = (async () => {
+      if (outboxInterval) {
+        clearInterval(outboxInterval);
+        outboxInterval = null;
+      }
+      autoUpdaterService?.destroy();
+      autoUpdaterService = null;
+      try { await (cameraService as any)?.stop?.(); } catch { /* best-effort */ }
+      try { await (databaseService as any)?.close?.(); } catch { /* best-effort */ }
+    })();
+    void Promise.race([
+      cleanup,
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]).finally(() => {
+      console.log('Application cleanup complete');
+      app.quit();
+    });
   });
 
   // Handle app quit event
   app.on('quit', () => {
-    // TODO: Add final cleanup logic here
     console.log('Application has quit');
   });
 }
@@ -701,32 +833,44 @@ function initializeApp(): void {
  * This function sets up secure communication between main and renderer processes
  */
 function setupIpcHandlers(): void {
-  // Example IPC handler for getting app version
-  ipcMain.handle('app:get-version', () => {
-    return app.getVersion();
+  // ── Updates ────────────────────────────────────────────────────────────
+  // Registered exactly once. The service instance is optional and swapped in
+  // after the window exists; re-creating the window never re-registers these.
+  ipcMain.handle('get-update-status', () => {
+    if (!autoUpdaterService) {
+      return { updateAvailable: false, updateDownloaded: false, environment: app.isPackaged ? 'unavailable' : 'development' };
+    }
+    return autoUpdaterService.getStatus();
+  });
+  ipcMain.handle('check-for-updates', async () => {
+    if (!autoUpdaterService) return { status: 'unavailable' };
+    return autoUpdaterService.checkForUpdates();
+  });
+  ipcMain.handle('download-update', async () => {
+    if (!autoUpdaterService) return { status: 'unavailable' };
+    return autoUpdaterService.downloadUpdate();
+  });
+  ipcMain.handle('install-update', () => {
+    if (!autoUpdaterService) return { status: 'unavailable' };
+    return autoUpdaterService.installUpdate();
   });
 
-  // Example IPC handler for getting app name
-  ipcMain.handle('app:get-name', () => {
-    return app.getName();
-  });
-  
-  // Comprehensive app info handler
-  ipcMain.handle('get-app-info', () => {
-    return {
-      version: app.getVersion(),
-      appName: app.getName(),
-      electronVersion: process.versions.electron,
-      nodeVersion: process.versions.node,
-      platform: process.platform,
-      arch: process.arch
-    };
+  // App info + external links (extracted module)
+  registerAppIpcHandlers();
+
+  // Cloud upload/download (extracted module)
+  registerCloudIpcHandlers({
+    databaseService,
+    fileSystemService,
+    resolveActiveUserId,
+    getAuthHeaders: () => apiAuthHeaders() ?? {},
   });
 
-  // Example IPC handler for getting app path
-  ipcMain.handle('app:get-path', () => {
-    return app.getPath('userData');
-  });
+  // Dev-only helpers (extracted module)
+  registerDevIpcHandlers({ databaseService, storageService, resolveActiveUserId });
+
+  // Sync metrics + equipment (extracted module)
+  registerMetricsIpcHandlers({ databaseService });
 
 // ── Database: Samples ──────────────────────────────────────
   // Database IPC handlers
@@ -857,7 +1001,16 @@ function setupIpcHandlers(): void {
 
   ipcMain.handle('database:get-samples', async (event, userId) => {
     try {
-      return await databaseService.getSamples(userId);
+      // Never query with the legacy 'user-123' placeholder. Resolve the
+      // authenticated identity instead; when it is not ready yet, return an
+      // empty list rather than inventing an owner.
+      const requested = typeof userId === 'string' && userId !== 'user-123' ? userId : null;
+      const resolvedUserId = requested || resolveActiveUserId();
+      if (!resolvedUserId) {
+        console.warn('[database:get-samples] identity not ready — returning empty list');
+        return [];
+      }
+      return await databaseService.getSamples(resolvedUserId);
     } catch (error) {
       console.error('Error getting samples:', error);
       throw error;
@@ -1181,48 +1334,6 @@ function setupIpcHandlers(): void {
     } catch (error) {
       console.error('Error getting recent media:', error);
       throw error;
-    }
-  });
-
-  // Upload a specific media by id (builds path internally)
-  ipcMain.handle('cloud:upload-media-by-id', async (_event, mediaId: string) => {
-    try {
-      if (!mediaId) return { ok: false, error: 'Missing mediaId' };
-      const media = await (databaseService as any).getMediaFile?.(mediaId) || await (databaseService as any).getMedia?.(mediaId);
-      if (!media) return { ok: false, error: 'Media not found' };
-      const bucket = resolveMediaBucket();
-      const userId = resolveActiveUserId();
-      const destPath = buildCloudMediaPath({ filename: media.filename, sampleId: media.sampleId, slideId: media.slideId, gridPosition: media.gridPosition, depthLevel: media.depthLevel }, userId);
-      // Resolve farm key from sample context
-      let farmKey: string | undefined;
-      try {
-        const sample = await databaseService.getSample(media.sampleId);
-        if (sample && (sample as any).farm_id) {
-          const conn = FarmConnections.getConnectionByOwner((sample as any).farm_id);
-          if (conn) farmKey = conn.apiKey;
-        }
-      } catch { /* best-effort */ }
-      const res = await performCloudUpload(bucket, destPath, media.filePath, farmKey);
-      if (res.ok) {
-        await linkUploadedMedia({
-          bucket,
-          path: res.path || destPath,
-          mime: media.fileType,
-          size: media.fileSize,
-          metadata: media.metadata,
-          entityType: 'slide',
-          entityId: media.slideId,
-          sampleId: media.sampleId,
-          slideId: media.slideId,
-          gridPosition: media.gridPosition,
-          depthLevel: media.depthLevel,
-          mediaNumber: media.mediaNumber,
-          farmKey,
-        });
-      }
-      return res;
-    } catch (error) {
-      return { ok: false, error: (error as Error).message };
     }
   });
 
@@ -1671,7 +1782,7 @@ function setupIpcHandlers(): void {
         const gDeleted = groupItems.filter((p: any) => p.op === 'deleted').map((p: any) => ({ id: p.entity_id, type: p.type, deletedAt: p.updated_at, version: p.version ?? 1, user_id: activeUserId || null }));
 
         const headers = buildSyncHeaders(group.authMode, group.farmKey);
-        const resp = await fetch(`${resolveApiV1Base()}/sync/changes`, {
+        const resp = await fetch(buildApiUrl('/sync/changes'), {
           method: 'POST',
           headers,
           body: JSON.stringify({ created: gCreated, updated: gUpdated, deleted: gDeleted }),
@@ -1753,7 +1864,21 @@ function setupIpcHandlers(): void {
       console.error('Outbox worker error:', err);
     }
   }
-  setInterval(processOutboxBatch, 5000);
+
+  // Only one outbox flush may run at a time. Both the periodic timer and the
+  // renderer's "sync now" action share the same in-flight promise so the same
+  // pending rows can never be POSTed twice concurrently.
+  let outboxRun: Promise<void> | null = null;
+  function runOutboxExclusive(): Promise<void> {
+    if (outboxRun) return outboxRun;
+    outboxRun = processOutboxBatch().finally(() => {
+      outboxRun = null;
+    });
+    return outboxRun;
+  }
+  outboxInterval = setInterval(() => {
+    void runOutboxExclusive();
+  }, 5000);
 
   // ── API Key identity resolution IPC (replaces auth:set-token) ──
   // ── Auth & Identity ──────────────────────────────────────────
@@ -1766,6 +1891,7 @@ function setupIpcHandlers(): void {
   ipcMain.handle('api:set-identity', async (_event, identity: typeof API_KEY_IDENTITY) => {
     if (identity && !API_KEY_IDENTITY) {
       API_KEY_IDENTITY = identity;
+      persistIdentity(identity);
       console.log('[main] Identity set from renderer:', identity.email || 'no email');
       broadcastApiKeyState('resolved');
     }
@@ -1833,13 +1959,13 @@ function setupIpcHandlers(): void {
 
   ipcMain.handle('lab:claim-sample', async (_event, sampleId: string) => {
     try {
-      if (!AUTH_TOKEN) return { ok: false, error: 'Not authenticated' };
+      const authHeaders = apiAuthHeaders();
+      if (!authHeaders) return { ok: false, error: 'Not authenticated — enter an API key in Settings' };
       if (!ACTIVE_LAB_ID) return { ok: false, error: 'No active lab set' };
-      const base = resolveApiV1Base();
-      const resp = await fetch(`${base}/labs/${ACTIVE_LAB_ID}/claim-sample`, {
+      const resp = await fetch(buildApiUrl(`/api/labs/${ACTIVE_LAB_ID}/claim-sample`), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${AUTH_TOKEN}`,
+          ...authHeaders,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -1914,7 +2040,7 @@ function setupIpcHandlers(): void {
       if (!value) return { ok: false, error: 'Empty key' };
       await keytar.setPassword(KEYTAR_SERVICE, 'api-key', value);
       API_KEY = value;
-      API_KEY_IDENTITY = null;
+      API_KEY_IDENTITY = loadPersistedIdentity();
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
       broadcastApiKeyState('applied');
@@ -1933,6 +2059,7 @@ function setupIpcHandlers(): void {
       await keytar.deletePassword(KEYTAR_SERVICE, 'api-key');
       API_KEY = null;
       API_KEY_IDENTITY = null;
+      persistIdentity(null);
       AUTH_TOKEN = null;
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
@@ -1994,61 +2121,10 @@ function setupIpcHandlers(): void {
 
   ipcMain.handle('sync:flush-outbox', async () => {
     try {
-      await processOutboxBatch();
+      await runOutboxExclusive();
       return { ok: true };
     } catch (error) {
       console.error('Error flushing outbox:', error);
-      throw error;
-    }
-  });
-
-  // Metrics IPC
-  // ── Metrics & Diagnostics ────────────────────────────────────
-  ipcMain.handle('metrics:get', async () => {
-    try {
-      return await (databaseService as any).getSyncMetrics?.();
-    } catch (error) {
-      console.error('Error getting sync metrics:', error);
-      throw error;
-    }
-  });
-
-  ipcMain.handle('metrics:get-trend', async (_event, limit?: number) => {
-    try {
-      return await (databaseService as any).getMetricsTrend?.(limit ?? 30);
-    } catch (error) {
-      console.error('Error getting metrics trend:', error);
-      throw error;
-    }
-  });
-
-  // Equipment IPC
-  ipcMain.handle('equipment:get-current', async () => {
-    try {
-      return await (databaseService as any).getCurrentEquipment?.();
-    } catch (error) {
-      console.error('Error getting current equipment:', error);
-      throw error;
-    }
-  });
-
-  ipcMain.handle('equipment:set-current', async (_event, equipment: any) => {
-    try {
-      await (databaseService as any).setCurrentEquipment?.(equipment || {});
-      const persisted = await (databaseService as any).getCurrentEquipment?.();
-      // Use persisted if it exists and has keys; otherwise, fall back to the original payload
-      const effective = (persisted && typeof persisted === 'object' && Object.keys(persisted).length > 0)
-        ? persisted
-        : (equipment || {});
-      try {
-        const windows = BrowserWindow.getAllWindows();
-        windows.forEach(win => {
-          try { win.webContents.send('equipment:update', effective); } catch {}
-        });
-      } catch {}
-      return effective;
-    } catch (error) {
-      console.error('Error setting current equipment:', error);
       throw error;
     }
   });
@@ -2129,248 +2205,11 @@ function setupIpcHandlers(): void {
     }
   });
 
-  // Dev-only: seed default samples for quick testing
-  // ── Dev Helpers ──────────────────────────────────────────────
-  ipcMain.handle('dev:seed-samples', async () => {
-    try {
-      const DEV_USER = 'user-123';
-      const existing = await databaseService.getSamples(DEV_USER);
-      if (existing && existing.length > 0) {
-        return { ok: true, created: 0, message: 'Samples already exist' };
-      }
-      const now = new Date().toISOString();
-      const samplesToCreate = [
-        { user_id: DEV_USER, name: 'Garden Soil A', description: 'Topsoil after spring planting', location: 'Backyard Garden, Zone 3', collection_date: now, sample_type: 'soil' as const },
-        { user_id: DEV_USER, name: 'Compost Pile', description: 'Mature compost blend', location: 'Compost Bin NE', collection_date: now, sample_type: 'compost_pile' as const }
-      ];
-      const createdSamples: any[] = [];
-      let enqueued = 0;
-      for (const s of samplesToCreate) {
-        const created = await databaseService.createSample(s as any);
-        createdSamples.push(created);
-        try { await storageService.createSampleDirectory(created.id, created.name); } catch {}
-        // Enqueue outbox for sample create
-        try {
-          console.log('🧩 Outbox enqueue (sample):', created.id);
-          await databaseService.enqueueOutbox('created', 'sample', created.id, {
-            name: created.name,
-            description: created.description,
-            location: created.location,
-            collection_date: created.collection_date,
-            sample_type: created.sample_type,
-            user_id: created.user_id
-          }, 1, created.updated_at);
-        } catch {
-          // ignore
-        }
-        enqueued += 1;
-        // Create two basic slides per sample
-        const slides = [
-          { sample_id: created.id, name: 'Slide 1', slide_number: 1, description: 'Initial scan' },
-          { sample_id: created.id, name: 'Slide 2', slide_number: 2, description: 'Deeper layer' }
-        ];
-        for (const sl of slides) {
-          const createdSlide = await databaseService.createSlide(sl as any);
-          try { await storageService.createSlideDirectory(created.id, createdSlide.id, createdSlide.description, created.name, createdSlide.slide_number); } catch {}
-          // Enqueue outbox for slide create
-          try {
-            console.log('🧩 Outbox enqueue (slide):', createdSlide.id);
-            await databaseService.enqueueOutbox('created', 'slide', createdSlide.id, {
-              sample_id: createdSlide.sample_id,
-              name: createdSlide.name,
-              slide_number: createdSlide.slide_number,
-              description: createdSlide.description
-            }, 1, createdSlide.updated_at);
-          } catch {
-            // ignore
-          }
-          enqueued += 1;
-        }
-      }
-      return { ok: true, created: createdSamples.length, enqueued };
-    } catch (error) {
-      console.error('Error seeding samples:', error);
-      return { ok: false, error: (error as Error).message };
-    }
-  });
-
-  // Dev helper: enqueue existing dev samples/slides to outbox
-  ipcMain.handle('dev:enqueue-existing', async () => {
-    try {
-      // Fetch all samples regardless of user for debugging/queueing
-      const samples = await databaseService.getSamples('');
-      let enqueued = 0;
-      for (const s of samples) {
-        // Enqueue sample
-        try {
-          console.log('🧩 Outbox enqueue existing (sample):', s.id);
-          await databaseService.enqueueOutbox('created', 'sample', s.id, {
-            name: s.name,
-            description: s.description,
-            location: s.location,
-            collection_date: s.collection_date,
-            sample_type: s.sample_type,
-            user_id: s.user_id
-          }, 1, s.updated_at);
-        } catch {
-          // ignore
-        }
-        enqueued += 1;
-        // Enqueue slides
-        const slides = await databaseService.getSlides(s.id);
-        for (const sl of slides) {
-          try {
-            console.log('🧩 Outbox enqueue existing (slide):', sl.id);
-            await databaseService.enqueueOutbox('created', 'slide', sl.id, {
-              sample_id: sl.sample_id,
-              name: sl.name,
-              slide_number: sl.slide_number,
-              description: sl.description
-            }, 1, sl.updated_at);
-          } catch {
-            // ignore
-          }
-          enqueued += 1;
-        }
-      }
-      // Return also current pending count for quick visibility
-      const pendingRows = await databaseService.getOutbox('pending');
-      return { ok: true, enqueued, pending: (pendingRows || []).length };
-    } catch (error) {
-      console.error('Error enqueueing existing dev samples:', error);
-      return { ok: false, error: (error as Error).message };
-    }
-  });
-
-  // Dev-only: create a tiny mock media file and record for quick testing
-  ipcMain.handle('dev:create-media', async () => {
-    try {
-      // Ensure we have at least one sample and slide
-      const samples = await databaseService.getSamples('');
-      let sample = samples[0];
-      if (!sample) {
-        const now = new Date().toISOString();
-        try {
-          sample = await databaseService.createSample({
-            user_id: 'user-123',
-            name: 'Dev Sample',
-            description: 'Auto-created for testing',
-            location: 'Local Dev',
-            collection_date: now,
-            sample_type: 'soil'
-          } as any);
-          try { await storageService.createSampleDirectory(sample.id, sample.name); } catch {}
-        } catch (createErr) {
-          return { ok: false, error: 'Failed to create sample' };
-        }
-      }
-      const slides = await databaseService.getSlides(sample.id);
-      let slide = slides[0];
-      if (!slide) {
-        slide = await databaseService.createSlide({ sample_id: sample.id, name: 'Slide A', slide_number: 1, description: 'Auto slide' } as any);
-        try { await storageService.createSlideDirectory(sample.id, slide.id, slide.description, sample.name, slide.slide_number); } catch {}
-      }
-
-      // Prepare a tiny file in userData/media/images
-      const userMediaDir = path.join(app.getPath('userData'), 'media', 'images');
-      await fs.promises.mkdir(userMediaDir, { recursive: true });
-      const fname = `dev-${Date.now()}.jpg`;
-      const filePath = path.join(userMediaDir, fname);
-      // Write minimal bytes (not a real image but sufficient for upload testing)
-      const minimalJpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
-      await fs.promises.writeFile(filePath, minimalJpeg);
-      const stat = await fs.promises.stat(filePath);
-
-      // Create media record
-      const mediaRecord = {
-        filename: fname,
-        filePath,
-        fileType: 'image/jpeg',
-        fileSize: stat.size,
-        timestamp: new Date().toISOString(),
-        sampleId: sample.id,
-        slideId: slide.id,
-        gridPosition: 'A1',
-        depthLevel: 1,
-        mediaNumber: 1,
-        organisms: null
-      };
-      const created = await databaseService.createMediaFile(mediaRecord as any);
-      try {
-        const windows = BrowserWindow.getAllWindows();
-        const entry = { ts: new Date().toISOString(), message: 'dev:create-media', data: { id: created.id, filename: created.filename } };
-        windows.forEach(win => { try { win.webContents.send('diag:log', entry); } catch {} });
-      } catch {}
-
-      // Schedule upload + link like the normal flow
-      try {
-        const bucket = resolveMediaBucket();
-        const userId = resolveActiveUserId();
-        const destPath = buildCloudMediaPath({ filename: created.filename, sampleId: created.sampleId, slideId: created.slideId, gridPosition: created.gridPosition, depthLevel: created.depthLevel }, userId);
-        (async () => {
-          const res = await performCloudUpload(bucket, destPath, created.filePath);
-          const windows = BrowserWindow.getAllWindows();
-          windows.forEach(win => {
-            win.webContents.send('media:upload-status', { id: created.id, ok: res.ok, path: res.path || destPath, error: res.error || null });
-          });
-          try {
-            const entry = { ts: new Date().toISOString(), message: 'media:upload-status', data: { id: created.id, ok: res.ok } };
-            windows.forEach(win => { try { win.webContents.send('diag:log', entry); } catch {} });
-          } catch {}
-          if (res.ok) {
-            const link = await linkUploadedMedia({
-              bucket,
-              path: res.path || destPath,
-              mime: created.fileType,
-              size: created.fileSize,
-              metadata: created.metadata,
-              entityType: 'slide',
-              entityId: created.slideId,
-              sampleId: created.sampleId,
-              slideId: created.slideId,
-              gridPosition: created.gridPosition,
-              depthLevel: created.depthLevel,
-              mediaNumber: created.mediaNumber
-            });
-            const windows2 = BrowserWindow.getAllWindows();
-            windows2.forEach(win => {
-              win.webContents.send('media:link-status', { id: created.id, ok: link.ok, path: res.path || destPath, error: link.error || null });
-            });
-            try {
-              const entry2 = { ts: new Date().toISOString(), message: 'media:link-status', data: { id: created.id, ok: link.ok } };
-              windows2.forEach(win => { try { win.webContents.send('diag:log', entry2); } catch {} });
-            } catch {}
-          }
-        })();
-      } catch (err) {
-        console.warn('⚠️ Dev media upload scheduling failed:', err);
-      }
-
-      return { ok: true, id: created.id, filename: created.filename, created };
-    } catch (error) {
-      console.error('Error creating dev media:', error);
-      return { ok: false, error: (error as Error).message };
-    }
-  });
-
-  // Open external URLs (used by OAuth flows)
-  // ── App Utilities ────────────────────────────────────────────
-  ipcMain.handle('app:open-external', async (_event, url: string) => {
-    try {
-      await shell.openExternal(url);
-      return { ok: true };
-    } catch (error) {
-      console.error('Error opening external URL:', error);
-      throw error;
-    }
-  });
-
   // API health proxy to avoid renderer CORS
   // ── API Proxy ────────────────────────────────────────────────
   ipcMain.handle('api:health', async () => {
     try {
-      const base = resolveApiBase();
-      const endpoints = [`${base.replace(/\/$/, '')}/health`, `${base.replace(/\/$/, '')}/api/health`];
+      const endpoints = [buildApiUrl('/health'), buildApiUrl('/api/health')];
       for (const url of endpoints) {
         try {
           const resp = await fetch(url, { method: 'GET' });
@@ -2401,7 +2240,7 @@ function setupIpcHandlers(): void {
   ipcMain.handle('api:set-key', async (_event, apiKey: string) => {
     try {
       API_KEY = (apiKey || '').trim() || null;
-      API_KEY_IDENTITY = null;
+      API_KEY_IDENTITY = loadPersistedIdentity();
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
       broadcastApiKeyState('applied');
@@ -2427,17 +2266,14 @@ function setupIpcHandlers(): void {
   // sync/storage requests use the farm's key instead of the lab's own JWT.
   ipcMain.handle('api:fetch', async (_event, path: string, options?: { method?: string; headers?: Record<string,string>; body?: string; farmId?: string }) => {
     try {
-      const base = resolveApiBase().replace(/\/$/, '');
-      const baseUrl = new URL(base);
       let url: string;
-      if (path.startsWith('http')) {
-        const requestedUrl = new URL(path);
-        if (requestedUrl.origin !== baseUrl.origin) {
-          return { ok: false, status: 0, error: 'API fetch path must stay on the configured API host', auth: 'none' };
-        }
-        url = requestedUrl.toString();
-      } else {
-        url = `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+      try {
+        url = buildApiUrl(path);
+      } catch (buildErr) {
+        return { ok: false, status: 0, error: `Invalid API path: ${(buildErr as Error).message}`, auth: 'none' };
+      }
+      if (!isAllowedApiUrl(url)) {
+        return { ok: false, status: 0, error: 'API fetch path must stay on the configured API host', auth: 'none' };
       }
       const headers: Record<string,string> = {
         'Content-Type': 'application/json',
@@ -2571,110 +2407,6 @@ function setupIpcHandlers(): void {
     }
   });
 
-  // Cloud storage: upload a local file to bucket/path via presigned URL, fallback to proxy
-  // ── Cloud Upload ─────────────────────────────────────────────
-  ipcMain.handle('cloud:upload-file', async (_event, params: { bucket: string; path: string; filePath: string }) => {
-    try {
-      const { bucket, path: destPath, filePath } = params || ({} as any);
-      if (!bucket || !destPath || !filePath) {
-        return { ok: false, error: 'Missing bucket, path or filePath' };
-      }
-      if (!fileSystemService.isInsideMediaDirectory(filePath)) {
-        return { ok: false, error: 'filePath must be inside the media directory' };
-      }
-      const fileStat = await fs.promises.stat(filePath);
-      const expectedSizeBytes = Math.max(0, Number(fileStat.size || 0));
-      // First, request a presigned upload token from the API
-      const base = resolveApiV1Base();
-      const authHeaders: Record<string,string> = {};
-      // Prefer JWT for storage routes
-      if (AUTH_TOKEN) {
-        authHeaders['Authorization'] = `Bearer ${AUTH_TOKEN}`;
-      } else if (API_KEY) {
-        authHeaders['X-API-Key'] = API_KEY;
-        authHeaders['Authorization'] = `ApiKey ${API_KEY}`;
-      }
-      const presignedResp = await fetch(`${base}/storage/presigned-upload`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...authHeaders },
-        body: JSON.stringify({
-          bucket,
-          path: destPath,
-          expected_size_bytes: expectedSizeBytes,
-        })
-      });
-      if (!presignedResp.ok) {
-        const t = await presignedResp.text().catch(() => '');
-        return { ok: false, error: `Presigned request failed: ${presignedResp.status} ${t}` };
-      }
-      const presigned = await presignedResp.json().catch(() => null) as { url?: string; token?: string } | null;
-      const token = presigned?.token || '';
-      const signedUrl = presigned?.url || '';
-      // Direct upload via presigned URL (Authorization: Bearer <token>)
-      if (signedUrl && token) {
-        try {
-          const fileBuffer = await fs.promises.readFile(filePath);
-          const bodyBytes = new Uint8Array(fileBuffer);
-          const contentType = detectMimeType(filePath);
-          const directResp = await fetch(signedUrl, {
-            method: 'PUT',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': contentType
-            },
-            body: bodyBytes
-          });
-          if (directResp.ok) {
-            return { ok: true, path: destPath };
-          }
-        } catch (e) {
-          // Fall through to proxy upload on error
-        }
-      }
-      // Fallback: upload via server-side proxy endpoint (multipart/form-data)
-      try {
-        // Use undici FormData available in Node/Electron
-        const fd = new (global as any).FormData();
-        fd.append('bucket', bucket);
-        fd.append('path', destPath);
-        // Create read stream for file content
-        fd.append('file', fs.createReadStream(filePath) as any);
-        const proxyResp = await fetch(`${base}/storage/upload`, {
-          method: 'POST',
-          headers: { ...authHeaders },
-          body: fd
-        });
-        if (!proxyResp.ok) {
-          const t = await proxyResp.text().catch(() => '');
-          return { ok: false, error: `Proxy upload failed: ${proxyResp.status} ${t}` };
-        }
-        const body = await proxyResp.json().catch(() => ({ path: destPath }));
-        return { ok: true, path: body?.path || destPath };
-      } catch (err) {
-        return { ok: false, error: (err as Error).message };
-      }
-    } catch (error) {
-      return { ok: false, error: (error as Error).message };
-    }
-  });
-
-  // Cloud storage: download an object via signed URL into the media directory
-  ipcMain.handle('cloud:download-file', async (_event, params: { bucket: string; path: string; destinationPath: string; farmId?: string }) => {
-    try {
-      const { bucket, path: objectPath, destinationPath, farmId } = params || ({} as any);
-      if (!bucket || !objectPath || !destinationPath) {
-        return { ok: false, error: 'Missing bucket, path or destinationPath' };
-      }
-      if (!fileSystemService.isInsideMediaDirectory(destinationPath)) {
-        return { ok: false, error: 'destinationPath must be inside the media directory' };
-      }
-      const farmKey = farmId ? FarmConnections.getConnection(farmId)?.apiKey || undefined : undefined;
-      return await performCloudDownload(bucket, objectPath, destinationPath, farmKey);
-    } catch (error) {
-      return { ok: false, error: (error as Error).message };
-    }
-  });
-
   // Broadcast auth state to all renderer windows
   // ── Auth Broadcast ───────────────────────────────────────────
   ipcMain.on('auth:broadcast-state', (_event, info: { status: 'signed-in'|'signed-out'; email?: string|null; token?: string|null }) => {
@@ -2779,14 +2511,13 @@ function setupIpcHandlers(): void {
   // Generate a new API key for the authenticated user
   ipcMain.handle('api-keys:generate', async (_event, params: { label?: string; scopes?: string[]; expiresInDays?: number }) => {
     try {
-      const token = AUTH_TOKEN;
-      if (!token) return { ok: false, error: 'Not authenticated' };
-      const base = resolveApiBase().replace(/\/$/, '');
-      const resp = await fetch(`${base}/api/keys/generate`, {
+      const authHeaders = apiAuthHeaders();
+      if (!authHeaders) return { ok: false, error: 'Not authenticated — enter an API key in Settings' };
+      const resp = await fetch(buildApiUrl('/api/keys/generate'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          ...authHeaders,
         },
         body: JSON.stringify(params),
       });
@@ -2803,11 +2534,10 @@ function setupIpcHandlers(): void {
   // List all API keys for the authenticated user
   ipcMain.handle('api-keys:list', async () => {
     try {
-      const token = AUTH_TOKEN;
-      if (!token) return { ok: false, error: 'Not authenticated', keys: [] };
-      const base = resolveApiBase().replace(/\/$/, '');
-      const resp = await fetch(`${base}/api/keys`, {
-        headers: { 'Authorization': `Bearer ${token}` },
+      const authHeaders = apiAuthHeaders();
+      if (!authHeaders) return { ok: false, error: 'Not authenticated — enter an API key in Settings', keys: [] };
+      const resp = await fetch(buildApiUrl('/api/keys'), {
+        headers: authHeaders,
       });
       const body = await resp.json().catch(() => ({}));
       if (!resp.ok) {
@@ -2822,12 +2552,11 @@ function setupIpcHandlers(): void {
   // Revoke (delete) an API key
   ipcMain.handle('api-keys:revoke', async (_event, keyId: string) => {
     try {
-      const token = AUTH_TOKEN;
-      if (!token) return { ok: false, error: 'Not authenticated' };
-      const base = resolveApiBase().replace(/\/$/, '');
-      const resp = await fetch(`${base}/api/keys/${keyId}`, {
+      const authHeaders = apiAuthHeaders();
+      if (!authHeaders) return { ok: false, error: 'Not authenticated — enter an API key in Settings' };
+      const resp = await fetch(buildApiUrl(`/api/keys/${encodeURIComponent(keyId)}`), {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` },
+        headers: authHeaders,
       });
       const body = await resp.json().catch(() => ({}));
       if (!resp.ok) {
@@ -2842,8 +2571,7 @@ function setupIpcHandlers(): void {
   // Verify an API key (public — no auth required; used when connecting to another user's key)
   ipcMain.handle('api-keys:verify', async (_event, apiKey: string) => {
     try {
-      const base = resolveApiBase().replace(/\/$/, '');
-      const resp = await fetch(`${base}/api/keys/verify`, {
+      const resp = await fetch(buildApiUrl('/api/keys/verify'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: apiKey }),
@@ -2864,7 +2592,7 @@ function setupIpcHandlers(): void {
   // ── Farm Connections ────────────────────────────────────────
   ipcMain.handle('farm-connections:list', async () => {
     try {
-      const connections = FarmConnections.getConnections();
+      const connections = FarmConnections.getConnections().map(FarmConnections.sanitizeConnection);
       return { ok: true, connections };
     } catch (err) {
       return { ok: false, error: (err as Error).message, connections: [] };
@@ -2878,8 +2606,7 @@ function setupIpcHandlers(): void {
       if (!apiKey || !farmLabel) return { ok: false, error: 'farmLabel and apiKey are required' };
 
       // Verify the key against the backend
-      const base = resolveApiBase().replace(/\/$/, '');
-      const verifyResp = await fetch(`${base}/api/keys/verify`, {
+      const verifyResp = await fetch(buildApiUrl('/api/keys/verify'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: apiKey }),
@@ -2889,7 +2616,7 @@ function setupIpcHandlers(): void {
         return { ok: false, error: verifyBody?.message || verifyBody?.error || 'Invalid API key' };
       }
 
-      // Store locally (plaintext key lives only on this machine)
+      // Store locally: the key is sealed at rest by safeStorage.
       const conn = FarmConnections.addConnection({
         farmLabel,
         ownerEmail: verifyBody.ownerEmail || verifyBody.ownerId,
@@ -2899,7 +2626,7 @@ function setupIpcHandlers(): void {
         verifiedAt: new Date().toISOString(),
       });
 
-      return { ok: true, connection: conn };
+      return { ok: true, connection: FarmConnections.sanitizeConnection(conn) };
     } catch (err) {
       return { ok: false, error: (err as Error).message };
     }
@@ -2919,7 +2646,7 @@ function setupIpcHandlers(): void {
   ipcMain.handle('farm-connections:get', async (_event, id: string) => {
     try {
       const conn = FarmConnections.getConnection(id);
-      return { ok: true, connection: conn || null };
+      return { ok: true, connection: conn ? FarmConnections.sanitizeConnection(conn) : null };
     } catch (err) {
       return { ok: false, error: (err as Error).message, connection: null };
     }
@@ -2929,17 +2656,20 @@ function setupIpcHandlers(): void {
   ipcMain.handle('farm-connections:get-by-owner', async (_event, ownerId: string) => {
     try {
       const conn = FarmConnections.getConnectionByOwner(ownerId);
-      return { ok: true, connection: conn || null };
+      return { ok: true, connection: conn ? FarmConnections.sanitizeConnection(conn) : null };
     } catch (err) {
       return { ok: false, error: (err as Error).message, connection: null };
     }
   });
 
   // Update a connection's label
-  ipcMain.handle('farm-connections:update', async (_event, params: { id: string; farmLabel?: string }) => {
+  ipcMain.handle('farm-connections:update', async (_event, params: { id: string; farmLabel?: string; autoSubmit?: boolean }) => {
     try {
-      const conn = FarmConnections.updateConnection(params.id, { farmLabel: params.farmLabel });
-      return { ok: true, connection: conn };
+      const conn = FarmConnections.updateConnection(params.id, {
+        farmLabel: params.farmLabel,
+        autoSubmit: params.autoSubmit,
+      });
+      return { ok: true, connection: conn ? FarmConnections.sanitizeConnection(conn) : null };
     } catch (err) {
       return { ok: false, error: (err as Error).message };
     }

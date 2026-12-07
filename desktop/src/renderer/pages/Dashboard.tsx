@@ -169,11 +169,15 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     // Resolve auth user ID first, then load stats for that user
     (async () => {
-      let userId = 'user-123';
+      let userId: string | null = null;
       try {
         const result = await window.electronAPI.getAuthUserId();
         if (result?.userId) userId = result.userId;
-      } catch { /* fallback */ }
+      } catch { /* identity not ready */ }
+      if (!userId) {
+        console.warn('[Dashboard] identity not ready — skipping stats load');
+        return;
+      }
       await loadDashboardStats(userId);
     })();
     // Load current equipment
@@ -313,7 +317,10 @@ const Dashboard: React.FC = () => {
       // Set UI immediately to avoid flicker, then attempt persistence
       setEquipment(payload);
       try { window.localStorage.setItem('current_equipment', JSON.stringify(payload)); } catch {}
-      if (window?.electronAPI?.setCurrentEquipment && window?.electronAPI?.getCurrentEquipment) {
+      if (
+        typeof window?.electronAPI?.setCurrentEquipment === 'function' &&
+        typeof window?.electronAPI?.getCurrentEquipment === 'function'
+      ) {
         const persisted = await window.electronAPI.setCurrentEquipment(payload);
         const validPersist = persisted && (Object.keys(persisted).length > 0);
         const effective = validPersist ? persisted : payload;
