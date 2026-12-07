@@ -22,6 +22,7 @@ import {
   resolveApiV1Base,
   resolveApiKey,
   resolveMediaBucket,
+  resolveGoogleApiKey,
   buildApiUrl,
   isAllowedApiUrl,
 } from './config.js';
@@ -44,6 +45,14 @@ import { registerCloudIpcHandlers } from './ipc/cloud.js';
 import { registerDevIpcHandlers } from './ipc/dev.js';
 import { registerMetricsIpcHandlers } from './ipc/metrics.js';
 import { classifyOutbox } from './ipc/outbox-utils.js';
+
+// Electron's navigator.geolocation uses Google's geolocation web service.
+// Set the key before any BrowserWindow is created so captures work.
+const googleApiKey = resolveGoogleApiKey();
+if (googleApiKey) {
+  process.env.GOOGLE_API_KEY = googleApiKey;
+  console.log('[main] GOOGLE_API_KEY set for renderer geolocation');
+}
 
 // Register the custom media scheme before app readiness/privilege setup.
 protocol.registerSchemesAsPrivileged([
@@ -900,7 +909,9 @@ function setupIpcHandlers(): void {
         // fall back to provided user_id if auth resolution fails
       }
 
-      const shouldCloudFirst = baseSample.status === 'planned';
+      // Cloud-first is the default write path: the sample must exist in the cloud
+      // before captures/media are anchored to it. The outbox remains the offline fallback.
+      const shouldCloudFirst = Boolean(API_KEY || AUTH_TOKEN);
       let createdViaCloudFirst = false;
 
       if (shouldCloudFirst) {
@@ -913,14 +924,25 @@ function setupIpcHandlers(): void {
           project_id: tenant?.project_id ?? baseSample.project_id ?? null,
           field_id: baseSample.field_id ?? null,
           plot_id: baseSample.plot_id ?? null,
+          facility_id: baseSample.facility_id ?? null,
+          bed_id: baseSample.bed_id ?? null,
+          planting_id: baseSample.planting_id ?? null,
+          pile_id: baseSample.pile_id ?? null,
           name: baseSample.name,
           description: baseSample.description ?? null,
           location: baseSample.location ?? null,
           collection_date: baseSample.collection_date,
           sample_type: baseSample.sample_type,
-          status: baseSample.status ?? 'planned',
+          status: baseSample.status ?? 'collected',
           lab_status: baseSample.lab_status ?? null,
           processing_lab_id: baseSample.processing_lab_id ?? null,
+          latitude: baseSample.latitude ?? null,
+          longitude: baseSample.longitude ?? null,
+          gps_accuracy_m: baseSample.gps_accuracy_m ?? null,
+          gps_altitude_m: baseSample.gps_altitude_m ?? null,
+          gps_captured_at: baseSample.gps_captured_at ?? null,
+          gps_capture_source: baseSample.gps_capture_source ?? null,
+          gps_capture_device: baseSample.gps_capture_device ?? null,
           version: 1
         };
         const cloudResult = await sampleCloudClient.createSampleViaSyncChanges(cloudPayload);
@@ -967,6 +989,10 @@ function setupIpcHandlers(): void {
             project_id: createdSample.project_id,
             field_id: createdSample.field_id,
             plot_id: createdSample.plot_id,
+            facility_id: (createdSample as any).facility_id ?? null,
+            bed_id: (createdSample as any).bed_id ?? null,
+            planting_id: (createdSample as any).planting_id ?? null,
+            pile_id: (createdSample as any).pile_id ?? null,
             name: createdSample.name,
             description: createdSample.description,
             location: createdSample.location,
@@ -975,7 +1001,14 @@ function setupIpcHandlers(): void {
             user_id: createdSample.user_id,
             status: createdSample.status,
             lab_status: createdSample.lab_status,
-            processing_lab_id: createdSample.processing_lab_id
+            processing_lab_id: createdSample.processing_lab_id,
+            latitude: createdSample.latitude ?? null,
+            longitude: createdSample.longitude ?? null,
+            gps_accuracy_m: createdSample.gps_accuracy_m ?? null,
+            gps_altitude_m: createdSample.gps_altitude_m ?? null,
+            gps_captured_at: createdSample.gps_captured_at ?? null,
+            gps_capture_source: createdSample.gps_capture_source ?? null,
+            gps_capture_device: createdSample.gps_capture_device ?? null
           }, createdSample.version ?? 1, createdSample.updated_at);
         } catch (e) {
           console.warn('⚠️ Failed to enqueue sample outbox:', e);
@@ -1051,6 +1084,17 @@ function setupIpcHandlers(): void {
             project_id: updatedSample.project_id ?? null,
             field_id: updatedSample.field_id ?? null,
             plot_id: updatedSample.plot_id ?? null,
+            facility_id: (updatedSample as any).facility_id ?? null,
+            bed_id: (updatedSample as any).bed_id ?? null,
+            planting_id: (updatedSample as any).planting_id ?? null,
+            pile_id: (updatedSample as any).pile_id ?? null,
+            latitude: updatedSample.latitude ?? null,
+            longitude: updatedSample.longitude ?? null,
+            gps_accuracy_m: updatedSample.gps_accuracy_m ?? null,
+            gps_altitude_m: updatedSample.gps_altitude_m ?? null,
+            gps_captured_at: updatedSample.gps_captured_at ?? null,
+            gps_capture_source: updatedSample.gps_capture_source ?? null,
+            gps_capture_device: updatedSample.gps_capture_device ?? null,
             user_id: updatedSample.user_id
           }
         });
@@ -1795,6 +1839,20 @@ function setupIpcHandlers(): void {
 
           if (acceptedRows.length > 0) {
             await service.markOutboxResult(acceptedRows.map((p: any) => p.id), 'sent');
+            // Flip local sync state only after the server accepted the row.
+            // Without this, a successfully pushed sample still shows a "Local" badge.
+            for (const p of acceptedRows) {
+              if (p.type === 'sample') {
+                try {
+                  await service.updateSample(p.entity_id, {
+                    sync_status: 'synced',
+                    last_synced_at: new Date().toISOString(),
+                  });
+                } catch (syncStateErr) {
+                  console.warn(`⚠️ Failed to mark sample ${p.entity_id} synced:`, syncStateErr);
+                }
+              }
+            }
             // Increment sample count on farm connection
             if (group.farmKey) {
               for (const p of acceptedRows) {

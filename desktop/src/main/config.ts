@@ -105,6 +105,21 @@ export function resolveApiKey(): string | null {
   return null;
 }
 
+/**
+ * Resolve the Google geolocation API key.
+ * Electron's renderer geolocation uses Google's geolocation web service, so
+ * this key must be present in the main process before any window opens.
+ */
+export function resolveGoogleApiKey(): string | null {
+  try {
+    const envKey = (process.env.GOOGLE_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '').trim();
+    if (envKey) return envKey.replace(/^"|"$/g, '');
+    const localKey = readEnvLocalValue(['GOOGLE_API_KEY', 'GOOGLE_MAPS_API_KEY']);
+    if (localKey) return localKey.replace(/^"|"$/g, '');
+  } catch { /* fall through */ }
+  return null;
+}
+
 /** Resolve Supabase env from process or .env.local */
 export function resolveSupabaseEnv(): { url: string | null; anonKey: string | null } {
   let url = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '').trim();

@@ -15,7 +15,8 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { colors, spacing, typography } from '@/theme';
-import { useGardenBedDetail, usePlantsInBed, useDeleteGardenBed } from '@/hooks/useGarden';
+import { useGardenBedDetail, usePlantsInBed, useDeleteGardenBed, useCreateSample } from '@/hooks/useGarden';
+import { captureDeviceGps } from '@/lib/location';
 
 export default function GardenBedDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,6 +26,8 @@ export default function GardenBedDetailScreen() {
   const { data: bed, isLoading, isError, error, refetch } = useGardenBedDetail(id);
   const { data: plants } = usePlantsInBed(id);
   const deleteBed = useDeleteGardenBed();
+  const createSample = useCreateSample();
+  const [isCapturingSample, setIsCapturingSample] = useState(false);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -50,6 +53,40 @@ export default function GardenBedDetailScreen() {
         },
       ],
     );
+  };
+
+  const handleCaptureSample = async () => {
+    if (!bed) return;
+    setIsCapturingSample(true);
+    try {
+      const gps = await captureDeviceGps();
+      const sample = await createSample.mutateAsync({
+        name: `${bed.name} sample ${new Date().toISOString().slice(0, 10)}`,
+        sample_type: 'soil',
+        collection_date: new Date().toISOString(),
+        bed_id: bed.id,
+        facility_id: bed.facility_id ?? null,
+        location: `${gps.latitude.toFixed(6)},${gps.longitude.toFixed(6)}`,
+        latitude: gps.latitude,
+        longitude: gps.longitude,
+        gps_accuracy_m: gps.accuracyM ?? null,
+        gps_altitude_m: gps.altitudeM ?? null,
+        gps_captured_at: gps.capturedAt,
+        gps_capture_source: 'device_gps',
+        gps_capture_device: gps.device ?? 'mobile',
+      });
+      Alert.alert(
+        'Sample captured',
+        `Created ${sample.name} at ${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)}.`
+      );
+    } catch (err) {
+      Alert.alert(
+        'Capture failed',
+        err instanceof Error ? err.message : 'Could not capture the sample.'
+      );
+    } finally {
+      setIsCapturingSample(false);
+    }
   };
 
   if (isLoading) {
@@ -119,6 +156,26 @@ export default function GardenBedDetailScreen() {
         )}
       </View>
 
+      {/* Sampling — auto-captures the phone's GPS and links to this bed/facility */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Sampling</Text>
+        <Text style={styles.emptyText}>
+          Capture a soil sample at your current location. The GPS reading is stored with the
+          sample and linked to this bed.
+        </Text>
+        <TouchableOpacity
+          style={[styles.captureButton, isCapturingSample && styles.buttonDisabled]}
+          onPress={handleCaptureSample}
+          disabled={isCapturingSample || createSample.isPending}
+        >
+          {isCapturingSample ? (
+            <ActivityIndicator color={colors.white} />
+          ) : (
+            <Text style={styles.captureButtonText}>Capture Sample GPS</Text>
+          )}
+        </TouchableOpacity>
+      </View>
+
       {/* Danger zone */}
       <View style={styles.dangerZone}>
         <TouchableOpacity
@@ -169,6 +226,10 @@ const styles = StyleSheet.create({
   },
   statusText: { ...typography.caption, color: colors.primary, fontWeight: '600' },
   emptyText: { ...typography.bodySmall, color: colors.textMuted },
+
+  captureButton: { backgroundColor: colors.primary, borderRadius: 8, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.sm },
+  buttonDisabled: { opacity: 0.7 },
+  captureButtonText: { ...typography.body, color: colors.white, fontWeight: '600' },
 
   dangerZone: { marginTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md },
   deleteButton: { borderWidth: 1, borderColor: colors.error, borderRadius: 8, paddingVertical: spacing.sm, alignItems: 'center' },

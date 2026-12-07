@@ -25,6 +25,10 @@ export function runMigrations(db: Database.Database): void {
   ensureColumn(db, 'samples', 'project_id', 'ALTER TABLE samples ADD COLUMN project_id TEXT');
   ensureColumn(db, 'samples', 'field_id', 'ALTER TABLE samples ADD COLUMN field_id TEXT');
   ensureColumn(db, 'samples', 'plot_id', 'ALTER TABLE samples ADD COLUMN plot_id TEXT');
+  ensureColumn(db, 'samples', 'facility_id', 'ALTER TABLE samples ADD COLUMN facility_id TEXT');
+  ensureColumn(db, 'samples', 'bed_id', 'ALTER TABLE samples ADD COLUMN bed_id TEXT');
+  ensureColumn(db, 'samples', 'planting_id', 'ALTER TABLE samples ADD COLUMN planting_id TEXT');
+  ensureColumn(db, 'samples', 'pile_id', 'ALTER TABLE samples ADD COLUMN pile_id TEXT');
   ensureColumn(db, 'samples', 'site_id', 'ALTER TABLE samples ADD COLUMN site_id TEXT');
   ensureColumn(db, 'samples', 'device_id', 'ALTER TABLE samples ADD COLUMN device_id TEXT');
   ensureColumn(db, 'samples', 'status', 'ALTER TABLE samples ADD COLUMN status TEXT');
@@ -35,6 +39,13 @@ export function runMigrations(db: Database.Database): void {
   ensureColumn(db, 'samples', 'version', 'ALTER TABLE samples ADD COLUMN version INTEGER');
   ensureColumn(db, 'samples', 'sync_status', 'ALTER TABLE samples ADD COLUMN sync_status TEXT');
   ensureColumn(db, 'samples', 'last_synced_at', 'ALTER TABLE samples ADD COLUMN last_synced_at TEXT');
+  ensureColumn(db, 'samples', 'latitude', 'ALTER TABLE samples ADD COLUMN latitude REAL');
+  ensureColumn(db, 'samples', 'longitude', 'ALTER TABLE samples ADD COLUMN longitude REAL');
+  ensureColumn(db, 'samples', 'gps_accuracy_m', 'ALTER TABLE samples ADD COLUMN gps_accuracy_m REAL');
+  ensureColumn(db, 'samples', 'gps_altitude_m', 'ALTER TABLE samples ADD COLUMN gps_altitude_m REAL');
+  ensureColumn(db, 'samples', 'gps_captured_at', 'ALTER TABLE samples ADD COLUMN gps_captured_at TEXT');
+  ensureColumn(db, 'samples', 'gps_capture_source', 'ALTER TABLE samples ADD COLUMN gps_capture_source TEXT');
+  ensureColumn(db, 'samples', 'gps_capture_device', 'ALTER TABLE samples ADD COLUMN gps_capture_device TEXT');
 
   // --- Frames: gridPosition migration ---
   if (!hasColumn(db, 'frames', 'gridPosition') && hasColumn(db, 'frames', 'frame_x')) {

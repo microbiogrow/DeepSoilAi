@@ -525,6 +525,19 @@ class StorageService {
   }
 
   /**
+   * Single canonical sample-name normalization for directories and filenames.
+   * Keeping one implementation avoids the trailing-punctuation mismatch that
+   * made a folder named `new_test_no_gps-<id>` unfindable under the prefix
+   * `new_test_no_gps_-`.
+   */
+  private cleanSampleName(sampleName: string | undefined): string {
+    return String(sampleName || 'sample')
+      .replace(/[^a-zA-Z0-9]/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '');
+  }
+
+  /**
    * Create organized directory structure for a sample
    */
   async createSampleDirectory(sampleId: string, sampleName?: string): Promise<string> {
@@ -540,7 +553,7 @@ class StorageService {
       let sampleDirName: string;
       if (sampleName && sampleName.trim()) {
         // Use format: SampleName_ID (clean the sample name for filename use)
-        const cleanSampleName = sampleName.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+        const cleanSampleName = this.cleanSampleName(sampleName);
         sampleDirName = `${cleanSampleName}-${sampleId}`;
         console.log(`🔍 [STORAGE DEBUG] Using sample name: "${sampleName}" -> "${cleanSampleName}" -> "${sampleDirName}"`);
       } else {
@@ -574,12 +587,12 @@ class StorageService {
       let slideDirName: string;
       if (sampleName && slideNumber) {
         // Use format: SampleName-Slide XX
-        const cleanSampleName = sampleName.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+        const cleanSampleName = this.cleanSampleName(sampleName);
         const paddedSlideNumber = slideNumber.toString().padStart(2, '0');
         slideDirName = `${cleanSampleName}-Slide ${paddedSlideNumber}`;
       } else if (slideDescription && slideDescription.trim()) {
         // Fallback to description if no sample name or slide number
-        const cleanDescription = slideDescription.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+        const cleanDescription = this.cleanSampleName(slideDescription);
         slideDirName = `${cleanDescription}-${safeSlideId}`;
       } else {
         // Ultimate fallback to just slide ID
@@ -606,7 +619,7 @@ class StorageService {
       
       // Look for existing slide directory with the correct naming format
       const slideDirs = await fs.promises.readdir(sampleDir);
-      const cleanSampleName = sampleName.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+      const cleanSampleName = this.cleanSampleName(sampleName);
       const paddedSlideNumber = slideNumber.toString().padStart(2, '0');
       const expectedSlideDirName = `${cleanSampleName}-Slide ${paddedSlideNumber}`;
       
@@ -669,7 +682,7 @@ class StorageService {
   ): Promise<{ fullPath: string, filename: string }> {
     try {
       // Clean sample name for directory use
-      const cleanSampleName = sampleName.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
+      const cleanSampleName = this.cleanSampleName(sampleName);
       
       // Pad slide number for consistent sorting
       const paddedSlideNumber = slideNumber.toString().padStart(2, '0');

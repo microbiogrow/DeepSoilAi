@@ -16,5 +16,9 @@ export async function fetchSample(sampleId: string): Promise<SoilSample> {
 }
 
 export async function createSample(payload: CreateSamplePayload): Promise<SoilSample> {
-  return apiPost<SoilSample>('samples', payload);
+  return apiPost<SoilSample>('samples', {
+    sample_type: 'soil',
+    collection_date: new Date().toISOString(),
+    ...payload,
+  });
 }

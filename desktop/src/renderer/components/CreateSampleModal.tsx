@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 
 interface CreateSampleModalProps {
@@ -19,6 +19,16 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
     planned: false
   });
   const [error, setError] = useState<string | null>(null);
+  const [gps, setGps] = useState<{
+    latitude: number;
+    longitude: number;
+    accuracyM?: number;
+    altitudeM?: number;
+    capturedAt: string;
+    device?: string;
+  } | null>(null);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+  const [isCapturingGps, setIsCapturingGps] = useState(false);
 
   // Resolve real user ID
   useEffect(() => {
@@ -29,6 +39,41 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
       } catch { /* fallback */ }
     })();
   }, []);
+
+  // Auto-capture the laptop/device location when the modal opens.
+  const captureGps = useCallback(() => {
+    if (!navigator.geolocation) {
+      setGpsError('Geolocation is unavailable. Enter coordinates manually.');
+      return;
+    }
+    setIsCapturingGps(true);
+    setGpsError(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setGps({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracyM: position.coords.accuracy || undefined,
+          altitudeM: position.coords.altitude ?? undefined,
+          capturedAt: new Date().toISOString(),
+          device: navigator.userAgent,
+        });
+        setIsCapturingGps(false);
+      },
+      (err) => {
+        setGpsError(
+          err.message ||
+            'No GPS fix. Add GOOGLE_API_KEY to .env.local or enter coordinates manually.'
+        );
+        setIsCapturingGps(false);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }, []);
+
+  useEffect(() => {
+    captureGps();
+  }, [captureGps]);
 
   const createSample = async () => {
     try {
@@ -44,7 +89,14 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
         location: newSample.location || undefined,
         collection_date: newSample.collection_date,
         sample_type: newSample.sample_type,
-        status: newSample.planned ? 'planned' : 'collected'
+        status: newSample.planned ? 'planned' : 'collected',
+        latitude: gps?.latitude,
+        longitude: gps?.longitude,
+        gps_accuracy_m: gps?.accuracyM,
+        gps_altitude_m: gps?.altitudeM,
+        gps_captured_at: gps?.capturedAt,
+        gps_capture_source: gps ? 'device_gps' : 'manual_entry',
+        gps_capture_device: gps?.device,
       };
       const createdSample = await window.electronAPI.createSample(sampleData);
       onSampleCreated(createdSample);
@@ -128,7 +180,37 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
               placeholder="Collection location"
             />
           </div>
-          
+
+          <div
+            className="rounded-lg border p-3 text-sm"
+            style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.secondary }}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-medium" style={{ color: theme.colors.text.primary }}>
+                Collection GPS
+              </span>
+              <button
+                type="button"
+                onClick={captureGps}
+                disabled={isCapturingGps}
+                className="px-2 py-1 rounded border text-xs"
+                style={{ borderColor: theme.colors.border.primary, color: theme.colors.text.primary }}
+              >
+                {isCapturingGps ? 'Capturing…' : 'Recapture'}
+              </button>
+            </div>
+            {gps ? (
+              <p className="mt-2 text-xs" style={{ color: theme.colors.text.secondary }}>
+                {gps.latitude.toFixed(6)}, {gps.longitude.toFixed(6)}
+                {typeof gps.accuracyM === 'number' && ` · accuracy ${gps.accuracyM.toFixed(1)} m`}
+              </p>
+            ) : (
+              <p className="mt-2 text-xs" style={{ color: '#b91c1c' }}>
+                {gpsError || 'Waiting for GPS…'}
+              </p>
+            )}
+          </div>
+
           <div>
             <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
               Sample Type *

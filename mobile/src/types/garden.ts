@@ -66,10 +66,19 @@ export interface SoilSample {
   name: string;
   sample_type?: string | null;
   bed_id?: string | null;
+  planting_id?: string | null;
   pile_id?: string | null;
   facility_id?: string | null;
   description?: string | null;
   notes?: string | null;
+  location?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  gps_accuracy_m?: number | null;
+  gps_altitude_m?: number | null;
+  gps_captured_at?: string | null;
+  gps_capture_source?: string | null;
+  gps_capture_device?: string | null;
   status?: string | null;
   created_at: string;
   updated_at: string;
@@ -111,8 +120,19 @@ export interface CreatePlantingPayload {
 export interface CreateSamplePayload {
   name: string;
   sample_type?: string;
+  collection_date?: string;
   bed_id?: string | null;
+  planting_id?: string | null;
   pile_id?: string | null;
+  facility_id?: string | null;
   description?: string | null;
   notes?: string | null;
+  location?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  gps_accuracy_m?: number | null;
+  gps_altitude_m?: number | null;
+  gps_captured_at?: string | null;
+  gps_capture_source?: 'device_gps' | 'manual_entry' | 'imported';
+  gps_capture_device?: string | null;
 }

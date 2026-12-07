@@ -33,6 +33,13 @@ export class SampleCloudClient {
     lab_status?: string | null;
     processing_lab_id?: string | null;
     version?: number | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    gps_accuracy_m?: number | null;
+    gps_altitude_m?: number | null;
+    gps_captured_at?: string | null;
+    gps_capture_source?: string | null;
+    gps_capture_device?: string | null;
   }): Promise<{ ok: boolean; status: number; error?: string }> {
     try {
       const base = resolveApiV1Base();
@@ -60,6 +67,13 @@ export class SampleCloudClient {
               status: sample.status ?? null,
               lab_status: sample.lab_status ?? null,
               processing_lab_id: sample.processing_lab_id ?? null,
+              latitude: sample.latitude ?? null,
+              longitude: sample.longitude ?? null,
+              gps_accuracy_m: sample.gps_accuracy_m ?? null,
+              gps_altitude_m: sample.gps_altitude_m ?? null,
+              gps_captured_at: sample.gps_captured_at ?? null,
+              gps_capture_source: sample.gps_capture_source ?? null,
+              gps_capture_device: sample.gps_capture_device ?? null,
             },
           },
         ],
