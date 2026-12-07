@@ -137,7 +137,8 @@ services:
     depends_on:
       - backend-prod
     networks:
-      - sharednet
+      sharednet:
+        ipv4_address: 172.18.0.5
 
   # Ollama service for production: local Apache-2.0 LLMs
   ollama:
