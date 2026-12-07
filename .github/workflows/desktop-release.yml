@@ -159,4 +159,34 @@ jobs:
 
           # Upload every artifact, including the electron-updater metadata.
           find artifacts/ -type f ! -name '*.txt' -exec gh release upload "$TAG" {} --repo "$RELEASES_REPO" --clobber \;
+
+          # Verify every URL referenced by latest*.yml is actually attached.
+          # GitHub rewrites spaces in asset names to dots, which breaks the
+          # updater's download URLs; this catches that class of mismatch.
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          repo = os.environ["RELEASES_REPO"]
+          tag = os.environ["GITHUB_REF"].removeprefix("refs/tags/")
+          release = json.loads(
+              subprocess.check_output(["gh", "api", f"repos/{repo}/releases/tags/{tag}"])
+          )
+          names = {a["name"] for a in release["assets"]}
+          missing = []
+          for root, _, files in os.walk("artifacts"):
+              for fname in files:
+                  if not (fname.startswith("latest") and fname.endswith(".yml")):
+                      continue
+                  for line in open(os.path.join(root, fname), encoding="utf-8"):
+                      s = line.strip()
+                      if s.startswith("- url:") or s.startswith("path:"):
+                          url = s.split(":", 1)[1].strip().strip("'\"")
+                          if url and url not in names:
+                              missing.append((fname, url))
+          if missing:
+              print("Feed references missing assets:", missing)
+              sys.exit(1)
+          print(f"Feed metadata verified against {len(names)} release assets")
+          PY
+
           echo '✅ Release published to '"$RELEASES_REPO"

@@ -1,6 +1,6 @@
 {
   "name": "deepsoilai-desktop",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "A cross-platform desktop application for soil sample analysis using microscope imaging and AI-powered organism detection",
   "main": "dist/main/index.js",
   "homepage": "./",
@@ -103,6 +103,7 @@
   "build": {
     "appId": "com.deepsoilai.desktop",
     "productName": "DeepSoilAI Desktop",
+    "artifactName": "${name}-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
