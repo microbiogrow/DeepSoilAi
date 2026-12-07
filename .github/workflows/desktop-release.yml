@@ -60,9 +60,12 @@ jobs:
   # ─── Windows ─────────────────────────────────────────────────────────────────
   build-win:
     if: ${{ github.server_url == 'https://github.com' }}
-    runs-on: windows-latest
+    # windows-latest now ships Visual Studio 18, which node-gyp 11 cannot detect.
+    # Pin to windows-2022 (VS 2022 / v17) and state the toolset explicitly.
+    runs-on: windows-2022
     env:
       GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+      GYP_MSVS_VERSION: '2022'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
