@@ -1,15 +1,8 @@
 // Must be the first import: installs the IPC sender guard before any module
 // below registers ipcMain handlers.
 import './ipc-guard';
-import { app, protocol, BrowserWindow, ipcMain } from 'electron';
-// Optional keytar import for Keychain integration
-let keytar: any = null;
-try {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  keytar = require('keytar');
-} catch {
-  console.warn('Keytar not available; credential autofill disabled.');
-}
+import { app, protocol, BrowserWindow, ipcMain, net } from 'electron';
+import { pathToFileURL } from 'url';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as crypto from 'crypto';
@@ -21,6 +14,7 @@ import TenantDatabaseManager, { TenantContext } from './services/tenant-database
 import { AutoUpdaterService } from './services/auto-updater';
 import { initCloudSync, updateApiKey } from './services/cloudSync.js';
 import * as FarmConnections from './services/farmConnections.js';
+import * as SecureStore from './services/secure-store.js';
 
 // ── Extracted modules (architectural debt cleanup Phase 1) ──
 import {
@@ -148,7 +142,6 @@ export type ApiKeyIdentity = {
 };
 
 let API_KEY_IDENTITY: ApiKeyIdentity | null = null;
-const KEYTAR_SERVICE = 'DeepSoilAI Desktop';
 const sampleCloudClient = new SampleCloudClient();
 
 function refreshCloudSyncAuthState(): void {
@@ -494,6 +487,8 @@ function createWindow(): void {
       nodeIntegration: false,
       // Enable context isolation for security
       contextIsolation: true,
+      // Explicitly sandbox the renderer (preload only gets the contextBridge)
+      sandbox: true,
       // Enable preload script for secure IPC communication
       preload: path.join(__dirname, 'preload.js'),
       // Keep web security enabled even in development
@@ -610,16 +605,16 @@ function initializeApp(): void {
   
   // This method will be called when Electron has finished initialization
   app.whenReady().then(async () => {
-    // Attempt to load stored API key from Keychain on startup
+    // Attempt to load stored API key from the OS-encrypted store on startup
     try {
-      if (keytar && !API_KEY) {
-        const storedKey = await keytar.getPassword(KEYTAR_SERVICE, 'api-key');
-        if (storedKey && typeof storedKey === 'string' && storedKey.trim().length > 0) {
+      if (!API_KEY) {
+        const storedKey = SecureStore.getSecret('api-key');
+        if (storedKey && storedKey.trim().length > 0) {
           API_KEY = storedKey.trim();
           updateApiKey(API_KEY);
           refreshCloudSyncAuthState();
           broadcastApiKeyState('applied');
-          console.log('🔑 Loaded API key from Keychain');
+          console.log('🔑 Loaded API key from secure store');
         }
       }
     } catch (e) {
@@ -648,7 +643,10 @@ function initializeApp(): void {
 
     // Register a custom protocol to securely serve media files.
     // This allows a strict CSP while still loading local resources.
-    protocol.registerFileProtocol('media', (request, callback) => {
+    //
+    // `protocol.registerFileProtocol` was deprecated in Electron 25; use the
+    // `protocol.handle` API with `net.fetch` instead.
+    protocol.handle('media', (request) => {
       const mediaDir = path.resolve(app.getPath('userData'), 'media');
       const rawPath = request.url.startsWith('media://')
         ? request.url.slice('media://'.length)
@@ -658,7 +656,7 @@ function initializeApp(): void {
       try {
         decodedPath = decodeURIComponent(rawPath);
       } catch {
-        return callback({ error: -6 });
+        return new Response('Bad request', { status: 400 });
       }
 
       const absolutePath = path.resolve(mediaDir, decodedPath);
@@ -666,10 +664,10 @@ function initializeApp(): void {
 
       if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
         console.error('❌ Security violation: Attempted to access file outside of media directory:', absolutePath);
-        return callback({ error: -6 });
+        return new Response('Forbidden', { status: 403 });
       }
 
-      callback({ path: absolutePath });
+      return net.fetch(pathToFileURL(absolutePath).toString());
     });
 
     setupContentSecurityPolicy();
@@ -1983,20 +1981,15 @@ function setupIpcHandlers(): void {
     }
   });
 
-  // Keychain credential helpers
-  // ── Keychain Credentials ────────────────────────────────────
+  // Credential helpers (OS-encrypted store; replaces keytar)
+  // ── Saved Credentials ───────────────────────────────────────
   ipcMain.handle('auth:get-saved-credentials', async () => {
     try {
-      if (!keytar) return { email: '', password: '' };
-      const accounts = await keytar.findCredentials(KEYTAR_SERVICE);
-      const preferred = (accounts || []).find((entry: { account: string }) =>
-        entry.account !== 'api-key' && entry.account.includes('@')
-      );
-      if (preferred) {
-        const { account, password } = preferred;
-        return { email: account, password };
-      }
-      return { email: '', password: '' };
+      const account = SecureStore.findAccount((a) => a !== 'api-key' && a.includes('@'));
+      if (!account) return { email: '', password: '' };
+      const password = SecureStore.getSecret(account);
+      if (!password) return { email: '', password: '' };
+      return { email: account, password };
     } catch (error) {
       console.error('Error getting saved credentials:', error);
       return { email: '', password: '' };
@@ -2004,8 +1997,8 @@ function setupIpcHandlers(): void {
   });
   ipcMain.handle('auth:save-credentials', async (_event, email: string, password: string) => {
     try {
-      if (!keytar) return { ok: false };
-      await keytar.setPassword(KEYTAR_SERVICE, email, password);
+      if (!email) return { ok: false, error: 'Missing email' };
+      SecureStore.setSecret(email, password);
       return { ok: true };
     } catch (error) {
       console.error('Error saving credentials:', error);
@@ -2014,15 +2007,10 @@ function setupIpcHandlers(): void {
   });
   ipcMain.handle('auth:delete-credentials', async (_event, email?: string) => {
     try {
-      if (!keytar) return { ok: false };
       if (email) {
-        await keytar.deletePassword(KEYTAR_SERVICE, email);
+        SecureStore.deleteSecret(email);
       } else {
-        const accounts = await keytar.findCredentials(KEYTAR_SERVICE);
-        for (const acc of accounts) {
-          if (acc.account === 'api-key') continue;
-          await keytar.deletePassword(KEYTAR_SERVICE, acc.account);
-        }
+        SecureStore.deleteAllExcept(['api-key']);
       }
       return { ok: true };
     } catch (error) {
@@ -2031,21 +2019,20 @@ function setupIpcHandlers(): void {
     }
   });
 
-  // Secure storage for API key (Keychain)
+  // Secure storage for API key (OS-encrypted; replaces keytar)
   // ── API Key Storage ──────────────────────────────────────────
   ipcMain.handle('api:store-key', async (_event, apiKey: string) => {
     try {
-      if (!keytar) return { ok: false, error: 'Keytar not available' };
       const value = (apiKey || '').trim();
       if (!value) return { ok: false, error: 'Empty key' };
-      await keytar.setPassword(KEYTAR_SERVICE, 'api-key', value);
+      SecureStore.setSecret('api-key', value);
       API_KEY = value;
       API_KEY_IDENTITY = loadPersistedIdentity();
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
       broadcastApiKeyState('applied');
       resolveMainIdentity().catch(err => console.warn('[main] background identity resolution failed:', err));
-      console.log('🔐 API key stored in Keychain and applied');
+      console.log('🔐 API key stored in secure store and applied');
       return { ok: true };
     } catch (error) {
       console.error('Error storing API key:', error);
@@ -2055,8 +2042,7 @@ function setupIpcHandlers(): void {
 
   ipcMain.handle('api:remove-key', async () => {
     try {
-      if (!keytar) return { ok: false, error: 'Keytar not available' };
-      await keytar.deletePassword(KEYTAR_SERVICE, 'api-key');
+      SecureStore.deleteSecret('api-key');
       API_KEY = null;
       API_KEY_IDENTITY = null;
       persistIdentity(null);

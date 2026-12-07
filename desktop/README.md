@@ -80,9 +80,11 @@ This application features a **groundbreaking professional microscope camera inte
 | **Windows** | 🟡 Ready for Build | NSIS (.exe) | x64 |
 | **Linux** | 🟡 Ready for Build | AppImage | x64 |
 
-- **Framework**: Electron 26.3.0 with React/TypeScript
+- **Framework**: Electron 45.6.1 (Node 24) with React/TypeScript
 - **Camera Integration**: Native C++ addon (ToupCam SDK) with platform-specific compilation
-- **Build System**: electron-builder with multi-platform configuration
+- **Build System**: electron-builder 26 with multi-platform configuration
+- **Secrets**: OS-encrypted store via Electron `safeStorage` (no `keytar`)
+- **Updates**: electron-updater against the public `DeepSoilAI-ProLab-Releases` repo
 - **Current Development**: macOS (complete and tested)
 - **Next Steps**: Windows and Linux compilation on target hardware
 

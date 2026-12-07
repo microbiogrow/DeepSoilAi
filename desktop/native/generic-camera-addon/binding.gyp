@@ -22,7 +22,7 @@
             ],
             'GCC_ENABLE_CPP_EXCEPTIONS': 'YES',
             'CLANG_ENABLE_OBJC_ARC': 'YES',
-            'CLANG_CXX_LANGUAGE_STANDARD': 'c++17',
+            'CLANG_CXX_LANGUAGE_STANDARD': 'c++20',
             'MACOSX_DEPLOYMENT_TARGET': '10.13'
           }
         }],
@@ -46,7 +46,7 @@
           'msvs_settings': {
             'VCCLCompilerTool': {
               'ExceptionHandling': 1,
-              'AdditionalOptions': ['/EHsc', '/std:c++17']
+              'AdditionalOptions': ['/EHsc', '/std:c++20']
             }
           }
         }],
@@ -59,11 +59,11 @@
           ],
           'cflags': [
             '-fexceptions',
-            '-std=c++17'
+            '-std=c++20'
           ],
           'cflags_cc': [
             '-fexceptions',
-            '-std=c++17'
+            '-std=c++20'
           ],
           'libraries': [
             '-ljpeg',

@@ -14,8 +14,8 @@
 
 **Critical Error Message:**
 ```
-The module was compiled against a different Node.js version using NODE_MODULE_VERSION 127 
-(Node.js v22.x), this version of Node.js requires NODE_MODULE_VERSION 116 (Electron 26.3.0 uses Node.js v18.x).
+The module was compiled against a different Node.js version using NODE_MODULE_VERSION 127
+(Node.js v22.x), this version of Node.js requires NODE_MODULE_VERSION 150 (Electron 45.6.1 uses Node.js v24.x).
 ```
 
 ---
@@ -24,7 +24,7 @@ The module was compiled against a different Node.js version using NODE_MODULE_VE
 
 ### The Problem Chain:
 1. **Development Environment:** Native module compiled with system Node.js v22.x (MODULE_VERSION 127)
-2. **Electron Runtime:** Uses Node.js v18.x (MODULE_VERSION 116) 
+2. **Electron Runtime:** Uses Node.js v24.x (MODULE_VERSION 150) 
 3. **Module Loading Failure:** Version mismatch prevents ToupCam native module from loading
 4. **Fallback Behavior:** App falls back to mock camera implementation (colored rings)
 5. **User Impact:** Real camera hardware completely non-functional in packaged app
@@ -32,7 +32,7 @@ The module was compiled against a different Node.js version using NODE_MODULE_VE
 ### Version Mapping:
 ```
 Node.js v22.x → MODULE_VERSION 127 (Development System)
-Node.js v18.x → MODULE_VERSION 116 (Electron 26.3.0)
+Node.js v24.x → MODULE_VERSION 150 (Electron 45.6.1)
 ```
 
 ---
@@ -47,7 +47,7 @@ Use the automated scripts to prepare macOS and rebuild native modules for the cu
 # One-time environment setup on macOS
 npm run setup:mac
 
-# Rebuild native modules for Electron (sqlite3, better-sqlite3, canvas)
+# Rebuild native modules for Electron (better-sqlite3 + camera addons)
 npm run rebuild-native
 ```
 
@@ -68,10 +68,10 @@ npx node-gyp clean
 
 ### Step 2: Rebuild for Electron (CRITICAL)
 ```bash
-npx node-gyp rebuild --target=26.3.0 --arch=arm64 --dist-url=https://electronjs.org/headers
+npx node-gyp rebuild --target=45.6.1 --arch=arm64 --dist-url=https://electronjs.org/headers
 ```
 
-**IMPORTANT:** The `--target=26.3.0` parameter MUST match your Electron version exactly.
+**IMPORTANT:** The `--target=45.6.1` parameter MUST match your Electron version exactly.
 
 ### Step 3: Fix File Locations
 The rebuild may place files in wrong directory. Ensure correct structure:
@@ -228,6 +228,6 @@ If camera functionality breaks in packaging:
 
 ---
 
-**Last Updated:** October 16, 2025  
-**Verified Working:** Electron 26.3.0 + Node.js v18.x (MODULE_VERSION 116)  
+**Last Updated:** December 6, 2026  
+**Verified Working:** Electron 45.6.1 + Node.js v24.x (MODULE_VERSION 150), nan 2.30.0, C++20  
 **Critical Fix Applied:** Native module rebuilt for correct Electron version

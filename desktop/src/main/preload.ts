@@ -275,7 +275,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   showOpenDialog: (options: Electron.OpenDialogOptions) => ipcRenderer.invoke('dialog:open', options),
   showSaveDialog: (options: Electron.SaveDialogOptions) => ipcRenderer.invoke('dialog:save', options),
   writeFile: (path: string, content: string) => ipcRenderer.invoke('fs:writeFile', { path, content }),
-  isPackaged: process.env.NODE_ENV === 'production',
   checkCameraConnection: async () => {
     const status = await ipcRenderer.invoke('camera:get-status');
     return Boolean(status?.isConnected);

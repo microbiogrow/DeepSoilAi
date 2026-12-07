@@ -151,7 +151,6 @@ interface ElectronAPIBridge {
   writeFile: (path: string, content: string) => Promise<void>;
   
   // Debug operations for packaged app diagnostics
-  isPackaged?: boolean;
   logToMain?: (message: string, data?: any) => Promise<void>;
   checkCameraConnection?: () => Promise<boolean>;
 

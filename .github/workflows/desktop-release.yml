@@ -9,6 +9,13 @@ permissions:
   contents: write
   actions: read
 
+# All jobs publish to the public releases-only repo. The source repo can stay
+# private; the installed app needs no credentials because that repo is public.
+# RELEASES_REPO_TOKEN must be a fine-grained PAT with `contents: write` on
+# microbiogrow/DeepSoilAI-ProLab-Releases.
+env:
+  RELEASES_REPO: microbiogrow/DeepSoilAI-ProLab-Releases
+
 jobs:
   # ─── macOS ───────────────────────────────────────────────────────────────────
   build-mac:
@@ -22,7 +29,7 @@ jobs:
       APPLE_ID: ${{ secrets.APPLE_ID }}
       APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,25 +37,32 @@ jobs:
       - run: pip3 install setuptools
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
-      - name: System deps (canvas)
-        env: { HOMEBREW_NO_INSTALL_CLEANUP: '1', HOMEBREW_NO_REQUIRE_TAP_TRUST: '1' }
-        run: brew install cairo pango libpng jpeg giflib librsvg pkg-config
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm ci
       - name: Build app (signed + notarized)
         working-directory: desktop
         run: |
-          npm ci
           npm run build
-          npx electron-builder@24.13.3 --mac
+          npm run rebuild-native
+          npx --no-install electron-builder --mac --publish never
           npm run notarize:mac
       - uses: actions/upload-artifact@v4
-        with: { name: macos-dmg, path: desktop/release/*.dmg, retention-days: 30 }
+        with:
+          name: macos
+          path: |
+            desktop/release/*.dmg
+            desktop/release/*.zip
+            desktop/release/*.blockmap
+            desktop/release/latest-mac.yml
+          retention-days: 30
 
   # ─── Windows ─────────────────────────────────────────────────────────────────
   build-win:
     if: ${{ github.server_url == 'https://github.com' }}
     runs-on: windows-latest
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -57,22 +71,31 @@ jobs:
         run: pip install setuptools
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm ci
       - name: Build app
         shell: bash
         working-directory: desktop
         run: |
-          npm ci --ignore-scripts
           npm run build
-          npx electron-builder@24.13.3 --win
+          npm run rebuild-native
+          npx --no-install electron-builder --win --publish never
       - uses: actions/upload-artifact@v4
-        with: { name: windows-exe, path: desktop/release/*.exe, retention-days: 30 }
+        with:
+          name: windows
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.blockmap
+            desktop/release/latest.yml
+          retention-days: 30
 
   # ─── Linux ───────────────────────────────────────────────────────────────────
   build-linux:
     if: ${{ github.server_url == 'https://github.com' }}
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -80,49 +103,57 @@ jobs:
       - run: pip install setuptools
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: 'npm', cache-dependency-path: desktop/package-lock.json }
-      - name: System deps (canvas, v4l2, AppImage, keytar)
+      - name: System deps (v4l2, AppImage)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq build-essential libcairo2-dev libpango1.0-dev \
-            libjpeg-dev libgif-dev librsvg2-dev pkg-config libv4l-dev libfuse2 \
-            libsecret-1-dev
+          sudo apt-get install -y -qq build-essential pkg-config \
+            libjpeg-dev libv4l-dev libfuse2
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm ci
       - name: Build app
         working-directory: desktop
         run: |
-          npm ci
           npm run build
-          ./node_modules/.bin/electron-builder --linux
+          npm run rebuild-native
+          npx --no-install electron-builder --linux --publish never
       - uses: actions/upload-artifact@v4
-        with: { name: linux-appimage, path: desktop/release/*.AppImage, retention-days: 30 }
+        with:
+          name: linux
+          path: |
+            desktop/release/*.AppImage
+            desktop/release/latest-linux.yml
+          retention-days: 30
 
-  # ─── GitHub Release ──────────────────────────────────────────────────────────
+  # ─── Publish to the public releases repo ─────────────────────────────────────
   create-release:
     needs: [build-mac, build-win, build-linux]
     runs-on: ubuntu-latest
     if: ${{ github.server_url == 'https://github.com' && startsWith(github.ref, 'refs/tags/') }}
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: artifacts }
       - name: Publish
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
           find artifacts/ -type f -ls
-          gh release view "$TAG" &>/dev/null || gh release create "$TAG" \
+          gh release view "$TAG" --repo "$RELEASES_REPO" &>/dev/null || gh release create "$TAG" \
+            --repo "$RELEASES_REPO" \
             --title "DeepSoilAI Desktop $TAG" \
             --notes "## DeepSoilAI Desktop $TAG
 
-          | Platform | File |
+          | Platform | Files |
           |---|---|
-          | 🍎 macOS | .dmg (universal) |
+          | 🍎 macOS | .dmg (install) + .zip (auto-update) |
           | 🪟 Windows | .exe (NSIS, x64) |
           | 🐧 Linux | .AppImage (x64) |
 
+          Auto-update metadata (latest*.yml) is attached to this release.
           > **Windows**: Unsigned — SmartScreen warning → More info → Run anyway
-          > **macOS**: Unsigned — right-click → Open to bypass Gatekeeper"
-          find artifacts/ -name '*.dmg'     -exec gh release upload "$TAG" {} --clobber \;
-          find artifacts/ -name '*.exe'     -exec gh release upload "$TAG" {} --clobber \;
-          find artifacts/ -name '*.AppImage' -exec gh release upload "$TAG" {} --clobber \;
-          echo '✅ Release complete'
+          > **macOS**: Signed and notarized"
+
+          # Upload every artifact, including the electron-updater metadata.
+          find artifacts/ -type f ! -name '*.txt' -exec gh release upload "$TAG" {} --repo "$RELEASES_REPO" --clobber \;
+          echo '✅ Release published to '"$RELEASES_REPO"

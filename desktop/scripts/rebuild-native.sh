@@ -52,7 +52,7 @@ echo "📦 Using python: $PYTHON_BIN"
 echo "📦 npm_config_target: $npm_config_target"
 echo "📦 npm_config_arch: $npm_config_arch"
 
-echo "🔧 Running electron-rebuild for sqlite3, better-sqlite3, canvas"
-npx --yes electron-rebuild -f -w "sqlite3,better-sqlite3,canvas"
+echo "🔧 Running electron-rebuild for better-sqlite3"
+npx --no-install electron-rebuild -f -w "better-sqlite3"
 
 echo "✅ Native modules rebuilt for Electron v$ELECTRON_VERSION ($TARGET_ARCH)"
