@@ -46,6 +46,15 @@ export function runMigrations(db: Database.Database): void {
   ensureColumn(db, 'samples', 'gps_captured_at', 'ALTER TABLE samples ADD COLUMN gps_captured_at TEXT');
   ensureColumn(db, 'samples', 'gps_capture_source', 'ALTER TABLE samples ADD COLUMN gps_capture_source TEXT');
   ensureColumn(db, 'samples', 'gps_capture_device', 'ALTER TABLE samples ADD COLUMN gps_capture_device TEXT');
+  ensureColumn(db, 'samples', 'collected_by_user_id', 'ALTER TABLE samples ADD COLUMN collected_by_user_id TEXT');
+  ensureColumn(db, 'samples', 'collected_by_name', 'ALTER TABLE samples ADD COLUMN collected_by_name TEXT');
+  ensureColumn(db, 'samples', 'collected_by_kind', 'ALTER TABLE samples ADD COLUMN collected_by_kind TEXT');
+  ensureColumn(db, 'samples', 'collected_at', 'ALTER TABLE samples ADD COLUMN collected_at TEXT');
+  ensureColumn(db, 'samples', 'location_status', 'ALTER TABLE samples ADD COLUMN location_status TEXT');
+  ensureColumn(db, 'samples', 'location_key', 'ALTER TABLE samples ADD COLUMN location_key TEXT');
+  ensureColumn(db, 'samples', 'location_id', 'ALTER TABLE samples ADD COLUMN location_id TEXT');
+  ensureColumn(db, 'samples', 'owner_lab_id', 'ALTER TABLE samples ADD COLUMN owner_lab_id TEXT');
+  ensureColumn(db, 'samples', 'source_system', 'ALTER TABLE samples ADD COLUMN source_system TEXT');
 
   // --- Frames: gridPosition migration ---
   if (!hasColumn(db, 'frames', 'gridPosition') && hasColumn(db, 'frames', 'frame_x')) {

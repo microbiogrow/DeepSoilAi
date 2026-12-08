@@ -943,6 +943,13 @@ function setupIpcHandlers(): void {
           gps_captured_at: baseSample.gps_captured_at ?? null,
           gps_capture_source: baseSample.gps_capture_source ?? null,
           gps_capture_device: baseSample.gps_capture_device ?? null,
+          collected_by_user_id: baseSample.collected_by_user_id ?? null,
+          collected_by_name: baseSample.collected_by_name ?? null,
+          collected_by_kind: baseSample.collected_by_kind ?? null,
+          collected_at: baseSample.collected_at ?? null,
+          location_status: baseSample.location_status ?? null,
+          owner_lab_id: baseSample.owner_lab_id ?? null,
+          source_system: 'desktop',
           version: 1
         };
         const cloudResult = await sampleCloudClient.createSampleViaSyncChanges(cloudPayload);

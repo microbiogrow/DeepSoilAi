@@ -40,6 +40,13 @@ export class SampleCloudClient {
     gps_captured_at?: string | null;
     gps_capture_source?: string | null;
     gps_capture_device?: string | null;
+    collected_by_user_id?: string | null;
+    collected_by_name?: string | null;
+    collected_by_kind?: string | null;
+    collected_at?: string | null;
+    location_status?: string | null;
+    owner_lab_id?: string | null;
+    source_system?: string | null;
   }): Promise<{ ok: boolean; status: number; error?: string }> {
     try {
       const base = resolveApiV1Base();
@@ -74,6 +81,13 @@ export class SampleCloudClient {
               gps_captured_at: sample.gps_captured_at ?? null,
               gps_capture_source: sample.gps_capture_source ?? null,
               gps_capture_device: sample.gps_capture_device ?? null,
+              collected_by_user_id: sample.collected_by_user_id ?? null,
+              collected_by_name: sample.collected_by_name ?? null,
+              collected_by_kind: sample.collected_by_kind ?? null,
+              collected_at: sample.collected_at ?? null,
+              location_status: sample.location_status ?? null,
+              owner_lab_id: sample.owner_lab_id ?? null,
+              source_system: sample.source_system ?? 'desktop',
             },
           },
         ],

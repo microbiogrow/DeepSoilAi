@@ -29,6 +29,45 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
   } | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [isCapturingGps, setIsCapturingGps] = useState(false);
+  const [manualLat, setManualLat] = useState('');
+  const [manualLng, setManualLng] = useState('');
+  const [collectorMode, setCollectorMode] = useState<'owner' | 'external'>('owner');
+  const [collectorName, setCollectorName] = useState('');
+  const [savePending, setSavePending] = useState(false);
+
+  const manualLatNum = Number(manualLat);
+  const manualLngNum = Number(manualLng);
+  const hasValidManual =
+    manualLat.trim() !== '' &&
+    manualLng.trim() !== '' &&
+    Number.isFinite(manualLatNum) &&
+    Number.isFinite(manualLngNum) &&
+    manualLatNum >= -90 &&
+    manualLatNum <= 90 &&
+    manualLngNum >= -180 &&
+    manualLngNum <= 180;
+
+  const effectiveLocation = hasValidManual
+    ? {
+        latitude: manualLatNum,
+        longitude: manualLngNum,
+        accuracyM: undefined as number | undefined,
+        altitudeM: undefined as number | undefined,
+        capturedAt: new Date().toISOString(),
+        device: navigator.userAgent,
+        source: 'manual_entry' as const,
+      }
+    : gps
+      ? {
+          latitude: gps.latitude,
+          longitude: gps.longitude,
+          accuracyM: gps.accuracyM,
+          altitudeM: gps.altitudeM,
+          capturedAt: gps.capturedAt,
+          device: gps.device,
+          source: 'device_gps' as const,
+        }
+      : null;
 
   // Resolve real user ID
   useEffect(() => {
@@ -82,6 +121,14 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
         setError('Waiting for cloud identity — enter an API key in Settings, then retry.');
         return;
       }
+      if (!effectiveLocation && !savePending) {
+        setError('A collection location is required. Capture GPS or enter coordinates manually.');
+        return;
+      }
+      if (collectorMode === 'external' && !collectorName.trim()) {
+        setError('Enter the collector name.');
+        return;
+      }
       const sampleData = {
         user_id: userId,
         name: newSample.name,
@@ -90,13 +137,16 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
         collection_date: newSample.collection_date,
         sample_type: newSample.sample_type,
         status: newSample.planned ? 'planned' : 'collected',
-        latitude: gps?.latitude,
-        longitude: gps?.longitude,
-        gps_accuracy_m: gps?.accuracyM,
-        gps_altitude_m: gps?.altitudeM,
-        gps_captured_at: gps?.capturedAt,
-        gps_capture_source: gps ? 'device_gps' : 'manual_entry',
-        gps_capture_device: gps?.device,
+        latitude: effectiveLocation?.latitude,
+        longitude: effectiveLocation?.longitude,
+        gps_accuracy_m: effectiveLocation?.accuracyM,
+        gps_altitude_m: effectiveLocation?.altitudeM,
+        gps_captured_at: effectiveLocation?.capturedAt,
+        gps_capture_source: effectiveLocation?.source,
+        gps_capture_device: effectiveLocation?.device,
+        location_status: effectiveLocation ? 'verified' : 'pending',
+        collected_by_kind: collectorMode === 'owner' ? 'owner' : 'external_name',
+        collected_by_name: collectorMode === 'external' ? collectorName.trim() : undefined,
       };
       const createdSample = await window.electronAPI.createSample(sampleData);
       onSampleCreated(createdSample);
@@ -182,13 +232,18 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
           </div>
 
           <div
-            className="rounded-lg border p-3 text-sm"
+            className="rounded-lg border p-3 text-sm space-y-2"
             style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.secondary }}
           >
             <div className="flex items-center justify-between gap-3">
-              <span className="font-medium" style={{ color: theme.colors.text.primary }}>
-                Collection GPS
-              </span>
+              <div>
+                <span className="font-medium" style={{ color: theme.colors.text.primary }}>
+                  Collection GPS *
+                </span>
+                <p className="text-xs" style={{ color: theme.colors.text.secondary }}>
+                  Device GPS or manual coordinates. Required unless saved as pending.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={captureGps}
@@ -200,14 +255,68 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
               </button>
             </div>
             {gps ? (
-              <p className="mt-2 text-xs" style={{ color: theme.colors.text.secondary }}>
-                {gps.latitude.toFixed(6)}, {gps.longitude.toFixed(6)}
+              <p className="text-xs" style={{ color: theme.colors.text.secondary }}>
+                Device: {gps.latitude.toFixed(6)}, {gps.longitude.toFixed(6)}
                 {typeof gps.accuracyM === 'number' && ` · accuracy ${gps.accuracyM.toFixed(1)} m`}
               </p>
             ) : (
-              <p className="mt-2 text-xs" style={{ color: '#b91c1c' }}>
+              <p className="text-xs" style={{ color: '#b91c1c' }}>
                 {gpsError || 'Waiting for GPS…'}
               </p>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                inputMode="decimal"
+                value={manualLat}
+                onChange={(e) => setManualLat(e.target.value)}
+                placeholder="Latitude (manual)"
+                className="w-full px-2 py-1 border rounded text-xs"
+                style={{ backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+              />
+              <input
+                inputMode="decimal"
+                value={manualLng}
+                onChange={(e) => setManualLng(e.target.value)}
+                placeholder="Longitude (manual)"
+                className="w-full px-2 py-1 border rounded text-xs"
+                style={{ backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+              />
+            </div>
+            {hasValidManual && (
+              <p className="text-xs" style={{ color: theme.colors.text.secondary }}>
+                Manual coordinates will be used.
+              </p>
+            )}
+            <label className="flex items-center gap-2 text-xs" style={{ color: theme.colors.text.secondary }}>
+              <input type="checkbox" checked={savePending} onChange={(e) => setSavePending(e.target.checked)} />
+              Save with location pending (offline / GPS unavailable)
+            </label>
+          </div>
+
+          <div
+            className="rounded-lg border p-3 text-sm space-y-2"
+            style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.secondary }}
+          >
+            <span className="font-medium" style={{ color: theme.colors.text.primary }}>
+              Collected by
+            </span>
+            <select
+              value={collectorMode}
+              onChange={(e) => setCollectorMode(e.target.value as 'owner' | 'external')}
+              className="w-full px-2 py-1 border rounded text-xs"
+              style={{ backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+            >
+              <option value="owner">Owner (you)</option>
+              <option value="external">Someone else (name only)</option>
+            </select>
+            {collectorMode === 'external' && (
+              <input
+                value={collectorName}
+                onChange={(e) => setCollectorName(e.target.value)}
+                placeholder="Collector's name"
+                className="w-full px-2 py-1 border rounded text-xs"
+                style={{ backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+              />
             )}
           </div>
 
