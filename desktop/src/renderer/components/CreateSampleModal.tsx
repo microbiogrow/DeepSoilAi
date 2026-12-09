@@ -82,7 +82,9 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
   // Auto-capture the laptop/device location when the modal opens.
   const captureGps = useCallback(() => {
     if (!navigator.geolocation) {
-      setGpsError('Geolocation is unavailable. Enter coordinates manually.');
+      setGpsError(
+        'This device does not expose location. Enter coordinates manually or save the sample as pending.'
+      );
       return;
     }
     setIsCapturingGps(true);
@@ -98,21 +100,57 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
           device: navigator.userAgent,
         });
         setIsCapturingGps(false);
+        console.info('[gps] desktop success', {
+          accuracyM: position.coords.accuracy,
+        });
       },
       (err) => {
+        console.warn('[gps] desktop capture failed', {
+          code: err.code,
+          message: err.message,
+        });
         setGpsError(
-          err.message ||
-            'No GPS fix. Add GOOGLE_API_KEY to .env.local or enter coordinates manually.'
+          err.code === 1
+            ? 'Location access is blocked. Turn on Location Services for DeepSoilAI in System Settings, then retry — or enter coordinates manually.'
+            : err.code === 3
+              ? 'GPS timed out. Move to an open area and retry, or enter coordinates manually.'
+              : 'Could not get a location fix. Retry, enter coordinates manually, or save as pending.'
         );
         setIsCapturingGps(false);
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
+  }, []);
+
+  const openLocationSettings = useCallback(async () => {
+    const ua = navigator.userAgent.toLowerCase();
+    const url = ua.includes('mac')
+      ? 'x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices'
+      : ua.includes('win')
+        ? 'ms-settings:privacy-location'
+        : '';
+    if (!url) return;
+    try {
+      await window.electronAPI.openExternalUrl(url);
+    } catch (err) {
+      console.warn('[gps] failed to open location settings', err);
+    }
   }, []);
 
   useEffect(() => {
     captureGps();
   }, [captureGps]);
+
+  // Retry when the user returns from System Settings.
+  useEffect(() => {
+    const onFocus = () => {
+      if (!gps && !hasValidManual) {
+        captureGps();
+      }
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [captureGps, gps, hasValidManual]);
 
   const createSample = async () => {
     try {
@@ -251,18 +289,41 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
                 className="px-2 py-1 rounded border text-xs"
                 style={{ borderColor: theme.colors.border.primary, color: theme.colors.text.primary }}
               >
-                {isCapturingGps ? 'Capturing…' : 'Recapture'}
+                {isCapturingGps ? 'Capturing…' : gps ? 'Recapture' : 'Retry location'}
               </button>
+              {gpsError && (
+                <button
+                  type="button"
+                  onClick={openLocationSettings}
+                  className="px-2 py-1 rounded border text-xs"
+                  style={{ borderColor: theme.colors.border.primary, color: theme.colors.text.primary }}
+                >
+                  Open settings
+                </button>
+              )}
             </div>
             {gps ? (
-              <p className="text-xs" style={{ color: theme.colors.text.secondary }}>
-                Device: {gps.latitude.toFixed(6)}, {gps.longitude.toFixed(6)}
-                {typeof gps.accuracyM === 'number' && ` · accuracy ${gps.accuracyM.toFixed(1)} m`}
-              </p>
+              <div className="space-y-1">
+                <p className="text-xs" style={{ color: theme.colors.text.secondary }}>
+                  Device: {gps.latitude.toFixed(6)}, {gps.longitude.toFixed(6)}
+                  {typeof gps.accuracyM === 'number' && ` · accuracy ${gps.accuracyM.toFixed(1)} m`}
+                </p>
+                {typeof gps.accuracyM === 'number' && gps.accuracyM > 30 && (
+                  <p className="text-xs" style={{ color: '#b45309' }}>
+                    Weak GPS accuracy. Move outdoors or wait for a better fix.
+                  </p>
+                )}
+              </div>
             ) : (
-              <p className="text-xs" style={{ color: '#b91c1c' }}>
-                {gpsError || 'Waiting for GPS…'}
-              </p>
+              <div className="space-y-1">
+                <p className="text-xs" style={{ color: '#b91c1c' }}>
+                  {gpsError || 'Waiting for GPS…'}
+                </p>
+                <p className="text-[10px]" style={{ color: theme.colors.text.secondary }}>
+                  macOS: System Settings → Privacy &amp; Security → Location Services.
+                  Windows: Settings → Privacy &amp; security → Location.
+                </p>
+              </div>
             )}
             <div className="grid grid-cols-2 gap-2">
               <input

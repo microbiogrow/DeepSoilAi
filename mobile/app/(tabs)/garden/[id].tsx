@@ -11,12 +11,14 @@ import {
   TouchableOpacity,
   Alert,
   RefreshControl,
+  Linking,
+  AppState,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { colors, spacing, typography } from '@/theme';
 import { useGardenBedDetail, usePlantsInBed, useDeleteGardenBed, useCreateSample } from '@/hooks/useGarden';
-import { captureDeviceGps } from '@/lib/location';
+import { captureDeviceGps, DeviceGpsError } from '@/lib/location';
 
 export default function GardenBedDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -28,6 +30,7 @@ export default function GardenBedDetailScreen() {
   const deleteBed = useDeleteGardenBed();
   const createSample = useCreateSample();
   const [isCapturingSample, setIsCapturingSample] = useState(false);
+  const shouldRetryGps = useRef(false);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -77,17 +80,57 @@ export default function GardenBedDetailScreen() {
       });
       Alert.alert(
         'Sample captured',
-        `Created ${sample.name} at ${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)}.`
+        `Created ${sample.name} at ${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)}.` +
+          (typeof gps.accuracyM === 'number' && gps.accuracyM > 30
+            ? `\n\nGPS accuracy is ${gps.accuracyM.toFixed(0)} m. Move outdoors or recapture for a better fix.`
+            : '')
       );
     } catch (err) {
-      Alert.alert(
-        'Capture failed',
-        err instanceof Error ? err.message : 'Could not capture the sample.'
-      );
+      if (err instanceof DeviceGpsError) {
+        const buttons: Array<{
+          text: string;
+          style?: 'cancel' | 'default' | 'destructive';
+          onPress?: () => void;
+        }> = [{ text: 'Cancel', style: 'cancel' }];
+
+        if (err.code === 'permission_denied' || err.code === 'services_disabled') {
+          buttons.push({
+            text: 'Open Settings',
+            onPress: () => {
+              shouldRetryGps.current = true;
+              void Linking.openSettings();
+            },
+          });
+        }
+
+        Alert.alert(
+          err.code === 'services_disabled'
+            ? 'Location Services are off'
+            : 'Location permission needed',
+          err.message,
+          buttons
+        );
+      } else {
+        Alert.alert(
+          'Capture failed',
+          err instanceof Error ? err.message : 'Could not capture the sample.'
+        );
+      }
     } finally {
       setIsCapturingSample(false);
     }
   };
+
+  // When the user returns from Settings, retry the capture automatically.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && shouldRetryGps.current) {
+        shouldRetryGps.current = false;
+        void handleCaptureSample();
+      }
+    });
+    return () => subscription.remove();
+  }, [handleCaptureSample]);
 
   if (isLoading) {
     return (
