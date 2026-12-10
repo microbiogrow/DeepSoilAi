@@ -81,4 +81,29 @@ describe('buildMediaLabelPayload', () => {
     expect(labels[0].source).toBe('desktop_capture');
     expect(labels[0].external_ref).toBeNull();
   });
+
+  it('maps bacteria counts into attributes', () => {
+    const labels = buildMediaLabelPayload([
+      { id: 'b1', taxonId: 'bacteria', name: 'Bacteria', tags: ['bacteria:count=37'] },
+      { id: 'f1', taxonId: 'flagellates', name: 'Flagellates', tags: ['flagellates:count=3'] },
+    ]);
+
+    expect(labels[0].presence).toBe(true);
+    expect(labels[0].attributes).toMatchObject({
+      bacteria: { count: 37 },
+      display_name: 'Bacteria',
+    });
+    expect(labels[1].attributes).toMatchObject({ flagellates: { count: 3 } });
+  });
+
+  it('turns bacteria:presence=false into an explicit absence label', () => {
+    const labels = buildMediaLabelPayload([
+      { id: 'b1', taxonId: 'bacteria', name: 'Bacteria', tags: ['bacteria:presence=false'] },
+    ]);
+
+    expect(labels).toHaveLength(1);
+    expect(labels[0].presence).toBe(false);
+    // The presence marker is not duplicated into attributes.
+    expect(labels[0].attributes.bacteria ?? {}).not.toHaveProperty('presence');
+  });
 });

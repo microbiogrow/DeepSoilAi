@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
+import { BIOLUMINESCENCE_COLORS } from '../utils/bioColors';
 import { getAllGridPositions } from '../utils/gridUtils';
 import OrganismAnnotationsPanel from './OrganismAnnotationsPanel';
+import BatchOrganismTagBar from './BatchOrganismTagBar';
 import MicroscopeSettingsPanel from './MicroscopeSettingsPanel';
 
 interface MediaFile {
@@ -60,6 +62,7 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
   const [viewMode, setViewMode] = useState<'grid' | 'gallery'>(mode === 'browse' ? 'gallery' : 'grid');
   const [fullScreenMedia, setFullScreenMedia] = useState<MediaFile | null>(null);
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
+  const [selectedMediaIds, setSelectedMediaIds] = useState<string[]>([]);
 
   // Generate a secure URL for the media file using our custom protocol
   const getFileUrl = (filePath: string) => {
@@ -376,6 +379,30 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
               </div>
             ) : (selectedGridPosition ? selectedGridMedia : media).length > 0 ? (
+              <>
+              {(() => {
+                const viewMedia = selectedGridPosition ? selectedGridMedia : media;
+                const allSelected = viewMedia.length > 0 && viewMedia.every((m) => selectedMediaIds.includes(m.id));
+                return (
+                  <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                    <span style={{ color: theme.colors.text.secondary }}>
+                      {selectedMediaIds.length} selected
+                    </span>
+                    <button
+                      className="rounded px-2 py-0.5"
+                      style={{
+                        border: `1px solid ${theme.colors.border.primary}`,
+                        color: theme.colors.text.primary,
+                      }}
+                      onClick={() =>
+                        setSelectedMediaIds(allSelected ? [] : viewMedia.map((m) => m.id))
+                      }
+                    >
+                      {allSelected ? 'Clear selection' : 'Select all'}
+                    </button>
+                  </div>
+                );
+              })()}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {(selectedGridPosition ? selectedGridMedia : media).map((mediaItem) => (
                   <div
@@ -387,7 +414,7 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
                     }}
                   >
                     {/* Media Preview */}
-                    <div className="aspect-video bg-gray-200 rounded mb-3 flex items-center justify-center overflow-hidden">
+                    <div className="relative aspect-video bg-gray-200 rounded mb-3 flex items-center justify-center overflow-hidden">
                       {mediaItem.fileType === 'image' && /\.(png|jpg|jpeg|gif|webp|tiff)$/i.test(mediaItem.filename) ? (
                         <img 
                           src={getFileUrl(mediaItem.filePath)} 
@@ -400,6 +427,34 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
                           <span className="mt-2">Preview not available</span>
                         </div>
                       )}
+                      <button
+                        type="button"
+                        aria-label={
+                          selectedMediaIds.includes(mediaItem.id)
+                            ? `Deselect ${mediaItem.filename}`
+                            : `Select ${mediaItem.filename} for batch tagging`
+                        }
+                        aria-pressed={selectedMediaIds.includes(mediaItem.id)}
+                        className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded border text-xs"
+                        style={{
+                          borderColor: selectedMediaIds.includes(mediaItem.id)
+                            ? BIOLUMINESCENCE_COLORS.green
+                            : '#94a3b8',
+                          backgroundColor: selectedMediaIds.includes(mediaItem.id)
+                            ? BIOLUMINESCENCE_COLORS.green
+                            : 'rgba(15, 23, 42, 0.55)',
+                          color: selectedMediaIds.includes(mediaItem.id) ? '#0f172a' : '#e2e8f0',
+                        }}
+                        onClick={() =>
+                          setSelectedMediaIds((prev) =>
+                            prev.includes(mediaItem.id)
+                              ? prev.filter((id) => id !== mediaItem.id)
+                              : [...prev, mediaItem.id],
+                          )
+                        }
+                      >
+                        {selectedMediaIds.includes(mediaItem.id) ? '✓' : ''}
+                      </button>
                     </div>
                     {/* Media Info */}
                     <div className="space-y-2">
@@ -482,6 +537,15 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
                   </div>
                 ))}
               </div>
+              {selectedMediaIds.length > 0 && (
+                <div className="mt-3">
+                  <BatchOrganismTagBar
+                    mediaIds={selectedMediaIds}
+                    onClearSelection={() => setSelectedMediaIds([])}
+                  />
+                </div>
+              )}
+              </>
             ) : (
               <div className="text-center py-8" style={{ color: theme.colors.text.secondary }}>
                 {selectedGridPosition ? (

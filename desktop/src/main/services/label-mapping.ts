@@ -143,9 +143,18 @@ export function buildMediaLabelPayload(
     const attributes = parseAnnotationTags(annotation.tags);
     attributes.display_name = annotation.name;
 
+    // `bacteria:presence=false` is the explicit "reviewed as absent" decision.
+    // It becomes the label's presence flag and is removed from attributes.
+    const group = attributes[taxon];
+    const explicitAbsent =
+      group && typeof group === 'object' && (group as Record<string, unknown>).presence === false;
+    if (group && typeof group === 'object' && 'presence' in (group as Record<string, unknown>)) {
+      delete (group as Record<string, unknown>).presence;
+    }
+
     labels.push({
       taxon,
-      presence: true,
+      presence: !explicitAbsent,
       instance_index: instanceIndex,
       attributes,
       confidence:

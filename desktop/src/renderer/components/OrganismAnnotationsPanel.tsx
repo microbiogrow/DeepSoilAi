@@ -1,7 +1,12 @@
 import React from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import type { OrganismAnnotation } from '../../shared/types/metadata';
-import { BIOLUMINESCENCE_COLORS, getOrganismColor } from '../utils/bioColors';
+import { BIOLUMINESCENCE_COLORS } from '../utils/bioColors';
+import {
+  annotationsToChips,
+  chipsToAnnotations,
+  type OrganismDraftChip,
+} from '../utils/organismTags';
 
 interface Props {
   mediaId?: string;
@@ -16,14 +21,23 @@ type CloudSyncInfo = {
   error?: string;
 };
 
+/**
+ * Quick organism tagger for one image.
+ *
+ * Chips replace the old free-text rows: bacteria is tagged by default (with an
+ * optional count of what the reviewer can see), every other organism starts at
+ * a count of 1 when selected, and an explicit `presence=false` tag records a
+ * deliberate "no bacteria" call. Counts and presence ride in the annotation
+ * tags, so the cloud label sync needs no schema change.
+ */
 const OrganismAnnotationsPanel: React.FC<Props> = ({ mediaId, compact = false }) => {
   const { theme } = useTheme();
-  const [local, setLocal] = React.useState<OrganismAnnotation[]>([]);
+  const [chips, setChips] = React.useState<OrganismDraftChip[]>(() => annotationsToChips([]));
   const [loading, setLoading] = React.useState(false);
   const [status, setStatus] = React.useState<string | null>(null);
   const [dirty, setDirty] = React.useState(false);
 
-  const mapRows = React.useCallback(
+  const toAnnotations = React.useCallback(
     (rows: any[]): OrganismAnnotation[] =>
       (rows || []).map((r: any) => ({
         id: r.id,
@@ -40,14 +54,14 @@ const OrganismAnnotationsPanel: React.FC<Props> = ({ mediaId, compact = false })
     let cancelled = false;
     const load = async () => {
       if (!mediaId) {
-        setLocal([]);
+        setChips(annotationsToChips([]));
         return;
       }
       try {
         setLoading(true);
         const rows = await window.electronAPI.getOrganismsForMedia(mediaId);
         if (!cancelled) {
-          setLocal(mapRows(rows));
+          setChips(annotationsToChips(toAnnotations(rows)));
           setDirty(false);
         }
       } catch (err) {
@@ -60,39 +74,37 @@ const OrganismAnnotationsPanel: React.FC<Props> = ({ mediaId, compact = false })
     return () => {
       cancelled = true;
     };
-  }, [mediaId, mapRows]);
+  }, [mediaId, toAnnotations]);
 
-  const add = () => {
-    setLocal((prev) => [
-      ...prev,
-      {
-        id: `org-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
-        taxonId: '',
-        name: '',
-        confidence: 0.9,
-        tags: [],
-      },
-    ]);
+  const toggle = (taxon: string) => {
     setDirty(true);
+    setChips((prev) =>
+      prev.map((chip) => {
+        if (chip.taxon !== taxon) return chip;
+        const presence = !chip.presence;
+        return {
+          ...chip,
+          presence,
+          // Selecting a new organism defaults its count to 1.
+          count: presence && chip.count.trim() === '' && taxon !== 'bacteria' ? '1' : chip.count,
+        };
+      }),
+    );
   };
 
-  const update = (idx: number, patch: Partial<OrganismAnnotation>) => {
-    setLocal((prev) => prev.map((o, i) => (i === idx ? { ...o, ...patch } : o)));
+  const setCount = (taxon: string, value: string) => {
     setDirty(true);
-  };
-
-  const remove = (idx: number) => {
-    setLocal((prev) => prev.filter((_, i) => i !== idx));
-    setDirty(true);
+    setChips((prev) => prev.map((chip) => (chip.taxon === taxon ? { ...chip, count: value } : chip)));
   };
 
   const saveAll = async () => {
     if (!mediaId) return;
     try {
       setLoading(true);
+      const annotations = chipsToAnnotations(chips);
       const result = await window.electronAPI.saveOrganismAnnotations(
         mediaId,
-        local.map((o) => ({
+        annotations.map((o) => ({
           id: o.id,
           taxonId: o.taxonId,
           name: o.name,
@@ -101,7 +113,7 @@ const OrganismAnnotationsPanel: React.FC<Props> = ({ mediaId, compact = false })
         })),
       );
 
-      if (result?.annotations) setLocal(mapRows(result.annotations));
+      if (result?.annotations) setChips(annotationsToChips(toAnnotations(result.annotations)));
       setDirty(false);
 
       const sync: CloudSyncInfo | undefined = result?.sync;
@@ -143,27 +155,18 @@ const OrganismAnnotationsPanel: React.FC<Props> = ({ mediaId, compact = false })
     }
   };
 
+  const activeCount = chips.filter((chip) => chip.presence).length;
+
   return (
     <div className="p-2 space-y-3" style={{ color: theme.colors.text.primary }}>
       <div className="flex items-center justify-between">
         <h3 className={`font-semibold flex items-center gap-2 ${compact ? 'text-xs' : ''}`}>
           <span aria-hidden="true">🧬</span>
-          <span>Organism Annotations</span>
+          <span>Organism Tags</span>
+          <span className="text-[10px] opacity-70">{activeCount} tagged</span>
           {dirty && <span className="text-[10px] opacity-70">(unsaved)</span>}
         </h3>
         <div className="flex items-center gap-2 flex-wrap">
-          <button
-            className={`rounded font-medium ${compact ? 'px-2 py-0.5 text-xs' : 'px-2 py-1 text-sm'}`}
-            style={{
-              backgroundColor: BIOLUMINESCENCE_COLORS.cyan,
-              color: '#0f172a',
-              boxShadow: '0 0 8px rgba(93, 242, 255, 0.35)',
-            }}
-            onClick={add}
-            disabled={loading || !mediaId}
-          >
-            Add
-          </button>
           <button
             className={`rounded font-medium ${compact ? 'px-2 py-0.5 text-xs' : 'px-2 py-1 text-sm'}`}
             style={{
@@ -174,7 +177,7 @@ const OrganismAnnotationsPanel: React.FC<Props> = ({ mediaId, compact = false })
             onClick={saveAll}
             disabled={loading || !mediaId}
           >
-            Save All
+            Save
           </button>
           <button
             className={`rounded font-medium ${compact ? 'px-2 py-0.5 text-xs' : 'px-2 py-1 text-sm'}`}
@@ -191,81 +194,71 @@ const OrganismAnnotationsPanel: React.FC<Props> = ({ mediaId, compact = false })
           </button>
         </div>
       </div>
+
       {status && <p className="text-sm">{status}</p>}
-      {local.length === 0 && !loading && (
-        <p className="text-xs" style={{ color: theme.colors.text.secondary }}>
-          No tags yet. Add bacteria, fungi, or other organisms to label this image.
-        </p>
-      )}
-      {local.map((o, idx) => (
-        <div
-          key={o.id || idx}
-          className={`rounded-md border p-2 ${compact ? 'space-y-2' : 'grid grid-cols-5 gap-2 items-end'}`}
-          style={{
-            borderColor: getOrganismColor(o.name || 'organism').glow,
-            backgroundColor: theme.colors.surface.secondary,
-          }}
-        >
-          <label className="text-[10px] leading-tight">
-            <span className="block mb-1 opacity-80">Taxon ID</span>
-            <input
-              className={`w-full border ${compact ? 'p-1 text-xs' : 'p-1'}`}
-              placeholder="Taxon ID"
-              value={o.taxonId}
-              style={{ backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
-              onChange={(e) => update(idx, { taxonId: e.target.value })}
-            />
-          </label>
-          <label className="text-[10px] leading-tight">
-            <span className="block mb-1 opacity-80">Name</span>
-            <input
-              className={`w-full border ${compact ? 'p-1 text-xs' : 'p-1'}`}
-              placeholder="Name"
-              value={o.name}
-              style={{ backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
-              onChange={(e) => update(idx, { name: e.target.value })}
-            />
-          </label>
-          <label className="text-[10px] leading-tight">
-            <span className="block mb-1 opacity-80">Confidence</span>
-            <input
-              className={`w-full border ${compact ? 'p-1 text-xs' : 'p-1'}`}
-              type="number"
-              step="0.01"
-              min={0}
-              max={1}
-              style={{ backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
-              placeholder="Confidence"
-              value={o.confidence ?? 0}
-              onChange={(e) => update(idx, { confidence: parseFloat(e.target.value) })}
-            />
-          </label>
-          <label className="text-[10px] leading-tight">
-            <span className="block mb-1 opacity-80">Tags</span>
-            <input
-              className={`w-full border ${compact ? 'p-1 text-xs' : 'p-1'}`}
-              placeholder="Tags (comma)"
-              value={(o.tags || []).join(',')}
-              style={{ backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
-              onChange={(e) => update(idx, { tags: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })}
-            />
-          </label>
-          <div className={`${compact ? 'flex justify-end' : 'pb-[2px]'}`}>
+
+      <div className="space-y-1.5">
+        {chips.map((chip) => (
+          <div
+            key={chip.taxon}
+            className="flex items-center gap-2 rounded-md border px-2 py-1"
+            style={{
+              borderColor: chip.presence
+                ? BIOLUMINESCENCE_COLORS.green
+                : theme.colors.border.primary,
+              backgroundColor: chip.presence
+                ? 'rgba(124, 255, 133, 0.08)'
+                : theme.colors.surface.secondary,
+            }}
+          >
             <button
-              className={`${compact ? 'px-2 py-0.5 text-xs' : 'px-2 py-1 text-sm'} rounded font-medium`}
-              style={{
-                backgroundColor: BIOLUMINESCENCE_COLORS.coral,
-                color: '#ffffff',
-                boxShadow: '0 0 8px rgba(255, 107, 107, 0.3)',
-              }}
-              onClick={() => remove(idx)}
-              disabled={loading}
+              type="button"
+              className="flex min-w-0 flex-1 items-center gap-2 text-left"
+              onClick={() => toggle(chip.taxon)}
+              disabled={loading || !mediaId}
             >
-              Remove
+              <span
+                className="flex h-4 w-4 items-center justify-center rounded border text-[10px]"
+                style={{
+                  borderColor: chip.presence
+                    ? BIOLUMINESCENCE_COLORS.green
+                    : theme.colors.border.primary,
+                  backgroundColor: chip.presence ? BIOLUMINESCENCE_COLORS.green : 'transparent',
+                  color: '#0f172a',
+                }}
+              >
+                {chip.presence ? '✓' : ''}
+              </span>
+              <span className={`truncate ${compact ? 'text-xs' : 'text-sm'}`}>{chip.label}</span>
+              {chip.taxon === 'bacteria' && chip.presence && (
+                <span className="text-[10px] opacity-60">default</span>
+              )}
             </button>
+            <input
+              type="number"
+              min={0}
+              step={1}
+              inputMode="numeric"
+              className={`border text-right ${compact ? 'w-14 p-0.5 text-xs' : 'w-16 p-1 text-sm'}`}
+              placeholder={chip.taxon === 'bacteria' ? 'count' : '1'}
+              value={chip.count}
+              disabled={!chip.presence || loading || !mediaId}
+              onChange={(e) => setCount(chip.taxon, e.target.value)}
+              style={{
+                backgroundColor: theme.colors.surface.primary,
+                color: theme.colors.text.primary,
+                borderColor: theme.colors.border.primary,
+              }}
+              aria-label={`${chip.label} count`}
+            />
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
+
+      <p className="text-[10px] opacity-70" style={{ color: theme.colors.text.secondary }}>
+        Bacteria is tagged by default — add a count when you can. Other organisms start at 1.
+        Unticking bacteria records an explicit “none seen”.
+      </p>
     </div>
   );
 };
