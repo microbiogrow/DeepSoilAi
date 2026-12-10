@@ -67,6 +67,12 @@ export class DatabaseService {
     this.slideDefaultsRepo = new SlideDefaultsRepository(this.db);
     this.equipmentRepo = new EquipmentRepository(this.db);
     this.outboxRepo = new OutboxRepository(this.db);
+    try {
+      const requeued = this.outboxRepo.requeueEqualVersionErrors();
+      if (requeued > 0) console.log(`[outbox] Requeued ${requeued} equal-version error row(s)`);
+    } catch (err) {
+      console.warn('[outbox] Failed to requeue legacy errors:', (err as Error).message);
+    }
     this.eventsRepo = new EventsRepository(this.db, this.samplesRepo, this.slidesRepo);
     this.conflictsRepo = new ConflictsRepository(this.db);
     this.metricsRepo = new MetricsRepository(this.db);

@@ -666,24 +666,53 @@ function initializeApp(): void {
     // `protocol.registerFileProtocol` was deprecated in Electron 25; use the
     // `protocol.handle` API with `net.fetch` instead.
     protocol.handle('media', (request) => {
-      const mediaDir = path.resolve(app.getPath('userData'), 'media');
-      const rawPath = request.url.startsWith('media://')
-        ? request.url.slice('media://'.length)
-        : request.url.slice('media:'.length);
-
-      let decodedPath: string;
+      const userMediaRoot = path.resolve(app.getPath('userData'), 'media');
+      let configuredRoot = userMediaRoot;
       try {
-        decodedPath = decodeURIComponent(rawPath);
+        const configured = storageService.getConfiguration()?.mediaDirectory;
+        if (configured) configuredRoot = path.resolve(configured);
+      } catch { /* fall back to userData/media */ }
+
+      const roots = Array.from(new Set([configuredRoot, userMediaRoot]));
+
+      const isInside = (root: string, target: string): boolean => {
+        const rel = path.relative(root, target);
+        return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+      };
+
+      let candidates: string[] = [];
+      try {
+        const parsed = new URL(request.url);
+        const encoded = parsed.searchParams.get('path');
+        if (encoded) {
+          const decoded = decodeURIComponent(encoded);
+          candidates = path.isAbsolute(decoded)
+            ? [path.normalize(decoded)]
+            : roots.map((root) => path.resolve(root, decoded));
+        } else {
+          // Legacy media://<relative path> URLs (cached pages / old renderers).
+          const rawPath = request.url.startsWith('media://')
+            ? request.url.slice('media://'.length)
+            : request.url.slice('media:'.length);
+          const decoded = decodeURIComponent(rawPath);
+          candidates = roots.map((root) => path.resolve(root, decoded));
+        }
       } catch {
         return new Response('Bad request', { status: 400 });
       }
 
-      const absolutePath = path.resolve(mediaDir, decodedPath);
-      const relativePath = path.relative(mediaDir, absolutePath);
+      const absolutePath = candidates.find(
+        (candidate) => roots.some((root) => isInside(root, candidate)) && fs.existsSync(candidate),
+      );
 
-      if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
-        console.error('❌ Security violation: Attempted to access file outside of media directory:', absolutePath);
-        return new Response('Forbidden', { status: 403 });
+      if (!absolutePath) {
+        console.warn(
+          '❌ media:// not found or outside allowed roots:',
+          request.url,
+          'roots:',
+          roots.join(', '),
+        );
+        return new Response('Media not found', { status: 404 });
       }
 
       return net.fetch(pathToFileURL(absolutePath).toString());
@@ -1933,10 +1962,51 @@ function setupIpcHandlers(): void {
           totalUnaccepted += unacceptedRows.length;
           console.log(`🛰️ Outbox ${group.label}: accepted ${acceptedRows.length}, unaccepted ${unacceptedRows.length} (auth: ${group.authMode})`);
         } else {
-          const text = (await resp.text()).slice(0, 200);
-          await service.markOutboxResult(groupItems.map((p: any) => p.id), 'error', `HTTP ${resp.status}: ${text}`);
-          totalUnaccepted += groupItems.length;
-          console.warn(`⚠️ Outbox ${group.label}: failed with ${resp.status}`);
+          const rawText = await resp.text();
+          const text = rawText.slice(0, 500);
+          let equalVersionRows: any[] = [];
+          if (resp.status === 409) {
+            // The server historically rejected clientVersion === serverVersion.
+            // Those writes already landed; acknowledge them instead of parking
+            // a permanent error row (the backend fix makes this unnecessary,
+            // but old servers/rows still need to recover).
+            try {
+              const parsed = JSON.parse(rawText);
+              const conflicts = Array.isArray(parsed?.conflicts) ? parsed.conflicts : [];
+              const equalIds = new Set(
+                conflicts
+                  .filter((c: any) => Number(c.clientVersion) === Number(c.serverVersion))
+                  .map((c: any) => String(c.id)),
+              );
+              equalVersionRows = groupItems.filter((p: any) => equalIds.has(String(p.entity_id)));
+            } catch {
+              /* keep the normal error path */
+            }
+          }
+
+          if (equalVersionRows.length > 0) {
+            await service.markOutboxResult(equalVersionRows.map((p: any) => p.id), 'sent');
+            for (const p of equalVersionRows) {
+              if (p.type === 'sample') {
+                try {
+                  await service.updateSample(p.entity_id, {
+                    sync_status: 'synced',
+                    last_synced_at: new Date().toISOString(),
+                  });
+                } catch { /* best-effort */ }
+              }
+            }
+            totalAccepted += equalVersionRows.length;
+          }
+
+          const errorRows = groupItems.filter((p: any) => !equalVersionRows.includes(p));
+          if (errorRows.length > 0) {
+            await service.markOutboxResult(errorRows.map((p: any) => p.id), 'error', `HTTP ${resp.status}: ${text}`);
+            totalUnaccepted += errorRows.length;
+            console.warn(`⚠️ Outbox ${group.label}: failed with ${resp.status}`);
+          } else {
+            console.log(`🛰️ Outbox ${group.label}: acknowledged ${equalVersionRows.length} idempotent retry row(s)`);
+          }
         }
       }
 

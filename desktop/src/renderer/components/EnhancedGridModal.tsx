@@ -63,14 +63,16 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
 
   // Generate a secure URL for the media file using our custom protocol
   const getFileUrl = (filePath: string) => {
-    // Make path relative to the userData/media root so the custom protocol resolves correctly.
-    // We search for the '/media/' segment to slice after it.
-    const markerUnix = '/media/';
-    const markerWin = '\\media\\';
-    let idx = filePath.indexOf(markerUnix);
-    if (idx === -1) idx = filePath.indexOf(markerWin);
-    const rel = idx >= 0 ? filePath.substring(idx + markerUnix.length) : filePath;
-    return `media://${encodeURI(rel.replace(/\\/g, '/'))}`;
+    const normalized = String(filePath || '').replace(/\\/g, '/');
+    // Storage can live outside userData/media; send the absolute path and let
+    // the protocol handler validate it against the configured root.
+    if (normalized.startsWith('/')) {
+      return `media://file?path=${encodeURIComponent(normalized)}`;
+    }
+    const marker = '/media/';
+    const idx = normalized.indexOf(marker);
+    const rel = idx >= 0 ? normalized.substring(idx + marker.length) : normalized;
+    return `media://file?path=${encodeURIComponent(rel)}`;
   };
 
   // Load media statistics for all grid positions

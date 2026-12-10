@@ -135,12 +135,16 @@ const SlideExplorer: React.FC<SlideExplorerProps> = ({ isOpen, onClose, sampleId
   };
 
   const getFileUrl = (filePath: string) => {
-    const markerUnix = '/media/';
-    const markerWin = '\\media\\';
-    let idx = filePath.indexOf(markerUnix);
-    if (idx === -1) idx = filePath.indexOf(markerWin);
-    const rel = idx >= 0 ? filePath.substring(idx + markerUnix.length) : filePath;
-    return `media://${encodeURI(rel.replace(/\\/g, '/'))}`;
+    const normalized = String(filePath || '').replace(/\\/g, '/');
+    // The storage root is configurable (often outside userData/media), so send
+    // the absolute path to the protocol handler and let it validate roots.
+    if (normalized.startsWith('/')) {
+      return `media://file?path=${encodeURIComponent(normalized)}`;
+    }
+    const marker = '/media/';
+    const idx = normalized.indexOf(marker);
+    const rel = idx >= 0 ? normalized.substring(idx + marker.length) : normalized;
+    return `media://file?path=${encodeURIComponent(rel)}`;
   };
 
   const formatFileSize = (bytes: number): string => {

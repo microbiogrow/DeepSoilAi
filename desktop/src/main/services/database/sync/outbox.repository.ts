@@ -49,4 +49,34 @@ export class OutboxRepository {
   cancel(id: number): void {
     this.db.prepare("UPDATE sync_outbox SET status='error', last_error=COALESCE(last_error,'cancelled by user') WHERE id=?").run(id);
   }
+
+  /**
+   * Older builds treated clientVersion === serverVersion as STALE_WRITE and
+   * parked the row as a permanent error. The backend now accepts equal versions
+   * as an idempotent no-op, so requeue those legacy rows once on startup.
+   */
+  requeueEqualVersionErrors(): number {
+    const rows = this.db.prepare(
+      "SELECT id, last_error FROM sync_outbox WHERE status='error' AND last_error LIKE '%STALE_WRITE%'"
+    ).all() as Array<{ id: number; last_error: string | null }>;
+
+    const requeue = this.db.transaction((items: Array<{ id: number; last_error: string | null }>) => {
+      let count = 0;
+      const update = this.db.prepare(
+        "UPDATE sync_outbox SET status='pending', retries=0, last_error=NULL, updated_at=? WHERE id=?"
+      );
+      for (const row of items) {
+        const match = /"clientVersion"\s*:\s*(\d+)[\s\S]*?"serverVersion"\s*:\s*(\d+)/.exec(
+          row.last_error || '',
+        );
+        if (!match) continue;
+        if (Number(match[1]) !== Number(match[2])) continue;
+        update.run(new Date().toISOString(), row.id);
+        count += 1;
+      }
+      return count;
+    });
+
+    return requeue(rows);
+  }
 }

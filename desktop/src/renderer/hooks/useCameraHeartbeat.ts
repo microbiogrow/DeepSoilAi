@@ -29,6 +29,7 @@ export function useCameraHeartbeat(options: HeartbeatOptions) {
   const intervalIdRef = useRef<number | null>(null);
   const activeRef = useRef<boolean>(false);
   const stalledSamplesRef = useRef<number>(0);
+  const restartCountRef = useRef<number>(0);
 
   useEffect(() => {
     // Only monitor when preview is active
@@ -63,6 +64,10 @@ export function useCameraHeartbeat(options: HeartbeatOptions) {
 
       const now = Date.now();
       const last = lastFrameTimeRef.current;
+
+      if (now - last <= stallThresholdMs) {
+        restartCountRef.current = 0;
+      }
 
       // Skip if within cooldown
       if (now < cooldownUntilRef.current) {
@@ -119,6 +124,23 @@ export function useCameraHeartbeat(options: HeartbeatOptions) {
               await window.electronAPI?.startCameraPreview?.();
               // reset frame timer so we don't immediately re-detect stall
               lastFrameTimeRef.current = Date.now();
+              restartCountRef.current += 1;
+
+              // Repeated preview restarts mean the device/utility is wedged:
+              // escalate to a full disconnect/reconnect of the saved camera.
+              if (restartCountRef.current >= 3) {
+                const defaultId = window.localStorage.getItem('dsai.camera.defaultId');
+                if (defaultId) {
+                  onRecoveryStatus?.('🔄 Heartbeat: reconnecting camera device…');
+                  await window.electronAPI?.disconnectCamera?.();
+                  await new Promise(res => setTimeout(res, 800));
+                  await window.electronAPI?.connectCamera?.(defaultId);
+                  await window.electronAPI?.startCameraPreview?.();
+                  lastFrameTimeRef.current = Date.now();
+                }
+                restartCountRef.current = 0;
+              }
+
               onRecoveryStatus?.('✅ Heartbeat: preview restart requested');
             } catch (restartErr) {
               console.error('Heartbeat: error during backend restart:', restartErr);
