@@ -6,7 +6,8 @@ import { app, BrowserWindow, ipcMain } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
 import { resolveMediaBucket } from '../config.js';
-import { buildCloudMediaPath, performCloudUpload, linkUploadedMedia } from '../cloud-upload.js';
+import { buildCloudMediaPath } from '../cloud-upload.js';
+import { enqueueMediaUpload, drainMediaUploadOutbox } from '../services/media-upload-queue.js';
 
 export interface DevIpcContext {
   databaseService: any;
@@ -195,39 +196,23 @@ export function registerDevIpcHandlers(ctx: DevIpcContext): void {
         const bucket = resolveMediaBucket();
         const userId = resolveActiveUserId();
         const destPath = buildCloudMediaPath({ filename: created.filename, sampleId: created.sampleId, slideId: created.slideId, gridPosition: created.gridPosition, depthLevel: created.depthLevel }, userId);
-        (async () => {
-          const res = await performCloudUpload(bucket, destPath, created.filePath);
-          const windows = BrowserWindow.getAllWindows();
-          windows.forEach(win => {
-            win.webContents.send('media:upload-status', { id: created.id, ok: res.ok, path: res.path || destPath, error: res.error || null });
-          });
+        void (async () => {
           try {
-            const entry = { ts: new Date().toISOString(), message: 'media:upload-status', data: { id: created.id, ok: res.ok } };
-            windows.forEach(win => { try { win.webContents.send('diag:log', entry); } catch {} });
-          } catch {}
-          if (res.ok) {
-            const link = await linkUploadedMedia({
-              bucket,
-              path: res.path || destPath,
-              mime: created.fileType,
-              size: created.fileSize,
-              metadata: created.metadata,
-              entityType: 'slide',
-              entityId: created.slideId,
-              sampleId: created.sampleId,
-              slideId: created.slideId,
-              gridPosition: created.gridPosition,
-              depthLevel: created.depthLevel,
-              mediaNumber: created.mediaNumber
-            });
-            const windows2 = BrowserWindow.getAllWindows();
-            windows2.forEach(win => {
-              win.webContents.send('media:link-status', { id: created.id, ok: link.ok, path: res.path || destPath, error: link.error || null });
+            await enqueueMediaUpload(databaseService, created, { bucket, cloudPath: destPath, metadata: created.metadata });
+            await drainMediaUploadOutbox(databaseService, { limit: 1 });
+            const outbox = await databaseService.getMediaUploadOutbox(created.id);
+            const ok = outbox?.status === 'synced';
+            const windows = BrowserWindow.getAllWindows();
+            windows.forEach(win => {
+              win.webContents.send('media:upload-status', { id: created.id, ok, path: outbox?.cloud_path || destPath, error: outbox?.last_error || null });
+              win.webContents.send('media:link-status', { id: created.id, ok, path: outbox?.cloud_path || destPath, cloudMediaId: outbox?.cloud_media_id || null, error: outbox?.last_error || null });
             });
             try {
-              const entry2 = { ts: new Date().toISOString(), message: 'media:link-status', data: { id: created.id, ok: link.ok } };
-              windows2.forEach(win => { try { win.webContents.send('diag:log', entry2); } catch {} });
+              const entry = { ts: new Date().toISOString(), message: 'media:upload-status', data: { id: created.id, ok } };
+              windows.forEach(win => { try { win.webContents.send('diag:log', entry); } catch {} });
             } catch {}
+          } catch (err) {
+            console.warn('⚠️ Dev media upload scheduling failed:', err);
           }
         })();
       } catch (err) {

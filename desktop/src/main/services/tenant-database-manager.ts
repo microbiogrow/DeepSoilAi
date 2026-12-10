@@ -266,14 +266,79 @@ export class TenantDatabaseManager implements DatabaseServiceInterface {
     return svc.deleteMediaFile(id);
   }
 
+  async updateMediaCloudState(id: string, patch: any): Promise<void> {
+    const svc = this.getOrCreateService();
+    return svc.updateMediaCloudState(id, patch);
+  }
+
+  async enqueueMediaUpload(input: any): Promise<any> {
+    const svc = this.getOrCreateService();
+    return svc.enqueueMediaUpload(input);
+  }
+
+  async getMediaUploadOutbox(mediaFileId: string): Promise<any | null> {
+    const svc = this.getOrCreateService();
+    return svc.getMediaUploadOutbox(mediaFileId);
+  }
+
+  async listMediaUploadOutbox(status?: string, limit?: number): Promise<any[]> {
+    const svc = this.getOrCreateService();
+    return svc.listMediaUploadOutbox(status, limit);
+  }
+
+  async claimMediaUploadBatch(limit: number, maxRetries: number): Promise<any[]> {
+    const svc = this.getOrCreateService();
+    return svc.claimMediaUploadBatch(limit, maxRetries);
+  }
+
+  async markMediaUploadSynced(id: number, cloudMediaId: string | null): Promise<void> {
+    const svc = this.getOrCreateService();
+    return svc.markMediaUploadSynced(id, cloudMediaId);
+  }
+
+  async markMediaUploadFailure(id: number, error: string, maxRetries: number, nextAttemptAt: string): Promise<void> {
+    const svc = this.getOrCreateService();
+    return svc.markMediaUploadFailure(id, error, maxRetries, nextAttemptAt);
+  }
+
+  async resetMediaUpload(id: number): Promise<void> {
+    const svc = this.getOrCreateService();
+    return svc.resetMediaUpload(id);
+  }
+
   async createOrganismAnnotation(annotation: any): Promise<any> {
     const svc = this.getOrCreateService();
     return svc.createOrganismAnnotation(annotation);
   }
 
+  async replaceOrganismAnnotations(mediaId: string, items: any[]): Promise<any[]> {
+    const svc = this.getOrCreateService();
+    return svc.replaceOrganismAnnotations(mediaId, items);
+  }
+
   async getOrganismsForMedia(mediaId: string): Promise<any[]> {
     const svc = this.getOrCreateService();
     return svc.getOrganismsForMedia(mediaId);
+  }
+
+  async getMediaIdsPendingLabelSync(limit?: number): Promise<string[]> {
+    const svc = this.getOrCreateService();
+    return svc.getMediaIdsPendingLabelSync(limit);
+  }
+
+  async markAnnotationsSynced(mediaId: string): Promise<void> {
+    const svc = this.getOrCreateService();
+    return svc.markAnnotationsSynced(mediaId);
+  }
+
+  async markAnnotationSyncError(mediaId: string, error: string): Promise<void> {
+    const svc = this.getOrCreateService();
+    return svc.markAnnotationSyncError(mediaId, error);
+  }
+
+  async resetAnnotationSync(mediaId: string): Promise<void> {
+    const svc = this.getOrCreateService();
+    return svc.resetAnnotationSync(mediaId);
   }
 
   async upsertMicroscopeSettings(settings: any): Promise<any> {

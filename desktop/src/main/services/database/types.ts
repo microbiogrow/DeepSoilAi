@@ -77,6 +77,12 @@ export interface MediaFile {
   depthLevel: number;
   mediaNumber: number;
   organisms?: string[];
+  cloud_bucket?: string | null;
+  cloud_path?: string | null;
+  cloud_media_id?: string | null;
+  upload_status?: 'local' | 'queued' | 'uploading' | 'uploaded' | 'linked' | 'failed' | null;
+  upload_error?: string | null;
+  uploaded_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -99,6 +105,34 @@ export interface OrganismAnnotation {
   name: string;
   confidence?: number;
   tags?: string[];
+  sync_status?: 'local' | 'pending' | 'synced' | 'failed' | null;
+  sync_error?: string | null;
+  synced_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MediaUploadOutboxEntry {
+  id: number;
+  media_file_id: string;
+  local_file_path: string;
+  filename: string;
+  file_size: number;
+  checksum: string | null;
+  bucket: string;
+  cloud_path: string;
+  sample_id: string | null;
+  slide_id: string | null;
+  grid_position: string | null;
+  depth_level: number | null;
+  media_number: number | null;
+  metadata_json: string | null;
+  status: 'pending' | 'uploading' | 'uploaded' | 'linking' | 'synced' | 'failed';
+  retry_count: number;
+  last_error: string | null;
+  last_attempt_at: string | null;
+  next_attempt_at: string | null;
+  cloud_media_id: string | null;
   created_at: string;
   updated_at: string;
 }

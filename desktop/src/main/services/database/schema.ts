@@ -92,6 +92,12 @@ export function applySchema(db: Database.Database): void {
       depthLevel INTEGER NOT NULL,
       mediaNumber INTEGER NOT NULL,
       organisms TEXT,
+      cloud_bucket TEXT,
+      cloud_path TEXT,
+      cloud_media_id TEXT,
+      upload_status TEXT DEFAULT 'local',
+      upload_error TEXT,
+      uploaded_at TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
       FOREIGN KEY (sampleId) REFERENCES samples (id) ON DELETE CASCADE,
@@ -117,6 +123,9 @@ export function applySchema(db: Database.Database): void {
       name TEXT NOT NULL,
       confidence REAL,
       tags TEXT,
+      sync_status TEXT NOT NULL DEFAULT 'local',
+      sync_error TEXT,
+      synced_at TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
       FOREIGN KEY (media_id) REFERENCES media_files (id) ON DELETE CASCADE
@@ -221,6 +230,8 @@ export function applySchema(db: Database.Database): void {
       retry_count INTEGER NOT NULL DEFAULT 0,
       last_error TEXT,
       last_attempt_at TEXT,
+      next_attempt_at TEXT,
+      cloud_media_id TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );

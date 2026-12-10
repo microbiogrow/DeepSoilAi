@@ -95,4 +95,38 @@ export function runMigrations(db: Database.Database): void {
   if (hasColumn(db, 'media_files', 'id') && !hasColumn(db, 'media_files', 'organisms')) {
     db.exec('ALTER TABLE media_files ADD COLUMN organisms TEXT');
   }
+
+  // --- Media files: cloud upload state ---
+  ensureColumn(db, 'media_files', 'cloud_bucket', 'ALTER TABLE media_files ADD COLUMN cloud_bucket TEXT');
+  ensureColumn(db, 'media_files', 'cloud_path', 'ALTER TABLE media_files ADD COLUMN cloud_path TEXT');
+  ensureColumn(db, 'media_files', 'cloud_media_id', 'ALTER TABLE media_files ADD COLUMN cloud_media_id TEXT');
+  ensureColumn(db, 'media_files', 'upload_status', "ALTER TABLE media_files ADD COLUMN upload_status TEXT DEFAULT 'local'");
+  ensureColumn(db, 'media_files', 'upload_error', 'ALTER TABLE media_files ADD COLUMN upload_error TEXT');
+  ensureColumn(db, 'media_files', 'uploaded_at', 'ALTER TABLE media_files ADD COLUMN uploaded_at TEXT');
+
+  // --- Organism annotations: cloud label sync state ---
+  ensureColumn(
+    db,
+    'organism_annotations',
+    'sync_status',
+    "ALTER TABLE organism_annotations ADD COLUMN sync_status TEXT NOT NULL DEFAULT 'local'",
+  );
+  ensureColumn(db, 'organism_annotations', 'sync_error', 'ALTER TABLE organism_annotations ADD COLUMN sync_error TEXT');
+  ensureColumn(db, 'organism_annotations', 'synced_at', 'ALTER TABLE organism_annotations ADD COLUMN synced_at TEXT');
+
+  // --- Media upload outbox: retry scheduling + linked cloud id ---
+  ensureColumn(db, 'media_upload_outbox', 'next_attempt_at', 'ALTER TABLE media_upload_outbox ADD COLUMN next_attempt_at TEXT');
+  ensureColumn(db, 'media_upload_outbox', 'cloud_media_id', 'ALTER TABLE media_upload_outbox ADD COLUMN cloud_media_id TEXT');
+
+  // Keep one outbox row per media file before enforcing uniqueness.
+  db.exec(`
+    DELETE FROM media_upload_outbox
+    WHERE id NOT IN (
+      SELECT MIN(id) FROM media_upload_outbox GROUP BY media_file_id
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_media_upload_outbox_media
+      ON media_upload_outbox (media_file_id);
+    CREATE INDEX IF NOT EXISTS idx_org_annotations_sync
+      ON organism_annotations (sync_status);
+  `);
 }

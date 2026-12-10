@@ -72,6 +72,25 @@ export async function resolveApiKeyIdentity(): Promise<ApiKeyIdentity | null> {
       const r = await api.apiFetch?.('/api/keys/whoami', { method: 'GET' });
       if (!r?.ok) {
         console.warn('[ApiKeyIdentity] whoami failed:', r?.status, r?.body);
+        // The main process resolves identity independently and persists it.
+        // If the renderer proxy failed (stale JWT, race, transient), use that.
+        try {
+          const main = await api.getApiKeyIdentity?.();
+          const id = main?.identity;
+          if (id?.userId) {
+            const identity: ApiKeyIdentity = {
+              userId: id.userId,
+              email: id.email ?? null,
+              planId: id.planId || 'free',
+              role: id.role || 'user',
+              labs: Array.isArray(id.labs) ? id.labs : [],
+              resolvedAt: new Date().toISOString(),
+            };
+            cachedIdentity = identity;
+            saveCachedIdentity(identity);
+            return identity;
+          }
+        } catch { /* best-effort */ }
         return null;
       }
       const body = r.body;

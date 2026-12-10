@@ -45,6 +45,47 @@ export class MediaRepository {
     ).all(limit) as MediaFile[];
   }
 
+  /**
+   * Persist cloud upload/link state on a local media row. Only known columns
+   * are writable; unknown keys are ignored.
+   */
+  updateCloudState(
+    id: string,
+    patch: {
+      cloud_bucket?: string | null;
+      cloud_path?: string | null;
+      cloud_media_id?: string | null;
+      upload_status?: string | null;
+      upload_error?: string | null;
+      uploaded_at?: string | null;
+    },
+  ): void {
+    const allowed = [
+      'cloud_bucket',
+      'cloud_path',
+      'cloud_media_id',
+      'upload_status',
+      'upload_error',
+      'uploaded_at',
+    ] as const;
+
+    const sets: string[] = [];
+    const values: unknown[] = [];
+    for (const key of allowed) {
+      if (patch[key] !== undefined) {
+        sets.push(`${key} = ?`);
+        values.push(patch[key]);
+      }
+    }
+    if (sets.length === 0) return;
+
+    sets.push('updated_at = ?');
+    values.push(nowISO());
+    values.push(id);
+
+    this.db.prepare(`UPDATE media_files SET ${sets.join(', ')} WHERE id = ?`).run(...values);
+  }
+
   deleteById(id: string): boolean {
     const result = this.db.prepare('DELETE FROM media_files WHERE id = ?').run(id);
     return result.changes > 0;

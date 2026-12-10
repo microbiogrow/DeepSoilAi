@@ -48,7 +48,7 @@ interface ElectronAPIBridge {
   
   // Camera operations
   getAvailableCameras: () => Promise<any[]>;
-  getCameraDiagnostics: () => Promise<Array<{ name: string; loaded: boolean; deviceCount: number; error?: string }>>;
+  getCameraDiagnostics: () => Promise<any>;
   getUSBDeviceInventory: () => Promise<{ devices: any[]; timestamp: number; platform: string }>;
   connectCamera: (cameraId: string) => Promise<void>;
   disconnectCamera: () => Promise<void>;
@@ -86,6 +86,11 @@ interface ElectronAPIBridge {
   // Metadata services
   createOrganismAnnotation: (annotation: any) => Promise<any>;
   getOrganismsForMedia: (mediaId: string) => Promise<any[]>;
+  saveOrganismAnnotations: (mediaId: string, items: any[]) => Promise<any>;
+  syncMediaLabels: (mediaId: string) => Promise<any>;
+  syncPendingLabels: (limit?: number) => Promise<any>;
+  retryMediaUpload: (mediaId: string) => Promise<any>;
+  getMediaUploadState: (mediaId: string) => Promise<any>;
   upsertMicroscopeSettings: (settings: any) => Promise<any>;
   getMicroscopeSettingsForMedia: (mediaId: string) => Promise<any | null>;
   upsertSlideDefaults: (slideId: string, settings: any) => Promise<any>;

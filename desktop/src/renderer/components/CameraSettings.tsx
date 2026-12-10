@@ -35,9 +35,7 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
   const [isConnected, setIsConnected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [diagnostics, setDiagnostics] = useState<Array<{
-    name: string; loaded: boolean; deviceCount: number; error?: string; usbDevicesMatched?: number;
-  }> | null>(null);
+  const [diagnostics, setDiagnostics] = useState<any>(null);
   const [showDiagnostics, setShowDiagnostics] = useState(false);
   // USB device inventory — shows what's physically plugged in regardless of SDK support
   const [usbInventory, setUsbInventory] = useState<Array<{
@@ -241,7 +239,7 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
                 >
                   Refresh
                 </button>
-                {diagnostics && diagnostics.length > 0 && (
+                {diagnostics && (Array.isArray(diagnostics) ? diagnostics.length : (diagnostics.drivers?.length || 0)) > 0 && (
                   <div className="mt-4">
                     <button
                       onClick={() => setShowDiagnostics(!showDiagnostics)}
@@ -251,7 +249,7 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
                     </button>
                     {showDiagnostics && (
                       <div className="mt-2 text-left bg-gray-50 rounded border border-gray-200 p-3 text-xs font-mono space-y-1.5">
-                        {diagnostics.map((d, i) => (
+                        {(Array.isArray(diagnostics) ? diagnostics : diagnostics.drivers || []).map((d: any, i: number) => (
                           <div key={i} className="flex justify-between">
                             <span>{d.name}</span>
                             <span className={d.error ? 'text-amber-600' : 'text-green-600'}>
@@ -259,8 +257,23 @@ const CameraSettingsComponent: React.FC<CameraSettingsProps> = ({ onCameraChange
                             </span>
                           </div>
                         ))}
+                        {!Array.isArray(diagnostics) && diagnostics.encoder && (
+                          <div className="flex justify-between pt-1 border-t border-gray-200">
+                            <span>Preview encoder</span>
+                            <span className={diagnostics.encoder.mode === 'sharp' ? 'text-green-600' : 'text-amber-600'}>
+                              {diagnostics.encoder.mode === 'sharp'
+                                ? 'sharp (JPEG)'
+                                : `raw fallback ${diagnostics.encoder.fallbackMaxWidth}px @ ${diagnostics.encoder.fallbackMaxFps}fps`}
+                            </span>
+                          </div>
+                        )}
+                        {!Array.isArray(diagnostics) && diagnostics.preview && (
+                          <div className="text-gray-500">
+                            frames: {diagnostics.preview.framesEncoded} encoded / {diagnostics.preview.framesDropped} dropped
+                          </div>
+                        )}
                         <div className="pt-1 mt-1 border-t border-gray-200 text-gray-400">
-                          Check DevTools console for detailed logs.
+                          Camera log: ~/Library/Application Support/deepsoilai-desktop/camera.log
                         </div>
                       </div>
                     )}

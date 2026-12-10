@@ -288,7 +288,7 @@ const SlideExplorer: React.FC<SlideExplorerProps> = ({ isOpen, onClose, sampleId
               {selectedMediaId ? (
                 <div className="grid grid-cols-1 gap-3">
                   <div className="border rounded-xl p-3 transition-all" style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.secondary }}>
-                    <OrganismAnnotationsPanel value={[]} onChange={() => {}} mediaId={selectedMediaId} compact={leftWidth < 360} />
+                    <OrganismAnnotationsPanel mediaId={selectedMediaId} compact={leftWidth < 360} />
                   </div>
                   <div className="border rounded-xl p-3 transition-all" style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.secondary }}>
                     <MicroscopeSettingsPanel value={undefined} onChange={() => {}} mediaId={selectedMediaId} slideId={slideId} compact={leftWidth < 360} />

@@ -67,6 +67,25 @@ const ApiKeySetup: React.FC = () => {
         await anyWindow?.electronAPI?.storeApiKey?.(key);
       } catch { /* best-effort */ }
 
+      // Main resolves identity before returning; prefer that over a second call.
+      if (r?.identity?.userId) {
+        const mainIdentity: ApiKeyIdentity = {
+          userId: r.identity.userId,
+          email: r.identity.email ?? null,
+          planId: r.identity.planId || 'free',
+          role: r.identity.role || 'user',
+          labs: Array.isArray(r.identity.labs) ? r.identity.labs : [],
+          resolvedAt: new Date().toISOString(),
+        };
+        setIdentity(mainIdentity);
+        setStatus(`Connected as ${mainIdentity.email || 'lab owner'}. Redirecting...`);
+        try { window.localStorage.removeItem('authToken'); } catch {}
+        try { window.localStorage.removeItem('apiKeyOnlyMode'); } catch {}
+        const from = (location.state as any)?.from?.pathname || '/';
+        setTimeout(() => navigate(from, { replace: true }), 800);
+        return;
+      }
+
       // Resolve identity
       setStatus('Resolving identity...');
       const id = await resolveApiKeyIdentity();

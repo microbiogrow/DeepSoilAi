@@ -5,7 +5,6 @@
  * detection, connection, preview, capture, exposure, and streaming.
  */
 import { ipcMain } from 'electron';
-import { cameraDriverManager } from '../services/camera/CameraDriverManager.js';
 
 export interface CameraIpcContext {
   cameraService: any;
@@ -20,7 +19,7 @@ export function registerCameraIpcHandlers(ctx: CameraIpcContext): void {
 
   // Camera detection
   ipcMain.handle('camera:get-available', () => cameraService.getAvailableCameras());
-  ipcMain.handle('camera:get-diagnostics', () => cameraDriverManager.getDiagnostics());
+  ipcMain.handle('camera:get-diagnostics', () => cameraService.getDiagnostics());
   ipcMain.handle('camera:get-usb-inventory', () => cameraService.getUSBDeviceInventory());
 
   // Camera connection and status

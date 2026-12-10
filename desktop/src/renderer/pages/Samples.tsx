@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSyncContext } from '../contexts/SyncContext';
 import { useWorkspace } from '../contexts/WorkspaceContext';
-import CreateSampleModal from '../components/CreateSampleModal';
 
 /**
  * Samples Management Page
@@ -123,11 +122,9 @@ const Samples: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedSample, setSelectedSample] = useState<Sample | null>(null);
-  const [showAddModal, setShowAddModal] = useState(false);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [slideStats, setSlideStats] = useState<Record<string, { count: number; lastUpdated: string | null }>>({});
   const [mediaStats, setMediaStats] = useState<Record<string, { images: number; videos: number; frames: number }>>({});
-  const [hoveredAddButton, setHoveredAddButton] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
 
   // Resolve authenticated user ID on mount
@@ -548,34 +545,17 @@ const Samples: React.FC = () => {
           <option value="synced">Synced</option>
           <option value="archived">Archived</option>
         </select>
-        <button
-          onClick={() => setShowAddModal(true)}
-          onMouseEnter={() => setHoveredAddButton(true)}
-          onMouseLeave={() => setHoveredAddButton(false)}
-          className="ml-4 px-6 py-3 rounded-lg transition-all flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-green-500/40"
+        <div
+          className="ml-4 px-3 py-2 text-xs rounded-lg border"
           style={{
-            background: hoveredAddButton ? 'linear-gradient(135deg, #7cff85 0%, #5df2ff 100%)' : theme.colors.surface.secondary,
-            color: hoveredAddButton ? '#0a0e14' : theme.colors.text.primary,
-            fontWeight: hoveredAddButton ? 600 : 400,
-            border: `1px solid ${hoveredAddButton ? 'transparent' : theme.colors.border.primary}`,
-            boxShadow: hoveredAddButton ? '0 0 20px rgba(124, 255, 133, 0.3)' : 'none'
+            color: theme.colors.text.secondary,
+            borderColor: theme.colors.border.primary,
+            backgroundColor: theme.colors.surface.secondary,
           }}
+          title="Sample creation lives in the web app so GPS, collector, custody, and lab assignment are captured once."
         >
-          <svg 
-            width="20" 
-            height="20" 
-            viewBox="0 0 24 24" 
-            fill="none" 
-            stroke="currentColor" 
-            strokeWidth="2" 
-            strokeLinecap="round" 
-            strokeLinejoin="round"
-          >
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          <span>Add Sample</span>
-        </button>
+          Samples are created in the web app and sync here automatically.
+        </div>
       </div>
 
       {/* Samples List */}
@@ -595,12 +575,17 @@ const Samples: React.FC = () => {
               {searchTerm ? 'No samples match your search' : 'No samples yet'}
             </p>
             {!searchTerm && (
-              <button
-                onClick={() => setShowAddModal(true)}
-                className="text-blue-600 hover:text-blue-800"
-              >
-                Add your first sample
-              </button>
+              <div className="space-y-2">
+                <p className="text-sm text-gray-500">
+                  Create the sample in the web app. It will appear here after sync.
+                </p>
+                <button
+                  onClick={() => void syncActions.syncNow?.()}
+                  className="text-blue-600 hover:text-blue-800 text-sm"
+                >
+                  Sync now
+                </button>
+              </div>
             )}
           </div>
         ) : (
@@ -719,16 +704,6 @@ const Samples: React.FC = () => {
           </div>
         )}
       </div>
-
-      <CreateSampleModal 
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        onSampleCreated={(createdSample) => {
-          setSamples(prev => [createdSample, ...prev]);
-          // Ensure list reflects DB by reloading
-          loadSamples();
-        }}
-      />
 
       
     </div>

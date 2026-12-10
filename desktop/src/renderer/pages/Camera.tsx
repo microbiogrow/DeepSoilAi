@@ -5,7 +5,6 @@ import { isValidGridPosition, getAllGridPositions, navigateGridPosition } from '
 import EnhancedGridModal from '../components/EnhancedGridModal';
 import LiveCameraControls from '../components/LiveCameraControls';
 import SelectionModal from '../components/SelectionModal';
-import CreateSampleModal from '../components/CreateSampleModal';
 import CameraHealthMonitor from '../components/CameraHealthMonitor';
 import { useCameraHeartbeat } from '../hooks/useCameraHeartbeat';
 import { useSlideSettings } from '../hooks/useSlideSettings';

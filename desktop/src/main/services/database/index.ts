@@ -12,8 +12,10 @@ import { SamplesRepository } from './samples.repository';
 import { SlidesRepository } from './slides.repository';
 import { FramesRepository } from './frames.repository';
 import { MediaRepository } from './media.repository';
+import { MediaUploadRepository } from './media-upload.repository';
 import { AnalysisRepository } from './analysis.repository';
 import { AnnotationsRepository } from './annotations.repository';
+import type { AnnotationWriteInput } from './annotations.repository';
 import { MicroscopeSettingsRepository } from './microscope-settings.repo';
 import { SlideDefaultsRepository } from './slide-defaults.repo';
 import { EquipmentRepository } from './equipment.repository';
@@ -24,7 +26,7 @@ import { MetricsRepository } from './sync/metrics.repository';
 import { AlignmentRepository } from './alignment.repository';
 import { generateFileName } from './utils';
 
-import type { Sample, Slide, Frame, MediaFile, Analysis, OrganismAnnotation, MicroscopeSettings, SlideDefaults } from './types';
+import type { Sample, Slide, Frame, MediaFile, Analysis, OrganismAnnotation, MicroscopeSettings, SlideDefaults, MediaUploadOutboxEntry } from './types';
 
 export class DatabaseService {
   private db!: Database.Database;
@@ -34,6 +36,7 @@ export class DatabaseService {
   private slidesRepo!: SlidesRepository;
   private framesRepo!: FramesRepository;
   private mediaRepo!: MediaRepository;
+  private mediaUploadRepo!: MediaUploadRepository;
   private analysisRepo!: AnalysisRepository;
   private annotationsRepo!: AnnotationsRepository;
   private microscopeSettingsRepo!: MicroscopeSettingsRepository;
@@ -57,6 +60,7 @@ export class DatabaseService {
     this.slidesRepo = new SlidesRepository(this.db);
     this.framesRepo = new FramesRepository(this.db);
     this.mediaRepo = new MediaRepository(this.db);
+    this.mediaUploadRepo = new MediaUploadRepository(this.db);
     this.analysisRepo = new AnalysisRepository(this.db);
     this.annotationsRepo = new AnnotationsRepository(this.db);
     this.microscopeSettingsRepo = new MicroscopeSettingsRepository(this.db);
@@ -191,6 +195,69 @@ export class DatabaseService {
     return Promise.resolve(this.mediaRepo.deleteByFilePath(filePath));
   }
 
+  async updateMediaCloudState(
+    id: string,
+    patch: {
+      cloud_bucket?: string | null;
+      cloud_path?: string | null;
+      cloud_media_id?: string | null;
+      upload_status?: string | null;
+      upload_error?: string | null;
+      uploaded_at?: string | null;
+    },
+  ): Promise<void> {
+    this.mediaRepo.updateCloudState(id, patch);
+  }
+
+  // ─── Media upload outbox ────────────────────────────
+
+  async enqueueMediaUpload(input: {
+    media_file_id: string;
+    local_file_path: string;
+    filename: string;
+    file_size: number;
+    bucket: string;
+    cloud_path: string;
+    sample_id?: string | null;
+    slide_id?: string | null;
+    grid_position?: string | null;
+    depth_level?: number | null;
+    media_number?: number | null;
+    metadata_json?: string | null;
+    checksum?: string | null;
+  }): Promise<MediaUploadOutboxEntry> {
+    return Promise.resolve(this.mediaUploadRepo.enqueue(input));
+  }
+
+  async getMediaUploadOutbox(mediaFileId: string): Promise<MediaUploadOutboxEntry | null> {
+    return Promise.resolve(this.mediaUploadRepo.getByMediaFileId(mediaFileId) || null);
+  }
+
+  async listMediaUploadOutbox(status?: string, limit = 200): Promise<MediaUploadOutboxEntry[]> {
+    return Promise.resolve(this.mediaUploadRepo.list(status, limit));
+  }
+
+  async claimMediaUploadBatch(limit: number, maxRetries: number): Promise<MediaUploadOutboxEntry[]> {
+    return Promise.resolve(this.mediaUploadRepo.claimBatch(limit, maxRetries));
+  }
+
+  async markMediaUploadSynced(id: number, cloudMediaId: string | null): Promise<void> {
+    this.mediaUploadRepo.markSynced(id, cloudMediaId);
+  }
+
+  async markMediaUploadFailure(
+    id: number,
+    error: string,
+    maxRetries: number,
+    nextAttemptAt: string,
+  ): Promise<void> {
+    this.mediaUploadRepo.markFailure(id, error, maxRetries, nextAttemptAt);
+  }
+
+  async resetMediaUpload(id: number): Promise<void> {
+    this.mediaUploadRepo.reset(id);
+  }
+
   // ─── Analysis ───────────────────────────────────────
 
   async createAnalysis(data: Analysis): Promise<Analysis> {
@@ -207,11 +274,31 @@ export class DatabaseService {
     id?: string; media_id: string; taxon_id: string; name: string;
     confidence?: number; tags?: string[];
   }): Promise<OrganismAnnotation> {
-    return Promise.resolve(this.annotationsRepo.create(data));
+    return Promise.resolve(this.annotationsRepo.upsert(data));
+  }
+
+  async replaceOrganismAnnotations(mediaId: string, items: AnnotationWriteInput[]): Promise<OrganismAnnotation[]> {
+    return Promise.resolve(this.annotationsRepo.replaceForMedia(mediaId, items));
   }
 
   async getOrganismsForMedia(mediaId: string): Promise<OrganismAnnotation[]> {
     return Promise.resolve(this.annotationsRepo.getByMediaId(mediaId));
+  }
+
+  async getMediaIdsPendingLabelSync(limit = 25): Promise<string[]> {
+    return Promise.resolve(this.annotationsRepo.getMediaIdsPendingCloudSync(limit));
+  }
+
+  async markAnnotationsSynced(mediaId: string): Promise<void> {
+    this.annotationsRepo.markSyncedForMedia(mediaId);
+  }
+
+  async markAnnotationSyncError(mediaId: string, error: string): Promise<void> {
+    this.annotationsRepo.markSyncErrorForMedia(mediaId, error);
+  }
+
+  async resetAnnotationSync(mediaId: string): Promise<void> {
+    this.annotationsRepo.resetSyncForMedia(mediaId);
   }
 
   // ─── Microscope Settings ────────────────────────────

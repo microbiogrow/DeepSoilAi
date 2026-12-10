@@ -467,11 +467,7 @@ const EnhancedGridModal: React.FC<EnhancedGridModalProps> = ({
                       {expandedCards[mediaItem.id] && (
                         <div className="mt-3 p-3 border rounded" style={{ borderColor: theme.colors.border.primary }}>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <OrganismAnnotationsPanel
-                              value={[]}
-                              onChange={() => {}}
-                              mediaId={mediaItem.id}
-                            />
+                            <OrganismAnnotationsPanel mediaId={mediaItem.id} />
                             <MicroscopeSettingsPanel
                               value={undefined}
                               onChange={() => {}}

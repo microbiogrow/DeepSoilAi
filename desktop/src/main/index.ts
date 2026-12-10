@@ -29,12 +29,18 @@ import {
 import { getDeviceFingerprint } from './device-fingerprint.js';
 import {
   setCloudAuthState,
-  detectMimeType,
   buildCloudMediaPath,
-  performCloudUpload,
-  performCloudDownload,
-  linkUploadedMedia,
 } from './cloud-upload.js';
+import {
+  enqueueMediaUpload,
+  drainMediaUploadOutbox,
+  retryMediaUpload,
+} from './services/media-upload-queue.js';
+import {
+  saveAnnotationsForMedia,
+  drainAnnotationLabelSync,
+  syncLabelsForMedia,
+} from './services/label-sync.js';
 import { SampleCloudClient, setSampleCloudAuthState } from './sample-cloud-client.js';
 import { setupContentSecurityPolicy } from './csp.js';
 import { setupSecurity } from './security.js';
@@ -52,6 +58,43 @@ const googleApiKey = resolveGoogleApiKey();
 if (googleApiKey) {
   process.env.GOOGLE_API_KEY = googleApiKey;
   console.log('[main] GOOGLE_API_KEY set for renderer geolocation');
+}
+
+/**
+ * Report the current upload/link state for one media file to every renderer.
+ * Reads from the durable outbox so retries and background drains report the
+ * same shape as the original capture.
+ */
+async function broadcastMediaCloudStatus(mediaFileId: string): Promise<void> {
+  let outbox: any = null;
+  let media: any = null;
+  try {
+    outbox = await databaseService.getMediaUploadOutbox(mediaFileId);
+  } catch { /* best-effort */ }
+  try {
+    media = await databaseService.getMediaFile(mediaFileId);
+  } catch { /* best-effort */ }
+
+  const ok = outbox?.status === 'synced';
+  const cloudPath = outbox?.cloud_path || media?.cloud_path || null;
+  const error = ok ? null : outbox?.last_error || media?.upload_error || null;
+
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (win.isDestroyed() || win.webContents.isDestroyed()) continue;
+    win.webContents.send('media:upload-status', {
+      id: mediaFileId,
+      ok,
+      path: cloudPath,
+      error,
+    });
+    win.webContents.send('media:link-status', {
+      id: mediaFileId,
+      ok,
+      path: cloudPath,
+      cloudMediaId: media?.cloud_media_id ?? null,
+      error,
+    });
+  }
 }
 
 // Register the custom media scheme before app readiness/privilege setup.
@@ -136,6 +179,8 @@ let cameraService: CameraUtilityBridge;
 let mainWindow: BrowserWindow | null = null;
 let autoUpdaterService: AutoUpdaterService | null = null;
 let outboxInterval: NodeJS.Timeout | null = null;
+let mediaDrainInterval: NodeJS.Timeout | null = null;
+let labelDrainInterval: NodeJS.Timeout | null = null;
 const API_BASE = resolveApiBase();
 let API_KEY: string | null = resolveApiKey();
 let ACTIVE_LAB_ID: string | null = null;
@@ -349,16 +394,9 @@ async function saveCapturedFrame(rawFrame: any, options?: any): Promise<any> {
   });
 
   let ownerUserId = resolveActiveUserId();
-  let farmKey: string | undefined;
   try {
     const sample = await databaseService.getSample(sampleId);
-    if (sample) {
-      if ((sample as any).user_id) ownerUserId = (sample as any).user_id;
-      if ((sample as any).farm_id) {
-        const conn = FarmConnections.getConnectionByOwner((sample as any).farm_id);
-        if (conn) farmKey = conn.apiKey;
-      }
-    }
+    if (sample && (sample as any).user_id) ownerUserId = (sample as any).user_id;
   } catch { /* best-effort */ }
 
   const bucket = resolveMediaBucket();
@@ -367,47 +405,19 @@ async function saveCapturedFrame(rawFrame: any, options?: any): Promise<any> {
     ownerUserId
   );
 
-  // Cloud upload + link run in the background: a capture must never block on
-  // the network. Progress is reported to the renderer through the existing
-  // media:upload-status / media:link-status events.
+  // Durable queue: the capture never blocks on the network. The drainer uploads
+  // and links, then writes cloud_media_id back onto the media row.
   void (async () => {
     try {
-      const upload = await performCloudUpload(bucket, cloudPath, fullPath, farmKey);
-      let linkOk = false;
-      let linkError: string | null = null;
-      if (upload.ok) {
-        const link = await linkUploadedMedia({
-          bucket,
-          path: upload.path || cloudPath,
-          mime: detectMimeType(fullPath),
-          size: stats.size,
-          metadata,
-          entityType: 'slide',
-          entityId: slideId,
-          sampleId,
-          slideId,
-          gridPosition,
-          depthLevel,
-          mediaNumber: resolvedMediaNumber,
-          farmKey,
-        });
-        linkOk = link.ok;
-        linkError = link.error || null;
-      }
-      if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
-        mainWindow.webContents.send('media:upload-status', {
-          id: mediaFile.id,
-          ok: upload.ok,
-          path: cloudPath,
-          error: upload.error || linkError || null,
-        });
-        mainWindow.webContents.send('media:link-status', {
-          id: mediaFile.id,
-          ok: linkOk,
-          path: upload.path || cloudPath,
-          error: linkError,
-        });
-      }
+      await enqueueMediaUpload(databaseService, mediaFile, { bucket, cloudPath, metadata });
+      await drainMediaUploadOutbox(databaseService, {
+        limit: 3,
+        onLinked: (id) => {
+          void broadcastMediaCloudStatus(id);
+          void drainAnnotationLabelSync(databaseService);
+        },
+      });
+      await broadcastMediaCloudStatus(mediaFile.id);
     } catch (err) {
       console.warn('[capture] background upload failed:', (err as Error).message);
     }
@@ -814,6 +824,14 @@ function initializeApp(): void {
       if (outboxInterval) {
         clearInterval(outboxInterval);
         outboxInterval = null;
+      }
+      if (mediaDrainInterval) {
+        clearInterval(mediaDrainInterval);
+        mediaDrainInterval = null;
+      }
+      if (labelDrainInterval) {
+        clearInterval(labelDrainInterval);
+        labelDrainInterval = null;
       }
       autoUpdaterService?.destroy();
       autoUpdaterService = null;
@@ -1303,52 +1321,43 @@ function setupIpcHandlers(): void {
       // Use the sample's owner (user_id) for the cloud path, not the lab operator.
       // This ensures media routes to the correct S3 prefix: users/<sampleOwner>/...
       let ownerUserId = resolveActiveUserId(); // fallback: lab owner
-      let farmKey: string | undefined;
       try {
         const sample = await databaseService.getSample(created.sampleId);
-        if (sample) {
-          // Use the sample's user_id (farmer's UUID for farmer samples)
-          if ((sample as any).user_id) ownerUserId = (sample as any).user_id;
-          if ((sample as any).farm_id) {
-            const conn = FarmConnections.getConnectionByOwner((sample as any).farm_id);
-            if (conn) farmKey = conn.apiKey;
-          }
-        }
+        if (sample && (sample as any).user_id) ownerUserId = (sample as any).user_id;
       } catch { /* best-effort */ }
-      const cloudPath = buildCloudMediaPath({ filename: created.filename, sampleId: created.sampleId, slideId: created.slideId, gridPosition: created.gridPosition, depthLevel: created.depthLevel }, ownerUserId);
-      // Automatic background upload to cloud
-      try {
-        const destPath = cloudPath;
-        const res = await performCloudUpload(bucket, destPath, created.filePath, farmKey);
-        const windows = BrowserWindow.getAllWindows();
-        windows.forEach(win => {
-          win.webContents.send('media:upload-status', { id: created.id, ok: res.ok, path: res.path || destPath, error: res.error || null });
-        });
 
-        if (res.ok) {
-          const link = await linkUploadedMedia({
+      const cloudPath = buildCloudMediaPath(
+        {
+          filename: created.filename,
+          sampleId: created.sampleId,
+          slideId: created.slideId,
+          gridPosition: created.gridPosition,
+          depthLevel: created.depthLevel,
+        },
+        ownerUserId,
+      );
+
+      // Queue durably and drain in the background; never block the IPC caller.
+      void (async () => {
+        try {
+          await enqueueMediaUpload(databaseService, created, {
             bucket,
-            path: res.path || destPath,
-            mime: created.fileType,
-            size: created.fileSize,
+            cloudPath,
             metadata: created.metadata,
-            entityType: 'slide',
-            entityId: created.slideId,
-            sampleId: created.sampleId,
-            slideId: created.slideId,
-            gridPosition: created.gridPosition,
-            depthLevel: created.depthLevel,
-            mediaNumber: created.mediaNumber,
-            farmKey,
           });
-          const windows2 = BrowserWindow.getAllWindows();
-          windows2.forEach(win => {
-            win.webContents.send('media:link-status', { id: created.id, ok: link.ok, path: res.path || destPath, error: link.error || null });
+          await drainMediaUploadOutbox(databaseService, {
+            limit: 3,
+            onLinked: (id) => {
+              void broadcastMediaCloudStatus(id);
+              void drainAnnotationLabelSync(databaseService);
+            },
           });
+          await broadcastMediaCloudStatus(created.id);
+        } catch (uplErr) {
+          console.warn('⚠️ Auto upload scheduling failed:', uplErr);
         }
-      } catch (uplErr) {
-        console.warn('⚠️ Auto upload scheduling failed:', uplErr);
-      }
+      })();
+
       return created;
     } catch (error) {
       console.error('Error creating media file:', error);
@@ -1412,6 +1421,52 @@ function setupIpcHandlers(): void {
       console.error('Error getting organisms for media:', error);
       throw error;
     }
+  });
+
+  ipcMain.handle(
+    'database:save-organism-annotations',
+    async (_event, mediaId: string, items: any[]) => {
+      try {
+        return await saveAnnotationsForMedia(databaseService, mediaId, items || []);
+      } catch (error) {
+        console.error('Error saving organism annotations:', error);
+        throw error;
+      }
+    },
+  );
+
+  ipcMain.handle('labels:sync-media', async (_event, mediaId: string) => {
+    try {
+      return await syncLabelsForMedia(databaseService, mediaId);
+    } catch (error) {
+      return { ok: false, count: 0, error: (error as Error).message };
+    }
+  });
+
+  ipcMain.handle('labels:sync-pending', async (_event, limit?: number) => {
+    try {
+      return await drainAnnotationLabelSync(databaseService, limit || 10);
+    } catch (error) {
+      return { attempted: 0, synced: 0, failed: 0, queued: 0, error: (error as Error).message };
+    }
+  });
+
+  ipcMain.handle('cloud:retry-media-upload', async (_event, mediaId: string) => {
+    try {
+      const result = await retryMediaUpload(databaseService, mediaId);
+      await broadcastMediaCloudStatus(mediaId);
+      return result;
+    } catch (error) {
+      return { claimed: 0, synced: 0, failed: 1, error: (error as Error).message };
+    }
+  });
+
+  ipcMain.handle('cloud:get-media-upload-state', async (_event, mediaId: string) => {
+    const [outbox, media] = await Promise.all([
+      databaseService.getMediaUploadOutbox(mediaId).catch(() => null),
+      databaseService.getMediaFile(mediaId).catch(() => null),
+    ]);
+    return { outbox, media };
   });
 
   // Microscope settings IPC
@@ -1943,6 +1998,28 @@ function setupIpcHandlers(): void {
     void runOutboxExclusive();
   }, 5000);
 
+  // ── Durable media upload + label sync workers ────────────────
+  const runMediaDrain = () => {
+    void drainMediaUploadOutbox(databaseService, {
+      limit: 3,
+      onLinked: (id) => {
+        void broadcastMediaCloudStatus(id);
+        void drainAnnotationLabelSync(databaseService);
+      },
+    }).catch((err) => console.warn('[media-upload] drain failed:', err));
+  };
+
+  mediaDrainInterval = setInterval(runMediaDrain, 30_000);
+  labelDrainInterval = setInterval(() => {
+    void drainAnnotationLabelSync(databaseService).catch(() => {});
+  }, 30_000);
+
+  // Kick both queues shortly after startup/reconnect.
+  setTimeout(() => {
+    runMediaDrain();
+    void drainAnnotationLabelSync(databaseService).catch(() => {});
+  }, 5_000);
+
   // ── API Key identity resolution IPC (replaces auth:set-token) ──
   // ── Auth & Identity ──────────────────────────────────────────
   ipcMain.handle('api:get-identity', async () => {
@@ -2260,12 +2337,21 @@ function setupIpcHandlers(): void {
   // ── API Proxy ────────────────────────────────────────────────
   ipcMain.handle('api:health', async () => {
     try {
-      const endpoints = [buildApiUrl('/health'), buildApiUrl('/api/health')];
+      // /api/analysis/health is public and reports model-server reachability.
+      // Fall back to /health with API-key auth (that route is protected).
+      const headers: Record<string, string> = API_KEY
+        ? { 'X-API-Key': API_KEY, Authorization: `ApiKey ${API_KEY}` }
+        : {};
+      const endpoints = [
+        buildApiUrl('/api/analysis/health'),
+        buildApiUrl('/health'),
+      ];
       for (const url of endpoints) {
         try {
-          const resp = await fetch(url, { method: 'GET' });
+          const resp = await fetch(url, { method: 'GET', headers });
           const bodyText = await resp.text();
-          // Treat any HTTP response as reachable; ok only for 2xx
+          // 401/403 on a protected probe is still "reachable"; auth is checked
+          // separately by whoami/sync. Do not paint the nav as auth-error here.
           return { ok: resp.status >= 200 && resp.status < 300, status: resp.status, url, body: bodyText };
         } catch (e) {
           // try next endpoint
@@ -2295,9 +2381,12 @@ function setupIpcHandlers(): void {
       updateApiKey(API_KEY);
       refreshCloudSyncAuthState();
       broadcastApiKeyState('applied');
-      // Resolve identity in background — populates API_KEY_IDENTITY for sync
-      resolveMainIdentity().catch(err => console.warn('[main] background identity resolution failed:', err));
-      return { ok: true };
+      // Resolve before returning so the renderer can immediately use the
+      // identity (and fall back to it if its own whoami proxy races).
+      await resolveMainIdentity().catch(err =>
+        console.warn('[main] identity resolution failed:', err)
+      );
+      return { ok: true, identity: API_KEY_IDENTITY };
     } catch (error) {
       return { ok: false, error: (error as Error).message };
     }
@@ -2336,7 +2425,11 @@ function setupIpcHandlers(): void {
       try {
         const u = new URL(url);
         const p = u.pathname || '';
-        preferApiKeyForRoute = /\/storage\//.test(p) || /\/media\/link$/.test(p) || /\/monitor\//.test(p);
+        preferApiKeyForRoute =
+          /\/storage\//.test(p) ||
+          /\/media\/link$/.test(p) ||
+          /\/monitor\//.test(p) ||
+          /\/keys\/whoami$/.test(p);
         isSyncRoute = /\/sync\//.test(p);
       } catch {}
 

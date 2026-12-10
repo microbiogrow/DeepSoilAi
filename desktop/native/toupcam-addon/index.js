@@ -30,8 +30,11 @@ class ToupCamCamera {
      * @param {string} [camId] Optional enumerated camera ID
      * @returns {Promise<Object>} Camera information (width, height, etc.)
      */
-    async open(camId) {
+  async open(camId) {
         try {
+            if (this.isOpen && this.cameraInfo) {
+                return this.cameraInfo;
+            }
             console.log('🔍 Opening ToupCam camera...');
             const openResult = toupcam.openCamera(camId);
             if (!openResult || openResult.success === false) {
@@ -66,6 +69,10 @@ class ToupCamCamera {
 
         if (typeof callback !== 'function') {
             throw new Error('Callback function is required');
+        }
+
+        if (this.isStreaming) {
+            return true;
         }
 
         try {

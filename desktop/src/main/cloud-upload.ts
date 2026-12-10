@@ -23,6 +23,24 @@ export function setCloudAuthState(key: string | null, token: string | null): voi
   authToken = token;
 }
 
+/**
+ * Build auth headers for API calls. A farm-scoped key wins over the signed-in
+ * user's key/token so media routes to the correct tenant.
+ */
+export function buildCloudAuthHeaders(farmKey?: string): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (farmKey) {
+    headers['X-API-Key'] = farmKey;
+    headers['Authorization'] = `ApiKey ${farmKey}`;
+  } else if (apiKey) {
+    headers['X-API-Key'] = apiKey;
+    headers['Authorization'] = `ApiKey ${apiKey}`;
+  } else if (authToken) {
+    headers['Authorization'] = `Bearer ${authToken}`;
+  }
+  return headers;
+}
+
 // ── Upload helpers ───────────────────────────────────────────────────────
 
 /**
@@ -103,17 +121,7 @@ export async function performCloudUpload(
     const fileStat = await fs.promises.stat(filePath);
     const expectedSizeBytes = Math.max(0, Number(fileStat.size || 0));
     const base = resolveApiV1Base();
-    const authHeaders: Record<string, string> = {};
-    // Prefer farm-specific API key for media uploads
-    if (farmKey) {
-      authHeaders['X-API-Key'] = farmKey;
-      authHeaders['Authorization'] = `ApiKey ${farmKey}`;
-    } else if (apiKey) {
-      authHeaders['X-API-Key'] = apiKey;
-      authHeaders['Authorization'] = `ApiKey ${apiKey}`;
-    } else if (authToken) {
-      authHeaders['Authorization'] = `Bearer ${authToken}`;
-    }
+    const authHeaders = buildCloudAuthHeaders(farmKey);
     const presignedResp = await fetch(`${base}/storage/presigned-upload`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders },
@@ -213,19 +221,10 @@ export async function linkUploadedMedia(params: {
   depthLevel?: number | null;
   mediaNumber?: number | null;
   farmKey?: string;
-}): Promise<{ ok: boolean; error?: string }> {
+}): Promise<{ ok: boolean; mediaId?: string; frameId?: string | null; error?: string }> {
   try {
     const base = resolveApiV1Base();
-    const authHeaders: Record<string, string> = {};
-    if (params.farmKey) {
-      authHeaders['X-API-Key'] = params.farmKey;
-      authHeaders['Authorization'] = `ApiKey ${params.farmKey}`;
-    } else if (apiKey) {
-      authHeaders['X-API-Key'] = apiKey;
-      authHeaders['Authorization'] = `ApiKey ${apiKey}`;
-    } else if (authToken) {
-      authHeaders['Authorization'] = `Bearer ${authToken}`;
-    }
+    const authHeaders = buildCloudAuthHeaders(params.farmKey);
     const body = {
       bucket: params.bucket,
       path: params.path,
@@ -249,7 +248,10 @@ export async function linkUploadedMedia(params: {
       const t = await resp.text().catch(() => '');
       return { ok: false, error: `Link failed: ${resp.status} ${t}` };
     }
-    return { ok: true };
+    const json = (await resp.json().catch(() => null)) as
+      | { id?: string; frame_id?: string | null }
+      | null;
+    return { ok: true, mediaId: json?.id, frameId: json?.frame_id ?? null };
   } catch (err) {
     return { ok: false, error: (err as Error).message };
   }
@@ -265,16 +267,7 @@ export async function performCloudDownload(
 ): Promise<{ ok: boolean; path?: string; size?: number; error?: string }> {
   try {
     const base = resolveApiV1Base();
-    const authHeaders: Record<string, string> = {};
-    if (farmKey) {
-      authHeaders['X-API-Key'] = farmKey;
-      authHeaders['Authorization'] = `ApiKey ${farmKey}`;
-    } else if (apiKey) {
-      authHeaders['X-API-Key'] = apiKey;
-      authHeaders['Authorization'] = `ApiKey ${apiKey}`;
-    } else if (authToken) {
-      authHeaders['Authorization'] = `Bearer ${authToken}`;
-    }
+    const authHeaders = buildCloudAuthHeaders(farmKey);
 
     const signedResp = await fetch(`${base}/storage/signed-download`, {
       method: 'POST',

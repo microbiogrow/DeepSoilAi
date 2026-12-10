@@ -24,9 +24,30 @@ export interface DatabaseServiceInterface {
   getMediaForSlide(sampleId: string, slideId: string): Promise<any[]>;
   getMediaFile(id: string): Promise<any | null>;
   deleteMediaFile(id: string): Promise<boolean>;
+  updateMediaCloudState(id: string, patch: {
+    cloud_bucket?: string | null;
+    cloud_path?: string | null;
+    cloud_media_id?: string | null;
+    upload_status?: string | null;
+    upload_error?: string | null;
+    uploaded_at?: string | null;
+  }): Promise<void>;
+  // Media upload outbox
+  enqueueMediaUpload(input: any): Promise<any>;
+  getMediaUploadOutbox(mediaFileId: string): Promise<any | null>;
+  listMediaUploadOutbox(status?: string, limit?: number): Promise<any[]>;
+  claimMediaUploadBatch(limit: number, maxRetries: number): Promise<any[]>;
+  markMediaUploadSynced(id: number, cloudMediaId: string | null): Promise<void>;
+  markMediaUploadFailure(id: number, error: string, maxRetries: number, nextAttemptAt: string): Promise<void>;
+  resetMediaUpload(id: number): Promise<void>;
   // New metadata methods
   createOrganismAnnotation(annotation: any): Promise<any>;
+  replaceOrganismAnnotations(mediaId: string, items: any[]): Promise<any[]>;
   getOrganismsForMedia(mediaId: string): Promise<any[]>;
+  getMediaIdsPendingLabelSync(limit?: number): Promise<string[]>;
+  markAnnotationsSynced(mediaId: string): Promise<void>;
+  markAnnotationSyncError(mediaId: string, error: string): Promise<void>;
+  resetAnnotationSync(mediaId: string): Promise<void>;
   upsertMicroscopeSettings(settings: any): Promise<any>;
   getMicroscopeSettingsForMedia(mediaId: string): Promise<any | null>;
   upsertSlideDefaults(slideId: string, settings: any): Promise<any>;

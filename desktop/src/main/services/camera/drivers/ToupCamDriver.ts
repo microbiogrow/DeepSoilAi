@@ -91,6 +91,7 @@ export class ToupCamDriver implements ICameraDriver {
   private activeCamId: string | null = null;
   private lastResolution?: string;
   private latestLiveFrame: FrameData | null = null;
+  private streaming = false;
   private captureListeners: Array<(frame: FrameData) => void> = [];
 
   async detect(): Promise<CameraDevice[]> {
@@ -165,21 +166,25 @@ export class ToupCamDriver implements ICameraDriver {
 
   async disconnect(): Promise<boolean> {
     if (!this.nativeCamera) {
+      this.streaming = false;
       return true;
     }
     try {
       await this.nativeCamera.stop();
       this.nativeCamera = null;
+      this.streaming = false;
       return true;
     } catch (error) {
       console.error('Error disconnecting ToupCam:', error);
       this.nativeCamera = null;
+      this.streaming = false;
       return false;
     }
   }
 
   async startPreview(frameCallback: (frame: FrameData) => void): Promise<boolean> {
     if (!this.nativeCamera) return false;
+    if (this.streaming) return true;
     try {
       const started = await this.nativeCamera.startStream((frame: FrameData) => {
         this.latestLiveFrame = frame;
@@ -193,9 +198,11 @@ export class ToupCamDriver implements ICameraDriver {
         }
         frameCallback(frame);
       });
+      this.streaming = !!started;
       return !!started;
     } catch (error) {
       console.error('Error starting ToupCam preview:', error);
+      this.streaming = false;
       return false;
     }
   }
@@ -204,10 +211,12 @@ export class ToupCamDriver implements ICameraDriver {
     if (!this.nativeCamera) return true;
     try {
       await this.nativeCamera.stop();
+      this.streaming = false;
       this.latestLiveFrame = null;
       this.captureListeners = [];
       return true;
     } catch (error) {
+      this.streaming = false;
       console.error('Error stopping ToupCam preview:', error);
       return false;
     }

@@ -182,16 +182,58 @@ export default class MockDatabaseService implements DatabaseServiceInterface {
     return true;
   }
 
+  async updateMediaCloudState(_id: string, _patch: any): Promise<void> {
+    console.warn('Database features disabled in this build');
+  }
+
+  async enqueueMediaUpload(input: any): Promise<any> {
+    console.warn('Database features disabled in this build');
+    return { ...input, id: 0, status: 'pending', retry_count: 0 };
+  }
+
+  async getMediaUploadOutbox(_mediaFileId: string): Promise<any | null> {
+    return null;
+  }
+
+  async listMediaUploadOutbox(_status?: string, _limit?: number): Promise<any[]> {
+    return [];
+  }
+
+  async claimMediaUploadBatch(_limit: number, _maxRetries: number): Promise<any[]> {
+    return [];
+  }
+
+  async markMediaUploadSynced(_id: number, _cloudMediaId: string | null): Promise<void> {}
+
+  async markMediaUploadFailure(_id: number, _error: string, _maxRetries: number, _nextAttemptAt: string): Promise<void> {}
+
+  async resetMediaUpload(_id: number): Promise<void> {}
+
   // New metadata methods (mocked)
   async createOrganismAnnotation(annotation: any): Promise<any> {
     console.warn('Database features disabled in this build');
     return { ...annotation, id: `mock-org-${Date.now()}`, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
   }
 
+  async replaceOrganismAnnotations(_mediaId: string, items: any[]): Promise<any[]> {
+    console.warn('Database features disabled in this build');
+    return items;
+  }
+
   async getOrganismsForMedia(mediaId: string): Promise<any[]> {
     console.warn('Database features disabled in this build');
     return [];
   }
+
+  async getMediaIdsPendingLabelSync(_limit?: number): Promise<string[]> {
+    return [];
+  }
+
+  async markAnnotationsSynced(_mediaId: string): Promise<void> {}
+
+  async markAnnotationSyncError(_mediaId: string, _error: string): Promise<void> {}
+
+  async resetAnnotationSync(_mediaId: string): Promise<void> {}
 
   async upsertMicroscopeSettings(settings: any): Promise<any> {
     const now = new Date().toISOString();

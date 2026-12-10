@@ -9,10 +9,12 @@ import { resolveMediaBucket, buildApiUrl } from '../config.js';
 import {
   buildCloudMediaPath,
   detectMimeType,
-  performCloudUpload,
   performCloudDownload,
-  linkUploadedMedia,
 } from '../cloud-upload.js';
+import {
+  enqueueMediaUpload,
+  drainMediaUploadOutbox,
+} from '../services/media-upload-queue.js';
 import * as FarmConnections from '../services/farmConnections.js';
 
 export interface CloudIpcContext {
@@ -34,34 +36,18 @@ export function registerCloudIpcHandlers(ctx: CloudIpcContext): void {
       const bucket = resolveMediaBucket();
       const userId = resolveActiveUserId();
       const destPath = buildCloudMediaPath({ filename: media.filename, sampleId: media.sampleId, slideId: media.slideId, gridPosition: media.gridPosition, depthLevel: media.depthLevel }, userId);
-      // Resolve farm key from sample context
-      let farmKey: string | undefined;
-      try {
-        const sample = await databaseService.getSample(media.sampleId);
-        if (sample && (sample as any).farm_id) {
-          const conn = FarmConnections.getConnectionByOwner((sample as any).farm_id);
-          if (conn) farmKey = conn.apiKey;
-        }
-      } catch { /* best-effort */ }
-      const res = await performCloudUpload(bucket, destPath, media.filePath, farmKey);
-      if (res.ok) {
-        await linkUploadedMedia({
-          bucket,
-          path: res.path || destPath,
-          mime: media.fileType,
-          size: media.fileSize,
-          metadata: media.metadata,
-          entityType: 'slide',
-          entityId: media.slideId,
-          sampleId: media.sampleId,
-          slideId: media.slideId,
-          gridPosition: media.gridPosition,
-          depthLevel: media.depthLevel,
-          mediaNumber: media.mediaNumber,
-          farmKey,
-        });
-      }
-      return res;
+
+      await enqueueMediaUpload(databaseService, media, { bucket, cloudPath: destPath, metadata: media.metadata });
+      await drainMediaUploadOutbox(databaseService, { limit: 1 });
+
+      const outbox = await databaseService.getMediaUploadOutbox(mediaId);
+      const synced = outbox?.status === 'synced';
+      return {
+        ok: synced,
+        path: outbox?.cloud_path || destPath,
+        cloudMediaId: outbox?.cloud_media_id || null,
+        error: synced ? undefined : outbox?.last_error || 'Upload queued; will retry',
+      };
     } catch (error) {
       return { ok: false, error: (error as Error).message };
     }

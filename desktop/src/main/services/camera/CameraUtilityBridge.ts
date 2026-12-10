@@ -12,7 +12,26 @@
 import { fork, ChildProcess } from 'child_process';
 import * as path from 'path';
 import * as fs from 'fs';
-import { BrowserWindow } from 'electron';
+import { BrowserWindow, app } from 'electron';
+
+const CAMERA_LOG_MAX_BYTES = 2 * 1024 * 1024;
+
+function appendCameraLog(line: string): void {
+  try {
+    const file = path.join(app.getPath('userData'), 'camera.log');
+    try {
+      const stat = fs.statSync(file);
+      if (stat.size > CAMERA_LOG_MAX_BYTES) {
+        fs.renameSync(file, `${file}.1`);
+      }
+    } catch {
+      /* first write */
+    }
+    fs.appendFileSync(file, `[${new Date().toISOString()}] ${line}\n`, 'utf8');
+  } catch {
+    /* logging must never break camera startup */
+  }
+}
 
 interface PendingRequest {
   resolve: (value: any) => void;
@@ -76,11 +95,15 @@ export class CameraUtilityBridge {
         });
 
         this.child.stdout?.on('data', (data) => {
-          console.log(`📷 [camera-utility] ${data.toString().trim()}`);
+          const text = data.toString().trim();
+          console.log(`📷 [camera-utility] ${text}`);
+          appendCameraLog(`[utility] ${text}`);
         });
 
         this.child.stderr?.on('data', (data) => {
-          console.warn(`📷 [camera-utility:err] ${data.toString().trim()}`);
+          const text = data.toString().trim();
+          console.warn(`📷 [camera-utility:err] ${text}`);
+          appendCameraLog(`[utility:err] ${text}`);
         });
 
         const readyTimeout = setTimeout(() => {
@@ -97,6 +120,7 @@ export class CameraUtilityBridge {
             clearTimeout(readyTimeout);
             this.startHealthCheck();
             console.log('📷 CameraUtilityBridge: utility process ready');
+            appendCameraLog('[bridge] utility ready');
             resolve();
             return;
           }
@@ -148,6 +172,7 @@ export class CameraUtilityBridge {
 
         this.child.on('exit', (code, signal) => {
           console.warn(`📷 CameraUtilityBridge: child exited (code=${code}, signal=${signal})`);
+          appendCameraLog(`[bridge] child exited code=${code} signal=${signal}`);
           this.ready = false;
           this.stopHealthCheck();
           this.rejectAllPending(new Error(`Camera utility process exited (code=${code})`));

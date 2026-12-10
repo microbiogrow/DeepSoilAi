@@ -41,6 +41,7 @@ const state: CameraState = {
 
 let activeDriver: any = null;
 let latestFrame: any = null;
+let previewStartPromise: Promise<boolean> | null = null;
 
 // ── Preview frame encoding ───────────────────────────────────────────────
 //
@@ -55,16 +56,24 @@ const PREVIEW_MAX_FPS = 12;
 const PREVIEW_JPEG_QUALITY = 80;
 const PREVIEW_MIN_INTERVAL_MS = Math.floor(1000 / PREVIEW_MAX_FPS);
 const PREVIEW_RAW_FALLBACK_LIMIT_BYTES = 4 * 1024 * 1024;
+// When sharp is unavailable (missing native binaries), preview must still work.
+// Downscale hard and lower the frame rate so raw RGB stays well under the IPC
+// channel limit instead of dropping every full-resolution frame.
+const PREVIEW_FALLBACK_MAX_WIDTH = 960;
+const PREVIEW_FALLBACK_MAX_FPS = 5;
+const PREVIEW_FALLBACK_MIN_INTERVAL_MS = Math.floor(1000 / PREVIEW_FALLBACK_MAX_FPS);
 
 let sharpModule: any = null;
 let sharpLoadError: string | null = null;
 let previewStreaming = false;
 let encodeInFlight = false;
 let lastEncodeAt = 0;
+let lastFallbackAt = 0;
 let framesEncoded = 0;
 let framesDropped = 0;
 let lastStatsAt = Date.now();
 let lastEncodeMs = 0;
+let encoderMode: 'sharp' | 'raw-fallback' = 'raw-fallback';
 
 // ── Outgoing messages ────────────────────────────────────────────────────
 
@@ -78,11 +87,12 @@ function getSharp(): any {
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     sharpModule = require('sharp');
+    encoderMode = 'sharp';
     return sharpModule;
   } catch (err: any) {
     sharpLoadError = err?.message || String(err);
     console.error(
-      `📷 Camera utility: sharp unavailable for preview encoding (${sharpLoadError}); using throttled raw fallback`
+      `📷 Camera utility: sharp unavailable for preview encoding (${sharpLoadError}); using downscaled raw fallback`
     );
     return null;
   }
@@ -116,6 +126,40 @@ function sendEncodedFrame(payload: any): void {
   send({ type: 'frame', ...payload });
 }
 
+/**
+ * Fast nearest-neighbour RGB24 downscale. This is the guaranteed preview path
+ * when sharp's platform binaries are unavailable; it is intentionally crude but
+ * keeps latency bounded and never drops the entire stream.
+ */
+function downsampleRgb(
+  buffer: Buffer,
+  width: number,
+  height: number,
+  maxWidth: number,
+): { buffer: Buffer; width: number; height: number } {
+  if (width <= maxWidth) return { buffer, width, height };
+
+  const scale = maxWidth / width;
+  const dstWidth = Math.max(1, Math.floor(width * scale));
+  const dstHeight = Math.max(1, Math.floor(height * scale));
+  const out = Buffer.allocUnsafe(dstWidth * dstHeight * 3);
+  const xRatio = width / dstWidth;
+  const yRatio = height / dstHeight;
+
+  let outIdx = 0;
+  for (let y = 0; y < dstHeight; y++) {
+    const srcRow = Math.min(height - 1, Math.floor(y * yRatio)) * width;
+    for (let x = 0; x < dstWidth; x++) {
+      const srcIdx = (srcRow + Math.min(width - 1, Math.floor(x * xRatio))) * 3;
+      out[outIdx++] = buffer[srcIdx];
+      out[outIdx++] = buffer[srcIdx + 1];
+      out[outIdx++] = buffer[srcIdx + 2];
+    }
+  }
+
+  return { buffer: out, width: dstWidth, height: dstHeight };
+}
+
 function logPreviewStats(force = false): void {
   const now = Date.now();
   if (!force && now - lastStatsAt < 10000) return;
@@ -134,6 +178,16 @@ function sendFrame(frameData: any): void {
   if (!previewStreaming) return;
 
   const now = Date.now();
+  const sharp = getSharp();
+
+  // Without sharp we intentionally preview at a lower frame rate; throttle
+  // before touching the 25 MB source buffer to avoid pointless CPU work.
+  if (!sharp && now - lastFallbackAt < PREVIEW_FALLBACK_MIN_INTERVAL_MS) {
+    framesDropped++;
+    logPreviewStats();
+    return;
+  }
+
   if (encodeInFlight || now - lastEncodeAt < PREVIEW_MIN_INTERVAL_MS) {
     framesDropped++;
     logPreviewStats();
@@ -149,21 +203,28 @@ function sendFrame(frameData: any): void {
 
   lastEncodeAt = now;
   const startedAt = Date.now();
-  const sharp = getSharp();
 
   if (!sharp) {
-    // Fallback only for frames small enough not to saturate the IPC channel.
-    if (raw.buffer.length > PREVIEW_RAW_FALLBACK_LIMIT_BYTES) {
+    // Guaranteed fallback: downscale before IPC and lower the frame rate. Never
+    // silently drop every frame because the full sensor image is too large.
+    lastFallbackAt = now;
+
+    let scaled = downsampleRgb(raw.buffer, raw.width, raw.height, PREVIEW_FALLBACK_MAX_WIDTH);
+    if (scaled.buffer.length > PREVIEW_RAW_FALLBACK_LIMIT_BYTES) {
+      scaled = downsampleRgb(raw.buffer, raw.width, raw.height, 640);
+    }
+    if (scaled.buffer.length > PREVIEW_RAW_FALLBACK_LIMIT_BYTES) {
       framesDropped++;
       logPreviewStats();
       return;
     }
+
     lastEncodeMs = Date.now() - startedAt;
     sendEncodedFrame({
       encoding: 'rgb24',
-      data: raw.buffer.toString('base64'),
-      width: raw.width,
-      height: raw.height,
+      data: scaled.buffer.toString('base64'),
+      width: scaled.width,
+      height: scaled.height,
       sourceWidth: raw.width,
       sourceHeight: raw.height,
       timestamp: frameData.timestamp,
@@ -220,7 +281,25 @@ const handlers: Record<string, (...args: any[]) => Promise<any>> = {
   },
 
   async getDiagnostics() {
-    return cameraDriverManager.getDiagnostics();
+    // Force encoder detection so diagnostics report the real preview path.
+    getSharp();
+    return {
+      drivers: cameraDriverManager.getDiagnostics(),
+      encoder: {
+        mode: encoderMode,
+        sharpAvailable: Boolean(sharpModule),
+        sharpError: sharpLoadError,
+        fallbackMaxWidth: PREVIEW_FALLBACK_MAX_WIDTH,
+        fallbackMaxFps: PREVIEW_FALLBACK_MAX_FPS,
+      },
+      preview: {
+        streaming: previewStreaming,
+        framesEncoded,
+        framesDropped,
+        lastEncodeMs,
+      },
+      state: { ...state },
+    };
   },
 
   async getStatus() {
@@ -282,15 +361,24 @@ const handlers: Record<string, (...args: any[]) => Promise<any>> = {
 
   async startCameraPreview() {
     if (!activeDriver || !state.isConnected) throw new Error('Not connected');
-    previewStreaming = true;
-    const started = await activeDriver.startPreview((frameData: any) => sendFrame(frameData));
-    if (!started) {
-      previewStreaming = false;
-      throw new Error('Preview start failed');
-    }
-    state.isPreviewActive = true;
-    sendState();
-    return true;
+    if (state.isPreviewActive) return true;
+    if (previewStartPromise) return previewStartPromise;
+
+    previewStartPromise = (async () => {
+      previewStreaming = true;
+      const started = await activeDriver.startPreview((frameData: any) => sendFrame(frameData));
+      if (!started) {
+        previewStreaming = false;
+        throw new Error('Preview start failed');
+      }
+      state.isPreviewActive = true;
+      sendState();
+      return true;
+    })().finally(() => {
+      previewStartPromise = null;
+    });
+
+    return previewStartPromise;
   },
 
   async stopCameraPreview() {

@@ -81,6 +81,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Metadata services: organism annotations
   createOrganismAnnotation: (annotation: any) => ipcRenderer.invoke('database:create-organism-annotation', annotation),
   getOrganismsForMedia: (mediaId: string) => ipcRenderer.invoke('database:get-organisms-for-media', mediaId),
+  saveOrganismAnnotations: (mediaId: string, items: any[]) => ipcRenderer.invoke('database:save-organism-annotations', mediaId, items),
+  syncMediaLabels: (mediaId: string) => ipcRenderer.invoke('labels:sync-media', mediaId),
+  syncPendingLabels: (limit?: number) => ipcRenderer.invoke('labels:sync-pending', limit),
+  retryMediaUpload: (mediaId: string) => ipcRenderer.invoke('cloud:retry-media-upload', mediaId),
+  getMediaUploadState: (mediaId: string) => ipcRenderer.invoke('cloud:get-media-upload-state', mediaId),
 
   // Metadata services: microscope settings (upsert by mediaId)
   upsertMicroscopeSettings: (settings: any) => ipcRenderer.invoke('database:upsert-microscope-settings', settings),
