@@ -40,6 +40,50 @@ jobs:
       - name: Install dependencies
         working-directory: desktop
         run: npm ci
+      # The camera addons are not npm dependencies, so `npm run rebuild-native`
+      # never builds them. Without this step the packaged app ships with no
+      # ToupCam/generic-camera binary at all, and a single-arch build silently
+      # puts an arm64 .node inside the x64 bundle (dead camera on Intel Macs).
+      # Build both arches and lipo them into universal binaries.
+      - name: Build camera addons (universal)
+        working-directory: desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          ELECTRON_VERSION=$(node -p "require('./package.json').devDependencies.electron.replace(/^[^0-9]*/, '')")
+          echo "Building camera addons for Electron $ELECTRON_VERSION"
+          STAGE="$RUNNER_TEMP/camera-addons"
+          mkdir -p "$STAGE"
+
+          for addon in toupcam-addon generic-camera-addon; do
+            # target_name in binding.gyp: toupcam_addon / generic_camera_addon
+            binary="$(echo "$addon" | tr '-' '_').node"
+            for arch in arm64 x64; do
+              ( cd "native/$addon" && npx --no-install node-gyp rebuild \
+                  --target="$ELECTRON_VERSION" \
+                  --arch="$arch" \
+                  --dist-url=https://electronjs.org/headers )
+              cp "native/$addon/build/Release/$binary" "$STAGE/$addon-$arch.node"
+            done
+            lipo -create "$STAGE/$addon-arm64.node" "$STAGE/$addon-x64.node" \
+              -output "native/$addon/build/Release/$binary"
+            test -f "native/$addon/build/Release/$binary"
+          done
+
+          # ToupCam links the vendor lib as @rpath/libtoupcam.dylib; ship it next
+          # to the addon and rewrite the load command so no DYLD path is needed.
+          cp sdk/toupcam/mac/libtoupcam.dylib native/toupcam-addon/build/Release/
+          install_name_tool -change @rpath/libtoupcam.dylib @loader_path/libtoupcam.dylib \
+            native/toupcam-addon/build/Release/toupcam_addon.node
+
+          # Fail the job loudly if either binary is missing an arch.
+          for f in native/toupcam-addon/build/Release/toupcam_addon.node \
+                   native/generic-camera-addon/build/Release/generic_camera_addon.node; do
+            echo "== $f"
+            lipo -archs "$f"
+            lipo -archs "$f" | grep -q x86_64
+            lipo -archs "$f" | grep -q arm64
+          done
       - name: Build app (signed + notarized)
         working-directory: desktop
         run: |
