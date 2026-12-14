@@ -716,6 +716,14 @@ const Camera: React.FC = () => {
           organismDetails: Object.fromEntries(
             selectedOrganisms.map((org) => [org, organismDetails[org] || getDefaultOrganismDetails(org)])
           ),
+          microscopeSettings: {
+            objective: slideSettings?.objective,
+            totalMag: slideSettings?.totalMagnification
+              ? Number(String(slideSettings.totalMagnification).replace(/[^0-9]/g, '')) || undefined
+              : undefined,
+            cameraModel: slideSettings?.cameraResolution,
+            notes: slideSettings?.notes,
+          },
         }
       });
       
@@ -1764,6 +1772,14 @@ const Camera: React.FC = () => {
           organismDetails: Object.fromEntries(
             selectedOrganisms.map((org) => [org, organismDetails[org] || getDefaultOrganismDetails(org)])
           ),
+          microscopeSettings: {
+            objective: slideSettings?.objective,
+            totalMag: slideSettings?.totalMagnification
+              ? Number(String(slideSettings.totalMagnification).replace(/[^0-9]/g, '')) || undefined
+              : undefined,
+            cameraModel: slideSettings?.cameraResolution,
+            notes: slideSettings?.notes,
+          },
         }
       });
       

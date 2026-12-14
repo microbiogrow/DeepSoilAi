@@ -191,6 +191,7 @@ export type ApiKeyIdentity = {
   userId: string;
   email: string | null;
   planId: string;
+  planName: string;
   role: string;
   labs: Array<{ id: string; name: string }>;
 };
@@ -477,6 +478,7 @@ async function resolveMainIdentity(): Promise<void> {
         userId: body.userId || '',
         email: body.email || null,
         planId: body.planId || 'free',
+        planName: body.planName || body.planId || 'Free',
         role: body.role || 'user',
         labs: Array.isArray(body.labs) ? body.labs : [],
       };
@@ -960,6 +962,17 @@ function setupIpcHandlers(): void {
       // before captures/media are anchored to it. The outbox remains the offline fallback.
       const shouldCloudFirst = Boolean(API_KEY || AUTH_TOKEN);
       let createdViaCloudFirst = false;
+
+      const resolvedOwnerLabId =
+        baseSample.owner_lab_id ??
+        ACTIVE_LAB_ID ??
+        API_KEY_IDENTITY?.labs?.[0]?.id ??
+        null;
+
+      baseSample.owner_lab_id = resolvedOwnerLabId;
+      baseSample.submitted_to_lab_id = baseSample.submitted_to_lab_id ?? resolvedOwnerLabId;
+      baseSample.processing_lab_id = baseSample.processing_lab_id ?? resolvedOwnerLabId;
+      baseSample.lab_status = baseSample.lab_status ?? 'pending';
 
       if (shouldCloudFirst) {
         const tenant = tenantDbManager?.getActiveTenant() || null;
@@ -2139,6 +2152,7 @@ function setupIpcHandlers(): void {
           email: API_KEY_IDENTITY.email,
           role: API_KEY_IDENTITY.role,
           plan: API_KEY_IDENTITY.planId,
+          planName: API_KEY_IDENTITY.planName,
           organization_id: null,
           farm_id: null,
         }

@@ -25,12 +25,22 @@ interface IncomingSample {
   farm_name?: string;
 }
 
+interface LabOption {
+  id: string;
+  name: string;
+  role: string;
+  owned: boolean;
+}
+
 const Workspace: React.FC = () => {
   const { theme } = useTheme();
   const { state: workspace, actions: workspaceActions } = useWorkspace();
   const { state: syncState } = useSyncContext();
   const [incomingSamples, setIncomingSamples] = useState<IncomingSample[]>([]);
   const [loadingIncoming, setLoadingIncoming] = useState(false);
+  const [labOptions, setLabOptions] = useState<LabOption[]>([]);
+  const [labsLoading, setLabsLoading] = useState(false);
+  const [activeLabName, setActiveLabName] = useState('');
 
   const anyWindow = typeof window !== 'undefined' ? (window as any) : null;
 
@@ -44,6 +54,45 @@ const Workspace: React.FC = () => {
   }, [workspace.organizations, workspace.activeFarm]);
 
   // Load incoming samples for the active farm
+  const loadLabs = useCallback(async () => {
+    setLabsLoading(true);
+    try {
+      const result = await anyWindow?.electronAPI?.apiFetch?.('/api/labs/mine', { method: 'GET' });
+      const body = result?.body || {};
+      const owned = Array.isArray(body.owned) ? body.owned : [];
+      const operated = Array.isArray(body.operated) ? body.operated : [];
+      const options: LabOption[] = [
+        ...owned.map((lab: any) => ({
+          id: lab.id,
+          name: lab.name,
+          role: 'owner',
+          owned: true,
+        })),
+        ...operated.map((lab: any) => ({
+          id: lab.id,
+          name: lab.name,
+          role: lab.role || 'operator',
+          owned: false,
+        })),
+      ];
+      setLabOptions(options);
+
+      const currentLabId = workspace.labId || localStorage.getItem('workspace:labId') || options[0]?.id || '';
+      if (currentLabId && currentLabId !== workspace.labId) {
+        await workspaceActions.setActiveLab(currentLabId);
+      }
+      setActiveLabName(options.find((lab) => lab.id === currentLabId)?.name || '');
+    } catch (err) {
+      console.error('Failed to load lab options:', err);
+    } finally {
+      setLabsLoading(false);
+    }
+  }, [workspace.labId, workspaceActions.setActiveLab]);
+
+  useEffect(() => {
+    loadLabs();
+  }, [loadLabs]);
+
   const loadIncomingSamples = useCallback(async () => {
     if (!workspace.activeFarm) {
       setIncomingSamples([]);
@@ -143,15 +192,18 @@ const Workspace: React.FC = () => {
           </p>
         </div>
         <button
-          onClick={() => workspaceActions.refreshOrgs()}
-          disabled={workspace.loading}
+          onClick={async () => {
+            await workspaceActions.refreshOrgs();
+            await loadLabs();
+          }}
+          disabled={workspace.loading || labsLoading}
           className="px-4 py-2 rounded-lg text-sm font-medium transition-all hover:opacity-90 disabled:opacity-40"
           style={{
-            background: workspace.loading ? theme.colors.surface.secondary : 'linear-gradient(135deg, #5df2ff 0%, #7cff85 100%)',
-            color: workspace.loading ? theme.colors.text.secondary : '#0a0e14',
+            background: workspace.loading || labsLoading ? theme.colors.surface.secondary : 'linear-gradient(135deg, #5df2ff 0%, #7cff85 100%)',
+            color: workspace.loading || labsLoading ? theme.colors.text.secondary : '#0a0e14',
           }}
         >
-          {workspace.loading ? '⏳ Loading...' : '↻ Refresh'}
+          {workspace.loading || labsLoading ? '⏳ Loading...' : '↻ Refresh'}
         </button>
       </div>
 
@@ -181,7 +233,7 @@ const Workspace: React.FC = () => {
             <div className="text-xl font-bold mt-1" style={{
               color: workspace.plan ? '#5df2ff' : theme.colors.text.secondary,
             }}>
-              {workspace.plan || 'Free'}
+              {workspace.planName || workspace.plan || 'Unknown'}
             </div>
           </div>
           <div>
@@ -197,6 +249,35 @@ const Workspace: React.FC = () => {
               </span>
             </div>
           </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="text-xs" style={{ color: theme.colors.text.tertiary }}>Active Lab</div>
+          <select
+            value={workspace.labId || ''}
+            onChange={async (e) => {
+              const nextLabId = e.target.value;
+              await workspaceActions.setActiveLab(nextLabId);
+              setActiveLabName(labOptions.find((lab) => lab.id === nextLabId)?.name || '');
+              await loadIncomingSamples();
+            }}
+            className="px-3 py-1.5 rounded-lg text-sm border"
+            style={{
+              backgroundColor: theme.colors.surface.secondary,
+              borderColor: theme.colors.border.primary,
+              color: theme.colors.text.primary,
+            }}
+          >
+            <option value="">— Select a lab —</option>
+            {labOptions.map((lab) => (
+              <option key={lab.id} value={lab.id}>
+                {lab.name} {lab.owned ? '(owned FarmLab)' : `(${lab.role})`}
+              </option>
+            ))}
+          </select>
+          <span className="text-xs" style={{ color: theme.colors.text.secondary }}>
+            {labsLoading ? 'Loading labs…' : activeLabName ? `Queue target: ${activeLabName}` : 'No lab selected'}
+          </span>
         </div>
       </div>
 
@@ -219,7 +300,7 @@ const Workspace: React.FC = () => {
           </p>
           <p className="text-xs mb-4" style={{ color: theme.colors.text.tertiary }}>
             {workspace.plan
-              ? `Your current plan: ${workspace.plan}. Multi-farm requires GroPro or Enterprise.`
+              ? `Your current plan: ${workspace.planName || workspace.plan}. Multi-farm requires GroPro, ProLab, or Enterprise.`
               : 'No organizations found. Your cloud account may not have farms assigned yet, or the cloud team hasn\'t set up the endpoint.'}
           </p>
           <p className="text-xs" style={{ color: '#5df2ff' }}>

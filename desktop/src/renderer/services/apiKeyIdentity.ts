@@ -12,6 +12,7 @@ export interface ApiKeyIdentity {
   userId: string;
   email: string | null;
   planId: string;
+  planName: string;
   role: string;
   labs: Array<{ id: string; name: string }>;
   resolvedAt: string; // ISO timestamp
@@ -82,6 +83,7 @@ export async function resolveApiKeyIdentity(): Promise<ApiKeyIdentity | null> {
               userId: id.userId,
               email: id.email ?? null,
               planId: id.planId || 'free',
+              planName: id.planName || id.planId || 'Free',
               role: id.role || 'user',
               labs: Array.isArray(id.labs) ? id.labs : [],
               resolvedAt: new Date().toISOString(),
@@ -98,6 +100,7 @@ export async function resolveApiKeyIdentity(): Promise<ApiKeyIdentity | null> {
         userId: body.userId || '',
         email: body.email || null,
         planId: body.planId || 'free',
+        planName: body.planName || body.planId || 'Free',
         role: body.role || 'user',
         labs: Array.isArray(body.labs) ? body.labs : [],
         resolvedAt: new Date().toISOString(),

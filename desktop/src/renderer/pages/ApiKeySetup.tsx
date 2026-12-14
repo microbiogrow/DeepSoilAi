@@ -73,6 +73,7 @@ const ApiKeySetup: React.FC = () => {
           userId: r.identity.userId,
           email: r.identity.email ?? null,
           planId: r.identity.planId || 'free',
+          planName: r.identity.planName || r.identity.planId || 'Free',
           role: r.identity.role || 'user',
           labs: Array.isArray(r.identity.labs) ? r.identity.labs : [],
           resolvedAt: new Date().toISOString(),
@@ -136,7 +137,7 @@ const ApiKeySetup: React.FC = () => {
             {identity.email || 'Lab Owner'}
           </div>
           <div className="text-xs mt-1" style={{ color: theme.colors.text.secondary }}>
-            Plan: {identity.planId} • Role: {identity.role}
+            Plan: {identity.planName || identity.planId} • Role: {identity.role}
             {identity.labs.length > 0 && <> • Labs: {identity.labs.map(l => l.name).join(', ')}</>}
           </div>
         </div>

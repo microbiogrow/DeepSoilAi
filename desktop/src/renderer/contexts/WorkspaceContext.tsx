@@ -32,8 +32,10 @@ export interface WorkspaceState {
   activeFarm: Farm | null;
   /** Whether we're loading org/farm data */
   loading: boolean;
-  /** User's subscription plan */
+  /** User's subscription plan ID */
   plan: string | null;
+  /** User-facing subscription plan name */
+  planName: string | null;
   /** Whether multi-farm features are available */
   isMultiFarmEnabled: boolean;
   /** Lab registration ID (if registered) */
@@ -45,6 +47,8 @@ export interface WorkspaceState {
 export interface WorkspaceActions {
   /** Switch to a different farm */
   setActiveFarm: (orgId: string, farmId: string) => Promise<void>;
+  /** Select the lab that owns/receives the queue for this desktop */
+  setActiveLab: (labId: string) => Promise<void>;
   /** Refresh organizations/farms from server or JWT */
   refreshOrgs: () => Promise<void>;
   /** Clear workspace (on sign out) */
@@ -65,6 +69,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [activeFarm, setActiveFarmState] = useState<Farm | null>(null);
   const [loading, setLoading] = useState(false);
   const [plan, setPlan] = useState<string | null>(null);
+  const [planName, setPlanName] = useState<string | null>(null);
   const [labId, setLabId] = useState<string | null>(
     () => localStorage.getItem('workspace:labId')
   );
@@ -73,8 +78,11 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const anyWindow = typeof window !== 'undefined' ? (window as any) : null;
 
-  // Determine if multi-farm is available (GroPro or Enterprise plans)
-  const isMultiFarmEnabled = plan === 'gro_pro' || plan === 'enterprise' || plan === 'GroPro' || plan === 'Enterprise' || organizations.length > 0;
+  // Determine if multi-farm is available (GroPro, ProLab, or Enterprise plans)
+  const normalizedPlan = (plan || '').toLowerCase().replace(/[_-]/g, '');
+  const isMultiFarmEnabled =
+    ['gropro', 'pro', 'labpro', 'enterprise'].includes(normalizedPlan) ||
+    organizations.length > 0;
 
   // Refresh organizations from cloud API / JWT claims
   const refreshOrgs = useCallback(async () => {
@@ -85,8 +93,11 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const profile = await anyWindow?.electronAPI?.getUserProfile?.();
       if (profile?.ok && profile?.profile) {
         setPlan(profile.profile.plan);
-        // If user has a lab_id in profile, set it as active lab
-        if (profile.profile.lab_id) {
+        setPlanName(profile.profile.planName || profile.profile.plan || 'Free');
+        // If the user has a lab_id in profile, use it only when no lab has
+        // already been selected (owned FarmLab vs. a chosen marketplace lab).
+        const storedLabId = localStorage.getItem('workspace:labId');
+        if (profile.profile.lab_id && !storedLabId) {
           setLabId(profile.profile.lab_id);
           localStorage.setItem('workspace:labId', profile.profile.lab_id);
           await anyWindow?.electronAPI?.setActiveLab?.(profile.profile.lab_id);
@@ -173,12 +184,25 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   }, [organizations]);
 
+  // Select the active lab (owned FarmLab or a marketplace lab the user operates)
+  const setActiveLab = useCallback(async (newLabId: string) => {
+    if (!newLabId) return;
+    setLabId(newLabId);
+    localStorage.setItem('workspace:labId', newLabId);
+    try {
+      await anyWindow?.electronAPI?.setActiveLab?.(newLabId);
+    } catch (err: any) {
+      console.error('Failed to set active lab:', err);
+    }
+  }, []);
+
   // Clear workspace on sign-out
   const clearWorkspace = useCallback(() => {
     setOrganizations([]);
     setActiveOrg(null);
     setActiveFarmState(null);
     setPlan(null);
+    setPlanName(null);
     setError(null);
     localStorage.removeItem('workspace:activeOrgId');
     localStorage.removeItem('workspace:activeFarmId');
@@ -212,6 +236,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     activeFarm,
     loading,
     plan,
+    planName,
     isMultiFarmEnabled,
     labId,
     error,
@@ -219,6 +244,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const actions: WorkspaceActions = {
     setActiveFarm,
+    setActiveLab,
     refreshOrgs,
     clearWorkspace,
   };
