@@ -6,6 +6,12 @@
 --
 -- Idempotent: safe to re-run.
 
+ALTER TABLE public.labs
+  DROP CONSTRAINT IF EXISTS labs_lab_kind_check;
+ALTER TABLE public.labs
+  ADD CONSTRAINT labs_lab_kind_check
+  CHECK (lab_kind IN ('personal', 'marketplace', 'system'));
+
 UPDATE public.labs
 SET name = 'MBG-DSAI-Labs',
     description = 'Platform-operated lab for sample microscopy media and soil analysis.',
