@@ -147,7 +147,7 @@ END $$;
 -- to make them stick.
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
   ON public.spatial_ref_sys
-  FROM anon, authenticated;
+  FROM anon, authenticated, PUBLIC;
 
 -- ---------------------------------------------------------------------------
 -- 3. Pin search_path on mutable functions
