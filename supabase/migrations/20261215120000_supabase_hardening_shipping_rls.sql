@@ -175,9 +175,11 @@ REVOKE EXECUTE ON FUNCTION public.is_active_lab_grant(uuid, uuid) FROM PUBLIC, a
 REVOKE EXECUTE ON FUNCTION public.is_service_grant_scope(uuid, uuid, text) FROM PUBLIC, anon;
 REVOKE EXECUTE ON FUNCTION public.record_batch_outcome(uuid, uuid) FROM PUBLIC, anon;
 REVOKE EXECUTE ON FUNCTION public.refresh_lab_rating() FROM PUBLIC, anon;
-REVOKE EXECUTE ON FUNCTION public.st_estimatedextent(text, text) FROM PUBLIC, anon;
-REVOKE EXECUTE ON FUNCTION public.st_estimatedextent(text, text, text) FROM PUBLIC, anon;
-REVOKE EXECUTE ON FUNCTION public.st_estimatedextent(text, text, text, boolean) FROM PUBLIC, anon;
+-- st_estimatedextent overloads are owned by supabase_admin; these revokes are
+-- no-ops under the postgres migration role and need owner/dashboard SQL.
+REVOKE EXECUTE ON FUNCTION public.st_estimatedextent(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.st_estimatedextent(text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.st_estimatedextent(text, text, text, boolean) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.sync_profile_token_fields() FROM PUBLIC, anon;
 
 GRANT EXECUTE ON FUNCTION public.assign_sample_location() TO authenticated, service_role;
@@ -189,9 +191,9 @@ GRANT EXECUTE ON FUNCTION public.is_active_lab_grant(uuid, uuid) TO authenticate
 GRANT EXECUTE ON FUNCTION public.is_service_grant_scope(uuid, uuid, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.record_batch_outcome(uuid, uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.refresh_lab_rating() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.st_estimatedextent(text, text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.st_estimatedextent(text, text, text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.st_estimatedextent(text, text, text, boolean) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.st_estimatedextent(text, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.st_estimatedextent(text, text, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.st_estimatedextent(text, text, text, boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.sync_profile_token_fields() TO authenticated, service_role;
 
 -- ---------------------------------------------------------------------------

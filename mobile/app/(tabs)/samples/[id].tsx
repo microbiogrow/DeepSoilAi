@@ -13,7 +13,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { colors, spacing, typography } from '@/theme';
 import {
   useSampleDetail, useSampleCustody, useUploadCoreMedia, useSubmitSampleForAnalysis,
-  useAssignSampleLab,
+  useAssignSampleLab, useSampleDilutions,
 } from '@/hooks/useSamples';
 import { useMyLabs } from '@/hooks/useLabs';
 import { useAssessments } from '@/hooks/useAssessments';
@@ -30,6 +30,7 @@ export default function SampleDetailScreen() {
 
   const detail = useSampleDetail(sampleId);
   const custody = useSampleCustody(sampleId);
+  const dilutions = useSampleDilutions(sampleId);
   const uploadMedia = useUploadCoreMedia(sampleId);
   const submit = useSubmitSampleForAnalysis(sampleId);
   const assignLab = useAssignSampleLab(sampleId);
@@ -311,12 +312,6 @@ export default function SampleDetailScreen() {
       </View>
 
       <View style={styles.actions}>
-        <TouchableOpacity
-          style={styles.secondaryButton}
-          onPress={() => router.push(`/(tabs)/samples/dilutions/${sampleId}`)}
-        >
-          <Text style={styles.secondaryText}>Dilutions</Text>
-        </TouchableOpacity>
         <TouchableOpacity
           style={styles.secondaryButton}
           onPress={() => router.push(`/(tabs)/samples/report/${sampleId}`)}

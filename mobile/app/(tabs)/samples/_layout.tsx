@@ -33,7 +33,6 @@ export default function SamplesLayout() {
       />
       <Stack.Screen name="create" options={{ title: 'Capture Sample', presentation: 'modal', headerBackTitle: 'Cancel' }} />
       <Stack.Screen name="[id]" options={{ title: 'Sample Detail' }} />
-      <Stack.Screen name="dilutions/[id]" options={{ title: 'Dilutions' }} />
       <Stack.Screen name="report/[id]" options={{ title: 'CFLT Report' }} />
     </Stack>
   );
