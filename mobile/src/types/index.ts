@@ -64,6 +64,10 @@ export type {
 export {
   ASSESSMENT_TYPE_LABELS, ASSESSMENT_PATTERN_LABELS, RELIABILITY_LABELS,
 } from './assessment';
+export type {
+  CfltReport, CfltReportOrganism, CfltReportFrame, CfltReportGridCell,
+  CfltReportAssessmentStat, CfltReportNematodeScan,
+} from './report';
 
 export type {
   XyloConversation, XyloMessage,

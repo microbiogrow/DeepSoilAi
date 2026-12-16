@@ -16,8 +16,12 @@ import {
   useAssignSampleLab,
 } from '@/hooks/useSamples';
 import { useMyLabs } from '@/hooks/useLabs';
-import { CaptureCoreModal, CoreCard, SampleStatusBadge } from '@/components';
-import { SAMPLE_TYPE_LABELS, type SampleCore } from '@/types';
+import { useAssessments } from '@/hooks/useAssessments';
+import {
+  CaptureCoreModal, CoreCard, SampleStatusBadge,
+  CreateAssessmentModal, AssessmentDetailModal,
+} from '@/components';
+import { SAMPLE_TYPE_LABELS, ASSESSMENT_TYPE_LABELS, type SampleCore, type SampleAssessment } from '@/types';
 
 export default function SampleDetailScreen() {
   const params = useLocalSearchParams<{ id: string; captureCore?: string }>();
@@ -30,8 +34,11 @@ export default function SampleDetailScreen() {
   const submit = useSubmitSampleForAnalysis(sampleId);
   const assignLab = useAssignSampleLab(sampleId);
   const labsQuery = useMyLabs();
+  const assessmentsQuery = useAssessments(sampleId);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedLabId, setSelectedLabId] = useState<string | null>(null);
+  const [showCreateAssessment, setShowCreateAssessment] = useState(false);
+  const [selectedAssessment, setSelectedAssessment] = useState<string | null>(null);
   const [showCaptureCore, setShowCaptureCore] = useState(false);
   const [uploadingCoreId, setUploadingCoreId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -229,6 +236,32 @@ export default function SampleDetailScreen() {
       )}
 
       <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Assessments ({assessmentsQuery.data?.length ?? 0})</Text>
+        {assessmentsQuery.isLoading ? (
+          <Text style={styles.meta}>Loading assessments...</Text>
+        ) : assessmentsQuery.data && assessmentsQuery.data.length > 0 ? (
+          assessmentsQuery.data.map((assessment) => (
+            <TouchableOpacity
+              key={assessment.id}
+              style={styles.assessmentRow}
+              onPress={() => setSelectedAssessment(assessment.id)}
+            >
+              <Text style={styles.assessmentName}>{ASSESSMENT_TYPE_LABELS[assessment.assessmentType]}</Text>
+              <Text style={styles.meta}>
+                {assessment.status} · {assessment.expectedReadings} readings × {assessment.expectedFovs} FOVs
+              </Text>
+              <Text style={styles.meta}>Created {new Date(assessment.createdAt).toLocaleDateString()}</Text>
+            </TouchableOpacity>
+          ))
+        ) : (
+          <Text style={styles.meta}>No assessments yet.</Text>
+        )}
+        <TouchableOpacity style={styles.secondaryButton} onPress={() => setShowCreateAssessment(true)}>
+          <Text style={styles.secondaryText}>New Assessment</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.section}>
         <Text style={styles.sectionTitle}>Lab Assignment</Text>
         <Text style={styles.meta}>Default FarmLab: {sample.ownerLabName || 'FarmLab'}</Text>
         <Text style={styles.meta}>
@@ -284,6 +317,12 @@ export default function SampleDetailScreen() {
         >
           <Text style={styles.secondaryText}>Dilutions</Text>
         </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.secondaryButton}
+          onPress={() => router.push(`/(tabs)/samples/report/${sampleId}`)}
+        >
+          <Text style={styles.secondaryText}>CFLT Report</Text>
+        </TouchableOpacity>
         {(() => {
           const canSubmit = cores.length > 0 && ['draft', 'pending', 'collected'].includes(sample.status);
           return (
@@ -312,6 +351,19 @@ export default function SampleDetailScreen() {
           onCreated={() => void detail.refetch()}
         />
       )}
+      {showCreateAssessment && (
+        <CreateAssessmentModal sampleId={sampleId} onClose={() => setShowCreateAssessment(false)} />
+      )}
+      {selectedAssessment && (() => {
+        const assessment: SampleAssessment | undefined = assessmentsQuery.data?.find((a) => a.id === selectedAssessment);
+        return assessment ? (
+          <AssessmentDetailModal
+            sampleId={sampleId}
+            assessment={assessment}
+            onClose={() => setSelectedAssessment(null)}
+          />
+        ) : null;
+      })()}
     </ScrollView>
   );
 }
@@ -338,9 +390,11 @@ const styles = StyleSheet.create({
   chipText: { ...typography.caption, color: colors.text, fontWeight: '600' },
   slideCard: { backgroundColor: colors.surfaceVariant, borderRadius: 8, padding: spacing.md, gap: spacing.xs },
   slideTitle: { ...typography.bodySmall, color: colors.text, fontWeight: '600' },
+  assessmentRow: { backgroundColor: colors.surfaceVariant, borderRadius: 8, padding: spacing.md, gap: spacing.xs },
+  assessmentName: { ...typography.bodySmall, color: colors.text, fontWeight: '600' },
   custodyRow: { borderBottomWidth: 1, borderBottomColor: colors.divider, paddingVertical: spacing.xs },
   custodyType: { ...typography.caption, color: colors.primaryLight, fontWeight: '600' },
-  actions: { marginTop: spacing.sm },
+  actions: { marginTop: spacing.sm, gap: spacing.sm },
   disabled: { opacity: 0.6 },
   error: { ...typography.bodySmall, color: colors.error },
   errorTitle: { ...typography.h3, color: colors.error },

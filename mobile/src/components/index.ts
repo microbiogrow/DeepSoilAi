@@ -28,3 +28,5 @@ export { CaptureCoreModal } from './CaptureCoreModal';
 export { ApplyCompostModal } from './ApplyCompostModal';
 export { AddPlantSetModal } from './AddPlantSetModal';
 export { AddSystemModal } from './AddSystemModal';
+export { CreateAssessmentModal } from './CreateAssessmentModal';
+export { AssessmentDetailModal } from './AssessmentDetailModal';

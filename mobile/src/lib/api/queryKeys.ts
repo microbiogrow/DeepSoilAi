@@ -76,6 +76,10 @@ export const queryKeys = {
     grid: (id: string) => [...queryKeys.assessments.all, 'grid', id] as const,
     nematodeTotals: (id: string) => [...queryKeys.assessments.all, 'nematode', id] as const,
   },
+  reports: {
+    all: ['reports'] as const,
+    sample: (id: string) => [...queryKeys.reports.all, 'sample', id] as const,
+  },
 
   // ── Samples ────────────────────────────────────────────────────────────
   samples: {

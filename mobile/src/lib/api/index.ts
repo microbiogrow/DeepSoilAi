@@ -21,6 +21,7 @@ export * as plantSetsApi from './plantSets';
 export * as systemsApi from './systems';
 export * as labsApi from './labs';
 export * as assessmentsApi from './assessments';
+export * as reportsApi from './reports';
 export * as samplesApi from './samples';
 export * as xyloApi from './xylo';
 export * as userApi from './user';

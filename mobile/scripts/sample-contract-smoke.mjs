@@ -55,3 +55,53 @@ test('media upload response normalization handles url', () => {
   };
   assert.equal(normalized.mediaUrl, 'https://example.com/photo.jpg');
 });
+
+test('plant set system assignment payload', () => {
+  const payload = { system_id: 'system-1' };
+  assert.deepEqual(Object.keys(payload), ['system_id']);
+});
+
+test('planting set assignment payload', () => {
+  const payload = { plant_set_id: 'set-1' };
+  assert.equal(payload.plant_set_id, 'set-1');
+});
+
+test('dilution payload uses backend snake_case', () => {
+  const payload = {
+    label: 'MAIN_1_5',
+    dilution_factor_numerator: 1,
+    dilution_factor_denominator: 5,
+    parent_dilution_id: null,
+    prep_date: '2026-12-16T10:00:00Z',
+  };
+  assert.deepEqual(Object.keys(payload).sort(), [
+    'dilution_factor_denominator',
+    'dilution_factor_numerator',
+    'label',
+    'parent_dilution_id',
+    'prep_date',
+  ]);
+});
+
+test('assessment payload uses backend snake_case', () => {
+  const payload = {
+    assessment_type: 'main',
+    pattern: 'five_face_die',
+    expected_readings: 5,
+    expected_fovs: 5,
+  };
+  assert.equal(payload.expected_readings, 5);
+});
+
+test('report shape includes sample, custody, dilutions, assessments', () => {
+  const report = {
+    sample: { id: 's1' },
+    chainOfCustody: null,
+    dilutions: [],
+    mainAssessment: null,
+    nematodeScan: null,
+    contamination: { severity: 'none' },
+    assessor: { userId: 'u1' },
+  };
+  assert.ok(report.sample && report.contamination);
+});

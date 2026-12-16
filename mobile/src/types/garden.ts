@@ -108,6 +108,7 @@ export interface UpdateGardenBedPayload extends Partial<CreateGardenBedPayload> 
 
 export interface CreatePlantingPayload {
   plant_species_id: string | null;
+  plant_set_id?: string | null;
   crop_name: string;
   date_planted: string;
   source?: string | null;
