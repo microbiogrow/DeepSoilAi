@@ -34,8 +34,36 @@ export type { LLMProvider, UserPreferences, LLMProvidersData } from './settings'
 export type {
   GardenBed, PlantingInstance, PlantSet, SoilSample,
   CreateGardenBedPayload, UpdateGardenBedPayload,
-  CreatePlantingPayload, CreateSamplePayload,
+  CreatePlantingPayload,
 } from './garden';
+
+export type {
+  SampleStatus, SampleType, SampleLocationStatus, LabStatus,
+  SampleSummary, SampleDetail, SampleCore, SampleMedia, SlideSummary,
+  CustodyEvent, CreateSamplePayload, AddCorePayload, UpdateCorePayload,
+  SampleDilution, CreateDilutionPayload,
+} from './sample';
+
+export {
+  SAMPLE_STATUS_LABELS, SAMPLE_TYPE_LABELS, SAMPLE_LOCATION_LABELS,
+} from './sample';
+
+export type {
+  Facility, CreateFacilityPayload, UpdateFacilityPayload,
+} from './facility';
+export type { PlantSpecies } from './plantSpecies';
+export type {
+  CompostUnit, CompostApplication, CreateCompostApplicationPayload,
+} from './compostApplication';
+export type { Lab } from './lab';
+export type {
+  AssessmentType, AssessmentPattern, AssessmentStatus, ReliabilityBand,
+  SampleAssessment, AssessmentFrameCell, AssessmentFrameGrid, AssessmentStatRow,
+  NematodeTotalRow, CreateAssessmentPayload, CreateNematodeScanPayload,
+} from './assessment';
+export {
+  ASSESSMENT_TYPE_LABELS, ASSESSMENT_PATTERN_LABELS, RELIABILITY_LABELS,
+} from './assessment';
 
 export type {
   XyloConversation, XyloMessage,

@@ -10,10 +10,12 @@ import {
 import { useRouter } from 'expo-router';
 import { colors, spacing, typography } from '@/theme';
 import { useCreateGardenBed } from '@/hooks/useGarden';
+import { useFacilityList } from '@/hooks/useFacilities';
 
 export default function CreateGardenBedScreen() {
   const router = useRouter();
   const createBed = useCreateGardenBed();
+  const facilitiesQuery = useFacilityList();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -22,6 +24,7 @@ export default function CreateGardenBedScreen() {
   const [width, setWidth] = useState('');
   const [soilType, setSoilType] = useState('');
   const [sunExposure, setSunExposure] = useState('');
+  const [facilityId, setFacilityId] = useState<string | null>(null);
 
   const handleCreate = () => {
     const trimmedName = name.trim();
@@ -35,6 +38,7 @@ export default function CreateGardenBedScreen() {
         name: trimmedName,
         description: description.trim() || null,
         type: bedType.trim() || null,
+        facility_id: facilityId,
         length: length ? parseFloat(length) : null,
         width: width ? parseFloat(width) : null,
         unit: 'ft',
@@ -75,6 +79,26 @@ export default function CreateGardenBedScreen() {
         </View>
 
         <View style={styles.field}>
+          <Text style={styles.label}>Facility</Text>
+          {facilitiesQuery.data && facilitiesQuery.data.length > 0 ? (
+            <View style={styles.chipRow}>
+              {facilitiesQuery.data.map((facility) => (
+                <TouchableOpacity
+                  key={facility.id}
+                  style={[styles.chip, facilityId === facility.id && styles.chipActive]}
+                  onPress={() => setFacilityId(facility.id)}
+                  disabled={createBed.isPending}
+                >
+                  <Text style={styles.chipText}>{facility.name}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.hint}>No facilities yet. Create one from Farm Overview.</Text>
+          )}
+        </View>
+
+        <View style={styles.field}>
           <Text style={styles.label}>Type</Text>
           <TextInput style={styles.input} value={bedType} onChangeText={setBedType} placeholder="e.g., Raised Bed, In-Ground" placeholderTextColor={colors.textMuted} editable={!createBed.isPending} />
         </View>
@@ -106,6 +130,11 @@ const styles = StyleSheet.create({
   label: { ...typography.label, color: colors.text, textTransform: 'none', letterSpacing: 0 },
   input: { ...typography.body, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 4, color: colors.text },
   textArea: { minHeight: 80, paddingTop: spacing.sm + 4 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primaryLight },
+  chipText: { ...typography.caption, color: colors.text, fontWeight: '600' },
+  hint: { ...typography.caption, color: colors.textMuted },
   button: { backgroundColor: colors.primary, borderRadius: 8, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.sm },
   buttonDisabled: { opacity: 0.7 },
   buttonText: { ...typography.body, color: colors.white, fontWeight: '600' },

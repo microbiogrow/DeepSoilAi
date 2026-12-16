@@ -11,14 +11,15 @@ import {
   TouchableOpacity,
   Alert,
   RefreshControl,
-  Linking,
-  AppState,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { colors, spacing, typography } from '@/theme';
-import { useGardenBedDetail, usePlantsInBed, useDeleteGardenBed, useCreateSample } from '@/hooks/useGarden';
-import { captureDeviceGps, DeviceGpsError } from '@/lib/location';
+import { useGardenBedDetail, usePlantsInBed, useDeleteGardenBed, useUpdatePlanting } from '@/hooks/useGarden';
+import { useCompostApplications } from '@/hooks/useCompostApplications';
+import { usePlantSetsForBed, useAssignPlantSetToSystem } from '@/hooks/usePlantSets';
+import { useSystemsForBed } from '@/hooks/useSystems';
+import { ApplyCompostModal, AddPlantSetModal, AddSystemModal } from '@/components';
 
 export default function GardenBedDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -28,9 +29,14 @@ export default function GardenBedDetailScreen() {
   const { data: bed, isLoading, isError, error, refetch } = useGardenBedDetail(id);
   const { data: plants } = usePlantsInBed(id);
   const deleteBed = useDeleteGardenBed();
-  const createSample = useCreateSample();
-  const [isCapturingSample, setIsCapturingSample] = useState(false);
-  const shouldRetryGps = useRef(false);
+  const compostQuery = useCompostApplications(id);
+  const plantSetsQuery = usePlantSetsForBed(id);
+  const systemsQuery = useSystemsForBed(id);
+  const assignSet = useAssignPlantSetToSystem(id);
+  const updatePlanting = useUpdatePlanting();
+  const [showApplyCompost, setShowApplyCompost] = useState(false);
+  const [showAddPlantSet, setShowAddPlantSet] = useState(false);
+  const [showAddSystem, setShowAddSystem] = useState(false);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -58,79 +64,16 @@ export default function GardenBedDetailScreen() {
     );
   };
 
-  const handleCaptureSample = async () => {
+  const handleCaptureSample = () => {
     if (!bed) return;
-    setIsCapturingSample(true);
-    try {
-      const gps = await captureDeviceGps();
-      const sample = await createSample.mutateAsync({
-        name: `${bed.name} sample ${new Date().toISOString().slice(0, 10)}`,
-        sample_type: 'soil',
-        collection_date: new Date().toISOString(),
-        bed_id: bed.id,
-        facility_id: bed.facility_id ?? null,
-        location: `${gps.latitude.toFixed(6)},${gps.longitude.toFixed(6)}`,
-        latitude: gps.latitude,
-        longitude: gps.longitude,
-        gps_accuracy_m: gps.accuracyM ?? null,
-        gps_altitude_m: gps.altitudeM ?? null,
-        gps_captured_at: gps.capturedAt,
-        gps_capture_source: 'device_gps',
-        gps_capture_device: gps.device ?? 'mobile',
-      });
-      Alert.alert(
-        'Sample captured',
-        `Created ${sample.name} at ${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)}.` +
-          (typeof gps.accuracyM === 'number' && gps.accuracyM > 30
-            ? `\n\nGPS accuracy is ${gps.accuracyM.toFixed(0)} m. Move outdoors or recapture for a better fix.`
-            : '')
-      );
-    } catch (err) {
-      if (err instanceof DeviceGpsError) {
-        const buttons: Array<{
-          text: string;
-          style?: 'cancel' | 'default' | 'destructive';
-          onPress?: () => void;
-        }> = [{ text: 'Cancel', style: 'cancel' }];
-
-        if (err.code === 'permission_denied' || err.code === 'services_disabled') {
-          buttons.push({
-            text: 'Open Settings',
-            onPress: () => {
-              shouldRetryGps.current = true;
-              void Linking.openSettings();
-            },
-          });
-        }
-
-        Alert.alert(
-          err.code === 'services_disabled'
-            ? 'Location Services are off'
-            : 'Location permission needed',
-          err.message,
-          buttons
-        );
-      } else {
-        Alert.alert(
-          'Capture failed',
-          err instanceof Error ? err.message : 'Could not capture the sample.'
-        );
-      }
-    } finally {
-      setIsCapturingSample(false);
-    }
+    const qs = [
+      `bedId=${encodeURIComponent(bed.id)}`,
+      `bedName=${encodeURIComponent(bed.name)}`,
+      `sampleType=soil`,
+      bed.facility_id ? `facilityId=${encodeURIComponent(bed.facility_id)}` : '',
+    ].filter(Boolean).join('&');
+    router.push(`/(tabs)/samples/create?${qs}`);
   };
-
-  // When the user returns from Settings, retry the capture automatically.
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active' && shouldRetryGps.current) {
-        shouldRetryGps.current = false;
-        void handleCaptureSample();
-      }
-    });
-    return () => subscription.remove();
-  }, [handleCaptureSample]);
 
   if (isLoading) {
     return (
@@ -164,6 +107,7 @@ export default function GardenBedDetailScreen() {
       {bed.description && <Text style={styles.description}>{bed.description}</Text>}
 
       <View style={styles.stats}>
+        {bed.facilities?.name && <Text style={styles.stat}>Facility: {bed.facilities.name}</Text>}
         {bed.type && <Text style={styles.stat}>Type: {bed.type}</Text>}
         {bed.length && bed.width && (
           <Text style={styles.stat}>
@@ -181,22 +125,131 @@ export default function GardenBedDetailScreen() {
           Plantings{plants ? ` (${plants.length})` : ''}
         </Text>
         {plants && plants.length > 0 ? (
-          plants.map((plant) => (
-            <View key={plant.id} style={styles.plantRow}>
-              <View>
-                <Text style={styles.plantName}>{plant.crop_name}</Text>
-                {plant.variety && <Text style={styles.plantMeta}>var. {plant.variety}</Text>}
-              </View>
-              {plant.status && (
-                <View style={styles.statusBadge}>
-                  <Text style={styles.statusText}>{plant.status}</Text>
+          plants.map((plant) => {
+            const assignedSet = plantSetsQuery.data?.find((set) => set.id === plant.plant_set_id);
+            return (
+              <View key={plant.id} style={styles.plantRow}>
+                <View style={styles.plantMain}>
+                  <Text style={styles.plantName}>{plant.crop_name}</Text>
+                  {plant.variety && <Text style={styles.plantMeta}>var. {plant.variety}</Text>}
+                  <Text style={styles.plantMeta}>
+                    Set: {assignedSet?.name ?? 'Unassigned'}
+                  </Text>
                 </View>
-              )}
-            </View>
-          ))
+                {plant.status && (
+                  <View style={styles.statusBadge}>
+                    <Text style={styles.statusText}>{plant.status}</Text>
+                  </View>
+                )}
+                <View style={styles.chipRow}>
+                  {plantSetsQuery.data?.map((set) => (
+                    <TouchableOpacity
+                      key={set.id}
+                      style={[styles.chip, plant.plant_set_id === set.id && styles.chipActive]}
+                      onPress={() => updatePlanting.mutate({ id: plant.id, plant_set_id: set.id })}
+                      disabled={updatePlanting.isPending}
+                    >
+                      <Text style={styles.chipText}>{set.name}</Text>
+                    </TouchableOpacity>
+                  ))}
+                  {plant.plant_set_id && (
+                    <TouchableOpacity
+                      style={styles.chip}
+                      onPress={() => updatePlanting.mutate({ id: plant.id, plant_set_id: null })}
+                      disabled={updatePlanting.isPending}
+                    >
+                      <Text style={styles.chipText}>Unassign</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+            );
+          })
         ) : (
           <Text style={styles.emptyText}>No plantings yet.</Text>
         )}
+        <TouchableOpacity
+          style={styles.captureButton}
+          onPress={() => router.push(`/(tabs)/garden/add-plant?bedId=${encodeURIComponent(id)}`)}
+        >
+          <Text style={styles.captureButtonText}>Add Planting</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Plant sets */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Plant Sets</Text>
+        {plantSetsQuery.isLoading ? (
+          <Text style={styles.emptyText}>Loading plant sets...</Text>
+        ) : plantSetsQuery.data && plantSetsQuery.data.length > 0 ? (
+          plantSetsQuery.data.map((set) => {
+            const assignedSystem = systemsQuery.data?.find((system) => system.id === set.system_id);
+            return (
+              <View key={set.id} style={styles.plantRow}>
+                <View style={styles.plantMain}>
+                  <Text style={styles.plantName}>{set.name}</Text>
+                  {set.description && <Text style={styles.plantMeta}>{set.description}</Text>}
+                  <Text style={styles.plantMeta}>
+                    System: {assignedSystem?.name ?? 'None'}
+                  </Text>
+                </View>
+                <View style={styles.chipRow}>
+                  {systemsQuery.data?.map((system) => (
+                    <TouchableOpacity
+                      key={system.id}
+                      style={[styles.chip, set.system_id === system.id && styles.chipActive]}
+                      onPress={() => assignSet.mutate({ plantSetId: set.id, systemId: system.id })}
+                      disabled={assignSet.isPending}
+                    >
+                      <Text style={styles.chipText}>{system.name}</Text>
+                    </TouchableOpacity>
+                  ))}
+                  {set.system_id && (
+                    <TouchableOpacity
+                      style={styles.chip}
+                      onPress={() => assignSet.mutate({ plantSetId: set.id, systemId: null })}
+                      disabled={assignSet.isPending}
+                    >
+                      <Text style={styles.chipText}>Move to bed</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+            );
+          })
+        ) : (
+          <Text style={styles.emptyText}>No plant sets yet.</Text>
+        )}
+        <TouchableOpacity style={styles.captureButton} onPress={() => setShowAddPlantSet(true)}>
+          <Text style={styles.captureButtonText}>Add Plant Set</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Systems */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Garden Systems</Text>
+        {systemsQuery.isLoading ? (
+          <Text style={styles.emptyText}>Loading systems...</Text>
+        ) : systemsQuery.data && systemsQuery.data.length > 0 ? (
+          systemsQuery.data.map((system) => {
+            const setCount = plantSetsQuery.data?.filter((set) => set.system_id === system.id).length ?? 0;
+            return (
+              <View key={system.id} style={styles.plantRow}>
+                <View>
+                  <Text style={styles.plantName}>{system.name}</Text>
+                  {system.system_type && <Text style={styles.plantMeta}>{system.system_type}</Text>}
+                  {system.objective && <Text style={styles.plantMeta}>{system.objective}</Text>}
+                  <Text style={styles.plantMeta}>{setCount} plant set{setCount === 1 ? '' : 's'}</Text>
+                </View>
+              </View>
+            );
+          })
+        ) : (
+          <Text style={styles.emptyText}>No systems yet.</Text>
+        )}
+        <TouchableOpacity style={styles.captureButton} onPress={() => setShowAddSystem(true)}>
+          <Text style={styles.captureButtonText}>Add System</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Sampling — auto-captures the phone's GPS and links to this bed/facility */}
@@ -206,16 +259,32 @@ export default function GardenBedDetailScreen() {
           Capture a soil sample at your current location. The GPS reading is stored with the
           sample and linked to this bed.
         </Text>
-        <TouchableOpacity
-          style={[styles.captureButton, isCapturingSample && styles.buttonDisabled]}
-          onPress={handleCaptureSample}
-          disabled={isCapturingSample || createSample.isPending}
-        >
-          {isCapturingSample ? (
-            <ActivityIndicator color={colors.white} />
-          ) : (
-            <Text style={styles.captureButtonText}>Capture Sample GPS</Text>
-          )}
+        <TouchableOpacity style={styles.captureButton} onPress={handleCaptureSample}>
+          <Text style={styles.captureButtonText}>Capture Sample</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Compost applications */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Compost Applications</Text>
+        {compostQuery.isLoading ? (
+          <Text style={styles.emptyText}>Loading applications...</Text>
+        ) : compostQuery.data && compostQuery.data.length > 0 ? (
+          compostQuery.data.map((application) => (
+            <View key={application.id} style={styles.plantRow}>
+              <View>
+                <Text style={styles.plantName}>{application.piles?.name ?? 'Compost pile'}</Text>
+                <Text style={styles.plantMeta}>
+                  {application.amount} {application.unit} · {new Date(application.application_date).toLocaleDateString()}
+                </Text>
+              </View>
+            </View>
+          ))
+        ) : (
+          <Text style={styles.emptyText}>No compost applications recorded yet.</Text>
+        )}
+        <TouchableOpacity style={styles.captureButton} onPress={() => setShowApplyCompost(true)}>
+          <Text style={styles.captureButtonText}>Apply Compost</Text>
         </TouchableOpacity>
       </View>
 
@@ -231,6 +300,20 @@ export default function GardenBedDetailScreen() {
           </Text>
         </TouchableOpacity>
       </View>
+
+      {showApplyCompost && (
+        <ApplyCompostModal bedId={id} onClose={() => setShowApplyCompost(false)} />
+      )}
+      {showAddPlantSet && (
+        <AddPlantSetModal
+          bedId={id}
+          facilityId={bed.facility_id}
+          onClose={() => setShowAddPlantSet(false)}
+        />
+      )}
+      {showAddSystem && (
+        <AddSystemModal bedId={id} onClose={() => setShowAddSystem(false)} />
+      )}
     </ScrollView>
   );
 }
@@ -258,11 +341,16 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { ...typography.label, color: colors.textSecondary, textTransform: 'none', letterSpacing: 0, marginBottom: spacing.sm },
   plantRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    flexDirection: 'column', gap: spacing.sm,
     paddingVertical: spacing.xs + 2, borderBottomWidth: 1, borderBottomColor: colors.divider,
   },
+  plantMain: { gap: spacing.xs },
   plantName: { ...typography.bodySmall, color: colors.text, fontWeight: '600' },
   plantMeta: { ...typography.caption, color: colors.textMuted },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs + 2 },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primaryLight },
+  chipText: { ...typography.caption, color: colors.text, fontWeight: '600' },
   statusBadge: {
     backgroundColor: colors.surfaceVariant,
     paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: 6,

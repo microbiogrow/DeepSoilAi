@@ -10,15 +10,18 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { colors, spacing, typography } from '@/theme';
 import { useCreatePlanting } from '@/hooks/useGarden';
+import { usePlantSpeciesList } from '@/hooks/usePlantSpecies';
 
 export default function AddPlantingScreen() {
   const { bedId } = useLocalSearchParams<{ bedId?: string }>();
   const router = useRouter();
   const createPlanting = useCreatePlanting();
+  const speciesQuery = usePlantSpeciesList();
 
   const [cropName, setCropName] = useState('');
   const [variety, setVariety] = useState('');
-  const [speciesId, setSpeciesId] = useState('');
+  const [speciesId, setSpeciesId] = useState<string | null>(null);
+  const [speciesSearch, setSpeciesSearch] = useState('');
   const [source, setSource] = useState('');
   const [notes, setNotes] = useState('');
   const [datePlanted, setDatePlanted] = useState(new Date().toISOString().split('T')[0]);
@@ -33,7 +36,7 @@ export default function AddPlantingScreen() {
     createPlanting.mutate(
       {
         crop_name: trimmed,
-        plant_species_id: speciesId.trim() || '00000000-0000-0000-0000-000000000000',
+        plant_species_id: speciesId,
         variety: variety.trim() || null,
         date_planted: datePlanted,
         source: source.trim() || null,
@@ -61,6 +64,45 @@ export default function AddPlantingScreen() {
         <View style={styles.field}>
           <Text style={styles.label}>Variety</Text>
           <TextInput style={styles.input} value={variety} onChangeText={setVariety} placeholder="e.g., Heirloom" placeholderTextColor={colors.textMuted} editable={!createPlanting.isPending} />
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.label}>Species (optional)</Text>
+          <TextInput
+            style={styles.input}
+            value={speciesSearch}
+            onChangeText={setSpeciesSearch}
+            placeholder="Search species..."
+            placeholderTextColor={colors.textMuted}
+            editable={!createPlanting.isPending}
+          />
+          {speciesQuery.isLoading ? (
+            <Text style={styles.hint}>Loading species...</Text>
+          ) : (
+            <View style={styles.chipRow}>
+              {(speciesQuery.data ?? [])
+                .filter((species) =>
+                  `${species.name} ${species.species_name ?? ''}`.toLowerCase().includes(speciesSearch.toLowerCase()),
+                )
+                .slice(0, 12)
+                .map((species) => (
+                  <TouchableOpacity
+                    key={species.id}
+                    style={[styles.chip, speciesId === species.id && styles.chipActive]}
+                    onPress={() => setSpeciesId(species.id)}
+                    disabled={createPlanting.isPending}
+                  >
+                    <Text style={styles.chipText}>{species.name}</Text>
+                  </TouchableOpacity>
+                ))}
+            </View>
+          )}
+          {speciesId && (
+            <Text style={styles.hint}>
+              Selected: {speciesQuery.data?.find((s) => s.id === speciesId)?.name ?? speciesId}
+            </Text>
+          )}
+          {!speciesId && <Text style={styles.hint}>No species selected; crop name alone is allowed.</Text>}
         </View>
 
         <View style={styles.field}>
@@ -95,6 +137,11 @@ const styles = StyleSheet.create({
   label: { ...typography.label, color: colors.text, textTransform: 'none', letterSpacing: 0 },
   input: { ...typography.body, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 4, color: colors.text },
   textArea: { minHeight: 80, paddingTop: spacing.sm + 4 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primaryLight },
+  chipText: { ...typography.caption, color: colors.text, fontWeight: '600' },
+  hint: { ...typography.caption, color: colors.textMuted },
   button: { backgroundColor: colors.primary, borderRadius: 8, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.sm },
   buttonDisabled: { opacity: 0.7 },
   buttonText: { ...typography.body, color: colors.white, fontWeight: '600' },

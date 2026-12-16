@@ -13,6 +13,7 @@ import { useDashboardData } from '@/hooks/useDashboard';
 import { usePileList } from '@/hooks/usePiles';
 import { useGardenBedList } from '@/hooks/useGarden';
 import { useInventoryList } from '@/hooks/useInventory';
+import { useSampleList } from '@/hooks/useSamples';
 
 export default function DashboardScreen() {
   const router = useRouter();
@@ -21,6 +22,7 @@ export default function DashboardScreen() {
   const { data: piles } = usePileList();
   const { data: beds } = useGardenBedList();
   const { data: inventory } = useInventoryList();
+  const { data: samples } = useSampleList();
 
   const onRefresh = useCallback(async () => {
     refresh();
@@ -34,6 +36,7 @@ export default function DashboardScreen() {
   ).length ?? 0;
   const totalPiles = piles?.length ?? 0;
   const totalBeds = beds?.length ?? 0;
+  const totalSamples = samples?.length ?? 0;
   const bankedTokens = entitlements.data?.ai_credits_banked ?? 0;
   const monthlyRemaining = entitlements.data?.ai_credits_remaining_monthly ?? 0;
 
@@ -77,6 +80,10 @@ export default function DashboardScreen() {
         <View style={styles.statCard}>
           <Text style={styles.statValue}>{totalBeds}</Text>
           <Text style={styles.statLabel}>Garden Beds</Text>
+        </View>
+        <View style={styles.statCard}>
+          <Text style={styles.statValue}>{totalSamples}</Text>
+          <Text style={styles.statLabel}>Samples</Text>
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statValue}>
@@ -136,6 +143,22 @@ export default function DashboardScreen() {
         >
           <Text style={styles.actionIcon}>🧺</Text>
           <Text style={styles.actionLabel}>Inventory</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.actionCard}
+          onPress={() => router.push('/(tabs)/samples')}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.actionIcon}>🧪</Text>
+          <Text style={styles.actionLabel}>Samples</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.actionCard}
+          onPress={() => router.push('/(tabs)/samples/create')}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.actionIcon}>📍</Text>
+          <Text style={styles.actionLabel}>Capture Sample</Text>
         </TouchableOpacity>
       </View>
 

@@ -1,0 +1,12 @@
+import { apiGet, apiPost } from './client';
+import type { GardenSystem, CreateSystemPayload } from '@/types/system';
+
+export async function fetchSystemsForBed(bedId: string): Promise<GardenSystem[]> {
+  const data = await apiGet<unknown>(`garden-beds/${bedId}/systems`);
+  if (!Array.isArray(data)) throw new Error('Invalid response: expected array');
+  return data as GardenSystem[];
+}
+
+export async function createSystem(bedId: string, payload: CreateSystemPayload): Promise<GardenSystem> {
+  return apiPost<GardenSystem>(`garden-beds/${bedId}/systems`, payload);
+}

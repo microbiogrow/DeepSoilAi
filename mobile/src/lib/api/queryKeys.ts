@@ -36,6 +36,11 @@ export const queryKeys = {
     list: () => [...queryKeys.garden.all, 'list'] as const,
     detail: (id: string) => [...queryKeys.garden.all, 'detail', id] as const,
   },
+  facilities: {
+    all: ['facilities'] as const,
+    list: () => [...queryKeys.facilities.all, 'list'] as const,
+    detail: (id: string) => [...queryKeys.facilities.all, 'detail', id] as const,
+  },
 
   // ── Plantings ──────────────────────────────────────────────────────────
   plantings: {
@@ -43,12 +48,42 @@ export const queryKeys = {
     list: (bedId?: string) => ['plantings', 'list', { bedId }] as const,
     detail: (id: string) => ['plantings', 'detail', id] as const,
   },
+  plantSpecies: {
+    all: ['plantSpecies'] as const,
+    list: () => [...queryKeys.plantSpecies.all, 'list'] as const,
+  },
+  compostApplications: {
+    all: ['compostApplications'] as const,
+    list: (bedId: string) => [...queryKeys.compostApplications.all, 'list', bedId] as const,
+  },
+  plantSets: {
+    all: ['plantSets'] as const,
+    list: (bedId: string) => [...queryKeys.plantSets.all, 'list', bedId] as const,
+  },
+  systems: {
+    all: ['systems'] as const,
+    list: (bedId: string) => [...queryKeys.systems.all, 'list', bedId] as const,
+  },
+  labs: {
+    all: ['labs'] as const,
+    list: () => [...queryKeys.labs.all, 'list'] as const,
+  },
+  assessments: {
+    all: ['assessments'] as const,
+    list: (sampleId: string) => [...queryKeys.assessments.all, 'list', sampleId] as const,
+    detail: (id: string) => [...queryKeys.assessments.all, 'detail', id] as const,
+    stats: (id: string) => [...queryKeys.assessments.all, 'stats', id] as const,
+    grid: (id: string) => [...queryKeys.assessments.all, 'grid', id] as const,
+    nematodeTotals: (id: string) => [...queryKeys.assessments.all, 'nematode', id] as const,
+  },
 
   // ── Samples ────────────────────────────────────────────────────────────
   samples: {
     all: ['samples'] as const,
     list: () => [...queryKeys.samples.all, 'list'] as const,
     detail: (id: string) => [...queryKeys.samples.all, 'detail', id] as const,
+    custody: (id: string) => [...queryKeys.samples.all, 'custody', id] as const,
+    dilutions: (id: string) => [...queryKeys.samples.all, 'dilutions', id] as const,
   },
 
   // ── Xylo Chat ──────────────────────────────────────────────────────────

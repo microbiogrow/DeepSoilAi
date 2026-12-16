@@ -41,6 +41,14 @@ export default function GardenLayout() {
         }}
       />
       <Stack.Screen
+        name="facility/create"
+        options={{
+          title: 'New Facility',
+          presentation: 'modal',
+          headerBackTitle: 'Cancel',
+        }}
+      />
+      <Stack.Screen
         name="add-plant"
         options={{
           title: 'Add Planting',

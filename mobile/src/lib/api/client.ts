@@ -97,9 +97,13 @@ export async function apiRequest<T = unknown>(
   const { method = 'GET', headers = {}, body, skipAuth = false } = options;
   const url = constructApiUrl(path);
 
+  const isFormData =
+    typeof FormData !== 'undefined' && body instanceof FormData;
+
   const requestHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
     Accept: 'application/json',
+    'X-Source-System': 'mobile',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...headers,
   };
 
@@ -118,7 +122,7 @@ export async function apiRequest<T = unknown>(
   };
 
   if (body !== undefined && method !== 'GET') {
-    fetchOptions.body = JSON.stringify(body);
+    fetchOptions.body = isFormData ? body : JSON.stringify(body);
   }
 
   log(`${method} ${url}`);
@@ -201,4 +205,12 @@ export function apiPatch<T = unknown>(path: string, body?: unknown, options?: Om
 
 export function apiDelete<T = unknown>(path: string, options?: Omit<RequestOptions, 'method' | 'body'>): Promise<T> {
   return apiRequest<T>(path, { ...options, method: 'DELETE' });
+}
+
+export function apiUpload<T = unknown>(
+  path: string,
+  formData: FormData,
+  options?: Omit<RequestOptions, 'method' | 'body'>,
+): Promise<T> {
+  return apiRequest<T>(path, { ...options, method: 'POST', body: formData });
 }

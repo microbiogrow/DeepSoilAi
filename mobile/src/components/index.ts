@@ -19,3 +19,12 @@ export { InventoryLotCard } from './InventoryLotCard';
 export { AddInventoryItemModal } from './AddInventoryItemModal';
 export { BatchReadinessPanel } from './BatchReadinessPanel';
 export { BuildBatchModal } from './BuildBatchModal';
+
+// Samples / lab
+export { SampleCard } from './SampleCard';
+export { SampleStatusBadge } from './SampleStatusBadge';
+export { CoreCard } from './CoreCard';
+export { CaptureCoreModal } from './CaptureCoreModal';
+export { ApplyCompostModal } from './ApplyCompostModal';
+export { AddPlantSetModal } from './AddPlantSetModal';
+export { AddSystemModal } from './AddSystemModal';

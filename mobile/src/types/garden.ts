@@ -90,6 +90,7 @@ export interface CreateGardenBedPayload {
   name: string;
   description?: string | null;
   type?: string | null;
+  facility_id?: string | null;
   length?: number | null;
   width?: number | null;
   depth?: number | null;
@@ -106,7 +107,7 @@ export interface UpdateGardenBedPayload extends Partial<CreateGardenBedPayload> 
 }
 
 export interface CreatePlantingPayload {
-  plant_species_id: string;
+  plant_species_id: string | null;
   crop_name: string;
   date_planted: string;
   source?: string | null;

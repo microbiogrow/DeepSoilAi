@@ -301,6 +301,19 @@ export default function PileDetailScreen() {
           >
             <Text style={styles.actionText}>Log Turn</Text>
           </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => {
+              const qs = [
+                `pileId=${encodeURIComponent(pile.id)}`,
+                `pileName=${encodeURIComponent(pile.name)}`,
+                'sampleType=compost',
+              ].join('&');
+              router.push(`/(tabs)/samples/create?${qs}`);
+            }}
+          >
+            <Text style={styles.actionText}>Take Sample</Text>
+          </TouchableOpacity>
         </View>
       </View>
 

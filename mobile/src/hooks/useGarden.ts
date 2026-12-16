@@ -3,15 +3,13 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { gardenApi, plantingsApi, samplesApi, queryKeys } from '@/lib/api';
+import { gardenApi, plantingsApi, queryKeys } from '@/lib/api';
 import type {
   GardenBed,
   CreateGardenBedPayload,
   UpdateGardenBedPayload,
   PlantingInstance,
   CreatePlantingPayload,
-  SoilSample,
-  CreateSamplePayload,
 } from '@/types';
 
 // ── Garden Beds ──────────────────────────────────────────────────────────────
@@ -83,7 +81,7 @@ export function usePlantsInBed(bedId: string | undefined) {
 export function usePlantingList(bedId?: string) {
   return useQuery({
     queryKey: queryKeys.plantings.list(bedId),
-    queryFn: plantingsApi.fetchPlantings,
+    queryFn: () => plantingsApi.fetchPlantings(bedId),
     staleTime: 1000 * 60 * 2,
   });
 }
@@ -100,31 +98,18 @@ export function useCreatePlanting() {
   });
 }
 
-// ── Samples ──────────────────────────────────────────────────────────────────
-
-export function useSampleList() {
-  return useQuery({
-    queryKey: queryKeys.samples.list(),
-    queryFn: samplesApi.fetchSamples,
-    staleTime: 1000 * 60 * 2,
-  });
-}
-
-export function useSampleDetail(sampleId: string | undefined) {
-  return useQuery({
-    queryKey: queryKeys.samples.detail(sampleId!),
-    queryFn: () => samplesApi.fetchSample(sampleId!),
-    enabled: !!sampleId,
-  });
-}
-
-export function useCreateSample() {
+export function useUpdatePlanting() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: CreateSamplePayload) => samplesApi.createSample(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.samples.all });
+    mutationFn: ({ id, ...payload }: { id: string } & Partial<CreatePlantingPayload>) =>
+      plantingsApi.updatePlanting(id, payload),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.plantings.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.garden.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.plantings.detail(variables.id) });
     },
   });
 }
+
+// Samples live in `src/hooks/useSamples.ts`.

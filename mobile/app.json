@@ -34,6 +34,14 @@
         {
           "locationWhenInUsePermission": "Allow DeepSoilAI to capture the sample's GPS location."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow DeepSoilAI to add core photos from your library.",
+          "cameraPermission": "Allow DeepSoilAI to take core photos.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
