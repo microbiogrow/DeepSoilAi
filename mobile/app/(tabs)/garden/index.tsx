@@ -9,24 +9,88 @@ import {
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { colors, spacing, typography } from '@/theme';
-import { useGardenBedList } from '@/hooks/useGarden';
+import { useGardenBedList, usePlantingList } from '@/hooks/useGarden';
 import { useFacilityList } from '@/hooks/useFacilities';
+import { useAllPlantSets } from '@/hooks/usePlantSets';
+import { useAllSystems } from '@/hooks/useSystems';
+import { useAllCompostApplications } from '@/hooks/useCompostApplications';
 
 export default function FarmOverviewScreen() {
   const router = useRouter();
   const bedsQuery = useGardenBedList();
   const facilitiesQuery = useFacilityList();
+  const plantingsQuery = usePlantingList();
+  const plantSetsQuery = useAllPlantSets();
+  const systemsQuery = useAllSystems();
+  const compostApplicationsQuery = useAllCompostApplications();
 
   const beds = bedsQuery.data ?? [];
   const facilities = facilitiesQuery.data ?? [];
-  const isLoading = bedsQuery.isLoading || facilitiesQuery.isLoading;
-  const isFetching = bedsQuery.isFetching || facilitiesQuery.isFetching;
-  const isError = bedsQuery.isError || facilitiesQuery.isError;
-  const error = bedsQuery.error ?? facilitiesQuery.error;
+  const plantings = plantingsQuery.data ?? [];
+  const plantSets = plantSetsQuery.data ?? [];
+  const systems = systemsQuery.data ?? [];
+  const compostApplications = compostApplicationsQuery.data ?? [];
+
+  const isLoading =
+    bedsQuery.isLoading ||
+    facilitiesQuery.isLoading ||
+    plantingsQuery.isLoading ||
+    plantSetsQuery.isLoading ||
+    systemsQuery.isLoading ||
+    compostApplicationsQuery.isLoading;
+  const isFetching =
+    bedsQuery.isFetching ||
+    facilitiesQuery.isFetching ||
+    plantingsQuery.isFetching ||
+    plantSetsQuery.isFetching ||
+    systemsQuery.isFetching ||
+    compostApplicationsQuery.isFetching;
+  const isError =
+    bedsQuery.isError ||
+    facilitiesQuery.isError ||
+    plantingsQuery.isError ||
+    plantSetsQuery.isError ||
+    systemsQuery.isError ||
+    compostApplicationsQuery.isError;
+  const error =
+    bedsQuery.error ??
+    facilitiesQuery.error ??
+    plantingsQuery.error ??
+    plantSetsQuery.error ??
+    systemsQuery.error ??
+    compostApplicationsQuery.error;
 
   const onRefresh = useCallback(async () => {
-    await Promise.all([bedsQuery.refetch(), facilitiesQuery.refetch()]);
-  }, [bedsQuery, facilitiesQuery]);
+    await Promise.all([
+      bedsQuery.refetch(),
+      facilitiesQuery.refetch(),
+      plantingsQuery.refetch(),
+      plantSetsQuery.refetch(),
+      systemsQuery.refetch(),
+      compostApplicationsQuery.refetch(),
+    ]);
+  }, [bedsQuery, facilitiesQuery, plantingsQuery, plantSetsQuery, systemsQuery, compostApplicationsQuery]);
+
+  const countsForBed = (bedId: string) => ({
+    plantings: plantings.filter((planting) => planting.garden_bed_id === bedId).length,
+    sets: plantSets.filter((set) => set.bed_id === bedId).length,
+    systems: systems.filter((system) => system.garden_bed_id === bedId).length,
+    compost: compostApplications.filter((application) => application.bed_id === bedId).length,
+  });
+
+  const totalsForBeds = (facilityBeds: typeof beds) =>
+    facilityBeds.reduce(
+      (totals, bed) => {
+        const counts = countsForBed(bed.id);
+        return {
+          plantings: totals.plantings + counts.plantings,
+          sets: totals.sets + counts.sets,
+          systems: totals.systems + counts.systems,
+          compost: totals.compost + counts.compost,
+        };
+      },
+      { plantings: 0, sets: 0, systems: 0, compost: 0 },
+    );
 
   const bedsByFacility = new Map<string, typeof beds>();
   for (const bed of beds) {
@@ -86,12 +150,16 @@ export default function FarmOverviewScreen() {
         <View>
           {facilities.map((facility) => {
             const facilityBeds = bedsByFacility.get(facility.id) ?? [];
+            const facilityTotals = totalsForBeds(facilityBeds);
             return (
               <View key={facility.id} style={styles.facilityCard}>
                 <View style={styles.facilityHeader}>
                   <Text style={styles.facilityName}>{facility.name}</Text>
                   <Text style={styles.meta}>{facilityBeds.length} bed{facilityBeds.length === 1 ? '' : 's'}</Text>
                 </View>
+                <Text style={styles.facilitySummary}>
+                  {facilityTotals.plantings} plantings · {facilityTotals.sets} plant sets · {facilityTotals.systems} systems · {facilityTotals.compost} compost applications
+                </Text>
                 {facility.description && <Text style={styles.description}>{facility.description}</Text>}
                 {facility.location && <Text style={styles.meta}>📍 {facility.location}</Text>}
                 {facilityBeds.map((bed) => (
@@ -103,6 +171,9 @@ export default function FarmOverviewScreen() {
                     <View style={styles.bedContent}>
                       <Text style={styles.bedName}>{bed.name}</Text>
                       {bed.description && <Text style={styles.bedDesc} numberOfLines={1}>{bed.description}</Text>}
+                      <Text style={styles.bedStats}>
+                        {countsForBed(bed.id).plantings} plantings · {countsForBed(bed.id).sets} sets · {countsForBed(bed.id).systems} systems · {countsForBed(bed.id).compost} compost
+                      </Text>
                     </View>
                     {bed.type && <Text style={styles.meta}>{bed.type}</Text>}
                   </TouchableOpacity>
@@ -115,20 +186,33 @@ export default function FarmOverviewScreen() {
           })}
 
           {/* Beds without a facility */}
-          {bedsByFacility.get('unassigned') && (
-            <View style={styles.facilityCard}>
-              <Text style={styles.facilityName}>Beds without a facility</Text>
-              {bedsByFacility.get('unassigned')!.map((bed) => (
-                <TouchableOpacity
-                  key={bed.id}
-                  style={styles.bedRow}
-                  onPress={() => router.push(`/(tabs)/garden/${bed.id}`)}
-                >
-                  <Text style={styles.bedName}>{bed.name}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
+          {(() => {
+            const unassignedBeds = bedsByFacility.get('unassigned');
+            if (!unassignedBeds) return null;
+            const unassignedTotals = totalsForBeds(unassignedBeds);
+            return (
+              <View style={styles.facilityCard}>
+                <Text style={styles.facilityName}>Beds without a facility</Text>
+                <Text style={styles.facilitySummary}>
+                  {unassignedTotals.plantings} plantings · {unassignedTotals.sets} plant sets · {unassignedTotals.systems} systems · {unassignedTotals.compost} compost applications
+                </Text>
+                {unassignedBeds.map((bed) => (
+                  <TouchableOpacity
+                    key={bed.id}
+                    style={styles.bedRow}
+                    onPress={() => router.push(`/(tabs)/garden/${bed.id}`)}
+                  >
+                    <View style={styles.bedContent}>
+                      <Text style={styles.bedName}>{bed.name}</Text>
+                      <Text style={styles.bedStats}>
+                        {countsForBed(bed.id).plantings} plantings · {countsForBed(bed.id).sets} sets · {countsForBed(bed.id).systems} systems · {countsForBed(bed.id).compost} compost
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            );
+          })()}
 
           {facilities.length === 0 && beds.length === 0 && (
             <View style={styles.empty}>
@@ -153,6 +237,8 @@ const styles = StyleSheet.create({
   facilityCard: { backgroundColor: colors.surface, borderRadius: 12, padding: spacing.md, borderWidth: 1, borderColor: colors.border, gap: spacing.sm, marginBottom: spacing.md },
   facilityHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
   facilityName: { ...typography.body, color: colors.text, fontWeight: '600' },
+  facilitySummary: { ...typography.bodySmall, color: colors.primaryLight },
+  bedStats: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
   description: { ...typography.bodySmall, color: colors.textSecondary },
   bedRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: spacing.sm, gap: spacing.sm },
   bedContent: { flex: 1 },

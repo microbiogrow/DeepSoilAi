@@ -1,6 +1,12 @@
 import { apiGet, apiPost } from './client';
 import type { CompostApplication, CreateCompostApplicationPayload } from '@/types/compostApplication';
 
+export async function fetchAllCompostApplications(): Promise<CompostApplication[]> {
+  const data = await apiGet<unknown>('garden-beds/compost-applications');
+  if (!Array.isArray(data)) throw new Error('Invalid response: expected array');
+  return data as CompostApplication[];
+}
+
 export async function fetchCompostApplications(bedId: string): Promise<CompostApplication[]> {
   const data = await apiGet<unknown>(`garden-beds/${bedId}/compost`);
   if (!Array.isArray(data)) throw new Error('Invalid response: expected array');

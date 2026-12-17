@@ -156,6 +156,11 @@ export default function CreateSampleScreen() {
       return;
     }
 
+    if (collectorMode === 'ecosystem' && collectorEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(collectorEmail.trim())) {
+      setError('Collector email is invalid.');
+      return;
+    }
+
     setError(null);
     try {
       const created = await createSample.mutateAsync({

@@ -111,6 +111,13 @@ export function sendMessageStream(
   const controller = new AbortController();
 
   (async () => {
+    let doneCalled = false;
+    const finish = () => {
+      if (doneCalled) return;
+      doneCalled = true;
+      handlers.onDone?.();
+    };
+
     try {
       const url = constructApiUrl('xylo/stream');
       const token = (await supabase.auth.getSession()).data.session?.access_token;
@@ -133,7 +140,7 @@ export function sendMessageStream(
 
       if (!response.ok || !response.body) {
         handlers.onError?.(`Stream request failed: ${response.status}`);
-        handlers.onDone?.();
+        finish();
         return;
       }
 
@@ -162,7 +169,7 @@ export function sendMessageStream(
                 handlers.onError?.(parsed?.message || 'Unknown error');
                 break;
               case 'done':
-                handlers.onDone?.();
+                finish();
                 break;
             }
           } catch {
@@ -189,14 +196,14 @@ export function sendMessageStream(
       // Process remaining
       if (chunk) processLine(chunk);
 
-      handlers.onDone?.();
+      finish();
     } catch (err) {
       if ((err as Error).name === 'AbortError') {
-        handlers.onDone?.();
+        finish();
         return;
       }
       handlers.onError?.((err as Error).message || 'Stream interrupted');
-      handlers.onDone?.();
+      finish();
     }
   })();
 

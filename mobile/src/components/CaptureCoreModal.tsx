@@ -150,6 +150,20 @@ export function CaptureCoreModal({
       const depth = parseNumber(depthCm);
       const diameter = parseNumber(diameterCm);
       const replicate = parseNumber(replicateIndex);
+
+      if (depthCm.trim() && (depth == null || depth <= 0)) {
+        setError('Depth must be a positive number.');
+        return;
+      }
+      if (diameterCm.trim() && (diameter == null || diameter <= 0)) {
+        setError('Core diameter must be a positive number.');
+        return;
+      }
+      if (replicateIndex.trim() && (replicate == null || !Number.isInteger(replicate) || replicate < 1)) {
+        setError('Replicate number must be a positive integer.');
+        return;
+      }
+
       if (depth != null) details.depth_cm = depth;
       if (diameter != null) details.core_diameter_cm = diameter;
       if (replicate != null) details.replicate_index = replicate;

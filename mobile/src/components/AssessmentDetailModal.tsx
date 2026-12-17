@@ -47,6 +47,8 @@ export function AssessmentDetailModal({
 
             {stats.isLoading ? (
               <ActivityIndicator color={colors.primary} />
+            ) : stats.isError ? (
+              <Text style={styles.error}>Could not load statistics.</Text>
             ) : stats.data && stats.data.length > 0 ? (
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Statistics</Text>
@@ -63,14 +65,22 @@ export function AssessmentDetailModal({
               <Text style={styles.meta}>No statistics yet.</Text>
             )}
 
-            {assessment.assessmentType === 'nematode_scan' && nematode.data && nematode.data.length > 0 && (
+            {assessment.assessmentType === 'nematode_scan' && (
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Nematode Totals</Text>
-                {nematode.data.map((row) => (
-                  <Text key={row.functionalGroup} style={styles.meta}>
-                    {row.functionalGroup}: {row.totalCount} ({row.pctOfTotal.toFixed(1)}%)
-                  </Text>
-                ))}
+                {nematode.isLoading ? (
+                  <Text style={styles.meta}>Loading nematode totals...</Text>
+                ) : nematode.isError ? (
+                  <Text style={styles.error}>Could not load nematode totals.</Text>
+                ) : nematode.data && nematode.data.length > 0 ? (
+                  nematode.data.map((row) => (
+                    <Text key={row.functionalGroup} style={styles.meta}>
+                      {row.functionalGroup}: {row.totalCount} ({row.pctOfTotal.toFixed(1)}%)
+                    </Text>
+                  ))
+                ) : (
+                  <Text style={styles.meta}>No nematode totals yet.</Text>
+                )}
               </View>
             )}
 
@@ -78,6 +88,8 @@ export function AssessmentDetailModal({
               <Text style={styles.sectionTitle}>Frame Grid</Text>
               {grid.isLoading ? (
                 <Text style={styles.meta}>Loading...</Text>
+              ) : grid.isError ? (
+                <Text style={styles.error}>Could not load frame grid.</Text>
               ) : grid.data && grid.data.frames.length > 0 ? (
                 grid.data.frames.map((frame) => (
                   <Text key={frame.id} style={styles.meta}>
@@ -119,6 +131,7 @@ const styles = StyleSheet.create({
   statRow: { borderBottomWidth: 1, borderBottomColor: colors.divider, paddingVertical: spacing.xs },
   statName: { ...typography.bodySmall, color: colors.text, fontWeight: '600' },
   meta: { ...typography.caption, color: colors.textSecondary },
+  error: { ...typography.caption, color: colors.error },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, marginTop: spacing.sm },
   cancelButton: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingVertical: spacing.sm, paddingHorizontal: spacing.md },
   cancelText: { ...typography.bodySmall, color: colors.textSecondary, fontWeight: '600' },
