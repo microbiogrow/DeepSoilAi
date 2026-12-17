@@ -237,6 +237,30 @@ export default function SampleDetailScreen() {
       )}
 
       <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Dilutions (lab-set)</Text>
+        <Text style={styles.meta}>The lab tech sets these when preparing slide media; mobile only displays them.</Text>
+        {dilutions.isLoading ? (
+          <Text style={styles.meta}>Loading dilutions...</Text>
+        ) : dilutions.data && dilutions.data.length > 0 ? (
+          dilutions.data.map((dilution) => (
+            <View key={dilution.id} style={styles.dilutionRow}>
+              <Text style={styles.meta}>{dilution.label}</Text>
+              <Text style={styles.meta}>
+                {dilution.dilutionFactorNumerator}:{dilution.dilutionFactorDenominator} · {dilution.waterSource ?? '—'}
+              </Text>
+              <Text style={styles.meta}>
+                Prep: {new Date(dilution.prepDate).toLocaleString()}
+                {dilution.parentDilutionId ? ` · parent ${dilution.parentDilutionId.slice(0, 8)}` : ''}
+              </Text>
+              {dilution.prepNotes && <Text style={styles.meta}>{dilution.prepNotes}</Text>}
+            </View>
+          ))
+        ) : (
+          <Text style={styles.meta}>No dilution records yet. The lab sets them at slide prep.</Text>
+        )}
+      </View>
+
+      <View style={styles.section}>
         <Text style={styles.sectionTitle}>Assessments ({assessmentsQuery.data?.length ?? 0})</Text>
         {assessmentsQuery.isLoading ? (
           <Text style={styles.meta}>Loading assessments...</Text>
@@ -385,6 +409,7 @@ const styles = StyleSheet.create({
   chipText: { ...typography.caption, color: colors.text, fontWeight: '600' },
   slideCard: { backgroundColor: colors.surfaceVariant, borderRadius: 8, padding: spacing.md, gap: spacing.xs },
   slideTitle: { ...typography.bodySmall, color: colors.text, fontWeight: '600' },
+  dilutionRow: { borderBottomWidth: 1, borderBottomColor: colors.divider, paddingVertical: spacing.xs, gap: spacing.xs },
   assessmentRow: { backgroundColor: colors.surfaceVariant, borderRadius: 8, padding: spacing.md, gap: spacing.xs },
   assessmentName: { ...typography.bodySmall, color: colors.text, fontWeight: '600' },
   custodyRow: { borderBottomWidth: 1, borderBottomColor: colors.divider, paddingVertical: spacing.xs },

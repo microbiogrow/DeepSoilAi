@@ -70,6 +70,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   deleteSample: (id: string) => ipcRenderer.invoke('database:delete-sample', id),
   createSlide: (slideData: any) => ipcRenderer.invoke('database:create-slide', slideData),
   getSlides: (sampleId: string) => ipcRenderer.invoke('database:get-slides', sampleId),
+  getSampleDilutions: (sampleId: string) => ipcRenderer.invoke('samples:get-dilutions', sampleId),
+  createSampleDilution: (sampleId: string, payload: any) => ipcRenderer.invoke('samples:create-dilution', sampleId, payload),
   createFrame: (frameData: any) => ipcRenderer.invoke('database:create-frame', frameData),
   getFrames: (slideId: string) => ipcRenderer.invoke('database:get-frames', slideId),
   generateFilename: (params: any) => ipcRenderer.invoke('database:generate-filename', params),

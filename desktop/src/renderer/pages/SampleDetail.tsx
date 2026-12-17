@@ -21,8 +21,21 @@ interface Slide {
   name: string;
   slide_number: number;
   description?: string;
+  dilution_id?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+interface SampleDilution {
+  id: string;
+  sampleId: string;
+  label: string;
+  dilutionFactorNumerator: number;
+  dilutionFactorDenominator: number;
+  prepDate: string;
+  parentDilutionId?: string | null;
+  prepNotes?: string | null;
+  waterSource?: string | null;
 }
 
 interface MediaFile {
@@ -59,10 +72,21 @@ const SampleDetail: React.FC = () => {
   const [showAddSlideModal, setShowAddSlideModal] = useState(false);
   const [showEditSlideModal, setShowEditSlideModal] = useState(false);
   const [editingSlide, setEditingSlide] = useState<Slide | null>(null);
-  const [editSlideData, setEditSlideData] = useState({ name: '', description: '' });
+  const [editSlideData, setEditSlideData] = useState({ name: '', description: '', dilutionId: '' });
+  const [dilutions, setDilutions] = useState<SampleDilution[]>([]);
+  const [showDilutionModal, setShowDilutionModal] = useState(false);
+  const [creatingDilution, setCreatingDilution] = useState(false);
+  const [newDilution, setNewDilution] = useState({
+    label: '',
+    numerator: 1,
+    denominator: 10,
+    waterSource: '',
+    notes: '',
+  });
   const [newSlide, setNewSlide] = useState({
     name: '',
     description: '',
+    dilutionId: '',
   });
   const [newSlideSettings, setNewSlideSettings] = useState({
     totalMagnification: '40x',
@@ -70,7 +94,7 @@ const SampleDetail: React.FC = () => {
     cameraResolution: '3328x2548',
     notes: ''
   });
-  const [hoveredAction, setHoveredAction] = useState<null | 'edit' | 'delete' | 'addSlide'>(null);
+  const [hoveredAction, setHoveredAction] = useState<null | 'edit' | 'delete' | 'addSlide' | 'addDilution'>(null);
   const [hoveredSlideDelete, setHoveredSlideDelete] = useState<string | null>(null);
   const [hoveredSlideEdit, setHoveredSlideEdit] = useState<string | null>(null);
   const [slidesExpanded, setSlidesExpanded] = useState(true);
@@ -209,8 +233,16 @@ const SampleDetail: React.FC = () => {
       const sampleData = await window.electronAPI.getSample(id);
       const slidesData = await window.electronAPI.getSlides(id);
 
+      let dilutionData: SampleDilution[] = [];
+      try {
+        dilutionData = (await window.electronAPI.getSampleDilutions(id)) as SampleDilution[];
+      } catch (dilutionErr) {
+        console.warn('Failed to load sample dilutions:', dilutionErr);
+      }
+
       setSample(sampleData);
       setSlides(slidesData);
+      setDilutions(dilutionData);
       const preprocessed: Record<string, boolean> = {};
       for (const slide of slidesData) {
         preprocessed[slide.id] = isSlidePreprocessed(slide.id);
@@ -264,6 +296,7 @@ const SampleDetail: React.FC = () => {
         name: newSlide.name || `Slide ${nextSlideNumber}`,
         slide_number: nextSlideNumber,
         description: newSlide.description || undefined,
+        dilution_id: newSlide.dilutionId || null,
       };
 
       const createdSlide = await window.electronAPI.createSlide(slideData);
@@ -282,7 +315,7 @@ const SampleDetail: React.FC = () => {
         console.warn('Failed to persist slide defaults for new slide:', defaultsError);
       }
 
-      setNewSlide({ name: '', description: '' });
+      setNewSlide({ name: '', description: '', dilutionId: '' });
       setNewSlideSettings({ totalMagnification: '40x', objective: '40x', cameraResolution: '3328x2548', notes: '' });
       setShowAddSlideModal(false);
 
@@ -324,15 +357,44 @@ const SampleDetail: React.FC = () => {
       const updatedSlide = await window.electronAPI.updateSlide(editingSlide.id, {
         name: editSlideData.name,
         description: editSlideData.description,
+        dilution_id: editSlideData.dilutionId || null,
       });
 
       setSlides(prev => prev.map(s => s.id === editingSlide.id ? updatedSlide : s));
       setShowEditSlideModal(false);
       setEditingSlide(null);
-      setEditSlideData({ name: '', description: '' });
+      setEditSlideData({ name: '', description: '', dilutionId: '' });
     } catch (err) {
       setError('Failed to update slide');
       console.error('Error updating slide:', err);
+    }
+  };
+
+  const createDilution = async () => {
+    if (!sampleId) return;
+    if (!newDilution.label.trim()) {
+      setError('Dilution label is required');
+      return;
+    }
+    setCreatingDilution(true);
+    setError(null);
+    try {
+      const created = await window.electronAPI.createSampleDilution(sampleId, {
+        label: newDilution.label.trim(),
+        dilution_factor_numerator: newDilution.numerator,
+        dilution_factor_denominator: newDilution.denominator,
+        prep_date: new Date().toISOString(),
+        water_source: newDilution.waterSource.trim() || null,
+        prep_notes: newDilution.notes.trim() || null,
+      });
+      setDilutions(prev => [...prev, created]);
+      setNewDilution({ label: '', numerator: 1, denominator: 10, waterSource: '', notes: '' });
+      setShowDilutionModal(false);
+    } catch (err) {
+      setError('Failed to create dilution');
+      console.error('Error creating dilution:', err);
+    } finally {
+      setCreatingDilution(false);
     }
   };
 
@@ -497,7 +559,56 @@ const SampleDetail: React.FC = () => {
                 <IconPlus hover={hoveredAction === 'addSlide'} />
                 <span>Create Slide</span>
               </button>
+              <button
+                onClick={() => setShowDilutionModal(true)}
+                onMouseEnter={() => setHoveredAction('addDilution')}
+                onMouseLeave={() => setHoveredAction(null)}
+                className="w-full px-4 py-3 rounded-lg transition-all flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+                style={{
+                  background: hoveredAction === 'addDilution' ? 'linear-gradient(135deg, #5df2ff 0%, #c77dff 100%)' : theme.colors.surface.secondary,
+                  color: hoveredAction === 'addDilution' ? '#0a0e14' : theme.colors.text.primary,
+                  fontWeight: hoveredAction === 'addDilution' ? 600 : 400,
+                  borderColor: hoveredAction === 'addDilution' ? 'transparent' : theme.colors.border.primary,
+                  boxShadow: hoveredAction === 'addDilution' ? '0 0 20px rgba(93, 242, 255, 0.3)' : 'none'
+                }}
+              >
+                <span>🧪</span>
+                <span>Add Dilution</span>
+              </button>
             </div>
+          </div>
+
+          {/* Lab Dilutions Card */}
+          <div
+            className="rounded-xl border p-6"
+            style={{ backgroundColor: theme.colors.surface.primary, borderColor: theme.colors.border.primary }}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-xl font-semibold" style={{ color: theme.colors.text.primary }}>Lab Dilutions</h2>
+              <span className="text-sm px-2 py-0.5 rounded-full" style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.secondary }}>
+                {dilutions.length}
+              </span>
+            </div>
+            <p className="text-xs mb-3" style={{ color: theme.colors.text.secondary }}>
+              Lab techs set the dilution at slide prep and it is attached to the slide before media capture.
+            </p>
+            {dilutions.length === 0 ? (
+              <p className="text-sm" style={{ color: theme.colors.text.secondary }}>No dilution records yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {dilutions.map(dilution => (
+                  <div key={dilution.id} className="p-2 rounded-lg border text-sm" style={{ backgroundColor: theme.colors.surface.secondary, borderColor: theme.colors.border.primary }}>
+                    <div className="font-semibold" style={{ color: theme.colors.text.primary }}>
+                      {dilution.label} ({dilution.dilutionFactorNumerator}:{dilution.dilutionFactorDenominator})
+                    </div>
+                    <div style={{ color: theme.colors.text.secondary }}>
+                      {new Date(dilution.prepDate).toLocaleString()}{dilution.waterSource ? ` · ${dilution.waterSource}` : ''}
+                    </div>
+                    {dilution.prepNotes && <div style={{ color: theme.colors.text.secondary }}>{dilution.prepNotes}</div>}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -706,6 +817,11 @@ const SampleDetail: React.FC = () => {
                           <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: theme.colors.surface.primary }}>🖼️ {slideMediaStats[slide.id]?.images || 0} image{slideMediaStats[slide.id]?.images !== 1 ? 's' : ''}</span>
                           <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: theme.colors.surface.primary }}>🎥 {slideMediaStats[slide.id]?.videos || 0} video{slideMediaStats[slide.id]?.videos !== 1 ? 's' : ''}</span>
                           <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: theme.colors.surface.primary }}>🎞️ {slideFrameCounts[slide.id] || 0} frame{slideFrameCounts[slide.id] !== 1 ? 's' : ''}</span>
+                          {slide.dilution_id && (
+                            <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: 'rgba(93, 242, 255, 0.15)', color: '#5df2ff' }}>
+                              🧪 {dilutions.find((d) => d.id === slide.dilution_id)?.label || 'Dilution'}
+                            </span>
+                          )}
                           {isPreprocessed && (
                             <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: 'rgba(255, 209, 102, 0.2)', color: '#ffd166' }}>
                               PreProcessed
@@ -735,7 +851,11 @@ const SampleDetail: React.FC = () => {
                           onClick={(e) => {
                             e.stopPropagation();
                             setEditingSlide(slide);
-                            setEditSlideData({ name: slide.name, description: slide.description || '' });
+                            setEditSlideData({
+                              name: slide.name,
+                              description: slide.description || '',
+                              dilutionId: slide.dilution_id || '',
+                            });
                             setShowEditSlideModal(true);
                           }}
                           onMouseEnter={() => setHoveredSlideEdit(slide.id)}
@@ -821,6 +941,25 @@ const SampleDetail: React.FC = () => {
                   placeholder="Slide description"
                   rows={3}
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+                  Dilution (lab prep)
+                </label>
+                <select
+                  value={newSlide.dilutionId}
+                  onChange={(e) => setNewSlide(prev => ({ ...prev, dilutionId: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-lg"
+                  style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+                >
+                  <option value="">No dilution</option>
+                  {dilutions.map((dilution) => (
+                    <option key={dilution.id} value={dilution.id}>
+                      {dilution.label} ({dilution.dilutionFactorNumerator}:{dilution.dilutionFactorDenominator})
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {/* Microscope / Acquisition Settings (aligned with Slides page) */}
@@ -964,6 +1103,24 @@ const SampleDetail: React.FC = () => {
                   rows={3}
                 />
               </div>
+              <div>
+                <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+                  Dilution (lab prep)
+                </label>
+                <select
+                  value={editSlideData.dilutionId}
+                  onChange={(e) => setEditSlideData(prev => ({ ...prev, dilutionId: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-lg"
+                  style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+                >
+                  <option value="">No dilution</option>
+                  {dilutions.map((dilution) => (
+                    <option key={dilution.id} value={dilution.id}>
+                      {dilution.label} ({dilution.dilutionFactorNumerator}:{dilution.dilutionFactorDenominator})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
             
             <div className="flex justify-end space-x-3 mt-6">
@@ -971,7 +1128,7 @@ const SampleDetail: React.FC = () => {
                 onClick={() => {
                   setShowEditSlideModal(false);
                   setEditingSlide(null);
-                  setEditSlideData({ name: '', description: '' });
+                  setEditSlideData({ name: '', description: '', dilutionId: '' });
                 }}
                 className="px-4 py-2 rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-gray-500/40"
                 style={{ 
@@ -993,6 +1150,106 @@ const SampleDetail: React.FC = () => {
                 }}
               >
                 Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Dilution Modal */}
+      {showDilutionModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div
+            className="bg-white rounded-lg p-6 w-full max-w-md mx-4"
+            style={{ backgroundColor: theme.colors.surface.primary }}
+          >
+            <h2 className="text-xl font-semibold mb-4" style={{ color: theme.colors.text.primary }}>
+              Add Lab Dilution
+            </h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+                  Label *
+                </label>
+                <input
+                  type="text"
+                  value={newDilution.label}
+                  onChange={(e) => setNewDilution(prev => ({ ...prev, label: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+                  placeholder="e.g., MAIN_1_10"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+                    Numerator
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={newDilution.numerator}
+                    onChange={(e) => setNewDilution(prev => ({ ...prev, numerator: Number(e.target.value) || 1 }))}
+                    className="w-full px-3 py-2 border rounded-lg"
+                    style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+                    Denominator
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={newDilution.denominator}
+                    onChange={(e) => setNewDilution(prev => ({ ...prev, denominator: Number(e.target.value) || 1 }))}
+                    className="w-full px-3 py-2 border rounded-lg"
+                    style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+                  Water Source
+                </label>
+                <input
+                  type="text"
+                  value={newDilution.waterSource}
+                  onChange={(e) => setNewDilution(prev => ({ ...prev, waterSource: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-lg"
+                  style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+                  placeholder="e.g., distilled water"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+                  Prep Notes
+                </label>
+                <textarea
+                  value={newDilution.notes}
+                  onChange={(e) => setNewDilution(prev => ({ ...prev, notes: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-lg"
+                  style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+                  rows={3}
+                  placeholder="Optional notes"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end space-x-3 mt-6">
+              <button
+                onClick={() => setShowDilutionModal(false)}
+                className="px-4 py-2 rounded-lg border transition-all"
+                style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.secondary }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={createDilution}
+                disabled={creatingDilution}
+                className="px-4 py-2 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ background: 'linear-gradient(135deg, #5df2ff 0%, #c77dff 100%)', color: '#0a0e14', fontWeight: 600 }}
+              >
+                {creatingDilution ? 'Creating...' : 'Create Dilution'}
               </button>
             </div>
           </div>

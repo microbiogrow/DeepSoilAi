@@ -45,6 +45,7 @@ export interface Slide {
   name: string;
   slide_number: number;
   description?: string;
+  dilution_id?: string | null;
   version?: number | null;
   created_at: string;
   updated_at: string;

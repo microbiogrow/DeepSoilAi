@@ -74,6 +74,9 @@ export function runMigrations(db: Database.Database): void {
   // --- Slides: version column ---
   ensureColumn(db, 'slides', 'version', 'ALTER TABLE slides ADD COLUMN version INTEGER');
 
+  // --- Slides: dilution link ---
+  ensureColumn(db, 'slides', 'dilution_id', 'ALTER TABLE slides ADD COLUMN dilution_id TEXT');
+
   // --- Slides: name migration ---
   if (!hasColumn(db, 'slides', 'name')) {
     db.exec("ALTER TABLE slides ADD COLUMN name TEXT NOT NULL DEFAULT 'Slide'");

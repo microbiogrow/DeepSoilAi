@@ -58,6 +58,7 @@ export function applySchema(db: Database.Database): void {
       name TEXT NOT NULL,
       slide_number INTEGER NOT NULL,
       description TEXT,
+      dilution_id TEXT,
       version INTEGER,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,

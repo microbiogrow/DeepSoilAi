@@ -12,16 +12,19 @@ export default function TabLayout() {
     <AuthGuard>
       <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.primaryLight,
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
+          borderTopWidth: 1,
         },
         headerStyle: {
-          backgroundColor: colors.primary,
+          backgroundColor: colors.background,
+          borderBottomColor: colors.border,
+          borderBottomWidth: 1,
         },
-        headerTintColor: colors.white,
+        headerTintColor: colors.text,
         headerTitleStyle: {
           fontWeight: '600',
         },

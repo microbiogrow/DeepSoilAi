@@ -11,11 +11,11 @@ export class SlidesRepository {
     const version = typeof (data as any).version === 'number' ? (data as any).version : 1;
 
     this.db.prepare(`
-      INSERT INTO slides (id, sample_id, name, slide_number, description, version, created_at, updated_at)
-      VALUES (?,?,?,?,?,?,?,?)
-    `).run(id, data.sample_id, data.name, data.slide_number, data.description ?? null, version, now, now);
+      INSERT INTO slides (id, sample_id, name, slide_number, description, dilution_id, version, created_at, updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?)
+    `).run(id, data.sample_id, data.name, data.slide_number, data.description ?? null, data.dilution_id ?? null, version, now, now);
 
-    return { id, ...data, version, created_at: now, updated_at: now } as Slide;
+    return { id, ...data, dilution_id: data.dilution_id ?? null, version, created_at: now, updated_at: now } as Slide;
   }
 
   getBySampleId(sampleId: string): Slide[] {
@@ -38,6 +38,7 @@ export class SlidesRepository {
     if (updates.name !== undefined) { fields.push('name = ?'); values.push(updates.name); }
     if (updates.description !== undefined) { fields.push('description = ?'); values.push(updates.description); }
     if (updates.slide_number !== undefined) { fields.push('slide_number = ?'); values.push(updates.slide_number); }
+    if (updates.dilution_id !== undefined) { fields.push('dilution_id = ?'); values.push(updates.dilution_id); }
 
     const version = updates.version ?? ((typeof existing.version === 'number' ? existing.version : 0) + 1);
     fields.push('version = ?'); values.push(version);
@@ -59,9 +60,10 @@ export class SlidesRepository {
     if (!sampleId) return;
 
     if (existing) {
-      this.db.prepare(`UPDATE slides SET sample_id=?, name=?, slide_number=?, description=?, version=?, updated_at=? WHERE id=?`)
+      this.db.prepare(`UPDATE slides SET sample_id=?, name=?, slide_number=?, description=?, dilution_id=?, version=?, updated_at=? WHERE id=?`)
         .run(sampleId, rec.data?.name || existing.name, rec.data?.slide_number ?? existing.slide_number,
              rec.data?.description ?? existing.description ?? null,
+             rec.data?.dilution_id ?? existing.dilution_id ?? null,
              typeof rec.version === 'number' ? rec.version : existing.version, now, rec.id);
     } else {
       this.create({
@@ -69,6 +71,7 @@ export class SlidesRepository {
         name: rec.data?.name || `Slide ${rec.id}`,
         slide_number: rec.data?.slide_number ?? 1,
         description: rec.data?.description ?? null,
+        dilution_id: rec.data?.dilution_id ?? null,
         version: typeof rec.version === 'number' ? rec.version : 1
       } as any);
     }

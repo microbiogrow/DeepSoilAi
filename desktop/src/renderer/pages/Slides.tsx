@@ -35,8 +35,18 @@ interface Slide {
   name: string; // Add name field for user-friendly identification
   slide_number: number;
   description?: string;
+  dilution_id?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+interface SampleDilution {
+  id: string;
+  sampleId: string;
+  label: string;
+  dilutionFactorNumerator: number;
+  dilutionFactorDenominator: number;
+  prepDate: string;
 }
 
 interface Frame {
@@ -88,7 +98,8 @@ const Slides: React.FC = () => {
   const [showAddSlideModal, setShowAddSlideModal] = useState(false);
   const [selectedSlide, setSelectedSlide] = useState<Slide | null>(null);
   const [showFrameGrid, setShowFrameGrid] = useState(false);
-  const [newSlide, setNewSlide] = useState({ name: '', description: '' });
+  const [dilutions, setDilutions] = useState<SampleDilution[]>([]);
+  const [newSlide, setNewSlide] = useState({ name: '', description: '', dilutionId: '' });
   const [newSlideSettings, setNewSlideSettings] = useState({
     totalMagnification: '40x',
     objective: '40x',
@@ -184,6 +195,15 @@ const Slides: React.FC = () => {
       // Load sample details
       const sampleData = await window.electronAPI.getSample(sampleId!);
       setSample(sampleData);
+
+      // Load lab-set dilutions for slide selection
+      let dilutionData: SampleDilution[] = [];
+      try {
+        dilutionData = (await window.electronAPI.getSampleDilutions(sampleId!)) as SampleDilution[];
+      } catch (dilutionErr) {
+        console.warn('Failed to load sample dilutions:', dilutionErr);
+      }
+      setDilutions(dilutionData);
       
       // Load slides for this sample
       const slidesData = await window.electronAPI.getSlides(sampleId!);
@@ -229,7 +249,8 @@ const Slides: React.FC = () => {
         sample_id: sampleId!,
         name: newSlide.name || `Slide ${nextSlideNumber}`, // Fallback name
         slide_number: nextSlideNumber,
-        description: newSlide.description || undefined
+        description: newSlide.description || undefined,
+        dilution_id: newSlide.dilutionId || null,
       };
       
       console.log('Creating slide with data:', slideData);
@@ -249,7 +270,8 @@ const Slides: React.FC = () => {
       // Reset form and close modal
       setNewSlide({
         name: '',
-        description: ''
+        description: '',
+        dilutionId: ''
       });
       setNewSlideSettings({ totalMagnification: '40x', objective: '40x', cameraResolution: '3328x2548', notes: '' });
       setShowAddSlideModal(false);
@@ -426,6 +448,13 @@ const Slides: React.FC = () => {
                     <div className="flex items-center space-x-4 text-sm" style={{ color: theme.colors.text.secondary }}>
                       <span>📅 {new Date(slide.created_at).toLocaleDateString()}</span>
                       <span>🆔 {slide.id ? slide.id.slice(0, 8) : 'N/A'}...</span>
+                      {slide.dilution_id && (
+                        <span className="px-2 py-1 rounded-full text-xs"
+                              style={{ backgroundColor: 'rgba(93, 242, 255, 0.15)', color: '#5df2ff' }}
+                        >
+                          🧪 {dilutions.find((d) => d.id === slide.dilution_id)?.label || 'Dilution'}
+                        </span>
+                      )}
                       {/* Slide settings badges */}
                       {settingsMap[slide.id]?.totalMagnification && (
                         <span className="px-2 py-1 rounded-full border text-xs"
@@ -532,7 +561,7 @@ const Slides: React.FC = () => {
                 <input
                   type="text"
                   value={newSlide.name}
-                  onChange={(e) => setNewSlide((prev: { name: string; description: string }) => ({ ...prev, name: e.target.value }))}
+                  onChange={(e) => setNewSlide(prev => ({ ...prev, name: e.target.value }))}
                   className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                   style={{ 
                     backgroundColor: theme.colors.surface.secondary,
@@ -549,7 +578,7 @@ const Slides: React.FC = () => {
                 </label>
                 <textarea
                   value={newSlide.description}
-                  onChange={(e) => setNewSlide((prev: { name: string; description: string }) => ({ ...prev, description: e.target.value }))}
+                  onChange={(e) => setNewSlide(prev => ({ ...prev, description: e.target.value }))}
                   className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                   style={{ 
                     backgroundColor: theme.colors.surface.secondary,
@@ -559,6 +588,25 @@ const Slides: React.FC = () => {
                   placeholder="Enter any notes about this slide"
                   rows={3}
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>
+                  Dilution (lab prep)
+                </label>
+                <select
+                  value={newSlide.dilutionId}
+                  onChange={(e) => setNewSlide(prev => ({ ...prev, dilutionId: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-lg"
+                  style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+                >
+                  <option value="">No dilution</option>
+                  {dilutions.map((dilution) => (
+                    <option key={dilution.id} value={dilution.id}>
+                      {dilution.label} ({dilution.dilutionFactorNumerator}:{dilution.dilutionFactorDenominator})
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {/* Microscope / Acquisition Settings */}

@@ -175,6 +175,9 @@ const Camera: React.FC = () => {
   const [contextSampleId, setContextSampleId] = useState<string | ''>('');
   const [contextSlideId, setContextSlideId] = useState<string | ''>('');
   const [contextSlides, setContextSlides] = useState<any[]>([]);
+  const [contextDilutions, setContextDilutions] = useState<any[]>([]);
+  const [contextDilutionId, setContextDilutionId] = useState<string>('');
+  const [quickDilutionId, setQuickDilutionId] = useState<string>('');
 
   // Enhanced workflow state
   const [captureSession, setCaptureSession] = useState<CaptureSession>({
@@ -602,7 +605,8 @@ const Camera: React.FC = () => {
         sample_id: sampleInfo.id,  // Use sample_id (underscore) not sampleId (camelCase)
         name: `Slide ${availableSlides.length + 1}`,  // Provide required name field
         slide_number: (availableSlides.length + 1),  // Use slide_number (underscore) not slideNumber (camelCase)
-        description: `Auto-created slide ${availableSlides.length + 1}`
+        description: `Auto-created slide ${availableSlides.length + 1}`,
+        dilution_id: quickDilutionId || null,
       });
 
       // Add to available slides and select it
@@ -1109,6 +1113,18 @@ const Camera: React.FC = () => {
       // Load available slides
       const slides = await window.electronAPI.getSlides(sampleId);
       setAvailableSlides(slides);
+
+      // Load lab-set dilutions for this sample
+      let dilutionData: any[] = [];
+      try {
+        dilutionData = (await window.electronAPI.getSampleDilutions(sampleId)) as any[];
+      } catch (dilutionErr) {
+        console.warn('Failed to load sample dilutions:', dilutionErr);
+      }
+      setContextDilutions(dilutionData);
+      const fallbackDilutionId = dilutionData[0]?.id || '';
+      setContextDilutionId(fallbackDilutionId);
+      setQuickDilutionId(fallbackDilutionId);
       
       // Set up capture session
       setCaptureSession(prev => ({
@@ -1128,9 +1144,13 @@ const Camera: React.FC = () => {
       if (slideId) {
         const slide = slides.find(s => s.id === slideId);
         setSelectedSlide(slide);
+        setContextDilutionId(slide?.dilution_id ?? fallbackDilutionId);
+        setQuickDilutionId(slide?.dilution_id ?? fallbackDilutionId);
         await loadSlideSettings(slideId);
       } else if (slides.length > 0) {
         setSelectedSlide(slides[0]);
+        setContextDilutionId(slides[0].dilution_id ?? fallbackDilutionId);
+        setQuickDilutionId(slides[0].dilution_id ?? fallbackDilutionId);
         await loadSlideSettings(slides[0].id);
       }
       
@@ -3625,9 +3645,17 @@ const Camera: React.FC = () => {
                         const slides = await window.electronAPI.getSlides(sid);
                         setContextSlides(slides);
                         setContextSlideId(slides[0]?.id || '');
+                        let dilutionData: any[] = [];
+                        try {
+                          dilutionData = (await window.electronAPI.getSampleDilutions(sid)) as any[];
+                        } catch (_) {}
+                        setContextDilutions(dilutionData);
+                        setContextDilutionId(dilutionData[0]?.id || '');
                       } catch (_) {
                         setContextSlides([]);
                         setContextSlideId('');
+                        setContextDilutions([]);
+                        setContextDilutionId('');
                       }
                     } else {
                       setContextSlides([]);
@@ -3647,7 +3675,12 @@ const Camera: React.FC = () => {
                 <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>Slide</label>
                 <select
                   value={contextSlideId}
-                  onChange={(e) => setContextSlideId(e.target.value)}
+                  onChange={(e) => {
+                    const sid = e.target.value;
+                    setContextSlideId(sid);
+                    const slide = contextSlides.find(s => s.id === sid);
+                    setContextDilutionId(slide?.dilution_id ?? '');
+                  }}
                   className="w-full px-3 py-2 border rounded-lg"
                   style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
                   disabled={!contextSampleId}
@@ -3655,6 +3688,21 @@ const Camera: React.FC = () => {
                   <option value="">{contextSampleId ? 'Select a slide...' : 'Select a sample first'}</option>
                   {contextSlides.map(s => (
                     <option key={s.id} value={s.id}>{s.name || `Slide ${s.slide_number}`}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1" style={{ color: theme.colors.text.primary }}>Dilution (lab prep)</label>
+                <select
+                  value={contextDilutionId}
+                  onChange={(e) => setContextDilutionId(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-lg"
+                  style={{ backgroundColor: theme.colors.surface.secondary, color: theme.colors.text.primary, borderColor: theme.colors.border.primary }}
+                  disabled={!contextSampleId}
+                >
+                  <option value="">No dilution</option>
+                  {contextDilutions.map(d => (
+                    <option key={d.id} value={d.id}>{d.label} ({d.dilutionFactorNumerator}:{d.dilutionFactorDenominator})</option>
                   ))}
                 </select>
               </div>
@@ -3666,6 +3714,13 @@ const Camera: React.FC = () => {
                   try {
                     if (!contextSampleId || !contextSlideId) return;
                     await loadSampleContext(contextSampleId, contextSlideId, captureSession.currentGridPosition);
+                    try {
+                      await window.electronAPI.updateSlide(contextSlideId, {
+                        dilution_id: contextDilutionId || null,
+                      });
+                    } catch (dilutionErr) {
+                      console.warn('Failed to set slide dilution:', dilutionErr);
+                    }
                     setIsContextConfigOpen(false);
                   } catch (err) {
                     console.error('Failed to apply context:', err);
@@ -3709,6 +3764,21 @@ const Camera: React.FC = () => {
                 <span className="text-sm font-medium text-gray-700">
                   {selectedSlide?.name || selectedSlide?.slide_number || 'None Selected'}
                 </span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <span className="text-xs text-gray-500">Dilution:</span>
+                <select
+                  value={quickDilutionId}
+                  onChange={(e) => setQuickDilutionId(e.target.value)}
+                  disabled={!sampleInfo}
+                  className="text-xs px-2 py-1 border rounded"
+                  style={{ borderColor: theme.colors.border.primary, backgroundColor: theme.colors.surface.primary, color: theme.colors.text.primary }}
+                >
+                  <option value="">No dilution</option>
+                  {contextDilutions.map(d => (
+                    <option key={d.id} value={d.id}>{d.label} ({d.dilutionFactorNumerator}:{d.dilutionFactorDenominator})</option>
+                  ))}
+                </select>
               </div>
               <div className="flex items-center space-x-2">
                 <span className="text-xs text-gray-500">Position:</span>

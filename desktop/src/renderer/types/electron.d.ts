@@ -77,6 +77,8 @@ interface ElectronAPIBridge {
   deleteSample: (id: string) => Promise<boolean>;
   createSlide: (slideData: any) => Promise<any>;
   getSlides: (sampleId: string) => Promise<any[]>;
+  getSampleDilutions: (sampleId: string) => Promise<any[]>;
+  createSampleDilution: (sampleId: string, payload: any) => Promise<any>;
   createFrame: (frameData: any) => Promise<any>;
   getFrames: (slideId: string) => Promise<any[]>;
   generateFilename: (params: any) => Promise<string>;

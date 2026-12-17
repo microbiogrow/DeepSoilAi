@@ -183,6 +183,13 @@ let mediaDrainInterval: NodeJS.Timeout | null = null;
 let labelDrainInterval: NodeJS.Timeout | null = null;
 const API_BASE = resolveApiBase();
 let API_KEY: string | null = resolveApiKey();
+
+function samplesApiRoot(): string {
+  const base = API_BASE.replace(/\/$/, '');
+  if (/\/api\/v1$/.test(base)) return base.replace(/\/api\/v1$/, '/api');
+  if (/\/api$/.test(base)) return base;
+  return `${base}/api`;
+}
 let ACTIVE_LAB_ID: string | null = null;
 // Deprecated — kept for compilation compatibility, always null. All auth via API key.
 let AUTH_TOKEN: string | null = null;
@@ -1231,6 +1238,7 @@ function setupIpcHandlers(): void {
         name: createdSlide.name,
         slide_number: createdSlide.slide_number,
         description: createdSlide.description,
+        dilution_id: createdSlide.dilution_id ?? null,
         status: 'draft',
         source: 'desktop'
       }, 1, createdSlide.updated_at);
@@ -1247,6 +1255,39 @@ function setupIpcHandlers(): void {
       console.error('Error getting slides:', error);
       throw error;
     }
+  });
+
+  ipcMain.handle('samples:get-dilutions', async (_event, sampleId: string) => {
+    const headers = apiAuthHeaders();
+    if (!headers) return [];
+    try {
+      const resp = await fetch(`${samplesApiRoot()}/samples/${sampleId}/dilutions`, {
+        headers: { ...headers, Accept: 'application/json' },
+      });
+      if (!resp.ok) {
+        const text = await resp.text().catch(() => '');
+        throw new Error(text || `HTTP ${resp.status}`);
+      }
+      return await resp.json();
+    } catch (error) {
+      console.error('Error fetching sample dilutions:', error);
+      return [];
+    }
+  });
+
+  ipcMain.handle('samples:create-dilution', async (_event, sampleId: string, payload: any) => {
+    const headers = apiAuthHeaders();
+    if (!headers) throw new Error('API key is not configured');
+    const resp = await fetch(`${samplesApiRoot()}/samples/${sampleId}/dilutions`, {
+      method: 'POST',
+      headers: { ...headers, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) {
+      const text = await resp.text().catch(() => '');
+      throw new Error(text || `HTTP ${resp.status}`);
+    }
+    return await resp.json();
   });
 
   // ── Database: Slides ───────────────────────────────────────
@@ -1271,6 +1312,22 @@ function setupIpcHandlers(): void {
         });
       } catch (broadcastErr) {
         console.warn('⚠️ Failed to broadcast slide update:', broadcastErr);
+      }
+
+      if (updatedSlide) {
+        try {
+          await databaseService.enqueueOutbox('updated', 'slide', updatedSlide.id, {
+            sample_id: updatedSlide.sample_id,
+            name: updatedSlide.name,
+            slide_number: updatedSlide.slide_number,
+            description: updatedSlide.description,
+            dilution_id: updatedSlide.dilution_id ?? null,
+            status: 'draft',
+            source: 'desktop'
+          }, updatedSlide.version ?? 1, updatedSlide.updated_at);
+        } catch (e) {
+          console.warn('⚠️ Failed to enqueue slide update outbox:', e);
+        }
       }
       
       return updatedSlide;

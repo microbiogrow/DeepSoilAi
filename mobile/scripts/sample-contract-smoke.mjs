@@ -66,21 +66,21 @@ test('planting set assignment payload', () => {
   assert.equal(payload.plant_set_id, 'set-1');
 });
 
-test('dilution payload uses backend snake_case', () => {
-  const payload = {
+test('dilution read shape carries camelCase fields', () => {
+  const dilution = {
+    id: 'd1',
+    sampleId: 's1',
     label: 'MAIN_1_5',
-    dilution_factor_numerator: 1,
-    dilution_factor_denominator: 5,
-    parent_dilution_id: null,
-    prep_date: '2026-12-16T10:00:00Z',
+    dilutionFactorNumerator: 1,
+    dilutionFactorDenominator: 5,
+    prepDate: '2026-12-16T10:00:00Z',
+    parentDilutionId: null,
+    waterSource: 'distilled',
+    prepNotes: null,
   };
-  assert.deepEqual(Object.keys(payload).sort(), [
-    'dilution_factor_denominator',
-    'dilution_factor_numerator',
-    'label',
-    'parent_dilution_id',
-    'prep_date',
-  ]);
+  assert.equal(dilution.dilutionFactorNumerator, 1);
+  assert.equal(dilution.dilutionFactorDenominator, 5);
+  assert.equal(dilution.waterSource, 'distilled');
 });
 
 test('assessment payload uses backend snake_case', () => {
