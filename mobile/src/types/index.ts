@@ -46,6 +46,7 @@ export type {
 
 export {
   SAMPLE_STATUS_LABELS, SAMPLE_TYPE_LABELS, SAMPLE_LOCATION_LABELS,
+  SAMPLE_TYPE_CREATE_OPTIONS,
 } from './sample';
 
 export type {

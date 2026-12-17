@@ -19,7 +19,7 @@ import { SampleCard } from '@/components';
 
 export default function SamplesListScreen() {
   const router = useRouter();
-  const { data: samples, isLoading, isError, error, refetch } = useSampleList();
+  const { data: samples, isLoading, isFetching, isError, error, refetch } = useSampleList();
 
   const onRefresh = useCallback(async () => {
     await refetch();
@@ -54,7 +54,7 @@ export default function SamplesListScreen() {
       keyExtractor={(item) => item.id}
       contentContainerStyle={styles.list}
       refreshControl={
-        <RefreshControl refreshing={isLoading} onRefresh={onRefresh} tintColor={colors.primary} />
+        <RefreshControl refreshing={isFetching} onRefresh={onRefresh} tintColor={colors.primary} />
       }
       renderItem={({ item }) => (
         <SampleCard

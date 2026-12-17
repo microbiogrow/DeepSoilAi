@@ -75,10 +75,16 @@ export default function PileDetailScreen() {
     refetch: refetchPile,
   } = usePileDetail(id);
 
-  const { data: recipe, isLoading: recipeLoading, refetch: refetchRecipe } = usePileRecipe(id);
-  const { data: temperatures } = useTemperatureReadings(id);
-  const { data: moistures } = useMoistureReadings(id);
-  const { data: turns } = useTurns(id);
+  const recipeQuery = usePileRecipe(id);
+  const temperaturesQuery = useTemperatureReadings(id);
+  const moisturesQuery = useMoistureReadings(id);
+  const turnsQuery = useTurns(id);
+  const recipe = recipeQuery.data;
+  const recipeLoading = recipeQuery.isLoading;
+  const refetchRecipe = recipeQuery.refetch;
+  const temperatures = temperaturesQuery.data;
+  const moistures = moisturesQuery.data;
+  const turns = turnsQuery.data;
 
   const updateStage = useUpdatePileStage();
   const markRecipeComplete = useMarkRecipeComplete();
@@ -87,10 +93,18 @@ export default function PileDetailScreen() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refetchPile();
-    await refetchRecipe();
-    setRefreshing(false);
-  }, [refetchPile, refetchRecipe]);
+    try {
+      await Promise.all([
+        refetchPile(),
+        refetchRecipe(),
+        temperaturesQuery.refetch(),
+        moisturesQuery.refetch(),
+        turnsQuery.refetch(),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refetchPile, refetchRecipe, temperaturesQuery, moisturesQuery, turnsQuery]);
 
   const handleAdvanceStage = () => {
     if (!pile) return;

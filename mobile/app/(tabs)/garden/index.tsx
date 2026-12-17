@@ -20,6 +20,7 @@ export default function FarmOverviewScreen() {
   const beds = bedsQuery.data ?? [];
   const facilities = facilitiesQuery.data ?? [];
   const isLoading = bedsQuery.isLoading || facilitiesQuery.isLoading;
+  const isFetching = bedsQuery.isFetching || facilitiesQuery.isFetching;
   const isError = bedsQuery.isError || facilitiesQuery.isError;
   const error = bedsQuery.error ?? facilitiesQuery.error;
 
@@ -64,7 +65,7 @@ export default function FarmOverviewScreen() {
       keyExtractor={() => 'header'}
       renderItem={() => null}
       contentContainerStyle={styles.list}
-      refreshControl={<RefreshControl refreshing={isLoading} onRefresh={onRefresh} tintColor={colors.primary} />}
+      refreshControl={<RefreshControl refreshing={isFetching} onRefresh={onRefresh} tintColor={colors.primary} />}
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={styles.title}>Farm Overview</Text>

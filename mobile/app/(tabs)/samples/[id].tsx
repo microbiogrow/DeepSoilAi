@@ -61,9 +61,17 @@ export default function SampleDetailScreen() {
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await detail.refetch();
-    await custody.refetch();
-    setRefreshing(false);
+    try {
+      await Promise.all([
+        detail.refetch(),
+        custody.refetch(),
+        dilutions.refetch(),
+        assessmentsQuery.refetch(),
+        labsQuery.refetch(),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   const handleAddCorePhoto = async (core: SampleCore) => {
@@ -241,6 +249,8 @@ export default function SampleDetailScreen() {
         <Text style={styles.meta}>The lab tech sets these when preparing slide media; mobile only displays them.</Text>
         {dilutions.isLoading ? (
           <Text style={styles.meta}>Loading dilutions...</Text>
+        ) : dilutions.isError ? (
+          <Text style={styles.inlineError}>Could not load dilutions.</Text>
         ) : dilutions.data && dilutions.data.length > 0 ? (
           dilutions.data.map((dilution) => (
             <View key={dilution.id} style={styles.dilutionRow}>
@@ -264,6 +274,8 @@ export default function SampleDetailScreen() {
         <Text style={styles.sectionTitle}>Assessments ({assessmentsQuery.data?.length ?? 0})</Text>
         {assessmentsQuery.isLoading ? (
           <Text style={styles.meta}>Loading assessments...</Text>
+        ) : assessmentsQuery.isError ? (
+          <Text style={styles.inlineError}>Could not load assessments.</Text>
         ) : assessmentsQuery.data && assessmentsQuery.data.length > 0 ? (
           assessmentsQuery.data.map((assessment) => (
             <TouchableOpacity
@@ -292,7 +304,11 @@ export default function SampleDetailScreen() {
         <Text style={styles.meta}>
           Current: {sample.processingLabName || sample.submittedToLabName || sample.ownerLabName || 'FarmLab'} · {sample.labStatus || 'pending'}
         </Text>
-        {labsQuery.data && labsQuery.data.length > 0 ? (
+        {labsQuery.isLoading ? (
+          <Text style={styles.meta}>Loading labs...</Text>
+        ) : labsQuery.isError ? (
+          <Text style={styles.inlineError}>Could not load labs.</Text>
+        ) : labsQuery.data && labsQuery.data.length > 0 ? (
           <View style={styles.chipRow}>
             {labsQuery.data.map((lab) => (
               <TouchableOpacity
@@ -322,6 +338,8 @@ export default function SampleDetailScreen() {
         <Text style={styles.sectionTitle}>Chain of Custody</Text>
         {custody.isLoading ? (
           <Text style={styles.meta}>Loading custody...</Text>
+        ) : custody.isError ? (
+          <Text style={styles.inlineError}>Could not load custody.</Text>
         ) : custody.data && custody.data.length > 0 ? (
           custody.data.map((event) => (
             <View key={event.id} style={styles.custodyRow}>
@@ -395,6 +413,7 @@ const styles = StyleSheet.create({
   description: { ...typography.bodySmall, color: colors.textSecondary },
   metaGrid: { gap: spacing.xs },
   meta: { ...typography.caption, color: colors.textSecondary },
+  inlineError: { ...typography.caption, color: colors.error },
   section: { backgroundColor: colors.surface, borderRadius: 12, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, gap: spacing.sm },
   sectionTitle: { ...typography.label, color: colors.textSecondary, textTransform: 'none', letterSpacing: 0 },
   coreWarning: { gap: spacing.sm, backgroundColor: colors.surfaceVariant, borderRadius: 8, padding: spacing.md },

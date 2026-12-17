@@ -134,7 +134,11 @@ export default function GardenBedDetailScreen() {
         <Text style={styles.sectionTitle}>
           Plantings{plants ? ` (${plants.length})` : ''}
         </Text>
-        {plants && plants.length > 0 ? (
+        {plantsQuery.isLoading ? (
+          <Text style={styles.emptyText}>Loading plantings...</Text>
+        ) : plantsQuery.isError ? (
+          <Text style={styles.errorText}>Could not load plantings.</Text>
+        ) : plants && plants.length > 0 ? (
           plants.map((plant) => {
             const assignedSet = plantSetsQuery.data?.find((set) => set.id === plant.plant_set_id);
             return (
@@ -191,6 +195,8 @@ export default function GardenBedDetailScreen() {
         <Text style={styles.sectionTitle}>Plant Sets</Text>
         {plantSetsQuery.isLoading ? (
           <Text style={styles.emptyText}>Loading plant sets...</Text>
+        ) : plantSetsQuery.isError ? (
+          <Text style={styles.errorText}>Could not load plant sets.</Text>
         ) : plantSetsQuery.data && plantSetsQuery.data.length > 0 ? (
           plantSetsQuery.data.map((set) => {
             const assignedSystem = systemsQuery.data?.find((system) => system.id === set.system_id);
@@ -240,6 +246,8 @@ export default function GardenBedDetailScreen() {
         <Text style={styles.sectionTitle}>Garden Systems</Text>
         {systemsQuery.isLoading ? (
           <Text style={styles.emptyText}>Loading systems...</Text>
+        ) : systemsQuery.isError ? (
+          <Text style={styles.errorText}>Could not load systems.</Text>
         ) : systemsQuery.data && systemsQuery.data.length > 0 ? (
           systemsQuery.data.map((system) => {
             const setCount = plantSetsQuery.data?.filter((set) => set.system_id === system.id).length ?? 0;
@@ -279,6 +287,8 @@ export default function GardenBedDetailScreen() {
         <Text style={styles.sectionTitle}>Compost Applications</Text>
         {compostQuery.isLoading ? (
           <Text style={styles.emptyText}>Loading applications...</Text>
+        ) : compostQuery.isError ? (
+          <Text style={styles.errorText}>Could not load compost applications.</Text>
         ) : compostQuery.data && compostQuery.data.length > 0 ? (
           compostQuery.data.map((application) => (
             <View key={application.id} style={styles.plantRow}>
@@ -367,6 +377,7 @@ const styles = StyleSheet.create({
   },
   statusText: { ...typography.caption, color: colors.primary, fontWeight: '600' },
   emptyText: { ...typography.bodySmall, color: colors.textMuted },
+  errorText: { ...typography.bodySmall, color: colors.error },
 
   captureButton: { backgroundColor: colors.primary, borderRadius: 8, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.sm },
   buttonDisabled: { opacity: 0.7 },

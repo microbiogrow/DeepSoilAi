@@ -25,7 +25,17 @@ export type SampleType =
   | 'compost'
   | 'vermicast'
   | 'compost_tea_brew'
-  | 'compost_extract';
+  | 'compost_extract'
+  | 'compost_pile'
+  | 'other';
+
+export const SAMPLE_TYPE_CREATE_OPTIONS = [
+  'soil',
+  'compost',
+  'vermicast',
+  'compost_tea_brew',
+  'compost_extract',
+] as const;
 
 export type SampleLocationStatus =
   | 'missing'
@@ -283,6 +293,8 @@ export const SAMPLE_TYPE_LABELS: Record<SampleType, string> = {
   vermicast: 'Vermicast',
   compost_tea_brew: 'Compost Tea Brew',
   compost_extract: 'Compost Extract',
+  compost_pile: 'Compost Pile',
+  other: 'Other',
 };
 
 export const SAMPLE_LOCATION_LABELS: Record<SampleLocationStatus, string> = {

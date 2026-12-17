@@ -24,6 +24,7 @@ import { useCreateSample } from '@/hooks/useSamples';
 import { captureDeviceGps, DeviceGpsError } from '@/lib/location';
 import {
   SAMPLE_TYPE_LABELS,
+  SAMPLE_TYPE_CREATE_OPTIONS,
   type SampleType,
 } from '@/types';
 
@@ -203,14 +204,14 @@ export default function CreateSampleScreen() {
         <View style={styles.field}>
           <Text style={styles.label}>Sample type</Text>
           <View style={styles.typeRow}>
-            {Object.entries(SAMPLE_TYPE_LABELS).map(([type, label]) => (
+            {SAMPLE_TYPE_CREATE_OPTIONS.map((type) => (
               <TouchableOpacity
                 key={type}
                 style={[styles.typeButton, sampleType === type && styles.typeActive]}
-                onPress={() => setSampleType(type as SampleType)}
+                onPress={() => setSampleType(type)}
                 disabled={createSample.isPending}
               >
-                <Text style={styles.typeText}>{label}</Text>
+                <Text style={styles.typeText}>{SAMPLE_TYPE_LABELS[type]}</Text>
               </TouchableOpacity>
             ))}
           </View>

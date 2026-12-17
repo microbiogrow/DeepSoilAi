@@ -13,7 +13,7 @@ import { useConversations, useRenameConversation } from '@/hooks/useXylo';
 
 export default function XyloConversationsScreen() {
   const router = useRouter();
-  const { data, isLoading, isError, error, refetch } = useConversations();
+  const { data, isLoading, isFetching, isError, error, refetch } = useConversations();
   const renameConv = useRenameConversation();
 
   const onRefresh = useCallback(async () => {
@@ -61,7 +61,7 @@ export default function XyloConversationsScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         refreshControl={
-          <RefreshControl refreshing={isLoading} onRefresh={onRefresh} tintColor={colors.primary} />
+          <RefreshControl refreshing={isFetching} onRefresh={onRefresh} tintColor={colors.primary} />
         }
         renderItem={({ item }) => (
           <TouchableOpacity

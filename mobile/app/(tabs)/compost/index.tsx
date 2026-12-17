@@ -11,7 +11,7 @@ import { PileCard } from '@/components';
 
 export default function CompostListScreen() {
   const router = useRouter();
-  const { data: piles, isLoading, isError, error, refetch } = usePileList();
+  const { data: piles, isLoading, isFetching, isError, error, refetch } = usePileList();
 
   const onRefresh = useCallback(async () => {
     await refetch();
@@ -46,7 +46,7 @@ export default function CompostListScreen() {
       keyExtractor={(item) => item.id}
       contentContainerStyle={styles.list}
       refreshControl={
-        <RefreshControl refreshing={isLoading} onRefresh={onRefresh} tintColor={colors.primary} />
+        <RefreshControl refreshing={isFetching} onRefresh={onRefresh} tintColor={colors.primary} />
       }
       renderItem={({ item }) => (
         <PileCard

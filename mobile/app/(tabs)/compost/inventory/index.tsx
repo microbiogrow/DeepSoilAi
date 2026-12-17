@@ -90,7 +90,7 @@ export default function InventoryScreen() {
       style={styles.container}
       contentContainerStyle={styles.content}
       refreshControl={
-        <RefreshControl refreshing={list.isLoading} onRefresh={onRefresh} tintColor={colors.primary} />
+        <RefreshControl refreshing={list.isFetching} onRefresh={onRefresh} tintColor={colors.primary} />
       }
     >
       {/* Totals */}
