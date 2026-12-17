@@ -11,5 +11,12 @@ export async function createCompostApplication(
   bedId: string,
   payload: CreateCompostApplicationPayload,
 ): Promise<CompostApplication> {
-  return apiPost<CompostApplication>(`garden-beds/${bedId}/compost`, payload);
+  const data = await apiPost<{ data?: CompostApplication } | CompostApplication>(
+    `garden-beds/${bedId}/compost`,
+    payload,
+  );
+  if (data && typeof data === 'object' && 'data' in data && data.data) {
+    return data.data;
+  }
+  return data as CompostApplication;
 }
