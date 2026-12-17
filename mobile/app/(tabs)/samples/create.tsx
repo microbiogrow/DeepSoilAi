@@ -133,6 +133,9 @@ export default function CreateSampleScreen() {
 
   useEffect(() => {
     void captureGps();
+  }, [captureGps]);
+
+  useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active' && !gps && !hasManual) {
         void captureGps();
@@ -156,23 +159,23 @@ export default function CreateSampleScreen() {
     try {
       const created = await createSample.mutateAsync({
         name: trimmed,
-        description: description.trim() || null,
+        description: description.trim() || undefined,
         sample_type: sampleType,
         collection_date: new Date().toISOString(),
-        bed_id: bedId || null,
-        pile_id: pileId || null,
-        facility_id: facilityId || null,
+        bed_id: bedId || undefined,
+        pile_id: pileId || undefined,
+        facility_id: facilityId || undefined,
         location: `${location.latitude.toFixed(6)},${location.longitude.toFixed(6)}`,
         latitude: location.latitude,
         longitude: location.longitude,
-        gps_accuracy_m: location.accuracyM ?? null,
-        gps_altitude_m: location.altitudeM ?? null,
+        gps_accuracy_m: location.accuracyM,
+        gps_altitude_m: location.altitudeM,
         gps_captured_at: location.capturedAt,
         gps_capture_source: location.source,
         gps_capture_device: location.device ?? 'mobile',
         collected_by_kind: collectorMode === 'owner' ? 'owner' : collectorMode === 'ecosystem' ? 'ecosystem_user' : 'external_name',
-        collected_by_name: collectorName.trim() || null,
-        collected_by_email: collectorMode === 'ecosystem' ? collectorEmail.trim() || null : null,
+        collected_by_name: collectorName.trim() || undefined,
+        collected_by_email: collectorMode === 'ecosystem' ? collectorEmail.trim() || undefined : undefined,
       });
 
       router.replace(`/(tabs)/samples/${created.id}?captureCore=1`);

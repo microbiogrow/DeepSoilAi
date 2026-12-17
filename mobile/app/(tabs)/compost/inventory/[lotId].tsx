@@ -2,7 +2,7 @@
  * Inventory lot detail — edit amount/unit/readiness, view bucket equivalent.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -38,6 +38,14 @@ export default function InventoryLotDetailScreen() {
 
   const data = lot.data;
 
+  useEffect(() => {
+    if (!data) return;
+    setAmount(String(data.amount));
+    setUnit(data.unit);
+    setReadiness(data.readiness);
+    setNotes(data.notes ?? '');
+  }, [data]);
+
   if (lot.isLoading) {
     return (
       <View style={styles.centered}>
@@ -54,7 +62,7 @@ export default function InventoryLotDetailScreen() {
         <Text style={styles.errorBody}>
           {lot.error instanceof Error ? lot.error.message : 'Unknown error'}
         </Text>
-        <TouchableOpacity style={styles.retryButton} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.retryButton} onPress={() => lot.refetch()}>
           <Text style={styles.retryText}>Back</Text>
         </TouchableOpacity>
       </View>
@@ -123,7 +131,7 @@ export default function InventoryLotDetailScreen() {
         <Text style={styles.label}>Amount</Text>
         <TextInput
           style={styles.input}
-          value={amount || fmt(data.amount)}
+          value={amount}
           onChangeText={setAmount}
           keyboardType="decimal-pad"
           editable={!update.isPending}
@@ -134,7 +142,7 @@ export default function InventoryLotDetailScreen() {
         <Text style={styles.label}>Unit</Text>
         <TextInput
           style={styles.input}
-          value={unit || data.unit}
+          value={unit}
           onChangeText={setUnit}
           editable={!update.isPending}
           maxLength={30}
@@ -163,7 +171,7 @@ export default function InventoryLotDetailScreen() {
         <Text style={styles.label}>Notes</Text>
         <TextInput
           style={[styles.input, styles.textArea]}
-          value={notes || data.notes || ''}
+          value={notes}
           onChangeText={setNotes}
           multiline
           numberOfLines={3}

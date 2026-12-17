@@ -379,14 +379,16 @@ const SampleDetail: React.FC = () => {
     setCreatingDilution(true);
     setError(null);
     try {
-      const created = await window.electronAPI.createSampleDilution(sampleId, {
+      const payload = {
         label: newDilution.label.trim(),
         dilution_factor_numerator: newDilution.numerator,
         dilution_factor_denominator: newDilution.denominator,
         prep_date: new Date().toISOString(),
-        water_source: newDilution.waterSource.trim() || null,
-        prep_notes: newDilution.notes.trim() || null,
-      });
+      } as { label: string; dilution_factor_numerator: number; dilution_factor_denominator: number; prep_date: string; water_source?: string; prep_notes?: string };
+      if (newDilution.waterSource.trim()) payload.water_source = newDilution.waterSource.trim();
+      if (newDilution.notes.trim()) payload.prep_notes = newDilution.notes.trim();
+
+      const created = await window.electronAPI.createSampleDilution(sampleId, payload);
       setDilutions(prev => [...prev, created]);
       setNewDilution({ label: '', numerator: 1, denominator: 10, waterSource: '', notes: '' });
       setShowDilutionModal(false);

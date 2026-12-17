@@ -18,18 +18,69 @@ export async function fetchConversations(page = 1, pageSize = 20): Promise<{
 }> {
   const data = await apiGet<unknown>(`xylo/sessions?page=${page}&page_size=${pageSize}`);
   const payload = data as Record<string, unknown>;
+  const raw = Array.isArray(data)
+    ? data
+    : (payload.sessions as Array<Record<string, unknown>> | undefined) ?? [];
+
+  const sessions = raw.map((row) => ({
+    id: String(row.session_id ?? row.id ?? ''),
+    session_title: String(row.session_title ?? 'Untitled'),
+    created_at: String(row.created_at ?? row.last_updated ?? ''),
+    updated_at: String(row.updated_at ?? row.last_updated ?? ''),
+    last_message: (row.last_message ?? null) as string | null,
+    last_message_at: (row.last_updated ?? row.last_message_at ?? null) as string | null,
+    message_count: row.message_count != null ? Number(row.message_count) : null,
+  }));
+
   return {
-    sessions: (payload.sessions as XyloConversation[]) || [],
-    hasMore: (payload.has_more as boolean) || false,
+    sessions,
+    hasMore: payload.has_more === true,
   };
 }
 
 export async function fetchMessages(sessionId: string): Promise<XyloMessage[]> {
   const data = await apiGet<unknown>(`xylo/history?session_id=${encodeURIComponent(sessionId)}`);
   const payload = data as Record<string, unknown>;
-  const messages = (payload.messages || payload) as XyloMessage[];
-  if (!Array.isArray(messages)) throw new Error('Invalid response: expected messages array');
-  return messages;
+  const rows = Array.isArray(data)
+    ? data
+    : (payload.messages as Array<Record<string, unknown>> | undefined) ?? [];
+
+  return rows.flatMap((row) => {
+    const session = String(row.session_id ?? sessionId);
+    const createdAt = String(row.created_at ?? '');
+    const id = String(row.id ?? '');
+
+    if (typeof row.role === 'string' && typeof row.content === 'string') {
+      return [{
+        id,
+        session_id: session,
+        role: row.role as 'user' | 'assistant',
+        content: row.content,
+        created_at: createdAt,
+      }];
+    }
+
+    const messages: XyloMessage[] = [];
+    if (typeof row.user_message === 'string' && row.user_message.trim()) {
+      messages.push({
+        id: `${id}-user`,
+        session_id: session,
+        role: 'user',
+        content: row.user_message,
+        created_at: createdAt,
+      });
+    }
+    if (typeof row.xylo_response === 'string' && row.xylo_response.trim()) {
+      messages.push({
+        id: `${id}-assistant`,
+        session_id: session,
+        role: 'assistant',
+        content: row.xylo_response,
+        created_at: createdAt,
+      });
+    }
+    return messages;
+  });
 }
 
 export async function renameConversation(sessionId: string, title: string): Promise<void> {
@@ -68,6 +119,7 @@ export function sendMessageStream(
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'X-Source-System': 'mobile',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({

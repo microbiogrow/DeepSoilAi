@@ -21,6 +21,8 @@ export function AssessmentDetailModal({
   const grid = useAssessmentGrid(assessment.id);
   const nematode = useNematodeTotals(assessment.id);
   const complete = useCompleteAssessment(sampleId, assessment.id);
+  const frameCount = grid.data?.frames.length ?? 0;
+  const canComplete = assessment.status !== 'complete' && frameCount > 0 && !complete.isPending;
 
   const handleComplete = async () => {
     try {
@@ -92,9 +94,9 @@ export function AssessmentDetailModal({
                 <Text style={styles.cancelText}>Close</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.primaryButton, (assessment.status === 'complete' || complete.isPending) && styles.disabled]}
+                style={[styles.primaryButton, !canComplete && styles.disabled]}
                 onPress={handleComplete}
-                disabled={assessment.status === 'complete' || complete.isPending}
+                disabled={!canComplete}
               >
                 <Text style={styles.primaryText}>{complete.isPending ? 'Completing...' : 'Mark Complete'}</Text>
               </TouchableOpacity>

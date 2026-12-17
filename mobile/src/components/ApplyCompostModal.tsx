@@ -45,7 +45,7 @@ export function ApplyCompostModal({
         amount: parsedAmount,
         unit,
         target_type: 'bed',
-        notes: notes.trim() || null,
+        notes: notes.trim() || undefined,
       });
       Alert.alert('Compost applied', 'The application was recorded for this bed.');
       onClose();

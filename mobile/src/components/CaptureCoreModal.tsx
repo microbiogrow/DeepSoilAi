@@ -16,7 +16,7 @@ import {
 import { colors, spacing, typography } from '@/theme';
 import { useAddCore } from '@/hooks/useSamples';
 import { samplesApi } from '@/lib/api';
-import { captureDeviceGps, DeviceGpsError } from '@/lib/location';
+import { captureDeviceGps, DeviceGpsError, type DeviceGps } from '@/lib/location';
 import type { SampleDetail, UpdateCorePayload } from '@/types';
 
 type CaptureMode = 'sample' | 'device' | 'manual';
@@ -43,6 +43,7 @@ export function CaptureCoreModal({
   const [diameterCm, setDiameterCm] = useState('');
   const [position, setPosition] = useState('');
   const [replicateIndex, setReplicateIndex] = useState('');
+  const [deviceGps, setDeviceGps] = useState<DeviceGps | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +63,7 @@ export function CaptureCoreModal({
     setError(null);
     try {
       const gps = await captureDeviceGps();
+      setDeviceGps(gps);
       setLat(String(gps.latitude));
       setLng(String(gps.longitude));
       setMode('device');
@@ -119,8 +121,17 @@ export function CaptureCoreModal({
         longitude,
         notes: notes.trim() || `Sample Core ${sample.soilSampleCores.length + 1}`,
         accuracy_m:
-          mode === 'sample' ? sample.gpsAccuracyM ?? null : null,
-        altitude_m: mode === 'sample' ? sample.gpsAltitudeM ?? null : null,
+          mode === 'sample'
+            ? sample.gpsAccuracyM ?? undefined
+            : mode === 'device'
+              ? deviceGps?.accuracyM
+              : undefined,
+        altitude_m:
+          mode === 'sample'
+            ? sample.gpsAltitudeM ?? undefined
+            : mode === 'device'
+              ? deviceGps?.altitudeM
+              : undefined,
         captured_at:
           mode === 'sample'
             ? sample.gpsCapturedAt ?? new Date().toISOString()
@@ -131,7 +142,8 @@ export function CaptureCoreModal({
             : mode === 'device'
               ? 'device_gps'
               : 'manual_entry',
-        capture_device: mode === 'device' ? 'mobile' : sample.gpsCaptureDevice ?? null,
+        capture_device:
+          mode === 'device' ? 'mobile' : sample.gpsCaptureDevice ?? undefined,
       });
 
       const details: UpdateCorePayload = {};

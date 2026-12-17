@@ -19,14 +19,24 @@ export default function DashboardScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { profile, entitlements, isLoading, isError, refresh } = useDashboardData();
-  const { data: piles } = usePileList();
-  const { data: beds } = useGardenBedList();
-  const { data: inventory } = useInventoryList();
-  const { data: samples } = useSampleList();
+  const pilesQuery = usePileList();
+  const bedsQuery = useGardenBedList();
+  const inventoryQuery = useInventoryList();
+  const samplesQuery = useSampleList();
+  const piles = pilesQuery.data;
+  const beds = bedsQuery.data;
+  const inventory = inventoryQuery.data;
+  const samples = samplesQuery.data;
 
   const onRefresh = useCallback(async () => {
-    refresh();
-  }, [refresh]);
+    await Promise.all([
+      refresh(),
+      pilesQuery.refetch(),
+      bedsQuery.refetch(),
+      inventoryQuery.refetch(),
+      samplesQuery.refetch(),
+    ]);
+  }, [refresh, pilesQuery, bedsQuery, inventoryQuery, samplesQuery]);
 
   const greeting = user?.email?.split('@')[0] || 'there';
 
@@ -54,7 +64,11 @@ export default function DashboardScreen() {
       style={styles.container}
       contentContainerStyle={styles.content}
       refreshControl={
-        <RefreshControl refreshing={isLoading} onRefresh={onRefresh} tintColor={colors.primary} />
+        <RefreshControl
+          refreshing={isLoading || pilesQuery.isFetching || bedsQuery.isFetching || inventoryQuery.isFetching || samplesQuery.isFetching}
+          onRefresh={onRefresh}
+          tintColor={colors.primary}
+        />
       }
     >
       {/* Greeting */}

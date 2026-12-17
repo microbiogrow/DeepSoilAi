@@ -30,7 +30,9 @@ export function useMessages(sessionId: string | undefined) {
 
 export function useChat(sessionId: string | undefined) {
   const queryClient = useQueryClient();
-  const { data: messages, isLoading: messagesLoading } = useMessages(sessionId);
+  const [activeSessionId, setActiveSessionId] = useState(sessionId);
+  const sessionIdRef = useRef(sessionId);
+  const { data: messages, isLoading: messagesLoading } = useMessages(activeSessionId);
 
   const [streamingText, setStreamingText] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
@@ -60,17 +62,17 @@ export function useChat(sessionId: string | undefined) {
       setIsStreaming(true);
 
       let fullReply = '';
-      let newSessionId = sessionId;
 
       const payload: SendMessagePayload = {
         message: text.trim(),
-        session_id: sessionId,
+        session_id: sessionIdRef.current,
         webSearchEnabled: options?.webSearchEnabled,
       };
 
       const { abort } = xyloApi.sendMessageStream(payload, {
         onSession: (info) => {
-          newSessionId = info.sessionId;
+          sessionIdRef.current = info.sessionId;
+          setActiveSessionId(info.sessionId);
         },
         onToken: (delta) => {
           fullReply += delta;
@@ -82,9 +84,9 @@ export function useChat(sessionId: string | undefined) {
         },
         onDone: () => {
           setIsStreaming(false);
-          // Refresh messages and conversations
-          if (newSessionId) {
-            queryClient.invalidateQueries({ queryKey: queryKeys.xylo.messages(newSessionId) });
+          const currentSession = sessionIdRef.current;
+          if (currentSession) {
+            queryClient.invalidateQueries({ queryKey: queryKeys.xylo.messages(currentSession) });
           }
           refreshConversations();
         },
@@ -92,7 +94,7 @@ export function useChat(sessionId: string | undefined) {
 
       abortRef.current = abort;
     },
-    [sessionId, queryClient, refreshConversations],
+    [queryClient, refreshConversations],
   );
 
   const stopStreaming = useCallback(() => {

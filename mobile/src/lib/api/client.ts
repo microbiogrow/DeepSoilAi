@@ -75,7 +75,9 @@ export function setCachedToken(token: string): void {
 
 export function constructApiUrl(path: string): string {
   const cleanPath = path.replace(/^\//, '').replace(/^api\//, '');
-  return `${API_URL}/api/${cleanPath}`;
+  const base = API_URL.replace(/\/+$/, '');
+  const apiBase = base.replace(/\/api\/v1$/, '').replace(/\/api$/, '');
+  return `${apiBase}/api/${cleanPath}`;
 }
 
 // ── Core request ─────────────────────────────────────────────────────────────
@@ -96,6 +98,7 @@ export async function apiRequest<T = unknown>(
 ): Promise<T> {
   const { method = 'GET', headers = {}, body, skipAuth = false } = options;
   const url = constructApiUrl(path);
+  const retryable = method === 'GET' || method === 'HEAD';
 
   const isFormData =
     typeof FormData !== 'undefined' && body instanceof FormData;
@@ -172,8 +175,8 @@ export async function apiRequest<T = unknown>(
         throw error;
       }
 
-      // Don't retry on last attempt
-      if (attempt === MAX_RETRIES) break;
+      // Only retry idempotent reads; writes may create duplicates on retry.
+      if (!retryable || attempt === MAX_RETRIES) break;
 
       // Exponential backoff
       const delay = RETRY_DELAY_MS * Math.pow(2, attempt);

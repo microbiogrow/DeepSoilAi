@@ -23,9 +23,8 @@ export function useDashboardData() {
     entitlements,
     isLoading: profile.isLoading || entitlements.isLoading,
     isError: profile.isError || entitlements.isError,
-    refresh: () => {
-      profile.refetch();
-      entitlements.refetch();
+    refresh: async () => {
+      await Promise.all([profile.refetch(), entitlements.refetch()]);
     },
   };
 }

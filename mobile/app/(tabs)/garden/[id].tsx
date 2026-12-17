@@ -27,7 +27,8 @@ export default function GardenBedDetailScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const { data: bed, isLoading, isError, error, refetch } = useGardenBedDetail(id);
-  const { data: plants } = usePlantsInBed(id);
+  const plantsQuery = usePlantsInBed(id);
+  const plants = plantsQuery.data;
   const deleteBed = useDeleteGardenBed();
   const compostQuery = useCompostApplications(id);
   const plantSetsQuery = usePlantSetsForBed(id);
@@ -40,9 +41,18 @@ export default function GardenBedDetailScreen() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refetch();
-    setRefreshing(false);
-  }, [refetch]);
+    try {
+      await Promise.all([
+        refetch(),
+        plantsQuery.refetch(),
+        compostQuery.refetch(),
+        plantSetsQuery.refetch(),
+        systemsQuery.refetch(),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refetch, plantsQuery, compostQuery, plantSetsQuery, systemsQuery]);
 
   const handleDelete = () => {
     if (!bed) return;
