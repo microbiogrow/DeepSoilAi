@@ -29,7 +29,7 @@ export async function fetchConversations(page = 1, pageSize = 20): Promise<{
     updated_at: String(row.updated_at ?? row.last_updated ?? ''),
     last_message: (row.last_message ?? null) as string | null,
     last_message_at: (row.last_updated ?? row.last_message_at ?? null) as string | null,
-    message_count: row.message_count != null ? Number(row.message_count) : null,
+    message_count: row.message_count != null ? Number(row.message_count) : undefined,
   }));
 
   return {

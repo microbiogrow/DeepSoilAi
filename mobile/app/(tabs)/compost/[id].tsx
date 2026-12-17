@@ -417,6 +417,9 @@ export default function PileDetailScreen() {
       </View>
 
       {/* ── Temperature Chart ──────────────────────────────── */}
+      {temperaturesQuery.isError && (
+        <Text style={styles.cardBody}>Could not load temperature readings.</Text>
+      )}
       {temperatures && temperatures.length > 0 && (
         <TemperatureChart
           readings={temperatures}
@@ -425,6 +428,9 @@ export default function PileDetailScreen() {
       )}
 
       {/* ── Moisture Summary ───────────────────────────────── */}
+      {moisturesQuery.isError && (
+        <Text style={styles.cardBody}>Could not load moisture readings.</Text>
+      )}
       {moistures && moistures.length > 0 && (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Moisture</Text>
@@ -438,7 +444,9 @@ export default function PileDetailScreen() {
       {/* ── Turn Log ───────────────────────────────────────── */}
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Turn History</Text>
-        {turns && turns.length > 0 ? (
+        {turnsQuery.isError ? (
+          <Text style={styles.cardBody}>Could not load turn history.</Text>
+        ) : turns && turns.length > 0 ? (
           <View style={styles.turnLog}>
             {turns.slice(0, 10).map((turn, idx) => (
               <TurnLogItem key={turn.id} turn={turn} index={idx} />

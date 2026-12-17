@@ -27,7 +27,7 @@ export default function ChatScreen() {
     }, 100);
   }, []);
 
-  if (isLoading && !isStreaming) {
+  if (isLoading && !isStreaming && messages.length === 0) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color={colors.primary} />

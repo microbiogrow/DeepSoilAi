@@ -9,7 +9,6 @@ import type {
   AddCorePayload,
   UpdateCorePayload,
   SampleMedia,
-  CreateDilutionPayload,
 } from '@/types/sample';
 
 export function useSampleList() {
@@ -47,17 +46,7 @@ export function useSampleDilutions(sampleId: string | undefined) {
   });
 }
 
-export function useCreateSampleDilution(sampleId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (payload: CreateDilutionPayload) =>
-      samplesApi.createSampleDilution(sampleId, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.samples.dilutions(sampleId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.samples.detail(sampleId) });
-    },
-  });
-}
+
 
 export function useCreateSample() {
   const queryClient = useQueryClient();

@@ -71,12 +71,17 @@ export default function InventoryLotDetailScreen() {
 
   const handleSave = () => {
     const parsed = Number(amount);
+    const trimmedUnit = unit.trim();
     if (!Number.isFinite(parsed) || parsed <= 0) {
       Alert.alert('Invalid amount', 'Enter a positive amount.');
       return;
     }
+    if (!trimmedUnit) {
+      Alert.alert('Invalid unit', 'Enter a unit.');
+      return;
+    }
     update.mutate(
-      { id, patch: { amount: parsed, unit: unit.trim(), readiness, notes: notes.trim() || null } },
+      { id, patch: { amount: parsed, unit: trimmedUnit, readiness, notes: notes.trim() || null } },
       {
         onSuccess: () => Alert.alert('Saved', 'Inventory lot updated.'),
         onError: (err) => Alert.alert('Error', err instanceof Error ? err.message : 'Update failed'),

@@ -10,8 +10,8 @@ export default function CompostLayout() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.primary },
-        headerTintColor: colors.white,
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.text,
         headerTitleStyle: { fontWeight: '600' },
         contentStyle: { backgroundColor: colors.background },
       }}
@@ -65,7 +65,7 @@ const headerStyles = StyleSheet.create({
     paddingVertical: 4,
   },
   buttonText: {
-    color: colors.white,
+    color: colors.text,
     fontSize: 16,
     fontWeight: '600',
   },

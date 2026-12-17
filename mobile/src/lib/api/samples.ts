@@ -18,7 +18,6 @@ import type {
   AddCorePayload,
   UpdateCorePayload,
   SampleDilution,
-  CreateDilutionPayload,
 } from '@/types/sample';
 
 function normalizeCoreMedia(raw: unknown): SampleMedia {
@@ -140,19 +139,4 @@ export async function assignSampleLab(sampleId: string, labId: string): Promise<
 export async function listSampleDilutions(sampleId: string): Promise<SampleDilution[]> {
   const data = await apiGet<unknown>(`samples/${sampleId}/dilutions`);
   return (Array.isArray(data) ? data : []) as SampleDilution[];
-}
-
-export async function createSampleDilution(
-  sampleId: string,
-  payload: CreateDilutionPayload,
-): Promise<SampleDilution> {
-  return apiPost<SampleDilution>(`samples/${sampleId}/dilutions`, {
-    label: payload.label,
-    dilution_factor_numerator: payload.dilutionFactorNumerator,
-    dilution_factor_denominator: payload.dilutionFactorDenominator,
-    parent_dilution_id: payload.parentDilutionId ?? null,
-    prep_date: payload.prepDate ?? new Date().toISOString(),
-    prep_notes: payload.prepNotes,
-    water_source: payload.waterSource,
-  });
 }

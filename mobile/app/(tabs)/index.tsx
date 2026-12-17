@@ -18,7 +18,7 @@ import { useSampleList } from '@/hooks/useSamples';
 export default function DashboardScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const { profile, entitlements, isLoading, isError, refresh } = useDashboardData();
+  const { profile, entitlements, isLoading, isError: dashboardError, refresh } = useDashboardData();
   const pilesQuery = usePileList();
   const bedsQuery = useGardenBedList();
   const inventoryQuery = useInventoryList();
@@ -27,6 +27,7 @@ export default function DashboardScreen() {
   const beds = bedsQuery.data;
   const inventory = inventoryQuery.data;
   const samples = samplesQuery.data;
+  const isError = dashboardError || pilesQuery.isError || bedsQuery.isError || inventoryQuery.isError || samplesQuery.isError;
 
   const onRefresh = useCallback(async () => {
     await Promise.all([
