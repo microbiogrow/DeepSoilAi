@@ -2,7 +2,7 @@
  * Facilities API client.
  */
 
-import { apiGet, apiPost, apiPut, apiDelete } from './client';
+import { apiGet, apiPost, apiPut, apiDelete, encodePathSegment } from './client';
 import type { Facility, CreateFacilityPayload, UpdateFacilityPayload } from '@/types/facility';
 
 export async function fetchFacilities(): Promise<Facility[]> {
@@ -12,7 +12,7 @@ export async function fetchFacilities(): Promise<Facility[]> {
 }
 
 export async function fetchFacility(facilityId: string): Promise<Facility> {
-  return apiGet<Facility>(`facilities/${facilityId}`);
+  return apiGet<Facility>(`facilities/${encodePathSegment(facilityId)}`);
 }
 
 export async function createFacility(payload: CreateFacilityPayload): Promise<Facility> {
@@ -20,9 +20,9 @@ export async function createFacility(payload: CreateFacilityPayload): Promise<Fa
 }
 
 export async function updateFacility(facilityId: string, payload: UpdateFacilityPayload): Promise<Facility> {
-  return apiPut<Facility>(`facilities/${facilityId}`, payload);
+  return apiPut<Facility>(`facilities/${encodePathSegment(facilityId)}`, payload);
 }
 
 export async function deleteFacility(facilityId: string): Promise<void> {
-  await apiDelete(`facilities/${facilityId}`);
+  await apiDelete(`facilities/${encodePathSegment(facilityId)}`);
 }

@@ -89,7 +89,7 @@ export function useUploadCoreMedia(sampleId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: { coreId: string; asset: { uri: string; fileName?: string; mimeType?: string } }) =>
+    mutationFn: (input: { coreId: string; asset: { uri: string; fileName?: string; mimeType?: string; fileSize?: number } }) =>
       samplesApi.uploadCoreMedia(input.coreId, input.asset),
     onSuccess: (_media: SampleMedia[]) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.samples.detail(sampleId) });

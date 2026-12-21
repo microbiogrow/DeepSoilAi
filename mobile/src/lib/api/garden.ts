@@ -2,7 +2,7 @@
  * Garden beds API client — mirrors DSAI_frontend/src/lib/api/garden.ts pattern.
  */
 
-import { apiGet, apiPost, apiPut, apiDelete } from './client';
+import { apiGet, apiPost, apiPut, apiDelete, encodePathSegment } from './client';
 import type {
   GardenBed, CreateGardenBedPayload, UpdateGardenBedPayload,
   PlantingInstance, PlantSet,
@@ -17,7 +17,7 @@ export async function fetchGardenBeds(): Promise<GardenBed[]> {
 }
 
 export async function fetchGardenBed(bedId: string): Promise<GardenBed> {
-  return apiGet<GardenBed>(`garden-beds/${bedId}`);
+  return apiGet<GardenBed>(`garden-beds/${encodePathSegment(bedId)}`);
 }
 
 export async function createGardenBed(payload: CreateGardenBedPayload): Promise<GardenBed> {
@@ -25,17 +25,17 @@ export async function createGardenBed(payload: CreateGardenBedPayload): Promise<
 }
 
 export async function updateGardenBed(bedId: string, payload: UpdateGardenBedPayload): Promise<GardenBed> {
-  return apiPut<GardenBed>(`garden-beds/${bedId}`, payload);
+  return apiPut<GardenBed>(`garden-beds/${encodePathSegment(bedId)}`, payload);
 }
 
 export async function deleteGardenBed(bedId: string): Promise<void> {
-  await apiDelete(`garden-beds/${bedId}`);
+  await apiDelete(`garden-beds/${encodePathSegment(bedId)}`);
 }
 
 // ── Plants in Bed ────────────────────────────────────────────────────────────
 
 export async function fetchPlantsInBed(bedId: string): Promise<PlantingInstance[]> {
-  const data = await apiGet<unknown>(`garden-beds/${bedId}/plants`);
+  const data = await apiGet<unknown>(`garden-beds/${encodePathSegment(bedId)}/plants`);
   if (!Array.isArray(data)) throw new Error('Invalid response: expected array');
   return data as PlantingInstance[];
 }
@@ -43,7 +43,7 @@ export async function fetchPlantsInBed(bedId: string): Promise<PlantingInstance[
 // ── Plant Sets for Bed ──────────────────────────────────────────────────────
 
 export async function fetchPlantSetsForBed(bedId: string): Promise<PlantSet[]> {
-  const data = await apiGet<unknown>(`garden-beds/${bedId}/plant-sets`);
+  const data = await apiGet<unknown>(`garden-beds/${encodePathSegment(bedId)}/plant-sets`);
   if (!Array.isArray(data)) throw new Error('Invalid response: expected array');
   return data as PlantSet[];
 }

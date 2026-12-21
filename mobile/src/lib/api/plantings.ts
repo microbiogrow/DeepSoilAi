@@ -2,7 +2,7 @@
  * Plantings API client — mirrors DSAI_frontend/src/lib/api/plantings.ts pattern.
  */
 
-import { apiGet, apiPost, apiPut, apiDelete } from './client';
+import { apiGet, apiPost, apiPut, apiDelete, encodePathSegment } from './client';
 import type { PlantingInstance, CreatePlantingPayload } from '@/types/garden';
 
 export async function fetchPlantings(bedId?: string): Promise<PlantingInstance[]> {
@@ -13,7 +13,7 @@ export async function fetchPlantings(bedId?: string): Promise<PlantingInstance[]
 }
 
 export async function fetchPlanting(plantingId: string): Promise<PlantingInstance> {
-  return apiGet<PlantingInstance>(`plantings/${plantingId}`);
+  return apiGet<PlantingInstance>(`plantings/${encodePathSegment(plantingId)}`);
 }
 
 export async function createPlanting(
@@ -26,9 +26,9 @@ export async function updatePlanting(
   plantingId: string,
   payload: Partial<CreatePlantingPayload>,
 ): Promise<PlantingInstance> {
-  return apiPut<PlantingInstance>(`plantings/${plantingId}`, payload);
+  return apiPut<PlantingInstance>(`plantings/${encodePathSegment(plantingId)}`, payload);
 }
 
 export async function deletePlanting(plantingId: string): Promise<void> {
-  await apiDelete(`plantings/${plantingId}`);
+  await apiDelete(`plantings/${encodePathSegment(plantingId)}`);
 }

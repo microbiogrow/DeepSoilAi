@@ -2,7 +2,7 @@
  * Cookbook API client — mirrors DSAI_frontend/src/lib/api/cookbook.ts pattern.
  */
 
-import { apiGet, apiPost, apiPatch } from './client';
+import { apiGet, apiPost, apiPatch, encodePathSegment } from './client';
 import type {
   CookbookRecipe,
   CookbookRecipeDetail,
@@ -28,13 +28,13 @@ export async function fetchCookbookRecipes(params: CookbookListParams = {}): Pro
 }
 
 export async function fetchCookbookRecipeDetail(recipeId: string): Promise<CookbookRecipeDetail> {
-  const data = await apiGet<{ recipe: CookbookRecipeDetail }>(`cookbook/${recipeId}`);
+  const data = await apiGet<{ recipe: CookbookRecipeDetail }>(`cookbook/${encodePathSegment(recipeId)}`);
   return data.recipe;
 }
 
 export async function fetchBuildByPile(pileId: string): Promise<PileBuildWithRecipe | null> {
   const data = await apiGet<{ build: PileBuildWithRecipe | null }>(
-    `cookbook/builds/by-pile/${pileId}`,
+    `cookbook/builds/by-pile/${encodePathSegment(pileId)}`,
   );
   return data.build ?? null;
 }
@@ -51,14 +51,14 @@ export async function updateCookbookRecipe(
   payload: UpdateCookbookRecipePayload,
 ): Promise<CookbookRecipeDetail> {
   const data = await apiPatch<{ recipe: CookbookRecipeDetail }>(
-    `cookbook/${recipeId}`,
+    `cookbook/${encodePathSegment(recipeId)}`,
     payload,
   );
   return data.recipe;
 }
 
 export async function buildFromRecipe(recipeId: string, pileId: string): Promise<void> {
-  await apiPost<{ build: unknown }>(`cookbook/${recipeId}/build`, {
+  await apiPost<{ build: unknown }>(`cookbook/${encodePathSegment(recipeId)}/build`, {
     pile_id: pileId,
   });
 }

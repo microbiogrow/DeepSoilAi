@@ -3,6 +3,13 @@
  * Mirrors NEXT_PUBLIC_* pattern from the web frontend.
  */
 
+/**
+ * React Native's build-mode flag (true in dev bundles, false in release).
+ * Declared here because this project's type resolution does not pull in
+ * React Native's global typings.
+ */
+declare const __DEV__: boolean;
+
 declare namespace NodeJS {
   interface ProcessEnv {
     readonly NODE_ENV: 'development' | 'production' | 'test';

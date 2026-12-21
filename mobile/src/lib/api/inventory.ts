@@ -2,7 +2,7 @@
  * Compost materials inventory API client — mirrors the web frontend client.
  */
 
-import { apiGet, apiPost, apiPatch, apiDelete } from './client';
+import { apiGet, apiPost, apiPatch, apiDelete, encodePathSegment } from './client';
 import type {
   MaterialDefinition,
   InventoryLot,
@@ -95,7 +95,7 @@ export async function fetchInventory(
 }
 
 export async function fetchInventoryLot(lotId: string): Promise<InventoryLot> {
-  const data = await apiGet<{ lot: InventoryLot }>(`inventory/${lotId}`);
+  const data = await apiGet<{ lot: InventoryLot }>(`inventory/${encodePathSegment(lotId)}`);
   return data.lot;
 }
 
@@ -121,12 +121,12 @@ export async function updateInventoryLot(
   lotId: string,
   patch: UpdateInventoryLotInput,
 ): Promise<InventoryLot> {
-  const data = await apiPatch<{ lot: InventoryLot }>(`inventory/${lotId}`, patch);
+  const data = await apiPatch<{ lot: InventoryLot }>(`inventory/${encodePathSegment(lotId)}`, patch);
   return data.lot;
 }
 
 export async function deleteInventoryLot(lotId: string): Promise<void> {
-  await apiDelete(`inventory/${lotId}`);
+  await apiDelete(`inventory/${encodePathSegment(lotId)}`);
 }
 
 // ── Readiness / batches ────────────────────────────────────────────────────

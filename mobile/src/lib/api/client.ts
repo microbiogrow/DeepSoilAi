@@ -12,10 +12,48 @@ if (!API_URL) {
   throw new Error('EXPO_PUBLIC_API_URL environment variable is not set');
 }
 
-const DEBUG = process.env.EXPO_PUBLIC_API_DEBUG === 'true';
+/**
+ * Refuse plaintext HTTP outside development so bearer tokens are never sent
+ * in the clear. Localhost is always allowed for device-simulator development.
+ * Parsed with a regex instead of `new URL` because React Native does not
+ * polyfill the WHATWG URL constructor.
+ */
+function validateApiUrl(raw: string): void {
+  const match = /^([A-Za-z][A-Za-z0-9+.-]*):\/\/(\[[0-9A-Fa-f:.]+\]|[^/?#@]+)/.exec(
+    raw.trim(),
+  );
+  if (!match) {
+    throw new Error(
+      'EXPO_PUBLIC_API_URL must be an absolute URL (e.g. https://api.example.com)',
+    );
+  }
+  const protocol = match[1].toLowerCase();
+  const host = match[2].replace(/:\d+$/, ''); // strip optional port
+  const isLocal =
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '[::1]' ||
+    host.endsWith('.local');
+  if (protocol !== 'https' && !isLocal && !__DEV__) {
+    throw new Error(
+      'EXPO_PUBLIC_API_URL must use HTTPS outside development; plaintext HTTP would expose bearer tokens in transit',
+    );
+  }
+}
+
+validateApiUrl(API_URL);
+
+// Debug logging is development-only: never emit request/auth diagnostics in
+// release builds, even if EXPO_PUBLIC_API_DEBUG was baked into the bundle.
+const DEBUG = __DEV__ && process.env.EXPO_PUBLIC_API_DEBUG === 'true';
 
 function log(...args: unknown[]) {
   if (DEBUG) console.log('[ApiClient]', ...args);
+}
+
+/** URL-encode a single path segment (ids, names) before interpolating it. */
+export function encodePathSegment(segment: string): string {
+  return encodeURIComponent(segment);
 }
 
 // ── Error ────────────────────────────────────────────────────────────────────
@@ -63,6 +101,35 @@ async function getAccessToken(): Promise<string | null> {
   return tokenPromise;
 }
 
+/**
+ * Ask Supabase to refresh the session and return the fresh access token.
+ * If the refresh token itself was rejected (revoked/expired), the local
+ * session is cleared so the app returns to the sign-in screen instead of
+ * looping on a dead token. Network failures leave the session intact.
+ */
+async function refreshAccessToken(): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.auth.refreshSession();
+    if (error) {
+      const status = (error as { status?: number }).status;
+      if (status === 400 || status === 401 || status === 403) {
+        cachedToken = null;
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {
+          // Local sign-out is best-effort; the caller still surfaces the 401.
+        });
+      }
+      log('refreshSession failed', error);
+      return null;
+    }
+    const token = data.session?.access_token ?? null;
+    cachedToken = token;
+    return token;
+  } catch (error) {
+    log('refreshSession error', error);
+    return null;
+  }
+}
+
 export function clearCachedToken(): void {
   cachedToken = null;
 }
@@ -87,10 +154,14 @@ interface RequestOptions {
   headers?: Record<string, string>;
   body?: unknown;
   skipAuth?: boolean;
+  /** Per-request timeout override in milliseconds. */
+  timeoutMs?: number;
 }
 
 const MAX_RETRIES = 2;
 const RETRY_DELAY_MS = 1000;
+const DEFAULT_TIMEOUT_MS = 30000;
+const UPLOAD_TIMEOUT_MS = 120000;
 
 export async function apiRequest<T = unknown>(
   path: string,
@@ -103,6 +174,9 @@ export async function apiRequest<T = unknown>(
   const isFormData =
     typeof FormData !== 'undefined' && body instanceof FormData;
 
+  const timeoutMs =
+    options.timeoutMs ?? (isFormData ? UPLOAD_TIMEOUT_MS : DEFAULT_TIMEOUT_MS);
+
   const requestHeaders: Record<string, string> = {
     Accept: 'application/json',
     'X-Source-System': 'mobile',
@@ -113,7 +187,6 @@ export async function apiRequest<T = unknown>(
   // Attach auth token
   if (!skipAuth) {
     const token = await getAccessToken();
-    log(`auth token: ${token ? 'present' : 'missing'}`);
     if (token) {
       requestHeaders['Authorization'] = `Bearer ${token}`;
     }
@@ -131,17 +204,27 @@ export async function apiRequest<T = unknown>(
   log(`${method} ${url}`);
 
   let lastError: Error | null = null;
+  let refreshAttempted = false;
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    // Fresh AbortController per attempt so each try gets its own deadline.
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetch(url, fetchOptions);
+      const response = await fetch(url, {
+        ...fetchOptions,
+        signal: controller.signal,
+      });
 
-      // On 401, invalidate cached token and retry once
-      if (response.status === 401 && !skipAuth) {
+      // On 401, explicitly refresh the session once and retry with the new
+      // token. A failed refresh surfaces the original 401 below.
+      if (response.status === 401 && !skipAuth && !refreshAttempted) {
+        refreshAttempted = true;
         cachedToken = null;
-        const newToken = await getAccessToken();
-        if (newToken && newToken !== requestHeaders['Authorization']?.replace('Bearer ', '')) {
-          requestHeaders['Authorization'] = `Bearer ${newToken}`;
+        tokenPromise = null;
+        const refreshed = await refreshAccessToken();
+        if (refreshed) {
+          requestHeaders['Authorization'] = `Bearer ${refreshed}`;
           fetchOptions.headers = requestHeaders;
           continue;
         }
@@ -182,6 +265,8 @@ export async function apiRequest<T = unknown>(
       const delay = RETRY_DELAY_MS * Math.pow(2, attempt);
       log(`Retry ${attempt + 1}/${MAX_RETRIES} after ${delay}ms`);
       await new Promise((resolve) => setTimeout(resolve, delay));
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 

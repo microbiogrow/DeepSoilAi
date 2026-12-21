@@ -7,7 +7,7 @@
  */
 
 import { Platform } from 'react-native';
-import { apiGet, apiPost, apiPatch, apiDelete, apiUpload } from './client';
+import { apiGet, apiPost, apiPatch, apiDelete, apiUpload, encodePathSegment } from './client';
 import type {
   SampleSummary,
   SampleDetail,
@@ -44,7 +44,7 @@ export async function fetchSamples(): Promise<SampleSummary[]> {
 
 /** Free-plan detail endpoint; do not use /analysis (paid plan). */
 export async function fetchSampleDetail(sampleId: string): Promise<SampleDetail> {
-  return apiGet<SampleDetail>(`samples/${sampleId}`);
+  return apiGet<SampleDetail>(`samples/${encodePathSegment(sampleId)}`);
 }
 
 export async function createSample(payload: CreateSamplePayload): Promise<SampleSummary> {
@@ -59,19 +59,19 @@ export async function updateSample(
   sampleId: string,
   payload: { name?: string; description?: string },
 ): Promise<SampleSummary> {
-  return apiPatch<SampleSummary>(`samples/${sampleId}`, payload);
+  return apiPatch<SampleSummary>(`samples/${encodePathSegment(sampleId)}`, payload);
 }
 
 export async function archiveSample(sampleId: string): Promise<SampleSummary> {
-  return apiDelete<SampleSummary>(`samples/${sampleId}`);
+  return apiDelete<SampleSummary>(`samples/${encodePathSegment(sampleId)}`);
 }
 
 export async function addCore(sampleId: string, payload: AddCorePayload): Promise<SampleCore> {
-  return apiPost<SampleCore>(`samples/${sampleId}/cores`, payload);
+  return apiPost<SampleCore>(`samples/${encodePathSegment(sampleId)}/cores`, payload);
 }
 
 export async function fetchCore(sampleId: string, coreId: string): Promise<SampleCore> {
-  return apiGet<SampleCore>(`samples/${sampleId}/cores/${coreId}`);
+  return apiGet<SampleCore>(`samples/${encodePathSegment(sampleId)}/cores/${encodePathSegment(coreId)}`);
 }
 
 export async function updateCoreDetails(
@@ -79,16 +79,40 @@ export async function updateCoreDetails(
   coreId: string,
   payload: UpdateCorePayload,
 ): Promise<{ message: string }> {
-  return apiPatch<{ message: string }>(`samples/${sampleId}/cores/${coreId}`, payload);
+  return apiPatch<{ message: string }>(`samples/${encodePathSegment(sampleId)}/cores/${encodePathSegment(coreId)}`, payload);
 }
+
+/**
+ * Client-side upload guards. These mirror the backend's multer limits
+ * (10 MB per file) and tighten the MIME check to still images; the backend
+ * only verifies a client-declared `image/` or `video/` prefix, so enforcing
+ * a real allowlist here prevents obvious misuse before the request is sent.
+ */
+const ALLOWED_MEDIA_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+];
+const MAX_MEDIA_FILE_BYTES = 10 * 1024 * 1024; // 10 MB, matches backend multer limit
 
 export async function uploadCoreMedia(
   coreId: string,
-  asset: { uri: string; fileName?: string; mimeType?: string },
+  asset: { uri: string; fileName?: string; mimeType?: string; fileSize?: number },
 ): Promise<SampleMedia[]> {
+  const mimeType = (asset.mimeType ?? 'image/jpeg').toLowerCase();
+  if (!ALLOWED_MEDIA_MIME_TYPES.includes(mimeType)) {
+    throw new Error(
+      `Unsupported photo format (${asset.mimeType ?? 'unknown'}). Use a JPEG, PNG, WebP, or HEIC photo.`,
+    );
+  }
+  if (asset.fileSize != null && asset.fileSize > MAX_MEDIA_FILE_BYTES) {
+    throw new Error('Photo is too large — the maximum upload size is 10 MB.');
+  }
+
   const formData = new FormData();
   const fileName = asset.fileName ?? 'core-photo.jpg';
-  const mimeType = asset.mimeType ?? 'image/jpeg';
 
   if (Platform.OS === 'web') {
     const blob = await fetch(asset.uri).then((response) => response.blob());
@@ -100,14 +124,14 @@ export async function uploadCoreMedia(
     );
   }
 
-  const data = await apiUpload<unknown>(`samples/cores/${coreId}/media`, formData);
+  const data = await apiUpload<unknown>(`samples/cores/${encodePathSegment(coreId)}/media`, formData);
   const rows = Array.isArray(data) ? data : [];
   return rows.map(normalizeCoreMedia);
 }
 
 export async function fetchCustody(sampleId: string): Promise<CustodyEvent[]> {
   const data = await apiGet<{ events?: Array<Record<string, unknown>> }>(
-    `samples/${sampleId}/custody`,
+    `samples/${encodePathSegment(sampleId)}/custody`,
   );
   return (data.events ?? []).map((event) => ({
     id: String(event.id ?? ''),
@@ -129,14 +153,14 @@ export async function fetchCustody(sampleId: string): Promise<CustodyEvent[]> {
 }
 
 export async function submitSampleForAnalysis(sampleId: string): Promise<SampleSummary> {
-  return apiPost<SampleSummary>(`samples/${sampleId}/submit-for-analysis`);
+  return apiPost<SampleSummary>(`samples/${encodePathSegment(sampleId)}/submit-for-analysis`);
 }
 
 export async function assignSampleLab(sampleId: string, labId: string): Promise<SampleSummary> {
-  return apiPost<SampleSummary>(`samples/${sampleId}/lab`, { lab_id: labId });
+  return apiPost<SampleSummary>(`samples/${encodePathSegment(sampleId)}/lab`, { lab_id: labId });
 }
 
 export async function listSampleDilutions(sampleId: string): Promise<SampleDilution[]> {
-  const data = await apiGet<unknown>(`samples/${sampleId}/dilutions`);
+  const data = await apiGet<unknown>(`samples/${encodePathSegment(sampleId)}/dilutions`);
   return (Array.isArray(data) ? data : []) as SampleDilution[];
 }

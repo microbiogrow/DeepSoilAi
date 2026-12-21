@@ -100,6 +100,7 @@ export default function SampleDetailScreen() {
           uri: asset.uri,
           fileName: asset.fileName ?? 'core-photo.jpg',
           mimeType: asset.mimeType ?? 'image/jpeg',
+          fileSize: asset.fileSize,
         },
       });
       await detail.refetch();
