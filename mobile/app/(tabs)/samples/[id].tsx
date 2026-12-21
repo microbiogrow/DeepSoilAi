@@ -300,9 +300,9 @@ export default function SampleDetailScreen() {
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Lab Assignment</Text>
-        <Text style={styles.meta}>Default FarmLab: {sample.ownerLabName || 'FarmLab'}</Text>
+        <Text style={styles.meta}>Default GrowLab: {sample.ownerLabName || 'GrowLab'}</Text>
         <Text style={styles.meta}>
-          Current: {sample.processingLabName || sample.submittedToLabName || sample.ownerLabName || 'FarmLab'} · {sample.labStatus || 'pending'}
+          Current: {sample.processingLabName || sample.submittedToLabName || sample.ownerLabName || 'GrowLab'} · {sample.labStatus || 'pending'}
         </Text>
         {labsQuery.isLoading ? (
           <Text style={styles.meta}>Loading labs...</Text>
