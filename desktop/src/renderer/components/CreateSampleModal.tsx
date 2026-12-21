@@ -111,7 +111,7 @@ const CreateSampleModal: React.FC<CreateSampleModalProps> = ({ isOpen, onClose, 
         });
         setGpsError(
           err.code === 1
-            ? 'Location access is blocked. Turn on Location Services for DeepSoilAI in System Settings, then retry — or enter coordinates manually.'
+            ? 'Location access is blocked. Turn on Location Services for MBG GrowLab in System Settings, then retry — or enter coordinates manually.'
             : err.code === 3
               ? 'GPS timed out. Move to an open area and retry, or enter coordinates manually.'
               : 'Could not get a location fix. Retry, enter coordinates manually, or save as pending.'

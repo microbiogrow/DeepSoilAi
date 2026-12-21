@@ -48,7 +48,7 @@
     "react",
     "typescript"
   ],
-  "author": "DeepSoilAI Team",
+  "author": "Micro Bio Grow LLC (MBG)",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -108,7 +108,7 @@
   },
   "build": {
     "appId": "com.deepsoilai.desktop",
-    "productName": "DeepSoilAI Desktop",
+    "productName": "MBG GrowLab",
     "artifactName": "${name}-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "release"

@@ -120,7 +120,7 @@ const QuotaExceededModal: React.FC<QuotaExceededModalProps> = ({
 
         {/* Fine print */}
         <p className="mt-4 text-xs text-center" style={{ color: theme.colors.text.tertiary }}>
-          You can continue using DeepSoilAI Desktop offline with your existing samples
+          You can continue using MBG GrowLab offline with your existing samples
         </p>
       </div>
     </div>

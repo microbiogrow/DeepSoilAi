@@ -36,7 +36,7 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ isOpen, onClose }) => {
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-80 max-w-md">
         <div className="flex flex-col items-center mb-4">
-          <h2 className="text-xl font-bold mb-4">About DeepSoilAI Desktop</h2>
+          <h2 className="text-xl font-bold mb-4">About MBG GrowLab</h2>
           
           {/* App logo placeholder */}
           <div className="w-24 h-24 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center mb-4">
@@ -57,7 +57,7 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ isOpen, onClose }) => {
               </div>
               
               <p className="mt-4 text-xs text-gray-500 dark:text-gray-400">
-                © {new Date().getFullYear()} DeepSoilAI. All rights reserved.
+                © {new Date().getFullYear()} Micro Bio Grow LLC. All rights reserved.
               </p>
             </div>
           ) : (

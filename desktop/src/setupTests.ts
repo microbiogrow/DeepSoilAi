@@ -4,7 +4,7 @@ import '@testing-library/jest-dom';
 Object.defineProperty(window, 'electronAPI', {
   value: {
     getAppVersion: jest.fn().mockResolvedValue('1.0.0'),
-    getAppName: jest.fn().mockResolvedValue('DeepSoilAI Desktop'),
+    getAppName: jest.fn().mockResolvedValue('MBG GrowLab'),
     getAppPath: jest.fn().mockResolvedValue('/test/path'),
     getAvailableCameras: jest.fn().mockResolvedValue([]),
     connectCamera: jest.fn().mockResolvedValue(undefined),

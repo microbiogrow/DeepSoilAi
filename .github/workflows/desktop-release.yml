@@ -188,8 +188,8 @@ jobs:
           find artifacts/ -type f -ls
           gh release view "$TAG" --repo "$RELEASES_REPO" &>/dev/null || gh release create "$TAG" \
             --repo "$RELEASES_REPO" \
-            --title "DeepSoilAI Desktop $TAG" \
-            --notes "## DeepSoilAI Desktop $TAG
+            --title "MBG GrowLab $TAG" \
+            --notes "## MBG GrowLab $TAG
 
           | Platform | Files |
           |---|---|

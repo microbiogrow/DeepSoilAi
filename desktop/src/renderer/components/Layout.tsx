@@ -348,7 +348,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                     className="text-xl font-bold truncate"
                     style={{ color: theme.colors.text.primary }}
                   >
-                    DeepSoilAI
+                    GrowLab
                   </h1>
                 </div>
               )}
@@ -564,7 +564,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 backgroundColor: theme.colors.surface.secondary,
                 color: theme.colors.text.primary 
               }}
-              title="About DeepSoilAI Desktop"
+              title="About MBG GrowLab"
             >
               {isCollapsed ? 'ℹ️' : 'About'}
             </button>

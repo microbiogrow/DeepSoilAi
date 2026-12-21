@@ -349,7 +349,7 @@ const Dashboard: React.FC = () => {
           className="mt-2"
           style={{ color: theme.colors.text.secondary }}
         >
-          Welcome to DeepSoilAI Desktop. Manage your soil samples and microscope analysis.
+          Welcome to MBG GrowLab. Manage your soil samples and microscope analysis.
         </p>
       </div>
 
